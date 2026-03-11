@@ -3,7 +3,7 @@ BCR API - Version qui FONCTIONNE avec les vraies données
 Utilise les URLs directes pour chaque catégorie
 """
 
-from fastapi import FastAPI, HTTPException, UploadFile, File, Form, Query, Request
+from fastapi import FastAPI, HTTPException, UploadFile, File, Form, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -17,6 +17,7 @@ import os
 import json
 import csv
 import io
+import mimetypes
 import uuid
 import time
 import logging
@@ -243,22 +244,87 @@ def _media_player_dir(player_id: str) -> str:
 def _media_photos_meta_path(player_id: str) -> str:
     return os.path.join(_media_player_dir(player_id), "photos.json")
 
+def _media_photos_meta_object_key(player_id: str) -> str:
+    pid = str(player_id).strip()
+    return f"photos/{pid}/photos.json"
+
 def _load_media_photos(player_id: str) -> List[dict]:
+    object_key = _media_photos_meta_object_key(player_id)
+
+    # Preferred: backend storage metadata (persistent with S3/R2).
+    try:
+        blob = MEDIA_STORAGE.get_bytes(object_key)
+        if blob:
+            data = json.loads(blob.decode("utf-8"))
+            if isinstance(data, list):
+                return data
+    except Exception:
+        pass
+
+    # Backward-compatible local metadata fallback.
     meta_path = _media_photos_meta_path(player_id)
     if not os.path.exists(meta_path):
         return []
     try:
         with open(meta_path, "r", encoding="utf-8") as f:
-            return json.load(f) or []
+            data = json.load(f) or []
+            # Best-effort migration to storage backend.
+            try:
+                raw = json.dumps(data, ensure_ascii=False).encode("utf-8")
+                MEDIA_STORAGE.put_bytes(object_key=object_key, data=raw, content_type="application/json")
+            except Exception:
+                pass
+            return data
     except Exception:
         return []
 
 def _save_media_photos(player_id: str, items: List[dict]) -> None:
+    object_key = _media_photos_meta_object_key(player_id)
+    raw = json.dumps(items, ensure_ascii=False).encode("utf-8")
+    try:
+        MEDIA_STORAGE.put_bytes(object_key=object_key, data=raw, content_type="application/json")
+    except Exception:
+        # Keep local fallback write below.
+        pass
+
+    # Backward-compatible local metadata write.
     pdir = _media_player_dir(player_id)
     os.makedirs(pdir, exist_ok=True)
     meta_path = _media_photos_meta_path(player_id)
     with open(meta_path, "w", encoding="utf-8") as f:
         json.dump(items, f, ensure_ascii=False)
+
+
+def _safe_object_key(object_key: str) -> str:
+    """
+    Basic key validation to avoid path traversal-like keys.
+    """
+    key = (object_key or "").strip().lstrip("/")
+    if not key or ".." in key or key.startswith("/"):
+        raise HTTPException(status_code=400, detail="object_key invalide")
+    return key
+
+
+def _media_object_url(object_key: str) -> str:
+    """
+    Return a URL that is always publicly fetchable:
+    - Prefer storage-native public URL when available.
+    - Fallback to API proxy endpoint.
+    """
+    key = _safe_object_key(object_key)
+    return MEDIA_STORAGE.public_url_for(key) or f"/media/object/{key}"
+
+
+def _absolute_media_url(request: Request, url: Optional[str]) -> Optional[str]:
+    """
+    Normalize media URLs so clients always receive absolute URLs.
+    """
+    if not url:
+        return None
+    if url.startswith("http://") or url.startswith("https://"):
+        return url
+    base = str(request.base_url).rstrip("/")
+    return base + (url if url.startswith("/") else f"/{url}")
 
 def _lang_score(text: str) -> tuple[int, int, bool]:
     """Return (fr_score, en_score, has_accents)."""
@@ -2301,7 +2367,7 @@ async def get_news_custom():
 
 
 @app.get("/media/photos/{player_id}", response_model=List[MediaPhoto])
-async def list_media_photos(player_id: str):
+async def list_media_photos(player_id: str, request: Request):
     items = _load_media_photos(player_id)
     # Add image_url for each item (relative path)
     out: List[MediaPhoto] = []
@@ -2310,10 +2376,7 @@ async def list_media_photos(player_id: str):
         object_key = (it.get("object_key") or "").strip()
         if not object_key and file_name:
             object_key = f"photos/{player_id}/{file_name}"
-        image_url = MEDIA_STORAGE.public_url_for(object_key) if object_key else None
-        if not image_url and file_name:
-            # Backward compatible local path (older metadata)
-            image_url = f"/media-files/photos/{player_id}/{file_name}"
+        image_url = _absolute_media_url(request, _media_object_url(object_key) if object_key else None)
         out.append(
             MediaPhoto(
                 id=it.get("id") or "",
@@ -2326,6 +2389,20 @@ async def list_media_photos(player_id: str):
             )
         )
     return out
+
+
+@app.get("/media/object/{object_key:path}")
+async def get_media_object(object_key: str):
+    """
+    Public proxy endpoint for media objects when storage does not expose
+    a direct public URL (for example S3/R2 without public_base_url).
+    """
+    key = _safe_object_key(object_key)
+    blob = MEDIA_STORAGE.get_bytes(key)
+    if blob is None:
+        raise HTTPException(status_code=404, detail="Objet introuvable")
+    content_type = mimetypes.guess_type(key)[0] or "application/octet-stream"
+    return Response(content=blob, media_type=content_type)
 
 
 @app.post("/media/photos/{player_id}", response_model=List[MediaPhoto])
@@ -2342,9 +2419,18 @@ async def upload_media_photo(
         raise HTTPException(status_code=400, detail="player_id invalide")
     added_by = (added_by or "").strip().lower()
 
-    if added_by != "media":
-        raise HTTPException(status_code=403, detail="Seuls les médias peuvent ajouter des photos.")
-    _require_media_key(request)
+    if added_by == "media":
+        _require_media_key(request)
+    elif added_by == "self":
+        actor_id = (request.headers.get("x-self-id") or added_by_id or "").strip()
+        if not actor_id:
+            raise HTTPException(status_code=401, detail="Identité self manquante.")
+        # If secret is configured, enforce signed self uploads. If not, allow by actor id only.
+        if SELF_HMAC_SECRET:
+            _require_self_signature(request, player_id=pid, actor_id=actor_id, action="upload_photo")
+        added_by_id = actor_id
+    else:
+        raise HTTPException(status_code=400, detail="added_by invalide (media|self)")
 
     pdir = _media_player_dir(pid)
     os.makedirs(pdir, exist_ok=True)
@@ -2379,7 +2465,7 @@ async def upload_media_photo(
     _save_media_photos(pid, items)
 
     # Return updated list
-    return await list_media_photos(pid)
+    return await list_media_photos(pid, request)
 
 
 @app.delete("/media/photos/{player_id}/{photo_id}", response_model=List[MediaPhoto])
@@ -2416,13 +2502,17 @@ async def delete_media_photo(
     provided = str(added_by_id).strip() if added_by_id is not None else ""
 
     # Allow deletion when the caller proves they are the original uploader.
-    # "media" uploads require matching added_by_id; "self" uploads also require matching added_by_id.
-    if added_by != "media":
-        raise HTTPException(status_code=403, detail="Suppression non autorisée")
     if not provided or stored_uploader != provided:
         raise HTTPException(status_code=403, detail="Suppression non autorisée")
+
     _enforce_rate_limit(request, bucket="media_delete")
-    _require_media_key(request)
+    if added_by == "media":
+        _require_media_key(request)
+    elif added_by == "self":
+        if SELF_HMAC_SECRET:
+            _require_self_signature(request, player_id=pid, actor_id=provided, action="delete_photo")
+    else:
+        raise HTTPException(status_code=403, detail="Suppression non autorisée")
 
     # Remove object (best-effort)
     object_key = (target.get("object_key") or "").strip()
@@ -2436,11 +2526,11 @@ async def delete_media_photo(
     # Remove from metadata
     next_items = [it for it in items if (it.get("id") or "") != photo_id]
     _save_media_photos(pid, next_items)
-    return await list_media_photos(pid)
+    return await list_media_photos(pid, request)
 
 
 @app.get("/media/avatar/{player_id}")
-async def get_media_avatar(player_id: str):
+async def get_media_avatar(player_id: str, request: Request):
     pid = str(player_id).strip()
     if not pid:
         raise HTTPException(status_code=400, detail="player_id invalide")
@@ -2448,7 +2538,7 @@ async def get_media_avatar(player_id: str):
     object_key = f"avatars/{file_name}"
     if not MEDIA_STORAGE.exists(object_key):
         return {"avatar_url": None}
-    url = MEDIA_STORAGE.public_url_for(object_key) or f"/media-files/avatars/{file_name}"
+    url = _absolute_media_url(request, _media_object_url(object_key))
     return {"avatar_url": url}
 
 
@@ -2457,15 +2547,24 @@ async def upload_media_avatar(
     player_id: str,
     request: Request,
     file: UploadFile = File(...),
+    added_by: str = Form("self"),
+    added_by_id: Optional[str] = Form(None),
 ):
     pid = str(player_id).strip()
     if not pid:
         raise HTTPException(status_code=400, detail="player_id invalide")
     _enforce_rate_limit(request, bucket="media_avatar")
-    actor_id = (request.headers.get("x-self-id") or "").strip()
-    if not actor_id:
-        raise HTTPException(status_code=401, detail="Signature manquante.")
-    _require_self_signature(request, player_id=pid, actor_id=actor_id, action="upload_avatar")
+    added_by = (added_by or "").strip().lower()
+    if added_by == "media":
+        _require_media_key(request)
+    elif added_by == "self":
+        actor_id = (request.headers.get("x-self-id") or added_by_id or "").strip()
+        if not actor_id:
+            raise HTTPException(status_code=401, detail="Identité self manquante.")
+        if SELF_HMAC_SECRET:
+            _require_self_signature(request, player_id=pid, actor_id=actor_id, action="upload_avatar")
+    else:
+        raise HTTPException(status_code=400, detail="added_by invalide (media|self)")
 
     os.makedirs(MEDIA_AVATARS_DIR, exist_ok=True)
     file_name = f"avatar_{pid}.jpg"
@@ -2477,7 +2576,7 @@ async def upload_media_avatar(
         MEDIA_STORAGE.put_bytes(object_key=object_key, data=data, content_type="image/jpeg")
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Erreur storage media: {e}")
-    return {"avatar_url": MEDIA_STORAGE.public_url_for(object_key) or f"/media-files/avatars/{file_name}"}
+    return {"avatar_url": _absolute_media_url(request, _media_object_url(object_key))}
 
 
 @app.get("/player/{player_id}", response_model=PlayerProfileResponse)
