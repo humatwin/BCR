@@ -549,10 +549,10 @@ if (select count(*) from player) is distinct from 0 then raise exception 'check 
 end; $$;
 revoke all on schema bcr_sherbrooke from public, anon, authenticated;
 revoke all on all tables in schema bcr_sherbrooke from public, anon, authenticated;
-do $ declare t record; begin
+do $rls$ declare t record; begin
  for t in select tablename from pg_tables where schemaname='bcr_sherbrooke' loop
  execute format('alter table bcr_sherbrooke.%I enable row level security',t.tablename);
  end loop;
-end $;
+end $rls$;
 commit;
 select count(*) as verified_draws from bcr_sherbrooke.pilot_search;
