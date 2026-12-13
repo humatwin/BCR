@@ -1,0 +1,37 @@
+source;objet;champs;types_cibles;cle_candidate;controle_propose;preuve;url
+Q1;édition ABC;date affichée, saison;date, texte;saison + date + révision;jour;vu;https://www.badmintonquebec.com/classement-elite-abc-2026-2027
+Q1;identité;No, Nom;texte;No dans le référentiel BQ;édition;vu;https://www.badmintonquebec.com/classement-elite-abc-2026-2027
+Q1;affiliation;Club, Classe;texte;édition + No + classe;édition;vu;https://www.badmintonquebec.com/classement-elite-abc-2026-2027
+Q1;simple;NTS, CoteS;entier, décimal;édition + No + classe + S;édition;vu;https://www.badmintonquebec.com/classement-elite-abc-2026-2027
+Q1;double individuel;NTD, CoteD;entier, décimal;édition + No + classe + D;édition;vu;https://www.badmintonquebec.com/classement-elite-abc-2026-2027
+Q1;mixte individuel;NTM, CoteDX;entier, décimal;édition + No + classe + DX;édition;vu;https://www.badmintonquebec.com/classement-elite-abc-2026-2027
+Q1;combiné;NT23, Cote23, Rg23;entier, décimal, entier;édition + No + classe;édition;vu;https://www.badmintonquebec.com/classement-elite-abc-2026-2027
+Q2;étape;nom, circuit, étape, début, fin, classes;texte, dates locales;URL fiche + saison;jour;vu;https://www.badmintonquebec.com/circuit-elite-abc-yonex-2-2449
+Q2;site;nom, adresse, nombre de terrains;texte, entier;étape + site;jour;vu;https://www.badmintonquebec.com/circuit-elite-abc-yonex-2-2449
+Q2;inscription;ouvertures, admissibilité, licence, tarif;dates locales, texte, CAD;étape + règle + période;jour;vu;https://www.badmintonquebec.com/circuit-elite-abc-yonex-2-2449
+Q2;lien fédéral;feuilles de tirage;URL, UUID;étape + UUID;jour;vu;https://www.badmintonquebec.com/circuit-elite-abc-yonex-2-2449
+C1;répertoire;nom, dates, ville, organisateur, niveau, disciplines;texte, dates;UUID si fourni;jour;vu;https://www.badminton.ca/tournaments/
+C2;édition nationale;rid, semaine, mise à jour, liens catégories;texte, horodatage;rid + année-semaine + révision;jour;vu;https://badmintoncanada.tournamentsoftware.com/ranking/ranking.aspx?rid=22
+C2;double national;rang, partenaires, Member ID, points, tournois, clubs;liste, entier, décimal;édition + discipline + paire;édition;vu;https://badmintoncanada.tournamentsoftware.com/ranking/ranking.aspx?rid=22
+C3;classement simple;id édition, category, rang, joueur, Member ID, points, tournois, club;texte, entier, décimal;édition + discipline + membre;édition;vu;https://badmintoncanada.tournamentsoftware.com/ranking/category.aspx?category=151&id=55115
+C3;pagination;page, pages, résultats;entiers;édition + catégorie + page;édition;vu;https://badmintoncanada.tournamentsoftware.com/ranking/category.aspx?category=151&id=55115
+C4;profil classé;player, catégorie, partenaire, rang, points;texte, entier, décimal;édition + sujet + discipline;édition;vu;https://badmintoncanada.tournamentsoftware.com/ranking/player.aspx?id=55115&player=5080919
+C4;contribution;compétition, épreuve, semaine, résultat, points, lien matchs;texte, décimal, URL;édition + sujet + tournoi + épreuve;édition;vu;https://badmintoncanada.tournamentsoftware.com/ranking/player.aspx?id=55115&player=5080919
+C5;tournoi classant;numéro, tournoi, semaine, grading, dernière mise à jour;texte, date-heure;édition + tournoi;édition;vu;https://badmintoncanada.tournamentsoftware.com/ranking/tournaments.aspx?id=55115
+T1;fiche;nom, ville, niveau, dates, échéance retrait, modification, lien classement;texte, dates, décalage UTC;UUID;changement;vu;https://badmintoncanada.tournamentsoftware.com/sport/tournament.aspx?id=51c05b7a-e9c0-4bf3-8cae-603eaf68474c
+T2;épreuve;nom, nombre tableaux, inscriptions annoncées;texte, entiers;UUID + event;changement;vu;https://badmintoncanada.tournamentsoftware.com/sport/events.aspx?id=51c05b7a-e9c0-4bf3-8cae-603eaf68474c
+T2;totaux;events, draws, entries, players;entiers;UUID + version;changement;vu;https://badmintoncanada.tournamentsoftware.com/sport/events.aspx?id=51c05b7a-e9c0-4bf3-8cae-603eaf68474c
+T3;tableau;nom, taille, type, phase, consolation, lien;texte, entier, URL;UUID + draw;changement;vu;https://badmintoncanada.tournamentsoftware.com/sport/draws.aspx?id=51c05b7a-e9c0-4bf3-8cae-603eaf68474c
+T4;qualification;tableau, qualification, consolation;texte, booléen nullable;UUID + draw;changement;vu;https://badmintoncanada.tournamentsoftware.com/sport/event.aspx?id=51c05b7a-e9c0-4bf3-8cae-603eaf68474c&event=3
+T4;inscription;phase, membres du côté, tête de série;texte, liste;épreuve + phase + côté + occurrence;changement;vu;https://badmintoncanada.tournamentsoftware.com/sport/event.aspx?id=51c05b7a-e9c0-4bf3-8cae-603eaf68474c&event=3
+T5;programmation;gymnase, terrain, ordre, heure ou suivi, tour, épreuve;texte, heure locale, entier;match BCR + révision;actif;vu;https://badmintoncanada.tournamentsoftware.com/sport/matches.aspx?id=51c05b7a-e9c0-4bf3-8cae-603eaf68474c
+T5;participants;côtés, liens joueurs, H2H;liste, URL;match + côté + position;actif;vu;https://badmintoncanada.tournamentsoftware.com/sport/matches.aspx?id=51c05b7a-e9c0-4bf3-8cae-603eaf68474c
+T5;résultat;vainqueur, abandon, forfait, scores par manche;texte, entiers;match + révision + manche;actif;vu;https://badmintoncanada.tournamentsoftware.com/sport/matches.aspx?id=51c05b7a-e9c0-4bf3-8cae-603eaf68474c
+T6;têtes de série;phase, discipline, tête, joueurs;texte, liste;tableau + côté;changement;vu;https://badmintoncanada.tournamentsoftware.com/sport/seeds.aspx?id=51c05b7a-e9c0-4bf3-8cae-603eaf68474c
+T7;palmarès;place ou intervalle, épreuve, membres, série;texte, liste;épreuve + côté;fin;vu;https://badmintoncanada.tournamentsoftware.com/sport/winners.aspx?id=51c05b7a-e9c0-4bf3-8cae-603eaf68474c
+T8;liste complète des joueurs;profil tournoi, identifiant local;à confirmer;UUID + identifiant local;changement;partiel;https://badmintoncanada.tournamentsoftware.com/sport/players.aspx?id=51c05b7a-e9c0-4bf3-8cae-603eaf68474c
+T9;progression;positions, liens entre tours;à confirmer;tableau + position;changement;partiel;https://badmintoncanada.tournamentsoftware.com/sport/draw.aspx?id=51c05b7a-e9c0-4bf3-8cae-603eaf68474c&draw=94
+V1;recherche de joueurs;player_id, full_name, member_id, province;texte;référentiel + identifiant;à tester;code;https://github.com/humatwin/BCR/blob/e22080950582680bfc34c59c4f9dfb6c77b1a74b/api/main.py
+V1;actualités Canada;id, titre, lien, image, extrait, publication;texte, URL, date;source + id;jour;code;https://github.com/humatwin/BCR/blob/e22080950582680bfc34c59c4f9dfb6c77b1a74b/api/main.py
+V1;filtre provincial;province, discipline, rang;texte, entier;édition + province + discipline + sujet;édition;dérivé;https://github.com/humatwin/BCR/blob/e22080950582680bfc34c59c4f9dfb6c77b1a74b/api/main.py
+T5;point par point;ordre, serveur, score après échange;non établi;match + séquence;flux;non vérifié;https://badmintoncanada.tournamentsoftware.com/sport/matches.aspx?id=51c05b7a-e9c0-4bf3-8cae-603eaf68474c
