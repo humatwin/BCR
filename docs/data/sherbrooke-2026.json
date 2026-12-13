@@ -1,0 +1,96 @@
+{
+  "source": "https://badmintoncanada.tournamentsoftware.com/sport/events.aspx?id=51c05b7a-e9c0-4bf3-8cae-603eaf68474c",
+  "observed_on": "2026-12-13",
+  "reported": {
+    "events": 15,
+    "draws": 121,
+    "entries": 274,
+    "players": 270
+  },
+  "columns": [
+    "raw_code",
+    "draws",
+    "entries"
+  ],
+  "rows": [
+    [
+      "SMA",
+      16,
+      47
+    ],
+    [
+      "SDA",
+      9,
+      24
+    ],
+    [
+      "DMA",
+      9,
+      26
+    ],
+    [
+      "DDA",
+      5,
+      15
+    ],
+    [
+      "MXA",
+      1,
+      39
+    ],
+    [
+      "SMB",
+      16,
+      45
+    ],
+    [
+      "SDB",
+      5,
+      15
+    ],
+    [
+      "DMB",
+      8,
+      21
+    ],
+    [
+      "DDB",
+      4,
+      10
+    ],
+    [
+      "MXB",
+      1,
+      29
+    ],
+    [
+      "SMC",
+      20,
+      58
+    ],
+    [
+      "SDC",
+      10,
+      29
+    ],
+    [
+      "DMC",
+      11,
+      32
+    ],
+    [
+      "DDC",
+      5,
+      15
+    ],
+    [
+      "MXC",
+      1,
+      46
+    ]
+  ],
+  "calculated": {
+    "draws": 121,
+    "event_entries": 451
+  }
+}
