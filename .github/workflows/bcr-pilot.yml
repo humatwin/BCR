@@ -1,0 +1,40 @@
+name: BCR PostgreSQL pilot
+on:
+  push:
+    branches: ['bcr-v2/inventaire-donnees']
+    paths: ['docs/data/pilote.mjs', 'docs/data/modele.sql', 'docs/data/sherbrooke*.json', '.github/workflows/bcr-pilot.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: local_ci_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: local_ci_only
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node docs/data/verifier.mjs
+      - run: psql -X -v ON_ERROR_STOP=1 -1 -f docs/data/modele.sql
+      - run: |
+          set -eo pipefail
+          if test -f docs/data/pilote.mjs; then
+            node docs/data/pilote.mjs
+            node docs/data/pilote.mjs --postgres | psql -X -v ON_ERROR_STOP=1 -q
+          fi
