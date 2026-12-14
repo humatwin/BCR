@@ -18,3 +18,9 @@
 - Owner reported permission for match collection. Restrict requests to approved sources, honor backoff and confirm commercial redistribution rights separately. Keep sensitive data private. No point-by-point feed confirmed.
 - Desired freshness is daily ranking/profile updates, six-hour calendar, hourly entries, ten-minute draws, one-to-five-minute schedules, 30–60 second results and streaming scores when available. DATABASE.md describes what runs today. Polling is shared, so per-event targets are not guaranteed.
 - Identity quality and validated historical results precede analytics and Elo. No new feature was authorized by the handoff request.
+
+## Frontend foundation
+
+- Use a responsive React + TypeScript application built with Vite for the first frontend surface. It can serve desktop and mobile browsers with a local live preview, while the documented product needs web/mobile access and the repository has no current frontend project.
+- Keep the API client read-only and typed against observed legacy FastAPI contracts. Default to mock metadata until backend integration is explicitly ready. Do not infer support for provincial rankings; the legacy route returns 501.
+- Use lightweight CSS custom properties and reusable primitives for the initial design system. Keep feature flows and visual direction open for owner input.

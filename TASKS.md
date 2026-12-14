@@ -1,6 +1,6 @@
 # Work queue
 
-Handoff only. Await direction before new development.
+Backend P0 remains open and separate. Frontend work is authorized on dev/frontend.
 
 ## P0 • Resume here
 
@@ -27,3 +27,9 @@ Handoff only. Await direction before new development.
 ## Resume check • 2026-12-14
 
 P0 remains open. Production project `lzqcugneykyvfzttbjdm` was verified read-only (`transaction_read_only=on`, role `supabase_read_only_user`). The user reports staging project `tfhofsevbgrdeypryuqk` configured, but its MCP tools are not available in this session, so write access cannot be verified. No production writes or staging queries/restores were performed. Once staging tools are available, verify write access, disable all staging cron jobs and external synchronization, then proceed with the P0 staging `EXPLAIN` and isolated snapshot rehearsal.
+
+
+## Frontend
+
+- [x] Establish React + TypeScript + Vite shell, CSS tokens and UI primitives, typed legacy API boundary, mock preview, local live server and passing lint/build. See STATE.md.
+- [ ] Define visual direction and first user-facing features with the owner before extending the shell.

@@ -1,17 +1,17 @@
-# BCR • Codex entry point
+# BCR frontend • Codex entry point
 
-Work on humatwin/BCR, branch `bcr-v2/inventaire-donnees`. Confirm the checkout and local changes first. The default main branch contains the older app. Preserve unrelated changes and never force-push.
+Work on humatwin/BCR, branch dev/frontend. The frontend lives in frontend/. Keep this session isolated from backend work. Do not switch to the backend branch or main. Do not modify backend code, production databases, or merge into main without the user's approval.
 
-## Start small
+## Workflow
 
-1. Read STATE.md and the first open item in TASKS.md. Follow the current user request. A backlog entry does not authorize development or deployment.
-2. Consult PROJECT.md for scope, DATABASE.md for data work and DECISIONS.md for rationale. Open only needed source sections. Prefer filtered queries and counts over dumps.
-3. Record changed behavior, tests, blockers and date in STATE.md and TASKS.md. Update relevant schema docs and decisions. Distinguish a scheduled job, a successful execution and a verified import.
+1. Read STATE.md and TASKS.md before each milestone. Follow the current user request; backlog items alone do not authorize deployment or external changes.
+2. Keep frontend API integration behind typed, read-only clients. Treat api/ as a legacy contract reference; do not edit it during frontend work.
+3. Use local mock data until a feature is explicitly integrated with the backend. Clearly label mock data and never imply live tournament status or invent official scores.
+4. After each completed and verified milestone, update STATE.md, TASKS.md and relevant decisions/docs; commit and push to dev/frontend. Never commit secrets or private data.
 
 ## Invariants
 
 - Preserve BCR UUIDs, membership numbers as text with leading zeros, raw scores and source provenance. Never auto-merge on name alone. Keep unresolved matches out of published stats.
-- Treat the Supabase project as production. Use read-only, bounded queries by default. Test changes in isolation with replay and rollback. Never rerun bootstrap SQL or regenerate existing IDs. Keep private schemas inaccessible to client roles. Commit migration SQL with changes.
-- Do not commit credentials, tokens, device keys, player exports, raw pages, private data or database dumps. Use the existing authenticated project connection. Never paste environment values into logs.
-- Respect source permissions and pacing. No bypass of access controls. Use Montréal civil dates and UTC cron times. No fabricated scores, implied live status or injury inference.
-- For data changes test singles, doubles, homonyms, corrections, duplicate replay, empty responses and date boundaries. Preserve side order and distinguish participation from validated results. Report actual checks and anything unverified.
+- Treat Supabase production as read-only and out of scope for frontend work. Do not run migrations or change synchronization jobs from this branch.
+- Do not commit credentials, tokens, device keys, player exports, raw pages, private data or database dumps.
+- Respect source permissions and pacing. Use Montréal civil dates and UTC cron times. No fabricated scores, implied live status or injury inference.

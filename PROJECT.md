@@ -21,3 +21,7 @@ BCR serves active badminton players in Canada, initially Québec Élite ABC. One
 - https://www.badminton.ca/tournaments/ — moving window, not an archive. Use tournament UUIDs.
 - Badminton Québec season pages and circuit links are in tools/lot1/sources.csv. Individual ABC doubles ratings differ from Canadian pair rankings.
 - https://badmintoncanada.tournamentsoftware.com/tournament/{uuid}/matches/{YYYYMMDD} — daily HTML, sometimes empty. Member IDs may appear on H2H links. Court, venue and start time can be missing. National ranking edition 55115 and categories 151–155 were a snapshot. Discover the current edition before future refreshes.
+
+## Frontend foundation
+
+The frontend is being established under frontend/ as a responsive React + TypeScript web application using Vite. The local preview uses mock metadata by default. API contracts and a read-only client are kept separate from UI components; the existing FastAPI implementation is a legacy reference and some routes, including provincial rankings, are unsupported. Feature behavior and visual direction remain to be defined with the owner.

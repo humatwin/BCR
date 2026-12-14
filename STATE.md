@@ -32,3 +32,9 @@ No complete historical coverage, national weekly refresh, real-time scoring, bra
 - Verified the target GitHub branch at `3b29204`. The attached chat workspace is empty; the sibling `bcr-console` directory is an empty Git scaffold on `main` with no remote. The Git CLI is blocked by the host's Xcode license prompt.
 - Production Supabase MCP project `lzqcugneykyvfzttbjdm` was verified read-only: `transaction_read_only=on`, role `supabase_read_only_user`. No production writes were made.
 - User reports staging MCP project `tfhofsevbgrdeypryuqk` configured, but no staging MCP tools are available in this session, so its project scope and write permissions could not be verified. No staging SQL, job changes or schema restore were run. Resume after staging tools become available; first disable cron jobs and external synchronization there.
+
+## Frontend foundation • 2026-12-14
+
+- Initialized frontend/ with React 19, TypeScript and Vite 8. Added a responsive application shell, CSS design tokens, reusable Panel and StatusBadge primitives, API contract types and a read-only GET client for existing legacy endpoints.
+- The preview defaults to local mock metadata and clearly states that no live rankings, player records or tournament status are shown. No backend or database files were changed.
+- npm install completed. oxlint and the TypeScript/Vite production build passed. The Vite development server started at http://127.0.0.1:5173; the page and transformed React module responded successfully over localhost.
