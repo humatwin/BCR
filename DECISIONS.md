@@ -44,3 +44,7 @@ Supabase Auth assure les mots de passe et sessions. Le parcours invité ne crée
 Vérification des métadonnées des schémas métier en lecture seule. Aucun champ courriel fédéral dans les données intégrées. Une connexion confirmée ne prouve pas l'identité sportive, même avec un nom et un numéro exacts. Exiger une attestation autorisée liée au membre ou un examen indépendant traçable. Séparer le parent du joueur et les homonymes. Ne jamais demander de mot de passe Badminton Canada.
 
 Choix prudent provisoire BCR pour les inscriptions autonomes et signatures, détails et limites dans le [guide Auth](docs/etape-02-auth.md). Aucun consentement d'image déduit de la connexion. La déclaration de capacité et d'âge ne suffit pas comme preuve. Revue juridique et contrôle du parcours avant collecte requis avant ouverture au public.
+
+### Périmètre de la revendication • 2026-12-14
+
+Le propriétaire exclut une intégration officielle. Utiliser le chemin de vérification manuelle déjà prévu dans 06. Aucun accès au courriel fédéral requis. Un défi BCR peut lier une demande à une session. Il faut en plus une vérification indépendante du lien entre la personne et le numéro du joueur. Le [mode opératoire proposé](docs/etape-02-auth.md#proposition-pour-la-revendication) reste à valider avant son développement à l'étape 5. Les données et le schéma existants sont conservés.

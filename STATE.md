@@ -62,3 +62,7 @@ Création, retrait à vide et réinstallation testés en transaction. Le retrait
 Courriel et confirmation activés, connexions anonymes désactivées, sessions multiples permises. Google et Apple désactivés. Destination locale, aucune URL de retour autorisée. Modèles de courriels et contrat bilingues non publiés. Aucun test HTTP avec un vrai compte, aucun administrateur attribué. Vérifier les contrôles avant collecte et la politique de mots de passe côté fournisseur avant des inscriptions réelles. Pas d'accès confirmé au courriel fédéral ou à un fournisseur d'identité Badminton Canada. Le numéro d'un joueur ne suffit jamais pour lier un compte. L'étape 5 devra permettre une preuve indépendante.
 
 Attendre la validation du propriétaire avant l'étape 3. Ne pas activer de fournisseur payant, de stockage ni de synchronisation.
+
+### Précision du propriétaire • 2026-12-14
+
+Aucune intégration officielle avec Badminton Canada ne sera disponible. [Proposition documentée pour l'étape 5](docs/etape-02-auth.md#proposition-pour-la-revendication). Contrôle en tournoi ou par un club vérifié avec décision finale de l'administrateur. Aucun code de revendication déployé. Documentation seule, liens et cohérence avec 06 et 07 contrôlés. Étape 2 toujours en attente de validation.
