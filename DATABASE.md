@@ -1,0 +1,56 @@
+# Database map • PostgreSQL 17 on Supabase
+
+## Migration ledger
+
+Production already contains these objects. This is a record, not an instruction to deploy.
+
+1. `docs/data/` describes the isolated bcr_sherbrooke pilot. PostgreSQL replay passed 15 SQL assertions twice. Keep it separate.
+2. `db/collecteurs.sql` creates bcr_sync, http, pg_cron, unaccent and pg_trgm. `db/planification.sql` adds search and original jobs. Its daily Canada schedule is superseded. `admin/console.sql` adds pairing and RPC.
+3. `db/snapshot-20261214/` archives bcr_actif. 01_tables and 02_routines come from the deployed catalog, ordered and wrapped with private grants. 8 functions, 5 views and 1 trigger. On an isolated restore load baseline dependencies first, omit scheduling statements, then tables and routines. The seed-reference file reconstructs the initial import, not subsequent changes. Prefer a protected current backup including owners, grants, sequences, data, device registrations and identity overrides. No production restore tested.
+4. Original seed loaded private lot.csv and then scores.csv separately. Confirm encoding, counts and IDs before accepting either. 03_jobs records final schedules and replaces the initial calendar timing. Never enable jobs in a rehearsal.
+
+## bcr_sync
+
+- runs.id is a batch. current_versions picks the latest usable version per source. published creates a batch, unchanged refers back, rejected preserves the prior version. Check stale feeds as well as cron. stage contains initial diagnostics.
+- tournaments(batch,tid) and abc(batch,member_no,class_label) feed current_tournaments, current_abc and review_abc. Negative ratings, incomplete class and missing name require review. Preserve date 9999-01-01 as an unknown end. Keep raw values.
+- refresh_feed('ca' or 'qc') uses canada, next_page, cells, clean and norm. search supports names and events. Calendar pagination caps at 10 × 100. ABC changes season September 1 local time. Empty, duplicate, mismatched or severely truncated batches are rejected.
+- console_devices stores expiring SHA-256 fingerprints. public.bcr_console(text) is a security-definer read RPC with restricted search path and device validation. Anonymous execute is limited to the RPC. Keep raw tables private.
+
+## bcr_actif
+
+| Object | Responsibility |
+| --- | --- |
+| lot → registre | Imported profile JSON and activity arrays. id_bcr text PK and cle_interne unique. |
+| participations | FK to registre. PK (tournoi,jour,rencontre,cote,place), unique player per match. Side A then B, position within side. |
+| au(date), joueurs_actifs, actualiser(), bilan | Rolling activity, current view and one daily summary per Montréal date. |
+| frequences, suivi, journees | Targets, calendar phase with observed count, queue keyed by tournament UUID and date. |
+| exemple, lire_matchs(text) | Diagnostic HTML and parser of group, draw, round, venue, names, member IDs, games, winner and exceptions. |
+| collecter(), publier(uuid,date,text) | Fetch one due day, reject partial pages, parse, version and route eligible matches. |
+| observations | PK (tid,j,ref,version). ref hashes date, event, round and sorted members, with names as fallback. version hashes details. Counts include revisions. |
+| candidats, nom_cle(text), rapprocher() | Expand pending identities, normalize and resolve eligible recent matches. |
+| reception → traitement → integrer() | BEFORE INSERT trigger checks dates, teams, duplicates, overlap, corrections, scores and identities. Inspect etat and motif even on SQL success. |
+| resultats | PK (tournoi,ref), unique deferred FK to reception.id. A successful insert also creates off-{ref} participation rows. |
+| scores_lot1 | Historical staging keyed by tournament, day and lot1-{source line}. fiche stores event, round, w, g, ids and state. Line numbers are specific to this frozen batch. |
+| matchs_lies → matchs_joueurs | Union accepted historic and incoming sources, require matching ordered IDs and points. Expand to side, place and victory per person. Game arrays remain in A/B order. Current performance issue in STATE.md. |
+
+## Operational checks
+
+All five jobs use UTC. bcr-ca-calendar at 04:10, 10:10, 16:10 and 22:10. bcr-qc-abc at 10:25. bcr-actifs-bilan at 10:40. bcr-matchs-ca every minute. bcr-identites every five minutes. The last two serialize on advisory lock 63982571.
+
+One shared queue item per tick. Eligible calendar spans 0–7 days apart, date window today minus seven days through tomorrow. Ignore cancelled labels. Same-day pages due again after 55 s during 07:00–23:00 Toronto time, otherwise 2 h. Future 1 h, yesterday 12 h, older 10 days (ages out). Retry delay starts at 30 min and doubles. Five failures stop selection. HTTP 401/403/429 pauses the source for 24 h. Reject empty pages or drops over 30%. Check date, UUID and page hash.
+
+Read-only diagnostics, run separately. The last one timed out with default planning. Inspect EXPLAIN in staging first.
+
+```sql
+select src,state,n,at_utc,reason from bcr_sync.runs order by id desc limit 8;
+select etat,count(*) from bcr_actif.journees group by 1;
+select etat,count(*) from bcr_actif.observations group by 1;
+select jobname,schedule,active from cron.job where jobname like 'bcr-%';
+begin read only;
+set local statement_timeout='8s';
+select origine,count(*) places,count(distinct id_bcr) profils,
+ count(distinct (tournoi,jour,rencontre)) matchs,
+ count(*) filter(where victoire) wins,count(*) filter(where not victoire) losses
+from bcr_actif.matchs_joueurs group by 1;
+commit;
+```

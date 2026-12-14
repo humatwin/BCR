@@ -1,0 +1,20 @@
+# Decisions and failure modes
+
+## Identity
+
+- Activity is at least one observed game with points played during (local date minus one year, local date]. Absence means unobserved. Scored retirements and some single-game matches count toward activity only. Exclude future fixtures, cancellations, walkovers and byes.
+- BCR-UUID is permanent. Keep member numbers, national profile parameters and tournament-local IDs separate. Never use a name, rank or rating as a permanent key. A BCR ID is not an authenticated account.
+- Initial SQLite pass removes seed suffixes, accents, punctuation and case. A unique tournament name linked to one member number, or a compatible ABC match from the last three reference editions, is provisional. Otherwise keep a tournament-local profile. Never merge out-of-tournament hints. Preserve registre_bcr, affectations and arbitrages. Same-name opponents occurred at Sherbrooke. Hold collisions instead of guessing.
+- Live processing reads member references from the published H2H links, preserves side order and compares normalized names. Existing keys use member| plus the number. Reconciliation checks 2–3 uppercase letters plus 1–12 digits, names with multiple components, pending candidates, registry and current ABC conflicts. A different local key for the same normalized name can block a merge. Only unambiguous complete teams proceed. Failed matches roll back new profiles. Multiple versions, overlaps or records outside the 14-day window can stay pending. Review with source evidence.
+
+## Results
+
+- Match identity includes tournament and source reference. Never add incoming matches over the original tournament-day batch. This conservative guard can also block genuinely missing results. Same participants in the same discipline/day may be a rematch. Hold for review. Revisions need adjudication.
+- Match records, scheduled slots, event registrations, unique entrants, points contributions and actual people are different units. Compare winners against games, keep side order and separate raw activity from performance. Current 15–30 high-score range and best-of-three checks are structural. They miss alternate formats and do not enforce all sport rules. Never infer injury from a retirement.
+- V1 used a fixed ranking edition, a points threshold that lost low scores, inferred partners from equal points and allowed simulated matches as an Elo fallback. Preserve published pairs and real outcomes. Calendar overlap means dates in progress only. A venue is not a court number.
+
+## Collection and product
+
+- Owner reported permission for match collection. Restrict requests to approved sources, honor backoff and confirm commercial redistribution rights separately. Keep sensitive data private. No point-by-point feed confirmed.
+- Desired freshness is daily ranking/profile updates, six-hour calendar, hourly entries, ten-minute draws, one-to-five-minute schedules, 30–60 second results and streaming scores when available. DATABASE.md describes what runs today. Polling is shared, so per-event targets are not guaranteed.
+- Identity quality and validated historical results precede analytics and Elo. No new feature was authorized by the handoff request.

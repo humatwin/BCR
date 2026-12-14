@@ -1,0 +1,28 @@
+# BCR handoff • 2026-12-14
+
+**Resume with TASKS.md P0.** No product development during this handoff. The historical linking migration committed in Supabase. The default combined player query timed out. Do not repeat the import.
+
+## Production check at 17:46 UTC
+
+Supabase BCR, project `lzqcugneykyvfzttbjdm`. Read-only counts change with ingestion.
+
+| Object | Observed |
+| --- | ---: |
+| Current calendar / ABC rows | 182 / 886 |
+| Registered / rolling active profiles | 3,626 / 3,626 |
+| Participations including both sources | 29,650 |
+| Observation versions / accepted incoming results | 3,653 / 1,629 |
+
+All five cron jobs enabled and last executions reported succeeded. This does not imply all pages parsed. Check journees.etat, runs.state, observations and reception. Profiles can include unresolved duplicates across tournaments.
+
+## Verified milestones
+
+- Feed replays returned unchanged. Truncated ABC test preserved last valid data. Initial search with accents and inverted terms worked. Local Safari console tested for read-only browsing, filters, pagination, refresh and profile details. Its initial 757 ABC numbers and 181 tournaments are older counts.
+- Offline collection had 8,367 ABC rows across 11 discontinuous editions, 2,005 national entries in five disciplines for week 50 of 2026, 3,375 contributions, 514 draws and 9,884 match/schedule records across 35 tournaments. This full dataset is not in Supabase.
+- Activity seed covered 8,549 matches across 34 tournaments, including 15 scored retirements and 81 single-game records for activity only. 25,148 slots, 178 unresolved, 24,970 imported, 2,740 IDs. ID/name/count digest matched. Repeated run preserved IDs. Expiry test passed. One corrupted UTF-8 label corrected during seed import.
+- September 12 Sherbrooke replay stayed at 445 observations. December 13 junior test found 154 records, 11 immediately accepted. First reconciliation added 105 profiles and 91 matches across events. Replay added zero. Missing numbers and conflicting identities remain possible.
+- Private scores_lot1 holds 8,453 rows. Ordered player arrays agreed with participations for 8,280 eligible matches. 172 unresolved and one 31–30 game held aside. First slow transaction cancelled. Revised views committed after a transaction-local check with enable_nestloop off and a 12-second limit asserted 8,280 historical matches. Default-plan read-only aggregation with an 8-second limit returned an upstream timeout on Dec 14. Final combined totals and latency unverified.
+
+## Not shipped
+
+No complete historical coverage, national weekly refresh, real-time scoring, bracket graph, reliable delay estimates, notifications, accounts, private injury log, v2 statistics or Elo. Scheduled results are shared polling. The admin console does not expose the full active-player registry.

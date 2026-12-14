@@ -1,0 +1,7 @@
+raw/
+work/
+*.sqlite*
+*.csv
+!sources.csv
+*.zip
+hist[0-9]*
