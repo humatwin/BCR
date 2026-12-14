@@ -25,7 +25,7 @@ All five cron jobs enabled and last executions reported succeeded. This does not
 
 ## Not shipped
 
-No complete historical coverage, national weekly refresh, real-time scoring, bracket graph, reliable delay estimates, notifications, accounts, private injury log, v2 statistics or Elo. Scheduled results are shared polling. The admin console does not expose the full active-player registry.
+Production lacks complete historical coverage, national weekly refresh, real-time scoring, bracket graph, reliable delay estimates, notifications, accounts, private injury log, v2 statistics and ratings. Scheduled results are shared polling. The admin console does not expose the full active-player registry.
 
 ## Staging and P0 • 2026-12-14
 
@@ -42,3 +42,9 @@ Installed 02 on staging and passed the rollback suite before and after installat
 ## Ratings • 2026-12-14
 
 Installed 03 on staging. Published Glickman reference case reproduced to 0.01 points (1464.05067, RD 151.51652, volatility 0.05999598). Passed singles, doubles, new and inactive players, volatility branches, same-week grouping, multiple weeks, identical replay, earlier exclusion changing later ratings, and empty rebuild. Timed a rollback rehearsal of the same SQL on 9,909 synthetic reviewed historical matches (28,964 seats, 27,460 player-periods). 6.31 s for full analytics refresh on this run. Keep the rebuild off the request path. No production analytics generated.
+
+## Player API and scoring formats • 2026-12-14
+
+Installed 04 and 05 on staging. Authenticated SQL role tests covered stats/H2H, ordered match scores, rating histories, invalid requests, stale and empty pages. Anonymous calls and direct private access were denied. Full snapshot replay with ordered scores took 6.71 s on synthetic data. Reran format, stats, rating and RPC suites after 05. Verified zero permanent fixture profiles, seats, snapshots and ratings, no cron jobs. No HTTP user session available to test the PostgREST gateway. No changes to production.
+
+Read-only compatibility checks matched all 3,626 BCR ID shapes. The initial 21-only rule excluded every incoming result. The revised whole-match 15 or 21 rule and remaining incoming eligibility predicate matched 1,629 of 1,629 accepted incoming results with zero ambiguous groups at inspection. This is a count only. No production records were copied. Historical analytics await independent roster evidence. Do not infer coverage from the 8,280 linked historical keys.

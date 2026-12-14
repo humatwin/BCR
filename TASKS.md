@@ -3,7 +3,9 @@
 - [x] P0 schema rehearsal, private grants, trigger and ID checks, source reconciliation, default query plan and profile performance in staging. See STATE.md.
 - [x] Validated player statistics and exclusion tests in staging.
 - [x] Glicko-2 v1 weekly replay, uncertainty and doubles tests.
-- [ ] Frontend RPCs in staging.
+- [x] Staging RPCs, ordered score snapshots, 15/21 scoring compatibility, access and contract tests.
+- [ ] Run an authenticated HTTP smoke check with a staging user, then measure gateway latency. No user JWT available during SQL tests.
+- [ ] Review supporting historical roster evidence before publication.
 - [ ] Production rollout requires separate authorization. Retain the original archive.
 
 ## P1 • Data reliability

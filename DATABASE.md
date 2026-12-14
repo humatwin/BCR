@@ -58,7 +58,7 @@ commit;
 
 ## Interface boundary
 
-The current admin RPC and its limitations are documented in [`docs/backend-interface.md`](docs/backend-interface.md). It is an internal paired-device console interface, not a player-facing API. No v2 client contract is validated; keep private schemas inaccessible to client roles.
+See [player RPC contracts](docs/backend-interface.md) for the authenticated staging interface. Private schemas remain inaccessible to clients. The paired-device admin RPC is separate.
 
 
 ## Staging rehearsal record
@@ -72,3 +72,5 @@ Apply db/backend numbered SQL once in order after the staging baseline. Run db/t
 02_statistics.sql creates private bcr_stats.eligible_v1, seats_v1, snapshot_v1 and summary_v1. refresh_v1() atomically replaces player rows using the source snapshot. Use the owner only. No network or scheduled work. The snapshot reflects the last successful refresh. Rebuild after adjudication. reviewed_rosters is a private record of independent roster verification with a required evidence reference and frozen ordered IDs. Never populate from names alone.
 
 03_glicko2.sql makes SELECT bcr_stats.refresh_v1() the sole owner entry point for a full seat and rating rebuild. Use a dedicated transaction after evidence review. It serializes on advisory lock 63982572. Readers see the previous committed snapshot until successful commit. Never call the intermediate refresh_seats_v1() alone. The historical projection lives in ratings_v1 keyed by player, pool and Monday. A change of algorithm requires a new version. Run 03_volume.sql only on empty staging.
+
+04_player_api.sql adds ordered roster, scores, side and position to the atomic seat snapshot, plus the three authenticated public read functions. Each uses a fixed search path and a narrowly scoped response. 05_score_formats.sql extends eligibility to games to 15. Refresh the analytics snapshot after applying all migrations to a populated environment. Staging is empty. No schedule is installed. The RPCs in 04 require Supabase's authenticated role and public schema exposure via PostgREST.

@@ -1,19 +1,123 @@
-# Backend interfaces
+# BCR player API v1
 
-Status: source-reviewed from `admin/console.sql` and `admin/BCR.html` on 2026-12-14. No staging restore or live database contract test has been performed.
+Installed on staging only (2026-12-14). SQL contract tests run as authenticated and anon. HTTP routing and JWT login still need an end-to-end check with a staging user. The staging database has no permanent test records. The frontend can develop against the types below.
 
-## Current integration boundary
+## Transport and access
 
-There is no verified player-facing v2 API contract. The private schemas `bcr_sync` and `bcr_actif` are backend data structures, not a frontend contract. Keep client roles away from them. Player-facing screens should wait for a versioned backend API with explicit authentication, response shapes, freshness semantics and error handling.
+Use the signed-in Supabase client for staging project `tfhofsevbgrdeypryuqk`. Send POST requests to `/rest/v1/rpc/<function>` as JSON with the staging publishable key in `apikey` and the user's access token in `Authorization: Bearer …`. Access requires the authenticated role. Each caller can read eligible sporting results by BCR ID. No account ownership claim is implied. No names, member numbers, local keys, review evidence or admin secrets are included. Keep service credentials out of the client.
 
-## Existing internal admin RPC
+```ts
+const { data, error } = await supabase.rpc("bcr_player_stats_v1", {
+  p_player: playerId,
+  p_opponent: opponentId
+})
+```
 
-The current local admin console calls:
+Every request needs `p_player`, a canonical BCR- prefix plus lowercase UUID. Pass IDs from the registry, never derive them from names. Omit optional fields to accept defaults. Responses are single JSON objects. The snapshot is a UTC timestamp from the last committed analytics rebuild. Null means no snapshot has been published. Unknown and unrated IDs have the same empty response. No live polling is implied.
+
+## bcr_player_stats_v1
+
+Optional arguments are `p_discipline` (exact source label, up to 200 characters), `p_partner` and `p_opponent` (other BCR IDs), and `p_from`, `p_to` (inclusive Montréal dates YYYY-MM-DD). Filters intersect. Either opposing seat qualifies for a head-to-head result. A match counts once. Scores and points are from the requested player's perspective.
+
+```ts
+type StatsResponse = {
+  player: string
+  snapshot: string | null
+  stats: {
+    matches: number
+    wins: number
+    losses: number
+    win_rate: number | null
+    tournaments: number
+    points_for: number
+    points_against: number
+    point_difference: number
+    games_won: number
+    games_lost: number
+    deciders: number
+    deciders_won: number
+    first_day: string | null
+    last_day: string | null
+    winning_days: number
+    best_winning_days: number
+    recent_days: {jour: string, matches: number, wins: number}[]
+    disciplines: {discipline: string, matches: number, wins: number}[]
+    partners: {partner: string, matches: number, wins: number}[]
+  }
+}
+```
+
+Win rate is a fraction rounded to four decimal places. Show the sample count. Empty samples have zero counts, null dates and win rate, and empty lists. Recent form covers the last ten playing dates, newest first. Winning days counts consecutive undefeated playing dates in the filtered sample. Partners lists at most 20 by matches descending, then ID. Deciders are matches that reached game three.
+
+## Paged reads
+
+Both reads accept `p_limit` (default 25, range 1–100), `p_offset` (default 0, range 0–1000000), and `p_snapshot` (timestamp). Preserve the exact response timestamp including microseconds. Pass it with the returned next_offset on every subsequent request and retain the same filters. Null next_offset ends the list. A stale timestamp requires restarting from page one.
+
+```ts
+type Page<T> = {
+  player: string
+  snapshot: string | null
+  next_offset: number | null
+  items: T[]
+}
+```
+
+### bcr_matches_v1
+
+Optional `p_discipline` has the same meaning as above. The key is tournament UUID, day and match_key. Order is descending by this date, then tournament and match_key. Within-day order is for pagination only. The roster contains all A positions followed by all B positions. Each game is always [A, B]. Use side and one-based position_in_side to locate the player.
+
+```ts
+type Matches = Page<{
+  day: string
+  tournament: string
+  match_key: string
+  discipline: string
+  source: "historique" | "collecte"
+  side: "A" | "B"
+  position_in_side: 1 | 2
+  roster: string[]
+  games: [number, number][]
+  won: boolean
+  partner: string | null
+  opponents: string[]
+}>
+```
+
+### bcr_ratings_v1
+
+Required `p_pool` is singles or doubles, including mixed in doubles. Each row shows a Monday-based period with play, newest first. The open week may change. RD is the uncertainty at that period's update. Inactive weeks increase uncertainty before the next update and have no history row. Use an unrated state for an empty list. The 1500 prior is internal. Keep the BCR estimate separate from official rankings.
+
+```ts
+type Ratings = Page<{
+  period_start: string
+  rating: number
+  rd: number
+  volatility: number
+  played: number
+  total: number
+}> & {pool: "singles" | "doubles", version: "bcr-glicko2-v1"}
+```
+
+Rating and RD have two decimal places of precision, volatility eight. Played is the number of matches for this period, total is cumulative.
+
+## Errors and freshness
+
+Handle invalid parameters (SQLSTATE 22023) as input errors, stale pages (PT409) by restarting, and authorization errors by checking the staging session. Empty lists are successful responses. Never substitute sample scores for absent results. These RPCs read the last successful owner rebuild. The owner must refresh after changes, including holds and historical corrections. No delivery SLA has been measured over HTTP.
+
+## Eligibility
+
+Statistics and ratings use the same accepted matches with matching numbered identities, verified rosters and scores consistent with one best-of-three format per match. Supported game targets are 15 (cap 21) and 21 (cap 30). An activity record alone never qualifies. See [decisions](../DECISIONS.md) and [database](../DATABASE.md).
+
+
+
+## Separate legacy admin RPC
+
+The legacy local admin console uses the following production interface. It is excluded from the staging restore.
 
 - Method: `POST`
 - Path: `/rest/v1/rpc/bcr_console`
 - JSON request: `{ "device_key": "<paired device key>" }`
-- Browser behavior: `Cache-Control: no-store`; 16-second request timeout.
+- Browser behavior: `fetch` with `cache: no-store` and a 16-second timeout.
 - Authorization: the RPC hashes the supplied key with SHA-256 and checks it against an unexpired entry in `bcr_sync.console_devices`. Unknown or expired devices are rejected. The function is `SECURITY DEFINER`, has a restricted search path, and execution is granted to `anon`; pairing remains mandatory.
 
 The returned JSON object currently contains:
@@ -31,13 +135,3 @@ The returned JSON object currently contains:
 
 This is an operational admin interface. It exposes feed diagnostics, is keyed by a paired device secret, and is not suitable as a public player API. Do not put a device key in frontend application code or use this RPC for player-facing features.
 
-## Backend data semantics for future API work
-
-- Preserve BCR UUIDs as permanent player identifiers. Membership numbers remain text.
-- Keep `bcr_actif.matchs_lies` as the accepted match union and `bcr_actif.matchs_joueurs` as its per-player expansion; these are private internal views pending P0 validation.
-- Match sides and player positions are ordered data. Do not sort away side/place order in API responses.
-- Exclude unresolved identities and unvalidated results from public statistics.
-- Use Montréal civil dates for activity windows and UTC timestamps for operational events.
-- Distinguish observed matches, scheduled slots, event registrations, participants, and validated results.
-
-Before publishing a player-facing contract, finish P0 validation and specify endpoints, versioning, authentication, pagination, empty/error cases, latency targets, and exact JSON schemas in a separate reviewed change.
