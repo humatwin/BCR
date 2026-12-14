@@ -61,8 +61,12 @@ Création, retrait à vide et réinstallation testés en transaction. Le retrait
 
 Courriel et confirmation activés, connexions anonymes désactivées, sessions multiples permises. Google et Apple désactivés. Destination locale, aucune URL de retour autorisée. Modèles de courriels et contrat bilingues non publiés. Aucun test HTTP avec un vrai compte, aucun administrateur attribué. Vérifier les contrôles avant collecte et la politique de mots de passe côté fournisseur avant des inscriptions réelles. Pas d'accès confirmé au courriel fédéral ou à un fournisseur d'identité Badminton Canada. Le numéro d'un joueur ne suffit jamais pour lier un compte. L'étape 5 devra permettre une preuve indépendante.
 
-Attendre la validation du propriétaire avant l'étape 3. Ne pas activer de fournisseur payant, de stockage ni de synchronisation.
+Ne pas activer de fournisseur payant ni de synchronisation.
 
 ### Précision du propriétaire • 2026-12-14
 
-[Décision pour l'étape 5](docs/etape-02-auth.md#association-directe-du-joueur). Association directe au compte athlète par nom complet et numéro de membre, exclusive à un seul courriel confirmé. Proposition de validation en tournoi ou par le club écartée. Aucune intégration officielle prévue. Le premier déclarant pourrait usurper une fiche. Définir la gestion des contestations avant le lancement. Règle documentée uniquement. Aucune modification du backend installé en staging. Étape 2 toujours en attente de validation.
+[Décision pour l'étape 5](docs/etape-02-auth.md#association-directe-du-joueur). Association directe au compte athlète par nom complet et numéro de membre, exclusive à un seul courriel confirmé. Proposition de validation en tournoi ou par le club écartée. Aucune intégration officielle prévue. Le premier déclarant pourrait usurper une fiche. Définir la gestion des contestations avant le lancement. Règle documentée uniquement. Aucune modification du backend installé en staging. Étape 2 validée par le propriétaire.
+
+## Étape 3/20 • Préparation du stockage • 2026-12-14
+
+Contrôle en lecture seule du staging. Supabase Storage disponible, aucun bucket, objet ou règle d'accès sur storage.objects. Les tables media et media_players sont vides. Le tableau de bord indique le forfait Free et une limite fixe de 50 Mo par fichier. Le [forfait gratuit](https://supabase.com/pricing) inclut 1 Go de stockage de fichiers. Clarifier les besoins pour les matchs entiers et les originaux avant de développer. Aucun changement des paramètres, aucune activation ni migration de stockage.

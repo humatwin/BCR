@@ -3,11 +3,11 @@
 ## Parcours commercial BCR APP
 
 - [x] Étape 1/20 — [Schéma central](docs/etape-01-schema-central.md) installé et testé en staging. Validé par le propriétaire.
-- [x] Étape 2/20 — [Backend Auth et rôles](docs/etape-02-auth.md) en staging. Sept RPC testées, dix tests SDK et gabarits hors réseau. Signature explicite sans approbation. Validation utilisateur en attente.
+- [x] Étape 2/20 — [Backend Auth et rôles](docs/etape-02-auth.md) en staging. Sept RPC testées, dix tests SDK et gabarits hors réseau. Signature explicite sans approbation. Validé par le propriétaire.
 - [ ] Activation externe séparée — URL HTTPS, paramètres de sécurité et contrôle avant collecte, modèles, comptes de test autorisés, Google et Apple, tests réels et attribution privée au seul propriétaire vérifié. Contrat à valider avant publication. Aucun achat autorisé.
 - [ ] Étape 5 — développer l'[association directe du joueur](docs/etape-02-auth.md#association-directe-du-joueur) par nom complet et numéro Badminton Canada. Un seul compte et un seul courriel confirmé par fiche. Prévoir les contestations et tester la concurrence. Respecter l'ordre des étapes.
-- [ ] Attendre « c'est bon, suivante » avant l'étape 3.
-- [ ] Étapes 3–4 — Stockage média, puis analytique événementielle.
+- [ ] Étape 3/20 — Stockage média, CDN et liens signés. Staging Free vérifié. Préciser les contraintes de fichiers et les droits sur les originaux avant de développer.
+- [ ] Étape 4/20 — Analytique événementielle après validation du stockage.
 - [ ] Étapes 5–7 — Profil et revendication, attribution, filigranes.
 - [ ] Étapes 8–11 — Matchs, vérification, adaptation du Glicko-2 existant, classements.
 - [ ] Étapes 12–14 — Vidéo asynchrone, ingestion des moments forts, notifications.
