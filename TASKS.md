@@ -27,3 +27,10 @@ Handoff only. Await direction before new development.
 ## Resume check • 2026-12-14
 
 P0 remains open. Production project `lzqcugneykyvfzttbjdm` was verified read-only (`transaction_read_only=on`, role `supabase_read_only_user`). The user reports staging project `tfhofsevbgrdeypryuqk` configured, but its MCP tools are not available in this session, so write access cannot be verified. No production writes or staging queries/restores were performed. Once staging tools are available, verify write access, disable all staging cron jobs and external synchronization, then proceed with the P0 staging `EXPLAIN` and isolated snapshot rehearsal.
+
+
+## Backend session • 2026-12-14
+
+- [x] Create `dev/backend` from the latest project commit (`882d149`).
+- [x] Document the existing internal admin RPC and frontend integration boundary in `docs/backend-interface.md`; no player-facing v2 API is verified.
+- [ ] P0 remains blocked: staging MCP tools are absent from this session. Do not restore until staging scheduled jobs and external synchronization are disabled and verified.

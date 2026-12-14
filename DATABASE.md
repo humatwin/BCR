@@ -54,3 +54,8 @@ select origine,count(*) places,count(distinct id_bcr) profils,
 from bcr_actif.matchs_joueurs group by 1;
 commit;
 ```
+
+
+## Interface boundary
+
+The current admin RPC and its limitations are documented in [`docs/backend-interface.md`](backend-interface.md). It is an internal paired-device console interface, not a player-facing API. No v2 client contract is validated; keep private schemas inaccessible to client roles.

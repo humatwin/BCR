@@ -32,3 +32,10 @@ No complete historical coverage, national weekly refresh, real-time scoring, bra
 - Verified the target GitHub branch at `3b29204`. The attached chat workspace is empty; the sibling `bcr-console` directory is an empty Git scaffold on `main` with no remote. The Git CLI is blocked by the host's Xcode license prompt.
 - Production Supabase MCP project `lzqcugneykyvfzttbjdm` was verified read-only: `transaction_read_only=on`, role `supabase_read_only_user`. No production writes were made.
 - User reports staging MCP project `tfhofsevbgrdeypryuqk` configured, but no staging MCP tools are available in this session, so its project scope and write permissions could not be verified. No staging SQL, job changes or schema restore were run. Resume after staging tools become available; first disable cron jobs and external synchronization there.
+
+
+## Backend session • 2026-12-14
+
+- Created remote branch `dev/backend` from project branch commit `882d149`; the attached workspace has no local BCR worktree, and the Git CLI is blocked by the host Xcode license prompt.
+- Production remains verified read-only from the Supabase MCP. Staging MCP tools are not present in this session although staging project `tfhofsevbgrdeypryuqk` was reported configured. No staging job/sync changes, SQL, or restore were performed. P0 remains pending staging access.
+- Source-reviewed the current admin RPC and recorded its contract and the absence of a validated player-facing v2 API in `docs/backend-interface.md`. No database integrity, identity, ranking, sync, or performance validation was claimed.
