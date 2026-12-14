@@ -65,4 +65,4 @@ Attendre la validation du propriétaire avant l'étape 3. Ne pas activer de four
 
 ### Précision du propriétaire • 2026-12-14
 
-Aucune intégration officielle avec Badminton Canada ne sera disponible. [Proposition documentée pour l'étape 5](docs/etape-02-auth.md#proposition-pour-la-revendication). Contrôle en tournoi ou par un club vérifié avec décision finale de l'administrateur. Aucun code de revendication déployé. Documentation seule, liens et cohérence avec 06 et 07 contrôlés. Étape 2 toujours en attente de validation.
+[Décision pour l'étape 5](docs/etape-02-auth.md#association-directe-du-joueur). Association directe au compte athlète par nom complet et numéro de membre, exclusive à un seul courriel confirmé. Proposition de validation en tournoi ou par le club écartée. Aucune intégration officielle prévue. Le premier déclarant pourrait usurper une fiche. Définir la gestion des contestations avant le lancement. Règle documentée uniquement. Aucune modification du backend installé en staging. Étape 2 toujours en attente de validation.
