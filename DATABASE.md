@@ -59,3 +59,8 @@ commit;
 ## Interface boundary
 
 The current admin RPC and its limitations are documented in [`docs/backend-interface.md`](backend-interface.md). It is an internal paired-device console interface, not a player-facing API. No v2 client contract is validated; keep private schemas inaccessible to client roles.
+
+
+## Staging rehearsal record
+
+On 2026-12-14, staging received the baseline dependencies with `pg_cron` omitted and snapshot files `01_tables.sql` and `02_routines.sql`. `03_jobs.sql` was not applied; no data was imported. Structural check found 14 BCR tables, 9 views, 14 routines, and the expected reception trigger. Staging is schema-only, so its EXPLAIN plan is not representative of production cardinality. The production aggregate and profile latency evidence is in STATE.md; production was queried read-only.

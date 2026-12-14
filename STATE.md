@@ -53,3 +53,14 @@ No complete historical coverage, national weekly refresh, real-time scoring, bra
 - The staging database MCP is write-enabled for project `tfhofsevbgrdeypryuqk`, PostgreSQL 17.12, role `postgres`. The database is a fresh Supabase baseline with no BCR schema/tables.
 - Database checks found no `cron` schema/job table, `supabase_functions` webhook schema, HTTP/webhook database triggers, or BCR synchronization functions. `pg_cron`, `pg_net`, and `http` are available but not installed.
 - Dashboard-level Edge Functions, non-database scheduled invocations and external webhook configuration could not be inspected: Safari accessibility access failed and only database MCP tools are exposed. No schema restore or staging write was performed. Production was not modified.
+
+
+## Staging schema rehearsal and P0 checks • 2026-12-14
+
+- Supabase Dashboard safety requirements were manually confirmed by the owner: no deployed Edge Functions, active Cron Jobs, Database Webhooks, or external GitHub Actions targeting staging. Database inspection also found no existing cron/webhook schema, jobs, or external triggers. Staging remains write-enabled; production remains read-only.
+- Restored existing baseline dependencies with the `pg_cron` extension statement removed, then `db/snapshot-20261214/01_tables.sql` and `02_routines.sql`. Omitted `03_jobs.sql`. No data was imported. Staging structural check: 14 tables, 9 views, 14 routines, 1 expected trigger; no cron table or scheduler/network extensions installed.
+- Staging `EXPLAIN` without ANALYZE succeeded. Since staging has no data, it is only structural evidence, not a representative performance measurement.
+- Production read-only bounded aggregate succeeded only with transaction-local `enable_nestloop=off` and a 12-second limit. Historical: 8,280 matches / 24,284 player rows / 2,736 profiles / 12,142 wins and losses each. Live collection: 1,629 matches / 4,680 player rows / 1,075 profiles / 2,340 wins and losses each.
+- Match integrity: zero invalid participant groups (all had 2 or 4 unique players, balanced sides) and zero exact overlaps by tournament/date/discipline/ordered-player signature. Historical staging states: 8,280 `ok`, 172 `identity`, one `score` exception; 5 pending live candidates older than 14 days.
+- Live intake exclusions remain visible: observations include 983 identity holds, 548 generic review, 77 no-winner, 2 score-inconsistent, 116 special-status, 434 historical-overlap, and 33 duplicates; only 1,629 were integrated. Queue days: 24 ok, 28 empty/partial. These are counts, not adjudications.
+- Default-plan production aggregate still timed out at 8 seconds. A one-profile `EXPLAIN ANALYZE` completed in 272.520 ms but materialized/scanned all 9,909 accepted matches (26,455 shared-buffer hits; external sort). Filter pushdown/performance remains unresolved; no global planner settings changed.

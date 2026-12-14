@@ -44,3 +44,11 @@ Staging write access verified (PostgreSQL 17.12, role `postgres`, `transaction_r
 ## Staging safety blocker • 2026-12-14
 
 P0 restore remains paused. Database-level staging inventory is clear (no cron schema/jobs, webhook schema/triggers, or BCR sync objects), but dashboard-level Edge Functions and any external scheduler/webhook configuration remain unverified. Manually verify project `tfhofsevbgrdeypryuqk` in Supabase Dashboard: (1) Edge Functions—no deployed function has a schedule or external synchronization; (2) Database → Cron Jobs—no active job; (3) Database → Webhooks—none enabled; (4) any external scheduler targeting staging is paused. Then report the result so the schema restore can proceed with `03_jobs.sql` omitted. No staging restore has run.
+
+
+## Staging restore and P0 evidence • 2026-12-14
+
+- [x] Restore schema into staging from existing baseline dependencies (with `pg_cron` omitted), `01_tables.sql`, and `02_routines.sql`; omit `03_jobs.sql`. No data imported; no scheduler/network extensions installed.
+- [x] Verify P0 integrity counts read-only on production: historical 8,280 matches, balanced wins/losses, 0 invalid 2/4-player groups, 0 exact historical/live overlaps. Live intake is 1,629 accepted; exclusions remain quarantined as reported in STATE.md.
+- [ ] P0 performance remains open: default aggregate timed out at 8s; single-player query took 272.520 ms and scanned all 9,909 accepted matches. Optimize on staging with representative non-sensitive fixtures or a safe sanitized dataset before changing production.
+- [ ] Identity holds remain open: 172 historical cases, one score exception, and 5 live candidates older than 14 days remain quarantined. No identities were merged.
