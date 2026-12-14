@@ -46,3 +46,10 @@ No complete historical coverage, national weekly refresh, real-time scoring, bra
 - Staging MCP for project `tfhofsevbgrdeypryuqk` is now available. PostgreSQL 17.12 reports `transaction_read_only=off` and role `postgres`; this verifies write capability.
 - The staging database currently has no BCR schemas/tables, no `cron` schema/job table, no `supabase_functions` webhook schema, and no database triggers referencing HTTP/webhook calls. `pg_cron`, `pg_net`, and `http` are available but not installed. No DB jobs or sync needed disabling before restore; the jobs file will be omitted from any rehearsal.
 - Supabase platform-level Edge Function schedules could not be checked through the available database-only MCP tools. Therefore no schema restore was run. Production was not modified.
+
+
+## Staging safety review • 2026-12-14
+
+- The staging database MCP is write-enabled for project `tfhofsevbgrdeypryuqk`, PostgreSQL 17.12, role `postgres`. The database is a fresh Supabase baseline with no BCR schema/tables.
+- Database checks found no `cron` schema/job table, `supabase_functions` webhook schema, HTTP/webhook database triggers, or BCR synchronization functions. `pg_cron`, `pg_net`, and `http` are available but not installed.
+- Dashboard-level Edge Functions, non-database scheduled invocations and external webhook configuration could not be inspected: Safari accessibility access failed and only database MCP tools are exposed. No schema restore or staging write was performed. Production was not modified.

@@ -39,3 +39,8 @@ P0 remains open. Production project `lzqcugneykyvfzttbjdm` was verified read-onl
 ## Staging check • 2026-12-14
 
 Staging write access verified (PostgreSQL 17.12, role `postgres`, `transaction_read_only=off`). Its database is a fresh Supabase baseline with no BCR tables, cron job schema, webhook schema, or HTTP/webhook triggers; relevant extensions are not installed. No DB jobs/sync needed disabling, and no restore was run. Platform-level Edge Function schedules remain unverified with the current database-only staging tools, so the P0 restore stays blocked until that check is available.
+
+
+## Staging safety blocker • 2026-12-14
+
+P0 restore remains paused. Database-level staging inventory is clear (no cron schema/jobs, webhook schema/triggers, or BCR sync objects), but dashboard-level Edge Functions and any external scheduler/webhook configuration remain unverified. Manually verify project `tfhofsevbgrdeypryuqk` in Supabase Dashboard: (1) Edge Functions—no deployed function has a schedule or external synchronization; (2) Database → Cron Jobs—no active job; (3) Database → Webhooks—none enabled; (4) any external scheduler targeting staging is paused. Then report the result so the schema restore can proceed with `03_jobs.sql` omitted. No staging restore has run.
