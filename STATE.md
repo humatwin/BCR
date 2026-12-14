@@ -53,4 +53,12 @@ Read-only compatibility checks matched all 3,626 BCR ID shapes. The initial 21-o
 
 Migration 06 installée en staging. Le schéma privé bcr_app contient 16 tables sous RLS et cinq vues avec les droits de l'appelant. Aucun nouvel endpoint. Acceptation explicite du contrat photographe sans approbation administrative. Aucun contrat commercial publié. La connexion fédérale reste à confirmer.
 
-Création, retrait à vide et réinstallation testés en transaction. Le retrait sur données a été refusé. Tests 06 puis 04 réussis sur la migration installée. Contrôles manuels SQL confirmés après rollback, zéro compte, acceptation, profil ou média de test persistant. Production inchangée. Attendre la validation du propriétaire avant l'étape 2.
+Création, retrait à vide et réinstallation testés en transaction. Le retrait sur données a été refusé. Tests 06 puis 04 réussis sur la migration installée. Contrôles manuels SQL confirmés après rollback, zéro compte, acceptation, profil ou média de test persistant. Production inchangée. Étape validée par le propriétaire.
+
+## Étape 2/20 • 2026-12-14
+
+[Authentification et rôles](docs/etape-02-auth.md). Migration 07 installée sur staging. Sept nouvelles RPC, deux tables privées, 18 tables bcr_app sous RLS au total. Installation, retrait vide, réinstallation et refus du retrait avec données testés en transaction. Suites SQL 07, 06 et 04 réussies sur staging installé. Aucun compte, session, rôle, preuve, contrat ni joueur de test persistant. Aucun cron. Dix tests Node avec le vrai SDK et des réponses simulées. Aucune modification de production.
+
+Courriel et confirmation activés, connexions anonymes désactivées, sessions multiples permises. Google et Apple désactivés. Destination locale, aucune URL de retour autorisée. Modèles de courriels et contrat bilingues non publiés. Aucun test HTTP avec un vrai compte, aucun administrateur attribué. Vérifier les contrôles avant collecte et la politique de mots de passe côté fournisseur avant des inscriptions réelles. Pas d'accès confirmé au courriel fédéral ou à un fournisseur d'identité Badminton Canada. Le numéro d'un joueur ne suffit jamais pour lier un compte. L'étape 5 devra permettre une preuve indépendante.
+
+Attendre la validation du propriétaire avant l'étape 3. Ne pas activer de fournisseur payant, de stockage ni de synchronisation.

@@ -36,3 +36,11 @@ Singles and doubles have independent player histories. Doubles includes mixed. U
 Un seul compte peut cumuler plusieurs rôles. Suivre un profil public ne permet pas de le gérer. La relation parentale et la direction de chaque club sont vérifiées séparément. L'historique d'un amateur est conservé quand il revendique un profil de compétition. Ne jamais déduire la propriété d'un profil d'un simple nom ou numéro. La liaison Badminton Canada dépend d'une intégration officielle ou d'une vérification manuelle.
 
 Le photographe n'a pas besoin d'une approbation administrative. Il doit accepter explicitement par case à cocher une version identifiée du contrat. Conserver le texte, la version, le compte et l'heure serveur, puis la version associée au dépôt. Aucun consentement de publication n'en découle pour une personne photographiée.
+
+## Authentification et preuve d'identité • 2026-12-14
+
+Supabase Auth assure les mots de passe et sessions. Le parcours invité ne crée aucun compte. Les rôles sont cumulables. Le dernier mode est mémorisé par compte. Les droits exigent une session active, le rôle en base et la preuve pour la cible. Un seul administrateur attribué hors API après vérification indépendante. Aucune désignation du premier inscrit. Le photographe signe le contrat courant sans approbation manuelle. Une nouvelle version suspend le rôle effectif jusqu'à la nouvelle signature.
+
+Vérification des métadonnées des schémas métier en lecture seule. Aucun champ courriel fédéral dans les données intégrées. Une connexion confirmée ne prouve pas l'identité sportive, même avec un nom et un numéro exacts. Exiger une attestation autorisée liée au membre ou un examen indépendant traçable. Séparer le parent du joueur et les homonymes. Ne jamais demander de mot de passe Badminton Canada.
+
+Choix prudent provisoire BCR pour les inscriptions autonomes et signatures, détails et limites dans le [guide Auth](docs/etape-02-auth.md). Aucun consentement d'image déduit de la connexion. La déclaration de capacité et d'âge ne suffit pas comme preuve. Revue juridique et contrôle du parcours avant collecte requis avant ouverture au public.

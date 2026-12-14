@@ -135,3 +135,7 @@ The returned JSON object currently contains:
 
 This is an operational admin interface. It exposes feed diagnostics, is keyed by a paired device secret, and is not suitable as a public player API. Do not put a device key in frontend application code or use this RPC for player-facing features.
 
+
+## Connexion et rôles
+
+Voir [le contrat Auth v1](etape-02-auth.md) pour l'invité, le compte confirmé, les rôles et la liaison vérifiée. Un identifiant reçu pour lire les statistiques sportives n'accorde aucun droit de modification de la fiche.

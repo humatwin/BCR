@@ -78,3 +78,9 @@ Apply db/backend numbered SQL once in order after the staging baseline. Run db/t
 ## Schéma central 06
 
 Voir [tables, vues, tests et retour arrière](docs/etape-01-schema-central.md). Les migrations montantes restent dans db/backend. Le script de retrait de 06 se trouve uniquement dans db/rollback. Les permissions du nouveau schéma bcr_app sont fermées aux clients. Les schémas bcr_actif, bcr_sync et bcr_stats restent les sources sportives existantes.
+
+## Authentification 07
+
+[Migration](db/backend/07_auth.sql), [retrait protégé](db/rollback/07_auth.down.sql), [suite transactionnelle](db/tests/07_auth.sql), [contrat des sept RPC](docs/etape-02-auth.md). Staging exclusivement. Les deux tables privées account_settings et auth_limits ont la RLS et aucun droit client. La première garde la langue, la catégorie de majorité déclarée, le dernier mode et un blocage éventuel. La seconde limite les écritures par compte. Index unique partiel sur le rôle admin au lancement et index sur la dernière version publiée du contrat.
+
+Les RPC v1 s'appuient sur auth.users, auth.sessions et les liens privés de 06. Les schémas privés ne doivent jamais être exposés dans PostgREST. Aucune modification d'auth.users, des déclencheurs existants, des lectures sportives ou de l'ingestion. La migration n'installe ni service de courriel ni authentification fédérale.

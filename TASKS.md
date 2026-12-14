@@ -2,8 +2,11 @@
 
 ## Parcours commercial BCR APP
 
-- [x] Étape 1/20 — [Schéma central](docs/etape-01-schema-central.md) installé et testé en staging. Validation utilisateur en attente.
-- [ ] Étape 2/20 — Authentification et rôles. Attendre « c'est bon, suivante ». Inclure la case du contrat photographe sans approbation administrative.
+- [x] Étape 1/20 — [Schéma central](docs/etape-01-schema-central.md) installé et testé en staging. Validé par le propriétaire.
+- [x] Étape 2/20 — [Backend Auth et rôles](docs/etape-02-auth.md) en staging. Sept RPC testées, dix tests SDK et gabarits hors réseau. Signature explicite sans approbation. Validation utilisateur en attente.
+- [ ] Activation externe séparée — URL HTTPS, paramètres de sécurité et contrôle avant collecte, modèles, comptes de test autorisés, Google et Apple, tests réels et attribution privée au seul propriétaire vérifié. Contrat à valider avant publication. Aucun achat autorisé.
+- [ ] Avant l'étape 5 — confirmer le canal officiel avec Badminton Canada ou maintenir la validation manuelle indépendante. Tester aussi les mandats familiaux. Aucune association par nom, numéro saisi ou adresse de connexion.
+- [ ] Attendre « c'est bon, suivante » avant l'étape 3.
 - [ ] Étapes 3–4 — Stockage média, puis analytique événementielle.
 - [ ] Étapes 5–7 — Profil et revendication, attribution, filigranes.
 - [ ] Étapes 8–11 — Matchs, vérification, adaptation du Glicko-2 existant, classements.

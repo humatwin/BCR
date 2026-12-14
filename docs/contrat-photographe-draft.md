@@ -1,0 +1,31 @@
+# BCR • Conditions des photographes / Photographer agreement
+
+**ÉBAUCHE NON PUBLIÉE — UNPUBLISHED DRAFT**
+
+À préparer avant publication. Faire valider les deux textes, l'identité de l'exploitant, les règles de retrait, les politiques liées et la durée de conservation. Compléter chaque champ entre crochets. Publier en texte brut dans une seule version immuable, français en premier. Ne jamais précocher la case.
+
+## Français
+
+Version [VERSION] • Entrée en vigueur [DATE] • Exploitant [NOM ET COORDONNÉES] • Contact [RETRAIT ET CONFIDENTIALITÉ]
+
+1. **Mes droits.** Je conserve mes droits d'auteur. Je dépose uniquement des photos que j'ai le droit d'utiliser et de confier à BCR. Je respecte les règles d'accès et de prise de vues du club et de l'événement. Je conserve les autorisations nécessaires et peux les démontrer à BCR par un canal confidentiel.
+2. **Usage par BCR.** Pour chaque photo, j'accorde à l'exploitant une licence non exclusive et sans redevance pour l'héberger, la sécuriser, en créer un aperçu avec mon badge et l'afficher aux seules personnes autorisées dans BCR. Ses prestataires techniques ne peuvent agir que pour ce service. Cette licence ne couvre ni la vente, ni la publicité externe, ni l'entraînement de modèles. Ces usages exigeraient des accords distincts.
+3. **Personnes photographiées.** Je vérifie l'identité des personnes avant de proposer une attribution. Je recueille les autorisations requises pour prendre, déposer et diffuser les images selon le public prévu. Une présence à un tournoi ou une fiche de joueur ne suffit pas. Pour un mineur, BCR exige une autorisation spécifique et vérifiable d'un parent ou tuteur et le respect de la volonté du jeune. En cas de doute sur l'âge, l'autorisation ou l'identité, je ne dépose pas la photo.
+4. **Sécurité.** Aucun contenu dégradant ou intime, aucune prise de vues dans un vestiaire ou un espace privé, aucune coordonnée personnelle ni donnée de géolocalisation inutile. Je signale sans délai toute erreur d'attribution ou demande de retrait au contact indiqué.
+5. **Retrait.** La personne concernée ou son représentant peut demander un retrait au contact indiqué. BCR peut masquer une photo dès le signalement, la retirer, corriger une attribution et suspendre un dépôt ou un accès en cas d'abus. Je coopère au traitement de la demande. La diffusion cesse au retrait. Les copies techniques résiduelles et les traces de consentement sont traitées selon [POLITIQUE DE CONSERVATION ET DÉLAIS].
+6. **Acceptation.** J'ai pu lire la version française et sa traduction anglaise. Le compte, la version et la date de mon acceptation seront conservés selon [AVIS DE CONFIDENTIALITÉ]. Toute nouvelle version requiert une nouvelle acceptation pour les futurs dépôts. Cette case ne remplace aucune autorisation d'une personne photographiée.
+
+Case à afficher séparément — « J'ai lu et j'accepte les conditions des photographes BCR, version [VERSION]. »
+
+## English
+
+Version [VERSION] • Effective [DATE] • Operator [NAME AND CONTACT DETAILS] • Contact [REMOVAL AND PRIVACY]
+
+1. **My rights.** I keep my copyright. I submit only photographs I have the right to use and provide to BCR. I follow the club's and event's access and photography rules. I retain the required permissions and can demonstrate them to BCR through a confidential channel.
+2. **Use by BCR.** For each photo I grant the operator a non-exclusive, royalty-free licence to host and secure it, create a preview with my badge and display it only to authorized viewers within BCR. Technical providers may act solely to deliver this service. The licence excludes sales, external advertising and model training. Those uses would require separate agreements.
+3. **People in photos.** I check the identity of the people before suggesting a tag. I obtain the permissions needed to take, upload and share images with the intended audience. Tournament attendance or a player record is insufficient. For minors, BCR requires specific, verifiable permission from a parent or guardian and respect for the young person's wishes. If I am unsure of age, permission or identity, I do not upload the photo.
+4. **Safety.** No degrading or intimate content, no photography in changing rooms or private areas, no personal contact details or unnecessary geolocation data. I promptly report any incorrect tag or removal request using the contact above.
+5. **Removal.** A person depicted or their representative may request removal using the contact above. BCR may hide a photo when a report arrives, remove it, correct a tag or suspend uploads or access in case of abuse. I cooperate with requests. Display ends upon removal. Residual technical copies and consent records are handled under [RETENTION POLICY AND TIME FRAMES].
+6. **Acceptance.** I had the opportunity to read the French version and its English translation. My account, the version and the time of acceptance will be recorded under [PRIVACY NOTICE]. Each new version requires renewed acceptance for future uploads. Checking the box does not give permission on behalf of any person in a photo.
+
+Separate checkbox — “I have read and accept the BCR photographer agreement, version [VERSION].”
