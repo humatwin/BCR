@@ -23,3 +23,7 @@ Handoff only. Await direction before new development.
 - [x] Data inventory, isolated pilot, two baseline feeds and local read-only console.
 - [x] Rolling identity registry, historical participation seed, match polling and reconciliation.
 - [x] Historical scores uploaded and linked in private views. See P0 for remaining verification.
+
+## Resume check • 2026-12-14
+
+P0 remains open. The target GitHub branch was verified at `3b29204`, but the attached workspace is not a BCR checkout and no database connection or local PostgreSQL tooling is available. No SQL or snapshot restore was run. Continue with the staging `EXPLAIN` and disposable restore when the intended checkout and database access are available.

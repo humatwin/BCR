@@ -26,3 +26,8 @@ All five cron jobs enabled and last executions reported succeeded. This does not
 ## Not shipped
 
 No complete historical coverage, national weekly refresh, real-time scoring, bracket graph, reliable delay estimates, notifications, accounts, private injury log, v2 statistics or Elo. Scheduled results are shared polling. The admin console does not expose the full active-player registry.
+
+## Resume check • 2026-12-14
+
+- Verified the target GitHub branch at `3b29204`. The attached chat workspace is empty; the sibling `bcr-console` directory is an empty Git scaffold on `main` with no remote. The Git CLI is blocked by the host's Xcode license prompt.
+- P0 was not executed: no Supabase/PostgreSQL connector is available, and `psql`, Docker and the Supabase CLI are absent. No database query or schema restore was attempted. The production counts above remain the last verified counts. Resume P0 when the intended checkout and an approved staging/disposable PostgreSQL connection are available.
