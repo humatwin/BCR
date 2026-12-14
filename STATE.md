@@ -39,3 +39,10 @@ No complete historical coverage, national weekly refresh, real-time scoring, bra
 - Created remote branch `dev/backend` from project branch commit `882d149`; the attached workspace has no local BCR worktree, and the Git CLI is blocked by the host Xcode license prompt.
 - Production remains verified read-only from the Supabase MCP. Staging MCP tools are not present in this session although staging project `tfhofsevbgrdeypryuqk` was reported configured. No staging job/sync changes, SQL, or restore were performed. P0 remains pending staging access.
 - Source-reviewed the current admin RPC and recorded its contract and the absence of a validated player-facing v2 API in `docs/backend-interface.md`. No database integrity, identity, ranking, sync, or performance validation was claimed.
+
+
+## Staging check • 2026-12-14
+
+- Staging MCP for project `tfhofsevbgrdeypryuqk` is now available. PostgreSQL 17.12 reports `transaction_read_only=off` and role `postgres`; this verifies write capability.
+- The staging database currently has no BCR schemas/tables, no `cron` schema/job table, no `supabase_functions` webhook schema, and no database triggers referencing HTTP/webhook calls. `pg_cron`, `pg_net`, and `http` are available but not installed. No DB jobs or sync needed disabling before restore; the jobs file will be omitted from any rehearsal.
+- Supabase platform-level Edge Function schedules could not be checked through the available database-only MCP tools. Therefore no schema restore was run. Production was not modified.

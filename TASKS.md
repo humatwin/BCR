@@ -34,3 +34,8 @@ P0 remains open. Production project `lzqcugneykyvfzttbjdm` was verified read-onl
 - [x] Create `dev/backend` from the latest project commit (`882d149`).
 - [x] Document the existing internal admin RPC and frontend integration boundary in `docs/backend-interface.md`; no player-facing v2 API is verified.
 - [ ] P0 remains blocked: staging MCP tools are absent from this session. Do not restore until staging scheduled jobs and external synchronization are disabled and verified.
+
+
+## Staging check • 2026-12-14
+
+Staging write access verified (PostgreSQL 17.12, role `postgres`, `transaction_read_only=off`). Its database is a fresh Supabase baseline with no BCR tables, cron job schema, webhook schema, or HTTP/webhook triggers; relevant extensions are not installed. No DB jobs/sync needed disabling, and no restore was run. Platform-level Edge Function schedules remain unverified with the current database-only staging tools, so the P0 restore stays blocked until that check is available.
