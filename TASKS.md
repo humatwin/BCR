@@ -26,4 +26,4 @@ Handoff only. Await direction before new development.
 
 ## Resume check • 2026-12-14
 
-P0 remains open. The target GitHub branch was verified at `3b29204`, but the attached workspace is not a BCR checkout and no database connection or local PostgreSQL tooling is available. No SQL or snapshot restore was run. Continue with the staging `EXPLAIN` and disposable restore when the intended checkout and database access are available.
+P0 remains open. Production project `lzqcugneykyvfzttbjdm` was verified read-only (`transaction_read_only=on`, role `supabase_read_only_user`). The user reports staging project `tfhofsevbgrdeypryuqk` configured, but its MCP tools are not available in this session, so write access cannot be verified. No production writes or staging queries/restores were performed. Once staging tools are available, verify write access, disable all staging cron jobs and external synchronization, then proceed with the P0 staging `EXPLAIN` and isolated snapshot rehearsal.

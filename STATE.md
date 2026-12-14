@@ -30,4 +30,5 @@ No complete historical coverage, national weekly refresh, real-time scoring, bra
 ## Resume check • 2026-12-14
 
 - Verified the target GitHub branch at `3b29204`. The attached chat workspace is empty; the sibling `bcr-console` directory is an empty Git scaffold on `main` with no remote. The Git CLI is blocked by the host's Xcode license prompt.
-- P0 remains blocked before SQL: the Supabase MCP is now connected to production project `lzqcugneykyvfzttbjdm` in read-only mode, but no staging/disposable database connection is available. No SQL or schema restore has been run. The production counts above remain the last verified counts. Resume with staging `EXPLAIN` and a disposable restore when those environments are connected.
+- Production Supabase MCP project `lzqcugneykyvfzttbjdm` was verified read-only: `transaction_read_only=on`, role `supabase_read_only_user`. No production writes were made.
+- User reports staging MCP project `tfhofsevbgrdeypryuqk` configured, but no staging MCP tools are available in this session, so its project scope and write permissions could not be verified. No staging SQL, job changes or schema restore were run. Resume after staging tools become available; first disable cron jobs and external synchronization there.
