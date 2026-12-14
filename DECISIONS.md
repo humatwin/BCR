@@ -48,3 +48,9 @@ Choix prudent provisoire BCR pour les inscriptions autonomes et signatures, dét
 ### Périmètre de la revendication • 2026-12-14
 
 Le propriétaire a retenu l'[association directe du joueur](docs/etape-02-auth.md#association-directe-du-joueur) sans intégration officielle. À l'étape 5, l'athlète saisira son nom complet et son numéro de membre. Si les deux correspondent à une seule fiche disponible, l'association sera immédiate, exclusive à son compte et à son courriel BCR confirmé. Aucun tiers ne pourra se l'attribuer ensuite. La vérification par un entraîneur ou en tournoi est écartée. La première déclaration peut être frauduleuse. Distinguer cette association d'une preuve d'identité et prévoir un recours.
+
+## Photos et flux de live • 2026-12-14
+
+Un athlète peut déposer son avatar. Seul un photographe ayant accepté le contrat courant peut déposer une photo de galerie sur son profil ou proposer une photo sur une fiche joueur. Conserver l'original privé et une variante optimisée. Le téléchargement gratuit d'une photo de photographe exige la variante filigranée. Aucun lien de secours vers l'original. Supprimer sans corbeille après avertissement et confirmation. Retrait de visibilité immédiat pour les nouvelles demandes, reprise de la suppression physique en cas d'erreur.
+
+Les utilisateurs ne déposent aucune vidéo. Le traitement interne reçoit un flux des lives et ne conserve pas sa source dans l'application. Les plafonds de staging protègent le stockage disponible et restent ajustables. Aucun quota commercial fixé. Voir [portée et limites du stockage](docs/etape-03-stockage.md).

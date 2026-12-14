@@ -139,3 +139,7 @@ This is an operational admin interface. It exposes feed diagnostics, is keyed by
 ## Connexion et rôles
 
 Voir [le contrat Auth v1](etape-02-auth.md) pour l'invité, le compte confirmé, les rôles et la liaison vérifiée. Un identifiant reçu pour lire les statistiques sportives n'accorde aucun droit de modification de la fiche.
+
+## Stockage des photos
+
+[Les quatre routes média](etape-03-stockage.md) passent par le service Node. Transférer les octets directement à Storage avec la session utilisateur et la réservation. Demander le lien signé et la suppression au serveur. Aucune clé secrète dans le client. Ne pas activer le téléchargement avant disponibilité du rendu filigrané et des contrôles de publication.

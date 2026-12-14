@@ -1,0 +1,142 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { Readable, Writable } from 'node:stream'
+import { once } from 'node:events'
+import { createMediaService, consumeLiveForAnalysis } from './media.mjs'
+import { createLocalServer } from './server.mjs'
+
+const id='00000000-0000-4000-a000-000000000008'
+const env={ BCR_SUPABASE_URL:'https://test.example.invalid', BCR_PUBLISHABLE_KEY:'sb_publishable_fixture',
+  BCR_STORAGE_SECRET:'sb_secret_fixture' }
+const preview=id+'/watermarked'
+const task={ id, original:id+'/source', preview }
+
+// Le SDK est réel. Toutes les réponses de Supabase sont simulées hors réseau.
+function fixture(overrides={}) {
+  const calls=[], logs=[]
+  const transport=async (input,init) => {
+    const request=new Request(input,init)
+    const path=new URL(request.url).pathname
+    const body=JSON.parse((await request.text()) || '{}')
+    calls.push({ path, body, method:request.method, key:request.headers.get('apikey'),
+      bearer:request.headers.get('authorization') })
+    const name=path.split('/').at(-1)
+    if (name in overrides) return overrides[name](body)
+    if (name==='bcr_media_upload_v1') return Response.json({ ok:true,media_id:id,bucket:'bcr-originals',path:task.original })
+    if (name==='bcr_media_access_v1') return Response.json({ ok:true,path:preview,ttl:60,download:body.p_download ?? false })
+    if (path.includes('/object/sign/')) return Response.json({ signedURL:'/object/sign/bcr-previews/'+preview+'?token=fixture' })
+    if (name==='bcr_media_delete_v1') return Response.json(body.p_confirm ?
+      { ok:true, state:'deleting' } : { ok:false,code:'confirm_deletion' })
+    if (name==='bcr_media_cleanup_v1') return Response.json([task])
+    if (request.method==='DELETE') return Response.json([])
+    if (name==='bcr_media_purge_v1') return Response.json({ ok:true, state:'deleted' })
+    return Response.json({ ok:true })
+  }
+  const service=createMediaService({ env,transport,log:entry=>logs.push(entry) })
+  const post=(operation,params,session=true) => service.handle(new Request('http://localhost/bcr_media_'+operation+'_v1',{
+    method:'POST',headers:{ 'content-type':'application/json',...(session ? {authorization:'Bearer example-user'}:{}) },
+    body:JSON.stringify(params)
+  }))
+  return { calls, logs, post, service }
+}
+
+test('refus sans configuration privée', () => {
+  assert.throws(()=>createMediaService({env:{...env,BCR_STORAGE_SECRET:env.BCR_PUBLISHABLE_KEY}}))
+  assert.throws(()=>createMediaService({env:{...env,BCR_SUPABASE_URL:'http://invalid'}}))
+})
+test('serveur HTTP local, aucune clé de service sur la réservation et la confirmation',async t=>{
+  const { service,calls }=fixture()
+  const server=createLocalServer(service)
+  server.listen(0,'127.0.0.1')
+  await once(server,'listening')
+  t.after(()=>server.close())
+  for (const [operation,data] of [['upload',{p_use:'avatar',p_bytes:123,p_mime:'image/jpeg'}],['confirm',{p_media:id}]]) {
+    const response=await fetch('http://127.0.0.1:'+server.address().port+'/bcr_media_'+operation+'_v1',{
+      method:'POST',headers:{ 'content-type':'application/json',authorization:'Bearer example-user' },body:JSON.stringify(data)
+    })
+    assert.equal(response.status,200)
+    assert.equal(calls.at(-1).key,env.BCR_PUBLISHABLE_KEY)
+    assert.equal(calls.at(-1).bearer,'Bearer example-user')
+    assert.deepEqual(calls.at(-1).body,data)
+  }
+})
+test('transfert TUS limité à la réservation et sans jetons intégrés', async()=>{
+  const { post }=fixture()
+  const data=await (await post('upload',{p_use:'portfolio',p_mime:'image/webp',p_bytes:123})).json()
+  assert.equal(data.tus.chunkSize,6291456)
+  assert.match(data.tus.endpoint,/storage\/v1\/upload\/resumable$/)
+  assert.deepEqual(data.tus.metadata,{bucketName:'bcr-originals',objectName:id+'/source',contentType:'image/webp'})
+  assert.doesNotMatch(JSON.stringify(data),/example-user|secret|fixture/)
+})
+test('chemins, rôles et vidéos arbitraires refusés sans appel réseau', async()=>{
+  const { calls,post }=fixture()
+  for (const data of [{p_media:id,path:'source'},{p_media:'../source'},{p_media:id,p_confirm:'true'}])
+    assert.equal((await post('delete',data)).status,400)
+  assert.equal((await post('url',{p_media:id},false)).status,401)
+  assert.equal((await post('upload',{p_use:'avatar',p_mime:'video/mp4',p_bytes:99})).status,400)
+  assert.equal((await post('upload',{p_use:'player',p_mime:'image/jpeg',p_bytes:99,p_player:'BCR-'+id,author:'admin'})).status,400)
+  assert.equal((await post('url',{p_media:'x'.repeat(3000)})).status,413)
+  assert.equal(calls.length,0)
+})
+test('signature limitée à la photo filigranée avec expiration et sans journal du lien',async()=>{
+  const { post,calls,logs }=fixture()
+  const response=await post('url',{p_media:id,p_download:true})
+  const data=await response.json()
+  assert.equal(response.status,200)
+  assert.match(response.headers.get('cache-control'),/no-store/)
+  assert.equal(data.expires_in,60)
+  assert.match(data.url,/watermarked.*download/)
+  assert.equal(calls.length,2)
+  assert.equal(calls[0].bearer,'Bearer example-user')
+  assert.equal(calls[1].key,env.BCR_STORAGE_SECRET)
+  assert.equal(calls[1].path,'/storage/v1/object/sign/bcr-previews/'+preview)
+  assert.equal(calls[1].body.expiresIn,60)
+  assert.doesNotMatch(JSON.stringify(logs),/example-user|token|fixture|watermarked/)
+})
+test('aucune signature de secours sur un refus, un original ou une durée excessive',async()=>{
+  for (const data of [{ok:false,code:'role_denied'}, {ok:true,path:id+'/source',ttl:60,download:true},
+    {ok:true,path:id+'/avatar',ttl:60,download:true},{ok:true,path:preview,ttl:99999,download:true}]) {
+    const { post,calls }=fixture({bcr_media_access_v1:()=>Response.json(data)})
+    assert.equal((await (await post('url',{p_media:id,p_download:true})).json()).ok,false)
+    assert.equal(calls.length,1)
+  }
+})
+test('avertissement puis suppression des deux versions et des métadonnées',async()=>{
+  const { post,calls }=fixture()
+  assert.equal((await post('delete',{p_media:id})).status,409)
+  assert.equal(calls.length,1)
+  const result=await post('delete',{p_media:id,p_confirm:true})
+  assert.equal((await result.json()).state,'deleted')
+  assert.deepEqual(calls.filter(c=>c.method==='DELETE').map(c=>c.body.prefixes),[[preview],[id+'/source']])
+  assert.match(calls.at(-1).path,/bcr_media_purge_v1$/)
+})
+test('échec du retrait de l’original, aucun faux succès et reprise privée',async()=>{
+  let failed=true
+  const { post,calls,service }=fixture({'bcr-originals':()=>failed ?
+    Response.json({message:'private'},{status:400}) : Response.json([])})
+  const result=await post('delete',{p_media:id,p_confirm:true})
+  assert.equal(result.status,202)
+  assert.equal((await result.json()).code,'cleanup_pending')
+  assert.equal(calls.some(c=>c.path.endsWith('/bcr_media_purge_v1')),false)
+  failed=false
+  assert.deepEqual(await service.cleanup(),{attempted:1,deleted:1})
+})
+test('une tâche incohérente ne peut supprimer une autre photo',async()=>{
+  const { service,calls }=fixture({bcr_media_cleanup_v1:()=>Response.json([{...task,preview:'../other'}])})
+  assert.deepEqual(await service.cleanup(),{attempted:1,deleted:0})
+  assert.equal(calls.length,1)
+})
+test('flux interne du live sans stockage, fermeture même en erreur ou annulation',async()=>{
+  for (const mode of ['ok','error','abort']) {
+    const source=Readable.from([Buffer.alloc(4),Buffer.alloc(6)])
+    let bytes=0
+    const analyzer=new Writable({write(chunk,encoding,next){
+      bytes+=chunk.length
+      next(mode==='error' ? new Error('analyse') : undefined)
+    }})
+    const result=consumeLiveForAnalysis(source,analyzer,mode==='abort' ? AbortSignal.abort() : undefined)
+    if (mode==='ok') { await result; assert.equal(bytes,10) }
+    else await assert.rejects(result)
+    assert.ok(source.destroyed && analyzer.destroyed)
+  }
+})

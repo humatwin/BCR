@@ -70,3 +70,9 @@ Ne pas activer de fournisseur payant ni de synchronisation.
 ## Étape 3/20 • Préparation du stockage • 2026-12-14
 
 Contrôle en lecture seule du staging. Supabase Storage disponible, aucun bucket, objet ou règle d'accès sur storage.objects. Les tables media et media_players sont vides. Le tableau de bord indique le forfait Free et une limite fixe de 50 Mo par fichier. Le [forfait gratuit](https://supabase.com/pricing) inclut 1 Go de stockage de fichiers. Clarifier les besoins pour les matchs entiers et les originaux avant de développer. Aucun changement des paramètres, aucune activation ni migration de stockage.
+
+## Étape 3/20 • Stockage en staging • 2026-12-14
+
+[Guide des quatre routes](docs/etape-03-stockage.md). Conteneurs bcr-originals et bcr-previews créés via le tableau de bord, privés et sans versionnement. Migration 08 installée. Une politique INSERT sur Storage, 21 tables bcr_app sous RLS. Aucune vidéo source dans Storage. Aucun compte, objet, attribution, contrat ni fichier de test restant. Pas de cron.
+
+Création, retrait sur base vide, réinstallation et refus de retrait avec données vérifiés en transaction. Suites 08, 07, 06 et 04 réussies. Dix tests Node réussis, dont serveur local et suppression partielle. Métadonnées positives et réponses du SDK simulées. Aucun test réel de transfert, de reprise TUS ou de signature fournisseur avec JWT. Le serveur HTTP est fourni, sans déploiement distant. Aucun secret ajouté. Le traitement de l'image et les filigranes restent à l'étape 7. Publication suspendue aux contrôles de consentement. Nettoyage manuel des réservations abandonnées. Attendre la validation du propriétaire avant l'étape 4.
