@@ -68,3 +68,5 @@ On 2026-12-14, staging received the baseline dependencies with `pg_cron` omitted
 ## Backend migrations on dev/backend
 
 Apply db/backend numbered SQL once in order after the staging baseline. Run db/tests scripts separately on empty, unscheduled staging only. Each begins a transaction and rolls back. 01 uses the unique player key, ordered seat primary key and an expression index for off- references. It excludes mixed participation types, broken seat numbering and malformed scores. The 15–30 guard is structural. No global planner changes.
+
+02_statistics.sql creates private bcr_stats.eligible_v1, seats_v1, snapshot_v1 and summary_v1. refresh_v1() atomically replaces player rows using the source snapshot. Use the owner only. No network or scheduled work. The snapshot reflects the last successful refresh. Rebuild after adjudication. reviewed_rosters is a private record of independent roster verification with a required evidence reference and frozen ordered IDs. Never populate from names alone.

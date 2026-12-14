@@ -1,7 +1,8 @@
 # Backend work queue • 2026-12-14
 
 - [x] P0 schema rehearsal, private grants, trigger and ID checks, source reconciliation, default query plan and profile performance in staging. See STATE.md.
-- [ ] Advanced statistics, Glicko-2 and frontend RPCs in staging.
+- [x] Validated player statistics and exclusion tests in staging.
+- [ ] Glicko-2 and frontend RPCs in staging.
 - [ ] Production rollout requires separate authorization. Retain the original archive.
 
 ## P1 • Data reliability
