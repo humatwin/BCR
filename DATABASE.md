@@ -31,7 +31,7 @@ Production already contains these objects. This is a record, not an instruction 
 | reception → traitement → integrer() | BEFORE INSERT trigger checks dates, teams, duplicates, overlap, corrections, scores and identities. Inspect etat and motif even on SQL success. |
 | resultats | PK (tournoi,ref), unique deferred FK to reception.id. A successful insert also creates off-{ref} participation rows. |
 | scores_lot1 | Historical staging keyed by tournament, day and lot1-{source line}. fiche stores event, round, w, g, ids and state. Line numbers are specific to this frozen batch. |
-| matchs_lies → matchs_joueurs | Union accepted historic and incoming sources, require matching ordered IDs and points. Expand to side, place and victory per person. Game arrays remain in A/B order. Current performance issue in STATE.md. |
+| matchs_lies → matchs_joueurs | Union accepted historic and incoming sources, require matching ordered IDs and points. Expand to side, place and victory per person. Game arrays remain in A/B order. Staging uses indexed lookups. See STATE.md. |
 
 ## Operational checks
 
@@ -39,7 +39,7 @@ All five jobs use UTC. bcr-ca-calendar at 04:10, 10:10, 16:10 and 22:10. bcr-qc-
 
 One shared queue item per tick. Eligible calendar spans 0–7 days apart, date window today minus seven days through tomorrow. Ignore cancelled labels. Same-day pages due again after 55 s during 07:00–23:00 Toronto time, otherwise 2 h. Future 1 h, yesterday 12 h, older 10 days (ages out). Retry delay starts at 30 min and doubles. Five failures stop selection. HTTP 401/403/429 pauses the source for 24 h. Reject empty pages or drops over 30%. Check date, UUID and page hash.
 
-Read-only diagnostics, run separately. The last one timed out with default planning. Inspect EXPLAIN in staging first.
+Read-only diagnostics, run separately. The last one timed out in production with default planning. Inspect EXPLAIN in staging first.
 
 ```sql
 select src,state,n,at_utc,reason from bcr_sync.runs order by id desc limit 8;
@@ -58,9 +58,13 @@ commit;
 
 ## Interface boundary
 
-The current admin RPC and its limitations are documented in [`docs/backend-interface.md`](backend-interface.md). It is an internal paired-device console interface, not a player-facing API. No v2 client contract is validated; keep private schemas inaccessible to client roles.
+The current admin RPC and its limitations are documented in [`docs/backend-interface.md`](docs/backend-interface.md). It is an internal paired-device console interface, not a player-facing API. No v2 client contract is validated; keep private schemas inaccessible to client roles.
 
 
 ## Staging rehearsal record
 
-On 2026-12-14, staging received the baseline dependencies with `pg_cron` omitted and snapshot files `01_tables.sql` and `02_routines.sql`. `03_jobs.sql` was not applied; no data was imported. Structural check found 14 BCR tables, 9 views, 14 routines, and the expected reception trigger. Staging is schema-only, so its EXPLAIN plan is not representative of production cardinality. The production aggregate and profile latency evidence is in STATE.md; production was queried read-only.
+On 2026-12-14, staging received the baseline dependencies with `pg_cron` omitted and snapshot files `01_tables.sql` and `02_routines.sql`. `03_jobs.sql` was not applied; no data was imported. Structural check found 14 BCR tables, 9 views, 14 routines, and the expected reception trigger. Staging performance measurements use temporary synthetic fixtures. The production aggregate and profile latency evidence is in STATE.md; production was queried read-only.
+
+## Backend migrations on dev/backend
+
+Apply db/backend numbered SQL once in order after the staging baseline. Run db/tests scripts separately on empty, unscheduled staging only. Each begins a transaction and rolls back. 01 uses the unique player key, ordered seat primary key and an expression index for off- references. It excludes mixed participation types, broken seat numbering and malformed scores. The 15–30 guard is structural. No global planner changes.
