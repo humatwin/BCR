@@ -1,5 +1,18 @@
 # Backend work queue • 2026-12-14
 
+## Parcours commercial BCR APP
+
+- [x] Étape 1/20 — [Schéma central](docs/etape-01-schema-central.md) installé et testé en staging. Validation utilisateur en attente.
+- [ ] Étape 2/20 — Authentification et rôles. Attendre « c'est bon, suivante ». Inclure la case du contrat photographe sans approbation administrative.
+- [ ] Étapes 3–4 — Stockage média, puis analytique événementielle.
+- [ ] Étapes 5–7 — Profil et revendication, attribution, filigranes.
+- [ ] Étapes 8–11 — Matchs, vérification, adaptation du Glicko-2 existant, classements.
+- [ ] Étapes 12–14 — Vidéo asynchrone, ingestion des moments forts, notifications.
+- [ ] Étapes 15–17 — Social, photographes, consentement et modération.
+- [ ] Étapes 18–20 — Abonnements, reprise des profils BCR existants, validation et documentation de lancement.
+
+## Travaux sportifs existants
+
 - [x] P0 schema rehearsal, private grants, trigger and ID checks, source reconciliation, default query plan and profile performance in staging. See STATE.md.
 - [x] Validated player statistics and exclusion tests in staging.
 - [x] Glicko-2 v1 weekly replay, uncertainty and doubles tests.

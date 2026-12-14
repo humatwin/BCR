@@ -48,3 +48,9 @@ Installed 03 on staging. Published Glickman reference case reproduced to 0.01 po
 Installed 04 and 05 on staging. Authenticated SQL role tests covered stats/H2H, ordered match scores, rating histories, invalid requests, stale and empty pages. Anonymous calls and direct private access were denied. Full snapshot replay with ordered scores took 6.71 s on synthetic data. Reran format, stats, rating and RPC suites after 05. Verified zero permanent fixture profiles, seats, snapshots and ratings, no cron jobs. No HTTP user session available to test the PostgREST gateway. No changes to production.
 
 Read-only compatibility checks matched all 3,626 BCR ID shapes. The initial 21-only rule excluded every incoming result. The revised whole-match 15 or 21 rule and remaining incoming eligibility predicate matched 1,629 of 1,629 accepted incoming results with zero ambiguous groups at inspection. This is a count only. No production records were copied. Historical analytics await independent roster evidence. Do not infer coverage from the 8,280 linked historical keys.
+
+## Étape 1/20 • 2026-12-14
+
+Migration 06 installée en staging. Le schéma privé bcr_app contient 16 tables sous RLS et cinq vues avec les droits de l'appelant. Aucun nouvel endpoint. Acceptation explicite du contrat photographe sans approbation administrative. Aucun contrat commercial publié. La connexion fédérale reste à confirmer.
+
+Création, retrait à vide et réinstallation testés en transaction. Le retrait sur données a été refusé. Tests 06 puis 04 réussis sur la migration installée. Contrôles manuels SQL confirmés après rollback, zéro compte, acceptation, profil ou média de test persistant. Production inchangée. Attendre la validation du propriétaire avant l'étape 2.

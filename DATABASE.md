@@ -74,3 +74,7 @@ Apply db/backend numbered SQL once in order after the staging baseline. Run db/t
 03_glicko2.sql makes SELECT bcr_stats.refresh_v1() the sole owner entry point for a full seat and rating rebuild. Use a dedicated transaction after evidence review. It serializes on advisory lock 63982572. Readers see the previous committed snapshot until successful commit. Never call the intermediate refresh_seats_v1() alone. The historical projection lives in ratings_v1 keyed by player, pool and Monday. A change of algorithm requires a new version. Run 03_volume.sql only on empty staging.
 
 04_player_api.sql adds ordered roster, scores, side and position to the atomic seat snapshot, plus the three authenticated public read functions. Each uses a fixed search path and a narrowly scoped response. 05_score_formats.sql extends eligibility to games to 15. Refresh the analytics snapshot after applying all migrations to a populated environment. Staging is empty. No schedule is installed. The RPCs in 04 require Supabase's authenticated role and public schema exposure via PostgREST.
+
+## Schéma central 06
+
+Voir [tables, vues, tests et retour arrière](docs/etape-01-schema-central.md). Les migrations montantes restent dans db/backend. Le script de retrait de 06 se trouve uniquement dans db/rollback. Les permissions du nouveau schéma bcr_app sont fermées aux clients. Les schémas bcr_actif, bcr_sync et bcr_stats restent les sources sportives existantes.

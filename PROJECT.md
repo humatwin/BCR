@@ -21,3 +21,7 @@ BCR serves active badminton players in Canada, initially Québec Élite ABC. One
 - https://www.badminton.ca/tournaments/ — moving window, not an archive. Use tournament UUIDs.
 - Badminton Québec season pages and circuit links are in tools/lot1/sources.csv. Individual ABC doubles ratings differ from Canadian pair rankings.
 - https://badmintoncanada.tournamentsoftware.com/tournament/{uuid}/matches/{YYYYMMDD} — daily HTML, sometimes empty. Member IDs may appear on H2H links. Court, venue and start time can be missing. National ranking edition 55115 and categories 151–155 were a snapshot. Discover the current edition before future refreshes.
+
+## BCR APP • Backend commercial
+
+Les profils sportifs BCR existent indépendamment des comptes. Le volume à reprendre est le registre constaté lors de la migration, sans cible fixe de 1 000 comptes. Un compte peut cumuler les rôles athlète, parent, entraîneur, photographe et administrateur. Les invités restent sans compte. Un amateur doit s'inscrire et créer un profil pour enregistrer un match. Les droits de club et de tutelle requièrent une vérification distincte. Le rôle photographe repose sur une case d'acceptation du contrat, sans approbation administrative. Les médias, les moments forts, les abonnements et les interactions sociales restent des étapes ultérieures. Voir [étape 1](docs/etape-01-schema-central.md).
