@@ -38,3 +38,7 @@ Default planning estimated one match and rescanned grouped participants. Both pr
 ## Statistics • 2026-12-14
 
 Installed 02 on staging and passed the rollback suite before and after installation. Includes summary, singles, side B doubles, partner, H2H, date filters, empty profile, duplicate observation, conflicting revision, pending correction, review evidence, local ID, invalid deuce and idempotence. Staging contains no player data after tests. In production, read-only inventory found 1,291 local profiles, 2,335 numbered profiles and 33 results with multiple observation versions. Eligibility is deliberately narrower than activity counts.
+
+## Ratings • 2026-12-14
+
+Installed 03 on staging. Published Glickman reference case reproduced to 0.01 points (1464.05067, RD 151.51652, volatility 0.05999598). Passed singles, doubles, new and inactive players, volatility branches, same-week grouping, multiple weeks, identical replay, earlier exclusion changing later ratings, and empty rebuild. Timed a rollback rehearsal of the same SQL on 9,909 synthetic reviewed historical matches (28,964 seats, 27,460 player-periods). 6.31 s for full analytics refresh on this run. Keep the rebuild off the request path. No production analytics generated.

@@ -22,3 +22,9 @@
 ## Performance evidence v1 • 2026-12-14
 
 Require a linked, dated tournament match, complete numbered roster, ordered seats and valid best of three to 21 (two clear after 20, cap 30). Historical candidates need documented independent roster review, even if a member number was proposed. Incoming results require matching integrated reception and observation evidence. Hold pending corrections, ambiguous repeated matches, conflicting revisions and local-only IDs for review. Identical observation replays count once. Use source discipline labels verbatim. A player faces both opponents in doubles, each match contributes once per player. Winning streaks use consecutive undefeated playing dates since within-day order is unreliable. Zero games gives a null win rate. Always return sample counts.
+
+## BCR Glicko-2 v1 • 2026-12-14
+
+[Reference algorithm](https://www.glicko.net/glicko/glicko2.pdf). Use 1500, RD 350, volatility 0.06, tau 0.5, scale 173.7178 and solver tolerance 1e-6. Monday through Sunday in Montréal is a simultaneous period. Rebuild the open week on each refresh. Apply elapsed empty weeks to RD before the next period, capped at 350. No simulated outcomes, margin multiplier or carried-over official ranks. Match counts and uncertainty accompany estimates. No published rating before a first eligible result.
+
+Singles and doubles have independent player histories. Doubles includes mixed. Use an additive team strength model with independent uncertainties. For each seat the equivalent rival rating is both opposing ratings summed minus the partner rating. Its RD is the square root of the sum of all three other variances. Each seat gets one binary outcome per match. This BCR extension needs calibration on held-out real events. Ordering within a period only fixes floating-point accumulation. A full chronological rebuild handles late and removed matches without changing earlier algorithm versions.

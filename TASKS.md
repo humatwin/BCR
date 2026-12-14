@@ -2,7 +2,8 @@
 
 - [x] P0 schema rehearsal, private grants, trigger and ID checks, source reconciliation, default query plan and profile performance in staging. See STATE.md.
 - [x] Validated player statistics and exclusion tests in staging.
-- [ ] Glicko-2 and frontend RPCs in staging.
+- [x] Glicko-2 v1 weekly replay, uncertainty and doubles tests.
+- [ ] Frontend RPCs in staging.
 - [ ] Production rollout requires separate authorization. Retain the original archive.
 
 ## P1 • Data reliability
@@ -13,7 +14,7 @@
 
 ## P2 • After validation
 
-- [ ] Player statistics and H2H, then Elo. Define eligible events, doubles rules, small samples and same-day ordering before implementation.
+- [ ] Calibrate weekly periods and doubles predictions on reviewed event holdouts before public rankings.
 - [ ] Player-facing web/mobile, accounts, social and private features, tournament tools and live operations per PROJECT.md.
 
 ## Done
