@@ -47,7 +47,10 @@ from resultats;
 do $$ begin
  if exists(select from pg_proc where pronamespace='public'::regnamespace
     and proname in ('bcr_player_stats_v1','bcr_matches_v1','bcr_ratings_v1')
-    and (has_function_privilege('anon',oid,'execute') or not has_function_privilege('authenticated',oid,'execute')
+    -- Depuis 14, les matchs d'un joueur sont ouverts aux invités. Statistiques et cotes restent fermées.
+    and ((has_function_privilege('anon',oid,'execute')
+          and not (proname='bcr_matches_v1' and to_regclass('bcr_app.match_reports') is not null))
+      or not has_function_privilege('authenticated',oid,'execute')
       or not prosecdef or not ('search_path=pg_catalog'=any(proconfig)))) then raise exception 'RPC grants'; end if;
  if bcr_stats.refresh_v1()<>4 then raise exception 'unpublished fixtures'; end if;
  perform set_config('test.player',pg_temp.pid(1),true);

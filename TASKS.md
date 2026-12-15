@@ -16,7 +16,10 @@
 - [ ] Validation juridique du contrat et de la déclaration, harmonisation des clauses 2, 3 et 6, traduction anglaise.
 - [x] Étape 7/20 — [Traitement et filigrane](docs/etape-07-traitement.md). Migrations 12 et 13 installées et testées en staging (logo BCR seul, vue invité). Validé par le propriétaire.
 - [ ] Avant ouverture — héberger le service média, planifier `node server.mjs process`, contrôler visuellement le logo sur une photo réelle et limiter les liens invités par adresse IP à la passerelle. Galerie publique par photographe : écartée pour l'instant.
-- [ ] Étapes 8–11 — Matchs, vérification, adaptation du Glicko-2 existant, classements.
+- [x] Étape 8/20 — [Matchs officiels](docs/etape-08-matchs.md). Migration 14 installée et testée en staging : simple, double, mixte, fiche de match publique, signalements. Validation du propriétaire en attente.
+- [ ] Avant ouverture — lire les libellés réels après une collecte et classer les restes, limiter les lectures invitées par adresse IP, examiner `public.rls_auto_enable()` exécutable par anon sur staging.
+- [ ] Étape 9 à redéfinir avec le propriétaire : les matchs auto-déclarés et de club sont écartés (2026-12-15). Live amateur filmé par un abonné, pointage automatique simple par IA, section séparée sans cote : à placer dans les étapes vidéo et abonnement.
+- [ ] Étapes 10–11 — Adaptation du Glicko-2 existant (dont le mixte séparé, désormais identifiable), classements.
 - [ ] Étapes 12–14 — Vidéo asynchrone, ingestion des moments forts, notifications.
 - [ ] Étapes 15–17 — Social, photographes, consentement et modération.
 - [ ] Étapes 18–20 — Abonnements, reprise des profils BCR existants, validation et documentation de lancement.

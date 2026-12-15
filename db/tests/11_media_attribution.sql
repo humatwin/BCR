@@ -178,6 +178,8 @@ reset role;
 -- au début. On recule la diffusion d'une seconde pour que la galerie la voie comme via HTTP.
 update bcr_app.media_files set published_at=statement_timestamp()-interval '1 second'
   where media_id=current_setting('bcr.photo')::uuid and published_at is not null;
+-- Relevé avant le changement de rôle : anon n'a aucun accès au schéma bcr_app.
+select set_config('bcr.has14',(to_regclass('bcr_app.match_reports') is not null)::text,true);
 set local role anon;
 select set_config('request.jwt.claims','{"role":"anon"}',true);
 select pg_temp.check_ok(jsonb_array_length(public.bcr_player_media_v1(pg_temp.pid(1))->'items')=1,'galerie publique');
@@ -187,8 +189,13 @@ select pg_temp.check_ok(public.bcr_player_media_v1(pg_temp.pid(1),51)->>'code'='
 do $$ begin
   begin perform public.bcr_media_attribute_v1(current_setting('bcr.photo')::uuid,'{}'); raise exception 'Attribution anonyme';
   exception when insufficient_privilege then null; end;
-  begin perform public.bcr_event_matches_v1(md5('t11')::uuid); raise exception 'Rencontres anonymes';
-  exception when insufficient_privilege then null; end;
+  -- Depuis 14, les rencontres d'un tournoi sont publiques. Avant 14, elles exigent une session.
+  if current_setting('bcr.has14')='true' then
+    perform pg_temp.check_ok(jsonb_array_length(public.bcr_event_matches_v1(md5('t11')::uuid)->'items')=2,'rencontres publiques');
+  else
+    begin perform public.bcr_event_matches_v1(md5('t11')::uuid); raise exception 'Rencontres anonymes';
+    exception when insufficient_privilege then null; end;
+  end if;
 end $$;
 reset role;
 set local role authenticated;
@@ -239,7 +246,9 @@ select pg_temp.check_ok(not exists(select from bcr_app.media_hashes where media_
 select pg_temp.check_ok(not exists(
  select from pg_proc where pronamespace='public'::regnamespace and proname in ('bcr_media_attribute_v1','bcr_media_publish_v1',
    'bcr_media_untag_v1','bcr_admin_media_v1','bcr_my_media_v1','bcr_find_events_v1','bcr_event_matches_v1','bcr_player_media_v1','bcr_media_upload_v1')
- and (not prosecdef or not ('search_path=pg_catalog'=any(proconfig)) or (proname<>'bcr_player_media_v1' and has_function_privilege('anon',oid,'execute')))
+ and (not prosecdef or not ('search_path=pg_catalog'=any(proconfig)) or (proname<>'bcr_player_media_v1' and has_function_privilege('anon',oid,'execute')
+   -- Depuis 14, la recherche de tournois et leurs rencontres sont ouvertes aux invités.
+   and not (proname in ('bcr_find_events_v1','bcr_event_matches_v1') and to_regclass('bcr_app.match_reports') is not null)))
 ),'privilèges et contexte SQL');
 select pg_temp.check_ok(not has_table_privilege('authenticated','bcr_app.media_tag_blocks','select')
   and not has_table_privilege('anon','bcr_app.media_attribution_log','select'),'tables privées');

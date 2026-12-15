@@ -157,3 +157,7 @@ Les [neuf RPC de l'étape 5](etape-05-profils.md) donnent un accès public limit
 Les [huit RPC de l'étape 6](etape-06-photos.md) permettent au photographe de trouver un tournoi et une rencontre validée, d'attribuer une photo à un à quatre joueurs, de la publier et de suivre ses dépôts. La galerie d'une fiche est publique. Le titulaire retire son nom, l'administrateur suspend. Le service média exige désormais `p_sha256` pour les photos de photographe.
 
 L'[étape 7](etape-07-traitement.md) ajoute le traitement des originaux avec le logo BCR, la vignette (`p_size:"thumb"` au service média), l'état `rejected` dans `bcr_my_media_v1` et le nom de crédit facultatif (`bcr_photographer_credit_v1`, plus exigé depuis 13). Les invités obtiennent un lien d'image publiée en appelant `POST /bcr_media_url_v1` sans en-tête `Authorization` (pas de téléchargement), ou la RPC `bcr_media_public_v1`.
+
+## Matchs officiels
+
+L'[étape 8](etape-08-matchs.md) ajoute la fiche d'un match (`bcr_match_v1`), classe chaque match en simple, double ou mixte (`kind`, `gender`, `age` ajoutés à `bcr_matches_v1`, `bcr_event_matches_v1` et à la chronologie) et ouvre ces lectures ainsi que `bcr_find_events_v1` aux invités. `bcr_player_stats_v1` et `bcr_ratings_v1` exigent toujours une session. Le titulaire d'une fiche signale une erreur avec `bcr_match_report_v1`. Aucun score n'est saisi par un joueur.
