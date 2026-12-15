@@ -62,8 +62,8 @@ struct RootView: View {
     }
 }
 
-/// Barre du bas flottante en verre dépoli. Bouton central carré arrondi, en dégradé érable,
-/// avec la feuille BCR. Entrée active : icône pleine rouge et point sous le libellé.
+/// Barre du bas flottante en verre dépoli. Bouton central carré arrondi blanc, avec la feuille
+/// BCR en rouge. Entrée active : icône pleine rouge et point sous le libellé.
 struct BCRTabBar: View {
     @Binding var selected: AppTab
 
@@ -122,11 +122,11 @@ struct BCRTabBar: View {
         return Button { selected = .me } label: {
             ZStack {
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(Brand.heroGradient)
-                    .shadow(color: Brand.action.opacity(active ? 0.7 : 0.4), radius: active ? 14 : 8)
+                    .fill(Brand.white)
+                    .shadow(color: .black.opacity(0.45), radius: active ? 12 : 8, y: 4)
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .strokeBorder(Brand.white.opacity(active ? 0.9 : 0.25), lineWidth: active ? 2 : 1)
-                BCRMark().padding(13)
+                    .strokeBorder(Brand.action, lineWidth: active ? 2.5 : 0)
+                BCRMark(color: Brand.action).padding(13)
             }
             .frame(width: 58, height: 58)
             .offset(y: -12)

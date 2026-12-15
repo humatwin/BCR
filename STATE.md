@@ -1,5 +1,23 @@
 # BCR handoff • 2026-12-15
 
+## iPhone · Chaque fonction du backend reliée à l'app · 2026-12-15
+
+Demande du propriétaire : chaque fonction du backend doit avoir une représentation visible dans l'app ; celles qui ne sont pas prêtes s'affichent « Bientôt ». Tableau complet : [ios/FONCTIONS.md](ios/FONCTIONS.md).
+
+- Classements branchés sur l'étape 11 (PR backend 3, installée sur le staging) : `bcr_rankings_v1` (podium, rangs, variation depuis la semaine précédente, pagination par instantané, `conflict` recharge la première page) et `bcr_ranking_filters_v1` (Canada, provinces, catégories d'âge, seulement les listes non vides). Pas de liste « Général » ni de lecture Badminton Canada côté backend : ces deux choix restent « Bientôt ».
+- Fiche joueur : place au classement (`bcr_ranking_position_v1`, avec la raison d'une absence : provisoire, inactif, sexe à vérifier…), nombre de photos publiées (`bcr_player_media_v1`, images à venir avec le service photo), entrée « Associer cette fiche ».
+- Ma fiche : étiquette « Invité » lue par `bcr_me_v1`, puis 11 entrées « Bientôt » pour les fonctions du compte. Match : « Signaler une erreur ». Plus : espace photographe avec 6 entrées « Bientôt ».
+- Réglages : statistiques d'utilisation (`bcr_track_event_v1`), désactivées par défaut. Après accord, identifiant aléatoire local gardé 90 jours, effacé au retrait ; signaux ouverture, classements, tournois, fiche, match, recherche (jamais les termes), une fois par lancement.
+- Les fonctions d'administration (17) restent hors de l'app publique ; les 7 fonctions internes n'ont pas d'écran.
+
+## iPhone · Retours visuels du propriétaire · 2026-12-15
+
+- Bouton central « Ma fiche » : fond blanc et feuille BCR rouge.
+- Accueil : le mot « BCR » seul en haut à gauche, sans logo.
+- Plus de surtitre rouge au-dessus des titres d'écran.
+- Moments forts façon Reels : un toucher sur une carte ouvre un lecteur plein écran ; on glisse vers le haut pour le suivant, vers le bas pour le précédent, un toucher met en pause. Seuls l'écran visible et ses voisins sont créés. Aucune vidéo n'existe encore : chaque écran affiche « Moment fort à venir ». La lecture vidéo (AVPlayer en boucle, plein cadre, sans commandes) est prête pour quand le backend servira les extraits.
+- 232 clés FR et EN identiques.
+
 ## iPhone · Design v2 · 2026-12-15
 
 Demande du propriétaire : garder l'esprit, mais se différencier de l'inspiration et améliorer le design. Ajouter les moments forts (reels tirés des lives) à l'accueil et deux classements seulement : la cote BCR et le classement de Badminton Canada.

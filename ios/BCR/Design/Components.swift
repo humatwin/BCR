@@ -3,28 +3,18 @@ import SwiftUI
 // Composants de l'app sombre. Aucun ne montre de photo : avatars et visuels restent génériques
 // tant que l'affichage des images n'est pas branché (décision du propriétaire, 2026-12-15).
 
-/// En-tête des écrans principaux : surtitre rouge, grand titre condensé italique, aligné à gauche.
+/// En-tête des écrans principaux : grand titre condensé italique, aligné à gauche, sans surtitre.
 struct BCRScreenHeader: View {
     let title: LocalizedStringKey
-    var subtitle: LocalizedStringKey? = nil
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Brand.Space.xs) {
-            if let subtitle {
-                Text(subtitle)
-                    .font(Brand.TypeStyle.eyebrow)
-                    .tracking(1.2)
-                    .textCase(.uppercase)
-                    .foregroundStyle(Brand.action)
-            }
-            Text(title)
-                .font(Brand.TypeStyle.screenDisplay)
-                .textCase(.uppercase)
-                .accessibilityAddTraits(.isHeader)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, Brand.Space.xl)
-        .padding(.bottom, Brand.Space.sm)
+        Text(title)
+            .font(Brand.TypeStyle.screenDisplay)
+            .textCase(.uppercase)
+            .accessibilityAddTraits(.isHeader)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, Brand.Space.xl)
+            .padding(.bottom, Brand.Space.sm)
     }
 }
 
@@ -355,8 +345,8 @@ struct BCRLoadMore: View {
     }
 }
 
-/// Carte verticale 9:16 réservée aux moments forts tirés des lives. Vide tant que l'étape
-/// backend des moments forts n'est pas livrée : aucune vidéo ni vignette inventée.
+/// Carte verticale 9:16 d'un moment fort tiré des lives ; un toucher ouvre le lecteur plein écran.
+/// Vide tant que l'étape backend des moments forts n'est pas livrée : aucune vidéo ni vignette inventée.
 struct BCRReelPlaceholder: View {
     var width: CGFloat = 150
 
@@ -380,7 +370,7 @@ struct BCRReelPlaceholder: View {
         .frame(width: width, height: width * 16 / 9)
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Brand.hairline))
-        .accessibilityHidden(true)
+        .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 }
 

@@ -168,7 +168,7 @@
 "more.guest" = "Guest mode";
 "more.guest.body" = "Every profile and result is open to browse. Sign-in is coming soon.";
 
-/* Fonctions du backend reliées à l'app */
+/* Backend functions linked to the app */
 "soon" = "Soon";
 "soon.hint" = "Not available in the app yet.";
 "account.required" = "Requires a BCR account.";
@@ -247,3 +247,8 @@
 "photographer.mine.detail" = "Processing status and deletion.";
 "settings.usage" = "Usage statistics";
 "settings.usage.footer" = "Off by default. If you turn them on, the app counts launches and screens viewed under a random identifier kept for 90 days on this device. Never your searches or location. Turn them off to erase this identifier.";
+"reels.close" = "Close highlights";
+"reels.next" = "Swipe up";
+"reels.open %lld" = "Highlight %lld, coming soon";
+"reels.placeholder.title" = "Highlight coming soon";
+"reels.placeholder.body" = "The best rallies filmed during BCR live streams will play here full screen. Swipe up for the next one.";

@@ -247,3 +247,8 @@
 "photographer.mine.detail" = "État du traitement et suppression.";
 "settings.usage" = "Statistiques d'utilisation";
 "settings.usage.footer" = "Désactivées par défaut. Si tu les actives, l'app compte les ouvertures et les écrans consultés sous un identifiant aléatoire gardé 90 jours sur cet appareil. Jamais tes recherches ni ta position. Désactive-les pour effacer cet identifiant.";
+"reels.close" = "Fermer les moments forts";
+"reels.next" = "Glisse vers le haut";
+"reels.open %lld" = "Moment fort %lld, bientôt";
+"reels.placeholder.title" = "Moment fort à venir";
+"reels.placeholder.body" = "Les meilleurs échanges filmés pendant les lives BCR s'afficheront ici en plein écran. Glisse vers le haut pour passer au suivant.";

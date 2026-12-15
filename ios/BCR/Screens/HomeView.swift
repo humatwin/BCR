@@ -1,10 +1,13 @@
 import SwiftUI
 
-/// Accueil : carte « à la une » en carrousel, moments forts des lives, derniers tournois, joueurs.
+/// Accueil : carte « à la une » en carrousel, moments forts des lives (lecteur plein écran façon
+/// Reels), derniers tournois, joueurs.
 /// Aucune actualité ni vidéo inventée : les cartes présentent BCR, les listes viennent du backend.
 struct HomeView: View {
     let openTab: (AppTab) -> Void
     @StateObject private var events = EventsStore(pageSize: 4)
+    /// Moment fort ouvert en plein écran.
+    @State private var openedReel: Reel?
 
     var body: some View {
         NavigationStack {
@@ -21,14 +24,18 @@ struct HomeView: View {
                             .fixedSize(horizontal: false, vertical: true)
                         ScrollView(.horizontal) {
                             HStack(spacing: Brand.Space.md) {
-                                ForEach(0..<4, id: \.self) { _ in BCRReelPlaceholder(width: 132) }
+                                ForEach(Reel.placeholders) { reel in
+                                    Button { openedReel = reel } label: {
+                                        BCRReelPlaceholder(width: 132)
+                                    }
+                                    .buttonStyle(.plain)
+                                    .accessibilityLabel(Text("reels.open \(reel.id + 1)"))
+                                }
                             }
                             .padding(.horizontal, Brand.Space.lg)
                         }
                         .scrollIndicators(.hidden)
                         .padding(.horizontal, -Brand.Space.lg)
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(Text("home.reels.body"))
                     }
 
                     VStack(alignment: .leading, spacing: Brand.Space.md) {
@@ -54,6 +61,9 @@ struct HomeView: View {
             .bcrRootScreen()
         }
         .task { await events.loadIfNeeded() }
+        .fullScreenCover(item: $openedReel) { reel in
+            ReelsViewer(reels: Reel.placeholders, start: reel.id)
+        }
     }
 
     @ViewBuilder
@@ -78,24 +88,15 @@ struct HomeView: View {
     }
 }
 
-/// Logo et nom BCR en tête de l'accueil.
+/// Le mot BCR en tête de l'accueil, sans logo.
 private struct TopBar: View {
     var body: some View {
-        HStack(spacing: Brand.Space.sm) {
-            if let logo = BrandAssets.logo {
-                Image(uiImage: logo)
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(width: 34, height: 34)
-                    .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
-                    .accessibilityHidden(true)
-            }
-            Text("brand")
-                .font(Brand.TypeStyle.screenDisplay)
-                .foregroundStyle(Brand.white)
-            Spacer()
-        }
-        .padding(.top, Brand.Space.sm)
+        Text("brand")
+            .font(Brand.TypeStyle.screenDisplay)
+            .foregroundStyle(Brand.white)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, Brand.Space.sm)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 

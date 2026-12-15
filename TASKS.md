@@ -36,7 +36,10 @@ P0 remains open. Production project `lzqcugneykyvfzttbjdm` was verified read-onl
 - [x] Navigation sombre et écrans publics inspirés des captures du propriétaire, branchés en lecture sur le staging (2026-12-15). En attente de validation. Voir STATE.md.
 - [ ] Connexion, inscription avec contrôle d'âge, onboarding et association de fiche (`bcr_claim_profile_v1`, `bcr_request_profile_v1`).
 - [ ] Affichage des photos publiées quand le service média sera hébergé (`bcr_media_url_v1`, vignette et grande version).
-- [ ] Classements quand l'étape 11 du backend sera livrée (`RankingRow` est prêt).
+- [x] Chaque fonction du backend reliée à un élément visible, « Bientôt » sinon (2026-12-15). Voir ios/FONCTIONS.md. Classements de la cote BCR branchés sur l'étape 11.
+- [x] Retours visuels du 2026-12-15 : bouton central blanc, « BCR » en texte, sans surtitre, moments forts en plein écran façon Reels.
+- [ ] Classement « Général » de la cote BCR et classement Badminton Canada : attendent une fonction backend.
+- [ ] Moments forts : brancher les extraits des lives quand le backend les servira (le lecteur est prêt).
 - [ ] 2/18 · After approval, add an in-app language selector and persistence over the system-based FR/EN resources. Pour l'instant : réglage iOS par app, lien dans Plus › Réglages.
 - [ ] 3/18 · App navigation and session management, after step 2.
 - Later phases · 4–8 player profiles and photos, 9–11 matches and ratings, 12–14 highlights and notifications, 15–17 community and photographers, 18 subscriptions, consent, settings and release preparation.

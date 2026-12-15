@@ -1,0 +1,91 @@
+# Fonctions du backend et leur place dans l'app iPhone
+
+Mise à jour le 2026-12-15, d'après les droits d'exécution relevés sur le staging `tfhofsevbgrdeypryuqk` : 66 fonctions publiques `bcr_*`, dont 16 ouvertes aux invités, 26 pour les comptes, 17 pour l'administrateur et 7 internes. L'app n'appelle que le staging, avec la clé publiable et sans session.
+
+## Légende
+
+- **Branchée** : l'app appelle la fonction et affiche sa réponse.
+- **Bientôt** : une entrée visible existe, marquée « Bientôt ». La fonction exige un compte ou le service photo, que l'app n'a pas encore.
+- **Couverte** : pas d'appel direct. Les mêmes données sont affichées par une autre fonction, indiquée dans la ligne.
+- **Hors app** : outil d'administration web séparé, réservé au propriétaire (voir `frontend-ecrans.md`, section 4).
+- **Interne** : service photo ou tâche planifiée, sans écran.
+
+## Lectures ouvertes aux invités (16)
+
+| Fonction | Écran et élément | État |
+| --- | --- | --- |
+| `bcr_find_events_v1` | Tournois : liste et recherche. Accueil : « Tournois récents » | Branchée |
+| `bcr_event_status_v1` | Tournoi : journées, état de la collecte | Branchée |
+| `bcr_event_day_v1` | Tournoi : rencontres de la journée choisie, avec leur statut | Branchée |
+| `bcr_match_v1` | Match : joueurs, manches, gagnant, correction en cours | Branchée |
+| `bcr_find_profiles_v1` | Joueurs : recherche (deux lettres minimum) | Branchée |
+| `bcr_profile_v1` | Fiche joueur : bandeau, lieu déclaré, bio, trois cotes | Branchée |
+| `bcr_profile_timeline_v1` | Fiche joueur : chronologie des matchs et des cotes, paginée | Branchée |
+| `bcr_rankings_v1` | Classements, Cote BCR : podium, rangs, variation, province, nombre de matchs, pagination | Branchée |
+| `bcr_ranking_filters_v1` | Classements, Cote BCR : pastilles Canada / provinces et catégories d'âge (seulement les listes non vides) | Branchée |
+| `bcr_ranking_position_v1` | Fiche joueur : section « Classement », rang au Canada, en province et par âge, ou raison de l'absence | Branchée |
+| `bcr_player_media_v1` | Fiche joueur : section « Photos », nombre de photos publiées (affichage des images : Bientôt) | Branchée |
+| `bcr_me_v1` | Ma fiche : étiquette « Invité » | Branchée |
+| `bcr_track_event_v1` | Réglages : « Statistiques d'utilisation », désactivées par défaut. Signaux : ouverture, classements, tournois, fiche, match, recherche (jamais les termes) | Branchée, avec accord |
+| `bcr_matches_v1` | Fiche joueur : chronologie | Couverte par `bcr_profile_timeline_v1`, qui donne aussi le nom du tournoi |
+| `bcr_event_matches_v1` | Espace photographe : « Identifier les joueurs » (choisir la rencontre) | Bientôt |
+| `bcr_media_public_v1` | Appelée par le service photo pour signer le lien d'une image publiée | Couverte, interne au service photo |
+
+## Fonctions du compte (26)
+
+| Fonction | Écran et élément | État |
+| --- | --- | --- |
+| `bcr_onboard_v1` | Ma fiche, Compte : « Créer un compte ou me connecter » | Bientôt |
+| `bcr_roles_v1`, `bcr_add_role_v1`, `bcr_switch_role_v1` | Ma fiche, Compte : « Mes rôles » | Bientôt |
+| `bcr_account_suspension_v1` | Ma fiche : bandeau de suspension, affiché seulement pour un compte suspendu | Bientôt, sans entrée tant qu'aucun compte n'est connecté |
+| `bcr_claim_profile_v1` | Ma fiche : « Associer ma fiche ». Fiche joueur : « Associer cette fiche à mon compte » | Bientôt |
+| `bcr_request_profile_v1` | Ma fiche : « Demander un examen » | Bientôt |
+| `bcr_amateur_create_v1` | Ma fiche : « Créer une fiche amateur » | Bientôt |
+| `bcr_update_profile_v1` | Ma fiche : « Modifier ma fiche » | Bientôt |
+| `bcr_media_upload_v1`, `bcr_media_confirm_v1` (avatar, couverture) | Ma fiche : « Photo de profil et bannière » | Bientôt |
+| `bcr_player_stats_v1` | Ma fiche, Mes données : « Mes statistiques » | Bientôt |
+| `bcr_ratings_v2`, `bcr_ratings_v1` | Ma fiche, Mes données : « Historique de ma cote » | Bientôt |
+| `bcr_my_match_reports_v1`, `bcr_match_report_withdraw_v1` | Ma fiche, Mes données : « Mes signalements » | Bientôt |
+| `bcr_media_untag_v1` | Ma fiche, Mes données : « Photos où je suis identifié » | Bientôt |
+| `bcr_match_report_v1` | Match : « Signaler une erreur » | Bientôt |
+| `bcr_contract_v1`, `bcr_accept_contract_v1` | Plus, Espace photographe : « Contrat photographe » | Bientôt |
+| `bcr_photographer_credit_v1` | Espace photographe : « Nom de crédit » | Bientôt |
+| `bcr_media_upload_v1`, `bcr_media_confirm_v1` (photos de match) | Espace photographe : « Téléverser des photos » | Bientôt |
+| `bcr_media_attribute_v1` | Espace photographe : « Identifier les joueurs » | Bientôt |
+| `bcr_media_publish_v1` | Espace photographe : « Publier » | Bientôt |
+| `bcr_my_media_v1`, `bcr_media_delete_v1` | Espace photographe : « Suivi de mes photos » | Bientôt |
+| `bcr_media_access_v1` | Appelée par le service photo avant de signer un lien (avatar, photos privées) | Couverte, interne au service photo |
+
+## Administration (17), hors de l'app publique
+
+| Fonction | Usage prévu dans l'outil d'administration | État |
+| --- | --- | --- |
+| `bcr_admin_profile_cases_v1`, `bcr_admin_review_profile_v1`, `bcr_admin_claim_alerts_v1` | Dossiers d'association de fiches et alertes | Hors app |
+| `bcr_admin_account_suspend_v1`, `bcr_admin_account_suspensions_v1` | Suspensions de comptes | Hors app |
+| `bcr_admin_match_reports_v1`, `bcr_admin_review_match_report_v1` | Signalements d'erreurs de match | Hors app |
+| `bcr_admin_media_v1` | Modération des photos | Hors app |
+| `bcr_admin_disciplines_v1`, `bcr_admin_set_discipline_v1` | Classement des tableaux (simple, double, mixte) | Hors app |
+| `bcr_admin_rating_events_v1`, `bcr_admin_set_rating_event_v1` | Tournois reconnus pour la cote | Hors app |
+| `bcr_admin_ranking_genders_v1`, `bcr_admin_set_ranking_gender_v1` | Sexe retenu pour les classements | Hors app |
+| `bcr_admin_metrics_v1`, `bcr_admin_growth_v1`, `bcr_admin_retention_v1` | Usage, croissance, rétention | Hors app |
+
+## Internes (7), sans écran
+
+`bcr_media_claim_v1`, `bcr_media_ready_v1`, `bcr_media_fail_v1`, `bcr_media_reject_v1`, `bcr_media_cleanup_v1`, `bcr_media_purge_v1` (traitement des photos par le service photo) et `bcr_usage_cleanup_v1` (purge de la mesure d'usage). Réservées au rôle serveur.
+
+## Écrans sans fonction backend
+
+| Écran | Ce qui manque | Affichage actuel |
+| --- | --- | --- |
+| Accueil : « Moments forts » | Aucune fonction ne sert encore les extraits vidéo des lives | Quatre emplacements vides. Un toucher ouvre le lecteur plein écran (glisser vers le haut pour le suivant), avec « Moment fort à venir » |
+| Classements : Cote BCR « Général » | Le backend calcule cinq listes par discipline, pas de liste toutes disciplines | « Bientôt disponibles » |
+| Classements : Badminton Canada | Aucune lecture du classement officiel | « Bientôt disponibles » |
+
+## Vérifications (2026-12-15, staging, rôle invité, transaction en lecture seule)
+
+- `bcr_rankings_v1` (MS, Canada) et (WS, QC) : `ok`, `total` 0, `items` vides, règles 15 matchs et 12 mois. Liste `ZZ` : `invalid_input`. Page 2 avec un instantané périmé : `conflict`.
+- `bcr_ranking_filters_v1` : `provinces` et `ages` vides.
+- `bcr_ranking_position_v1` et `bcr_player_media_v1` sur une fiche inconnue : `player_unavailable` et `unavailable`.
+- `bcr_event_matches_v1` sur un tournoi inconnu : `items` vides.
+- `bcr_track_event_v1` sans accord : `{"ok":true,"tracked":false}`, rien d'écrit.
+- La base de staging est vide (aucun tournoi, aucune fiche) : les écrans branchés montrent leurs états vides.
