@@ -64,12 +64,16 @@ struct RankingsView: View {
 
     init() {
         var initial = RankingSource.bcr
+        var initialBoard: RankingBoard?
         #if DEBUG
-        // Captures de contrôle : `-BCRRankingSource canada` ouvre le classement de Badminton Canada.
+        // Captures de contrôle : `-BCRRankingSource canada` ouvre le classement de Badminton Canada,
+        // `-BCRRankingBoard MD` une liste précise.
         if UserDefaults.standard.string(forKey: "BCRRankingSource") == "canada" { initial = .canada }
+        initialBoard = UserDefaults.standard.string(forKey: "BCRRankingBoard").flatMap(RankingBoard.init(rawValue:))
         #endif
         _source = State(initialValue: initial)
-        _board = State(initialValue: initial == .bcr ? .om : .ms)
+        let fallback: RankingBoard = initial == .bcr ? .om : .ms
+        _board = State(initialValue: initialBoard.flatMap { initial.boards.contains($0) ? $0 : nil } ?? fallback)
     }
 
     private enum Load: Hashable {
