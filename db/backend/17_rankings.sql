@@ -31,10 +31,10 @@ create table bcr_stats.ranking_players_v1 (
   province text, province_source text check(province_source in ('declared','abc')),
   check((province is null)=(province_source is null))
 );
--- Un rang par liste : board (MS, WS, MD, WD, XD), portée (canada, province), zone et catégorie d'âge.
+-- Un rang par liste : board (MS, WS, MD, WD, XD, et OM / OW pour le Général BCR), portée (canada, province), zone et catégorie d'âge.
 -- area et age valent '' pour « toutes ». previous_rank : rang à la fin de la semaine précédente.
 create table bcr_stats.rankings_v1 (
-  board text not null check(board in ('MS','WS','MD','WD','XD')),
+  board text not null check(board in ('MS','WS','MD','WD','XD','OM','OW')),
   scope text not null check(scope in ('canada','province')),
   area text not null, age text not null,
   rank int not null check(rank>0), player text not null references bcr_actif.registre(id_bcr),
@@ -126,6 +126,8 @@ end $$;
 -- Classements à une date donnée, à partir des cotes v2 et des indices déjà calculés. Rang unique :
 -- cote décroissante, puis incertitude croissante, puis nombre de matchs, puis identifiant (ordre stable).
 -- Catégorie d'âge : tableaux U15, U17, O35… joués (match validé) dans les 12 mois précédant la date.
+-- Général BCR (OM hommes, OW femmes) : moyenne des cotes du joueur déjà classées (15 matchs ou plus et actives)
+-- dans les disciplines où il figure ; incertitude moyenne ; matchs additionnés. Sexe requis.
 create function bcr_stats.rankings_at_v1(p_day date)
 returns table(board text,scope text,area text,age text,rank int,player text,
   rating double precision,rd double precision,matches int,last_week date)
@@ -134,7 +136,7 @@ language sql stable set search_path=pg_catalog,bcr_stats as $$
   select distinct on(player,pool) player,pool,rating,rd,total,period_start
   from ratings_v2 where period_start<=p_day order by player,pool,period_start desc
  ), listed as (
-  select ranking_board_v1(c.pool,p.gender) board,c.*,p.province
+  select ranking_board_v1(c.pool,p.gender) board,c.*,p.province,p.gender
   from cur c join ranking_players_v1 p using(player)
   where c.total>=15 and ranking_active_v1(c.period_start,p_day)
     and exists(select from bcr_app.directory d where d.id_bcr=c.player)
@@ -145,9 +147,16 @@ language sql stable set search_path=pg_catalog,bcr_stats as $$
               where jour between (p_day-interval '12 months')::date and p_day) x) l
     on l.discipline=s.discipline and l.per_side=jsonb_array_length(s.roster)/2
   where s.jour between (p_day-interval '12 months')::date and p_day and l.age ~ '^[UO][0-9]{1,2}$'
+ ), overall as (
+  select case gender when 'men' then 'OM' else 'OW' end board,player,province,
+    avg(rating) rating,avg(rd) rd,sum(total)::int total,max(period_start) period_start
+  from listed where gender is not null and board is not null group by player,gender,province
+ ), boards as (
+  select board,player,province,rating,rd,total,period_start from listed
+  union all select board,player,province,rating,rd,total,period_start from overall
  ), expanded as (
   select l.board,g.scope,g.area,a.age,l.player,l.rating,l.rd,l.total,l.period_start
-  from listed l
+  from boards l
   cross join lateral (values ('canada',''),('province',l.province)) g(scope,area)
   cross join lateral (select '' age union all select x.age from ages x where x.player=l.player) a
   where l.board is not null and g.area is not null
@@ -224,7 +233,7 @@ returns jsonb language plpgsql stable security definer set search_path=pg_catalo
 declare stamp timestamptz; st bcr_stats.rankings_state_v1; a text:=coalesce(p_area,''); g text:=coalesce(p_age,'');
   total int; items jsonb;
 begin
-  if p_board is null or p_board not in ('MS','WS','MD','WD','XD')
+  if p_board is null or p_board not in ('MS','WS','MD','WD','XD','OM','OW')
     or p_scope is null or p_scope not in ('canada','province')
     or (p_scope='canada' and p_area is not null)
     or (p_scope='province' and (p_area is null or p_area not in ('AB','BC','MB','NB','NL','NS','NT','NU','ON','PE','QC','SK','YT')))
@@ -252,7 +261,7 @@ create function public.bcr_ranking_filters_v1(p_board text)
 returns jsonb language plpgsql stable security definer set search_path=pg_catalog as $$
 declare stamp timestamptz; provinces jsonb; ages jsonb;
 begin
-  if p_board is null or p_board not in ('MS','WS','MD','WD','XD') then return bcr_app.ranking_error('invalid_input'); end if;
+  if p_board is null or p_board not in ('MS','WS','MD','WD','XD','OM','OW') then return bcr_app.ranking_error('invalid_input'); end if;
   select refreshed_at into stamp from bcr_stats.snapshot_v1 where singleton;
   select coalesce(jsonb_agg(jsonb_build_object('province',area,'players',n) order by area),'[]') into provinces
     from (select area,count(*) n from bcr_stats.rankings_v1 where board=p_board and scope='province' and age='' group by area) x;

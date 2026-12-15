@@ -150,6 +150,20 @@ select pg_temp.check_ok(pg_temp.board('MS','province','QC')=array[pg_temp.pid(2)
 select pg_temp.check_ok(pg_temp.board('MS','canada','','U17')=array[pg_temp.pid(1),pg_temp.pid(3)]
   and pg_temp.board('MS','province','ON','U17')=array[pg_temp.pid(1)]
   and pg_temp.board('XD','canada','','U17')=array[pg_temp.pid(1)],'catégorie d''âge');
+-- Général BCR : moyenne des cotes classées, par sexe ; le conflit (fiche 6) reste exclu.
+create function pg_temp.sorted(x text[]) returns text[] language sql immutable as $$ select array_agg(v order by v) from unnest(x) v $$;
+select pg_temp.check_ok(pg_temp.sorted(pg_temp.board('OM'))=pg_temp.sorted(array[pg_temp.pid(1),pg_temp.pid(2),pg_temp.pid(3)])
+  and pg_temp.sorted(pg_temp.board('OW'))=pg_temp.sorted(array[pg_temp.pid(4),pg_temp.pid(5),pg_temp.pid(8)]),'général par sexe');
+select pg_temp.check_ok((select abs(o.rating-(m.rating+x.rating)/2)<1e-9 and o.matches=m.matches+x.matches
+  from bcr_stats.rankings_v1 o
+  join bcr_stats.rankings_v1 m on (m.board,m.scope,m.age,m.player)=('MS','canada','',o.player)
+  join bcr_stats.rankings_v1 x on (x.board,x.scope,x.age,x.player)=('XD','canada','',o.player)
+  where (o.board,o.scope,o.age,o.player)=('OM','canada','',pg_temp.pid(1))),'général = moyenne simple et mixte');
+select pg_temp.check_ok((select o.rating=m.rating from bcr_stats.rankings_v1 o
+  join bcr_stats.rankings_v1 m on (m.board,m.scope,m.age,m.player)=('MS','canada','',o.player)
+  where (o.board,o.scope,o.age,o.player)=('OM','canada','',pg_temp.pid(3))),'général avec une seule discipline');
+select pg_temp.check_ok((select count(*) from bcr_stats.rankings_v1 where board='OW' and scope='canada' and age='' and player=pg_temp.pid(4))=1
+  and (select matches from bcr_stats.rankings_v1 where board='OW' and scope='canada' and age='' and player=pg_temp.pid(4))=30+15+15,'général : trois disciplines');
 -- Variation : la fiche 8 atteint 15 matchs cette semaine, donc nouvelle ; les autres comparées au dimanche.
 select pg_temp.check_ok((select previous_rank is null from bcr_stats.rankings_v1
   where board='WS' and scope='canada' and age='' and player=pg_temp.pid(8)),'nouvelle entrée');
@@ -185,7 +199,8 @@ select pg_temp.check_ok(public.bcr_rankings_v1('WS')->'items' @> jsonb_build_arr
   ,'mouvement nouveau');
 select pg_temp.check_ok(public.bcr_rankings_v1('MS','city','ON/ottawa')->>'code'='invalid_input'
   and public.bcr_rankings_v1('MS','canada',null,'U17')->>'total'='2'
-  and public.bcr_rankings_v1('MD')->'items'='[]'::jsonb,'filtres et liste vide');
+  and public.bcr_rankings_v1('MD')->'items'='[]'::jsonb
+  and public.bcr_rankings_v1('OM')->>'total'='3' and public.bcr_ranking_filters_v1('OW')->>'ok'='true','filtres et liste vide');
 select pg_temp.check_ok(public.bcr_rankings_v1('XS')->>'code'='invalid_input'
   and public.bcr_rankings_v1('MS','province',null)->>'code'='invalid_input'
   and public.bcr_rankings_v1('MS','province','ZZ')->>'code'='invalid_input'
