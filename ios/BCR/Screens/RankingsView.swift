@@ -156,7 +156,7 @@ struct RankingsView: View {
         case .bcr:
             // Seulement les listes non vides (`bcr_ranking_filters_v1`).
             if let filters = store.filters, !filters.provinces.isEmpty {
-                provinceBar(filters.provinces.map(\.province))
+                ProvinceMenu(codes: filters.provinces.map(\.province), province: $province)
             }
             if let filters = store.filters, !filters.ages.isEmpty {
                 pillRow {
@@ -167,16 +167,7 @@ struct RankingsView: View {
                 }
             }
         case .canada:
-            provinceBar(nationalProvinces)
-        }
-    }
-
-    private func provinceBar(_ codes: [String]) -> some View {
-        pillRow {
-            BCRPill(title: "rankings.scope.canada", active: province == nil) { province = nil }
-            ForEach(codes, id: \.self) { code in
-                BCRPill(label: Text(verbatim: code), active: province == code) { province = code }
-            }
+            ProvinceMenu(codes: nationalProvinces, province: $province)
         }
     }
 
@@ -383,6 +374,57 @@ private struct RankingsTitleMenu: View {
         .accessibilityLabel(Text("rankings.title"))
         .accessibilityValue(Text(source.title))
         .accessibilityHint(Text("rankings.choose"))
+    }
+}
+
+/// Une seule pastille de portée : « Canada ⌄ » ouvre la liste des provinces (demande du
+/// propriétaire, plutôt qu'une rangée de toutes les provinces). Rouge quand une province est choisie.
+private struct ProvinceMenu: View {
+    let codes: [String]
+    @Binding var province: String?
+
+    var body: some View {
+        Menu {
+            Picker(selection: $province) {
+                Text("rankings.scope.canada").tag(String?.none)
+                ForEach(sortedCodes, id: \.self) { code in
+                    Text(LocalizedStringKey("province.\(code)")).tag(Optional(code))
+                }
+            } label: {
+                Text("rankings.province.choose")
+            }
+        } label: {
+            HStack(spacing: Brand.Space.sm) {
+                current
+                Image(systemName: "chevron.down").font(.caption.weight(.heavy))
+            }
+            .font(Brand.TypeStyle.label)
+            .textCase(.uppercase)
+            .lineLimit(1)
+            .padding(.horizontal, Brand.Space.lg)
+            .frame(minHeight: 40)
+            .foregroundStyle(Brand.white)
+            .background(province == nil ? Color.clear : Brand.action, in: Capsule())
+            .overlay(Capsule().strokeBorder(province == nil ? Brand.hairline : Color.clear, lineWidth: 1))
+            .contentShape(Capsule())
+        }
+        .accessibilityLabel(Text("rankings.province.choose"))
+        .accessibilityValue(current)
+    }
+
+    private var current: Text {
+        province.map { Text(LocalizedStringKey("province.\($0)")) } ?? Text("rankings.scope.canada")
+    }
+
+    /// Ordre alphabétique des noms dans la langue de l'app.
+    private var sortedCodes: [String] {
+        codes.sorted {
+            name($0).localizedStandardCompare(name($1)) == .orderedAscending
+        }
+    }
+
+    private func name(_ code: String) -> String {
+        Bundle.main.localizedString(forKey: "province.\(code)", value: code, table: nil)
     }
 }
 
