@@ -25,6 +25,8 @@
 - [ ] Avant classements publics — lire les organisateurs réels après une collecte et trancher les tournois en attente, calibrer la moyenne d'équipe et le seuil de 15 sur de vrais tournois.
 - [x] Étape 11/20 — [Classements BCR](docs/etape-11-classements.md). Migration 17 installée et testée en staging : simple et double par sexe, mixte, Canada, province et catégorie d'âge (pas de ville), provisoires et inactifs (12 mois) écartés, variation hebdomadaire, « Ma position ». En attente de validation du propriétaire.
 - [ ] Avant classements publics — mesurer après la première collecte la part de sexes inconnus ou en conflit et les trancher, vérifier les catégories d'âge réelles, calibrer la cote (étape 10).
+- [x] Étape 11 (suite) — Général BCR (`OM`/`OW`) et classement national Badminton Canada (migration 18, collecte et RPC `bcr_national_rankings_v1`) installés et testés en staging. En attente de validation du propriétaire.
+- [ ] Classement national — comprendre les réponses « page introuvable » du site du 2026-12-15, faire une première collecte réelle supervisée, mesurer les liens vers les fiches, puis programmer la collecte hebdomadaire (proposition : mercredi 10 h UTC) avec l'accord du propriétaire.
 - [ ] Étapes 12–14 — Vidéo asynchrone, ingestion des moments forts, notifications.
 - [ ] Étapes 15–17 — Social, photographes, consentement et modération.
 - [ ] Étapes 18–20 — Abonnements, reprise des profils BCR existants, validation et documentation de lancement.

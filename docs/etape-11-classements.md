@@ -1,6 +1,10 @@
 # Étape 11/20 • Classements BCR • 2026-12-15
 
-Migration [17](../db/backend/17_rankings.sql), [retrait protégé](../db/rollback/17_rankings.down.sql), [tests](../db/tests/17_rankings.sql). Installée sur staging (`bcr_rankings_v1`, puis `bcr_rankings_v1_gender_fix` et `bcr_rankings_v1_province_only`), production inchangée.
+Migration [17](../db/backend/17_rankings.sql), [retrait protégé](../db/rollback/17_rankings.down.sql), [tests](../db/tests/17_rankings.sql). Installée sur staging (`bcr_rankings_v1`, puis `bcr_rankings_v1_gender_fix`, `bcr_rankings_v1_province_only` et `bcr_rankings_v1_overall`), production inchangée.
+
+Classement national Badminton Canada : migration [18](../db/backend/18_national_ranking.sql), [retrait protégé](../db/rollback/18_national_ranking.down.sql), [tests](../db/tests/18_national_ranking.sql). Installée sur staging (`bcr_national_ranking_v1`), aucune collecte programmée.
+
+**Ce que l'app affiche** (décision du propriétaire, 2026-12-15) : seulement le classement BCR (Elo, ci-dessous) et le classement national de Badminton Canada, celui que les joueurs connaissent. Le classement ABC de Badminton Québec n'est pas affiché : ses résultats entrent déjà dans la cote BCR. Il reste lu en interne (province, indice de sexe).
 
 ## Décisions du propriétaire (recommandations retenues le 2026-12-15)
 
@@ -11,6 +15,7 @@ Migration [17](../db/backend/17_rankings.sql), [retrait protégé](../db/rollbac
 - **Pas de classement par ville.** Prévu dans le plan, retiré à la demande du propriétaire le 2026-12-15 : les classements par province suffisent. La ville déclarée sur la fiche n'est pas lue.
 - **Catégorie d'âge** : un joueur figure dans la liste U15, U17, O35… s'il a joué un tableau de cette catégorie (match validé) dans les 12 derniers mois. Aucun âge n'est demandé ni affiché. Sa cote est la même que dans la liste générale.
 - **Lecture publique**, sans compte, comme les fiches.
+- **Général BCR** (`OM` messieurs, `OW` dames) : un classement d'ensemble par sexe. La valeur est la **moyenne des cotes classées** du joueur (simple, double, mixte, seulement celles qui figurent dans une liste). Un joueur classé dans une seule discipline y figure avec cette cote. Incertitude : moyenne des RD ; matchs : somme. Mêmes règles d'exclusion, de province et de catégorie d'âge. Un joueur au sexe inconnu ou en conflit n'y figure pas.
 
 ## Calcul
 
@@ -31,7 +36,7 @@ Demande `{"p_board":"MS","p_scope":"province","p_area":"QC","p_age":null,"p_limi
 
 | Paramètre | Valeurs |
 | --- | --- |
-| `p_board` | `MS`, `WS`, `MD`, `WD`, `XD` |
+| `p_board` | `MS`, `WS`, `MD`, `WD`, `XD`, `OM` (général messieurs), `OW` (général dames) |
 | `p_scope` | `canada` (défaut, `p_area` nul) ou `province` (`p_area` = code `QC`, `ON`…) |
 | `p_age` | `null` (toutes) ou `U15`, `U17`, `O35`… |
 | `p_limit` / `p_offset` | 1 à 100 / 0 à 100 000 ; une page suivante exige `p_snapshot` |
@@ -65,6 +70,31 @@ Demande `{"p_player":"BCR-…"}`. Pour « Ma position » et la fiche publique.
 
 `state` explique une absence : `ranked`, `provisional` (« encore N matchs avant d'être classé »), `inactive`, `gender_unknown` (en attente de vérification), `no_rating`, `pending_refresh` (rare, entre deux actualisations). Erreurs : `invalid_input`, `player_unavailable`.
 
+## Classement national Badminton Canada
+
+Source : le classement officiel publié chaque semaine sur `badmintoncanada.tournamentsoftware.com` (accueil `ranking.aspx?rid=22`, puis les catégories 151 à 155). Le propriétaire a l'autorisation du site pour une lecture automatisée (consigne reçue : ne pas lire le fichier robots.txt). La collecte lit les cinq listes complètes, 100 lignes par page, avec une seconde de pause entre deux pages : environ 20 pages par semaine.
+
+- **Une version par édition** (« 51-2026 » = semaine 51). Même édition que la version publiée : rien n'est relu (`unchanged`). Édition plus ancienne, titre de colonne ou de liste changé, pagination incohérente, page incomplète, ligne d'une autre forme, site muet ou volume inférieur à 70 % de la version précédente : la lecture est refusée (`rejected`, avec la raison) et **la version précédente reste affichée**.
+- Rien n'est recalculé : rang, rang précédent, points et nombre de tournois sont ceux publiés. Les égalités de rang sont conservées.
+- **Lien vers la fiche BCR** seulement si le numéro de membre publié correspond à une fiche ET que le nom normalisé est le même (jamais le nom seul) ; une fiche suspendue n'est jamais liée. Les numéros de membre ne sont jamais renvoyés à l'app. La province vient du préfixe du numéro (`QC…`, `ON…`).
+- Collecte : `bcr_sync.refresh_national()` (privée). **Aucun cron n'est créé.** Proposition à valider : une fois par semaine, le mercredi à 10 h UTC (5 h à Montréal), `select bcr_sync.refresh_national();`.
+
+### `bcr_national_rankings_v1`
+
+Demande `{"p_board":"MS","p_province":null,"p_limit":50,"p_offset":0,"p_edition":null}`. `p_board` : `MS`, `WS`, `MD`, `WD`, `XD`. `p_province` : code de province ou `null` (les entrées dont au moins un joueur porte un numéro de cette province ; le rang reste le rang national). Une page suivante exige `p_edition` (reçu avec la première page).
+
+```json
+{"ok":true,"source":"Badminton Canada","edition":55212,"week":"51-2026","collected_at":"2026-…",
+ "board":"MD","province":null,"total":402,"next_offset":50,
+ "items":[{"rank":1,"previous_rank":1,"movement":"same","points":9760,"tournaments":3,
+           "clubs":["The Glencoe Club","Drive Sports Badminton Club"],
+           "players":[{"name":"…","province":"AB","id_bcr":null},{"name":"…","province":"AB","id_bcr":"BCR-…"}]}]}
+```
+
+Afficher « Source : Badminton Canada, semaine 51-2026 ». Sans édition publiée : `edition` nul et liste vide. Erreurs : `invalid_input`, `conflict` (nouvelle édition publiée entre deux pages, recharger la première).
+
+`bcr_ranking_position_v1` ajoute `national` : les rangs de la fiche dans l'édition publiée, `[{"board":"MS","rank":12,"previous_rank":14,"movement":"up","points":5200,"week":"51-2026"}]` (vide si absente).
+
 ## RPC d'administration (session administrateur)
 
 | RPC | Demande | Effet |
@@ -81,6 +111,10 @@ Demande `{"p_player":"BCR-…"}`. Pour « Ma position » et la fiche publique.
 - Mesure ponctuelle sur données fictives, avant le retrait des villes (6 000 fiches, trois cotes chacune, annulée) : calcul complet 5,4 s pour 40 500 rangs, première page 22 ms, page profonde 7 ms, filtres 23 ms, position 22 ms. Hors réseau et sans charge concurrente. Sans les villes, le volume calculé est plus petit.
 - Après coup : zéro compte, fiche, réception, cote, rang ou décision sur staging, aucun cron. Outil de sécurité Supabase : aucun nouvel avertissement de chemin de recherche ; les RPC publiques sont signalées comme exécutables par `anon`, ce qui est voulu.
 
+- Général BCR (`bcr_rankings_v1_overall`) : suite 17 rejouée avec succès, dont moyenne simple et mixte, joueur classé dans une seule discipline, trois disciplines, séparation par sexe.
+- Classement national, suite `db/tests/18_national_ranking.sql` réussie sur staging puis annulée, sans aucun appel réseau (pages d'essai de même structure que le site) : lecture d'une ligne de simple, de double, d'un double à un seul nom, en-tête ignoré, ligne ou numéro anormal refusé ; première édition publiée sur deux pages (108 entrées) ; même édition inchangée sans relire les listes ; édition plus ancienne, titre changé, pagination incohérente, page incomplète, structure de ligne, volume trop faible et site muet refusés, version précédente conservée ; lecture invitée, liens sûrs (numéro et nom), numéro au nom différent et fiche suspendue non liés, aucun numéro de membre renvoyé, pagination avec édition, filtre par province, mouvements, noms accentués, paramètres refusés ; « Ma position » nationale ; nouvelle édition et refus d'une page de l'ancienne ; privilèges, RLS, fonction sécurisée.
+- Lecture vérifiée sur de vraies pages du site enregistrées le 2026-12-15 (simple messieurs page 1 et double messieurs page 1, édition 51-2026) : 100 lignes chacune, rangs, rangs précédents, numéros, points, tournois et clubs corrects, y compris un double publié avec un seul joueur. Une première version du lecteur échouait : en PostgreSQL, le premier quantificateur décide de la gourmandise de tout le motif ; les motifs sont maintenant entièrement paresseux.
+
 ## Limites
 
 - Aucune donnée réelle : la part de fiches au sexe inconnu et les catégories d'âge réelles sont à mesurer après la première collecte.
@@ -89,3 +123,5 @@ Demande `{"p_player":"BCR-…"}`. Pour « Ma position » et la fiche publique.
 - Un mineur sans classe ABC n'a pas de province (sa déclaration est ignorée) : il figure au Canada et dans ses catégories d'âge seulement.
 - Calibrations de l'étape 10 (moyenne d'équipe, seuil de 15) toujours à faire sur de vrais tournois avant d'ouvrir les classements au public.
 - Le calcul complet (5,4 s pour 6 000 fiches) reste hors des lectures ; l'optimiser si le volume réel le justifie. Aucun test HTTP.
+- Classement national : la collecte réelle n'a jamais été lancée depuis Supabase. Le 2026-12-15, après les premières pages, le site a répondu « page introuvable » à toutes les adresses, accueil compris ; la cause (limite de fréquence, filtrage ou panne) est inconnue. Vérifier avec le site que l'outil `http` de Supabase est accepté avant de programmer la collecte. Le format d'adresse des pages suivantes est celui des liens du site, non vérifié par une lecture réelle de la page 2.
+- Le lien vers la fiche BCR suppose que le numéro Badminton Canada est le même que le numéro de membre enregistré (`QC…`) ; à mesurer après la première collecte.
