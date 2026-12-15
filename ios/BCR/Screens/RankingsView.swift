@@ -12,6 +12,14 @@ enum RankingSource: CaseIterable, Hashable {
         }
     }
 
+    /// Icône du menu : le mini logo BCR, ou les colonnes pour l'organisme national.
+    @MainActor var menuIcon: Image {
+        switch self {
+        case .bcr: BrandAssets.miniLogo.map { Image(uiImage: $0).renderingMode(.original) } ?? Image(systemName: "leaf.fill")
+        case .canada: Image(systemName: "building.columns")
+        }
+    }
+
     /// La cote BCR a un Général messieurs et dames en plus des disciplines.
     var boards: [RankingBoard] {
         switch self {
@@ -340,7 +348,7 @@ private struct RankingsTitleMenu: View {
         Menu {
             Picker(selection: $source) {
                 ForEach(RankingSource.allCases, id: \.self) { item in
-                    Label(item.title, systemImage: item == .bcr ? "function" : "building.columns").tag(item)
+                    Label { Text(item.title) } icon: { item.menuIcon }.tag(item)
                 }
             } label: {
                 Text("rankings.choose")
@@ -384,11 +392,17 @@ private struct SourceNote: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: Brand.Space.md) {
-            Image(systemName: source == .bcr ? "function" : "building.columns")
-                .font(.headline)
-                .foregroundStyle(Brand.action)
-                .frame(width: 32)
-                .accessibilityHidden(true)
+            Group {
+                if source == .bcr {
+                    BCRMiniLogo(size: 28)
+                } else {
+                    Image(systemName: "building.columns")
+                        .font(.headline)
+                        .foregroundStyle(Brand.action)
+                        .accessibilityHidden(true)
+                }
+            }
+            .frame(width: 32)
             Text(source == .bcr ? LocalizedStringKey("rankings.note.bcr") : LocalizedStringKey("rankings.note.canada"))
                 .font(Brand.TypeStyle.caption)
                 .foregroundStyle(Brand.soft)

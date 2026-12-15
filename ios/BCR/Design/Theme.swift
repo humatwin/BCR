@@ -78,6 +78,32 @@ enum BrandAssets {
         .flatMap { UIImage(contentsOfFile: $0) }
     static let mark = Bundle.main.path(forResource: "BCRMark", ofType: "png")
         .flatMap { UIImage(contentsOfFile: $0) }
+    /// Mini logo BCR (feuille rouge sur fond blanc arrondi) à la taille d'une icône de menu.
+    /// Réduit d'avance : un menu iOS affiche une image à sa taille réelle.
+    static let miniLogo: UIImage? = logo.map { image in
+        let side: CGFloat = 22
+        return UIGraphicsImageRenderer(size: CGSize(width: side, height: side))
+            .image { _ in image.draw(in: CGRect(x: 0, y: 0, width: side, height: side)) }
+            .withRenderingMode(.alwaysOriginal)
+    }
+}
+
+/// Mini logo BCR, à la place d'un symbole système quand il faut désigner la cote BCR.
+struct BCRMiniLogo: View {
+    var size: CGFloat = 22
+
+    var body: some View {
+        Group {
+            if let logo = BrandAssets.logo {
+                Image(uiImage: logo).resizable().aspectRatio(contentMode: .fit)
+            } else {
+                Image(systemName: "leaf.fill").resizable().aspectRatio(contentMode: .fit)
+                    .foregroundStyle(Brand.action)
+            }
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
 }
 
 /// Feuille d'érable et volant BCR, teintable. Sert au bouton central et aux filigranes.
