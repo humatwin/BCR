@@ -91,7 +91,7 @@ begin
     -- Au plus 50 résultats par recherche : une plage pleine est redécoupée jour par jour.
     if nr>=50 and q.page>1 then
       insert into history_queue(run,kind,month,page)
-      select q.run,'search',d::date,1 from generate_series(q.month,q.month+q.page-1,interval '1 day') d on conflict do nothing;
+      select q.run,'search',g::date,1 from generate_series(q.month,q.month+q.page-1,interval '1 day') g on conflict do nothing;
     elsif nr>=50 then
       update history_queue set reason='plafond de 50 résultats atteint sur une journée' where id=p_item;
     end if;
