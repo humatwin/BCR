@@ -194,3 +194,36 @@ test('empreinte obligatoire pour le photographe et doublon signalé en 409',asyn
     message:{ fr:'Tu as déjà déposé cette photo.',en:'You already uploaded this photo.' } })
   assert.equal(calls.at(-1).body.p_sha256,'b'.repeat(64))
 })
+
+test('étape 7 : vignette affichable, jamais téléchargeable, chemin contrôlé',async()=>{
+  const thumb=id+'/thumb'
+  const { post,calls }=fixture({ bcr_media_access_v1:body=>Response.json({ ok:true,
+    path:body.p_size==='thumb' ? thumb : preview,ttl:60,download:body.p_download ?? false }) })
+  const view=await post('url',{p_media:id,p_size:'thumb'})
+  assert.equal(view.status,200)
+  assert.equal(calls.at(-1).path,'/storage/v1/object/sign/bcr-previews/'+thumb)
+  assert.equal((await post('url',{p_media:id,p_size:'thumb',p_download:true})).status,400)
+  assert.equal((await post('url',{p_media:id,p_size:'original'})).status,400)
+  // Une réponse incohérente de la base ne fait signer ni l'original ni une autre taille.
+  const { post:other,calls:seen }=fixture({ bcr_media_access_v1:()=>Response.json({ ok:true,path:preview,ttl:60,download:false }) })
+  assert.equal((await other('url',{p_media:id,p_size:'thumb'})).status,503)
+  assert.equal(seen.length,1)
+})
+test('étape 7 : la suppression retire aussi la vignette',async()=>{
+  const { post,calls }=fixture({ bcr_media_cleanup_v1:()=>Response.json([{ ...task,thumb:id+'/thumb' }]) })
+  assert.equal((await post('delete',{p_media:id,p_confirm:true})).status,200)
+  assert.deepEqual(calls.filter(c=>c.method==='DELETE').map(c=>c.body.prefixes),[[preview,id+'/thumb'],[id+'/source']])
+  const { service }=fixture({ bcr_media_cleanup_v1:()=>Response.json([{ ...task,preview:id+'/avatar',thumb:id+'/thumb' }]) })
+  assert.deepEqual(await service.cleanup(),{ attempted:1,deleted:0 })
+})
+test('étape 7 : la confirmation lance le traitement après la réponse',async()=>{
+  const { post,calls,service }=fixture({
+    bcr_media_confirm_v1:()=>Response.json({ ok:true,state:'uploaded' }),
+    bcr_media_claim_v1:()=>Response.json({ ok:true,items:[] })
+  })
+  const response=await post('confirm',{p_media:id})
+  assert.deepEqual(await response.json(),{ ok:true,state:'uploaded' })
+  await service.idle()
+  const claim=calls.find(c=>c.path.endsWith('/bcr_media_claim_v1'))
+  assert.equal(claim.key,env.BCR_STORAGE_SECRET)
+})

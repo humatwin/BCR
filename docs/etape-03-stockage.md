@@ -94,7 +94,7 @@ Réponse après vérification du propriétaire Storage, de la taille et du type 
 {"ok":true,"state":"uploaded"}
 ```
 
-La confirmation est rejouable. L'original reste isolé. À l'étape 7, le traitement de confiance devra décoder et valider l'image avec des limites de résolution, retirer les métadonnées sensibles, produire une version optimisée et vérifier le filigrane pour les galeries. Les métadonnées MIME seules ne prouvent pas la validité du contenu. Le traitement écrira la variante sans écrasement puis appellera la RPC réservée au serveur `bcr_media_ready_v1(p_media,p_variant)` avec `avatar`, `cover` ou `watermarked`. Il devra nettoyer sa sortie si une suppression simultanée invalide la photo. Ce jalon n'implémente ni le rendu ni la publication. En leur absence, aucun aperçu artificiel, lien de secours ou original ne sera servi.
+La confirmation est rejouable. L'original reste isolé. À l'étape 7, le traitement de confiance devra décoder et valider l'image avec des limites de résolution, retirer les métadonnées sensibles, produire une version optimisée et vérifier le filigrane pour les galeries. Les métadonnées MIME seules ne prouvent pas la validité du contenu. Le traitement écrira la variante sans écrasement puis appellera la RPC réservée au serveur `bcr_media_ready_v1(p_media,p_variant)` avec `avatar`, `cover` ou `watermarked`. Il devra nettoyer sa sortie si une suppression simultanée invalide la photo. Ce jalon n'implémente ni le rendu ni la publication. Réalisé à l'[étape 7](etape-07-traitement.md) : les versions sont réécrites aux mêmes chemins lors d'une reprise et retirées si la photo a disparu entre-temps. En leur absence, aucun aperçu artificiel, lien de secours ou original ne sera servi.
 
 ### 3. Demander une version autorisée
 

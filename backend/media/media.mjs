@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { pipeline } from 'node:stream/promises'
+import { renderVariants, Rejection, WatermarkUnavailable } from './processing.mjs'
 
 // Réservé au processus interne des lives. Aucun endpoint vidéo, objet Storage ni fichier local.
 // L'analyseur consommateur doit travailler en flux et ne pas archiver les octets.
@@ -17,7 +18,7 @@ const sha256 = /^[a-f0-9]{64}$/
 const fields = {
   bcr_media_upload_v1: ['p_use','p_mime','p_bytes','p_player','p_sha256'],
   bcr_media_confirm_v1: ['p_media'],
-  bcr_media_url_v1: ['p_media','p_download'],
+  bcr_media_url_v1: ['p_media','p_download','p_size'],
   bcr_media_delete_v1: ['p_media','p_confirm']
 }
 const messages = {
@@ -46,12 +47,16 @@ function valid(action, input) {
         input.p_sha256 == null || sha256.test(input.p_sha256))
   }
   return typeof input.p_media === 'string' && uuid.test(input.p_media) &&
-    ['p_download','p_confirm'].every(k => !(k in input) || typeof input[k] === 'boolean')
+    ['p_download','p_confirm'].every(k => !(k in input) || typeof input[k] === 'boolean') &&
+    // Étape 7 : vignette ou grande version. La vignette ne se télécharge pas.
+    (!('p_size' in input) || (['thumb','large'].includes(input.p_size) &&
+      !(input.p_size === 'thumb' && input.p_download === true)))
 }
 
 // À instancier exclusivement sur le serveur. Les RPC de décision reçoivent le JWT utilisateur.
 // Seul le serveur peut signer un aperçu ou terminer une suppression déjà autorisée.
-export function createMediaService({ env = process.env, transport = fetch, log = () => {} } = {}) {
+export function createMediaService({ env = process.env, transport = fetch, log = () => {},
+  processInline = true, render = renderVariants } = {}) {
   const { BCR_SUPABASE_URL: url, BCR_PUBLISHABLE_KEY: key, BCR_STORAGE_SECRET: secret } = env
   if (!url || !key?.startsWith('sb_publishable_') || !secret?.startsWith('sb_secret_') ||
       new URL(url).protocol !== 'https:' || new URL(url).origin !== url) {
@@ -70,10 +75,13 @@ export function createMediaService({ env = process.env, transport = fetch, log =
     for (const task of tasks) {
       try {
         if (!uuid.test(task.id) || (id && task.id !== id) || task.original !== task.id+'/source' ||
-            ![task.id+'/avatar',task.id+'/cover',task.id+'/watermarked'].includes(task.preview)) throw new Error('Cible inattendue')
+            ![task.id+'/avatar',task.id+'/cover',task.id+'/watermarked'].includes(task.preview) ||
+            (task.thumb != null && (task.thumb !== task.id+'/thumb' || task.preview !== task.id+'/watermarked')))
+          throw new Error('Cible inattendue')
         // L'API peut être rejouée après un retrait partiel. Ne jamais effacer par SQL.
-        for (const [bucket,path] of [['bcr-previews',task.preview],['bcr-originals',task.original]]) {
-          const result = await admin.storage.from(bucket).remove([path])
+        const previews = task.thumb ? [task.preview,task.thumb] : [task.preview]
+        for (const [bucket,paths] of [['bcr-previews',previews],['bcr-originals',[task.original]]]) {
+          const result = await admin.storage.from(bucket).remove(paths)
           if (result.error) throw new Error('Retrait incomplet')
         }
         const result = await admin.rpc('bcr_media_purge_v1',{ p_media:task.id })
@@ -84,6 +92,89 @@ export function createMediaService({ env = process.env, transport = fetch, log =
       }
     }
     return { attempted:tasks.length, deleted }
+  }
+
+  // Étape 7. Traitement des originaux confirmés, hors du chemin de la requête.
+  // La file est en base (bcr_media_claim_v1) : rejouable, sans cron ni webhook.
+  async function processOne(item) {
+    const report = (event,code) => log({ event:'bcr.media.process', ok:event==='ready', code })
+    const photographer = ['portfolio','player'].includes(item.use)
+    if (!uuid.test(item.id) || item.original !== item.id+'/source' ||
+        item.preview !== item.id+'/'+(photographer ? 'watermarked' : item.use) ||
+        (photographer ? item.thumb !== item.id+'/thumb' : item.thumb != null) ||
+        !['avatar','cover','portfolio','player'].includes(item.use)) throw new Error('Tâche inattendue')
+    const fail = async code => {
+      await admin.rpc('bcr_media_fail_v1',{ p_media:item.id, p_code:code })
+      report('fail',code)
+      return 'failed'
+    }
+    const reject = async code => {
+      // Retirer d'abord les fichiers : la base vérifie leur absence avant d'enregistrer le refus.
+      const previews = photographer ? [item.preview,item.thumb] : [item.preview]
+      for (const [bucket,paths] of [['bcr-previews',previews],['bcr-originals',[item.original]]]) {
+        const removed = await admin.storage.from(bucket).remove(paths)
+        if (removed.error) return fail('storage_unavailable')
+      }
+      const result = await admin.rpc('bcr_media_reject_v1',{ p_media:item.id, p_code:code })
+      if (result.error || result.data?.ok !== true) return fail('storage_unavailable')
+      report('reject',code)
+      return 'rejected'
+    }
+    if (photographer && !item.credit) return fail('credit_missing')
+    const download = await admin.storage.from('bcr-originals').download(item.original)
+    if (download.error) {
+      const status = Number(download.error.status ?? download.error.statusCode)
+      return [400,404].includes(status) ? reject('upload_missing') : fail('storage_unavailable')
+    }
+    let variants
+    try {
+      variants = await render(Buffer.from(await download.data.arrayBuffer()), {
+        use:item.use, mime:item.mime, sha256:item.sha256, credit:item.credit, fontfile:env.BCR_WATERMARK_FONTFILE })
+    } catch (failure) {
+      if (failure instanceof Rejection) return reject(failure.code)
+      return fail(failure instanceof WatermarkUnavailable ? 'watermark_unavailable' : 'processing_error')
+    }
+    // upsert : une reprise après un échec partiel réécrit simplement les mêmes chemins.
+    for (const [path,bytes] of [[item.preview,variants.main],...(photographer ? [[item.thumb,variants.thumb]] : [])]) {
+      if (!Buffer.isBuffer(bytes)) return fail('processing_error')
+      const uploaded = await admin.storage.from('bcr-previews').upload(path,bytes,
+        { contentType:'image/webp', upsert:true, cacheControl:'3600' })
+      if (uploaded.error) return fail('storage_unavailable')
+    }
+    const ready = await admin.rpc('bcr_media_ready_v1',{ p_media:item.id, p_variant:photographer ? 'watermarked' : item.use })
+    if (ready.error || ready.data?.ok !== true) {
+      // Suppression simultanée possible : ne laisser aucune version orpheline dans bcr-previews.
+      await admin.storage.from('bcr-previews').remove(photographer ? [item.preview,item.thumb] : [item.preview])
+      return fail('storage_unavailable')
+    }
+    report('ready')
+    return 'ready'
+  }
+
+  async function processBatch(limit = 5) {
+    const { data, error: failure } = await admin.rpc('bcr_media_claim_v1',{ p_limit:limit })
+    if (failure || data?.ok !== true || !Array.isArray(data.items)) throw new Error('File indisponible')
+    const outcome = { claimed:data.items.length, ready:0, rejected:0, failed:0 }
+    for (const item of data.items) {
+      try { outcome[await processOne(item)]++ }
+      catch {
+        outcome.failed++
+        log({ event:'bcr.media.process', ok:false, code:'processing_error' })
+      }
+    }
+    return outcome
+  }
+
+  // Une seule passe à la fois dans ce processus. Les reprises passent par `node server.mjs process`.
+  let running = null
+  function schedule() {
+    if (running) return running
+    running = (async () => {
+      try { while ((await processBatch(3)).claimed > 0) { /* vider la file disponible */ } }
+      catch { log({ event:'bcr.media.process', ok:false, code:'media_unavailable' }) }
+      finally { running = null }
+    })()
+    return running
   }
 
   async function execute(action, input, token) {
@@ -108,9 +199,11 @@ export function createMediaService({ env = process.env, transport = fetch, log =
     }
     if (action === 'bcr_media_url_v1') {
       const { path, ttl, download } = data
+      const size = input.p_size ?? 'large'
       if (!Number.isSafeInteger(ttl) || ttl < 1 || ttl > 300 ||
           download !== (input.p_download ?? false) ||
-          !(path === input.p_media+'/watermarked' || (!download && [input.p_media+'/avatar',input.p_media+'/cover'].includes(path))))
+          !(size === 'thumb' ? path === input.p_media+'/thumb' && !download :
+            path === input.p_media+'/watermarked' || (!download && [input.p_media+'/avatar',input.p_media+'/cover'].includes(path))))
         return error('media_unavailable')
       const signed = await admin.storage.from('bcr-previews').createSignedUrl(path,ttl,{ download })
       if (signed.error || !signed.data?.signedUrl || new URL(signed.data.signedUrl).origin !== url)
@@ -126,6 +219,8 @@ export function createMediaService({ env = process.env, transport = fetch, log =
       }
       return error('cleanup_pending')
     }
+    // Le traitement démarre après la réponse. Une erreur ici ne change pas la confirmation.
+    if (action === 'bcr_media_confirm_v1' && data.state === 'uploaded' && processInline) schedule()
     return data
   }
 
@@ -159,5 +254,5 @@ export function createMediaService({ env = process.env, transport = fetch, log =
     } catch { return send(error('media_unavailable'),503) }
   }
   // Aucun routage HTTP vers cette opération de maintenance privée.
-  return { handle, cleanup: () => purge(null) }
+  return { handle, cleanup: () => purge(null), process: processBatch, idle: () => running ?? Promise.resolve() }
 }

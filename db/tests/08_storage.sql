@@ -92,6 +92,12 @@ begin
  perform pg_temp.check_ok(public.bcr_media_confirm_v1(id)->>'code'='role_denied','confirmation tierce');
 end $$;
 select pg_temp.check_ok(public.bcr_accept_contract_v1('v1',true)->>'ok'='true','signature');
+-- Depuis 12, le photographe choisit son nom de crédit avant de déposer.
+do $$ begin
+ if to_regprocedure('public.bcr_photographer_credit_v1(text)') is not null then
+  execute 'select public.bcr_photographer_credit_v1($1)' using 'Essai';
+ end if;
+end $$;
 select pg_temp.check_ok(public.bcr_media_upload_v1('player','image/webp',654,pg_temp.player(2))->>'code'='role_denied','cible privée');
 select set_config('bcr.photo',public.bcr_media_upload_v1('player','image/jpeg',654,pg_temp.player(1))->>'media_id',true);
 select set_config('bcr.portfolio',public.bcr_media_upload_v1('portfolio','image/webp',777)->>'media_id',true);
@@ -134,7 +140,9 @@ select pg_temp.check_ok(public.bcr_media_ready_v1(current_setting('bcr.photo')::
 reset role;
 insert into facts values
  ('bcr-previews',current_setting('bcr.avatar')||'/avatar','{"mime":"image/webp","bytes":70}'),
- ('bcr-previews',current_setting('bcr.photo')||'/watermarked','{"mime":"image/jpeg","bytes":123}');
+ ('bcr-previews',current_setting('bcr.photo')||'/watermarked','{"mime":"image/jpeg","bytes":123}'),
+ -- Vignette exigée depuis 12, sans effet avant.
+ ('bcr-previews',current_setting('bcr.photo')||'/thumb','{"mime":"image/webp","bytes":40}');
 set local role service_role;
 select pg_temp.check_ok(public.bcr_media_ready_v1(current_setting('bcr.photo')::uuid,'avatar')->>'ok'='false','mauvaise variante');
 select pg_temp.check_ok(public.bcr_media_ready_v1(current_setting('bcr.photo')::uuid,'watermarked')->>'state'='ready','filigrane');

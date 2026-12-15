@@ -70,3 +70,9 @@ L'association directe est déclarative. Le nom complet et le numéro peuvent êt
 ## Photos et attribution • 2026-12-15
 
 Le propriétaire a retenu la publication directe par le photographe, sans autorisation préalable du joueur, y compris pour les mineurs. Le photographe en porte la responsabilité par le contrat accepté avant le premier dépôt. Cette décision remplace le principe selon lequel le contrat ne valait pas consentement de la personne photographiée. Le contrat doit être complété et validé juridiquement avant toute inscription réelle. Le titulaire d'une fiche peut retirer son nom d'une photo, définitivement. L'administrateur peut retirer un nom et suspendre une photo. Au plus quatre joueurs, rencontre validée facultative mais vérifiée, aucune attribution automatique. Doublons détectés par empreinte par photographe. Voir [étape 6](docs/etape-06-photos.md).
+
+## Traitement et filigrane • 2026-12-15
+
+Le propriétaire a retenu un badge « © Nom de crédit · BCR » semi-transparent en bas à droite plutôt qu'un motif répété, pour rester lisible tout en protégeant la future vente sans filigrane. Le nom de crédit est choisi par le photographe et figé sur chaque photo au moment du traitement. Deux tailles filigranées, 480 et 2048 px. La déclaration du photographe est intégrée au contrat accepté avant le premier dépôt.
+
+Le traitement se fait dans le service média Node avec sharp, bibliothèque libre, plutôt que dans une Edge Function ou un service payant : aucun coût, pas de nouvelle infrastructure, tests locaux sur de vraies images. Les pixels sont décodés, les métadonnées jamais recopiées. Sans badge dessinable, aucune diffusion. La file reste en base, rejouable et sans planificateur. Un fichier refusé est retiré de Storage avant l'enregistrement du refus. Voir [étape 7](docs/etape-07-traitement.md).

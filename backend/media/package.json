@@ -10,6 +10,7 @@
     "test": "node --test media.test.mjs"
   },
   "dependencies": {
-    "@supabase/supabase-js": "2.120.0"
+    "@supabase/supabase-js": "2.120.0",
+    "sharp": "0.35.6"
   }
 }

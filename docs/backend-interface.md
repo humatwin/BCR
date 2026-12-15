@@ -155,3 +155,5 @@ Les [neuf RPC de l'étape 5](etape-05-profils.md) donnent un accès public limit
 ## Photos et attribution
 
 Les [huit RPC de l'étape 6](etape-06-photos.md) permettent au photographe de trouver un tournoi et une rencontre validée, d'attribuer une photo à un à quatre joueurs, de la publier et de suivre ses dépôts. La galerie d'une fiche est publique. Le titulaire retire son nom, l'administrateur suspend. Le service média exige désormais `p_sha256` pour les photos de photographe.
+
+L'[étape 7](etape-07-traitement.md) ajoute le nom de crédit du photographe (`bcr_photographer_credit_v1`, requis avant un dépôt), le traitement des originaux, la vignette (`p_size:"thumb"` au service média) et l'état `rejected` dans `bcr_my_media_v1`.

@@ -29,6 +29,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const result = await service.cleanup()
     console.log(JSON.stringify({ event:'bcr.media.cleanup.batch', ...result }))
     if (result.attempted !== result.deleted) process.exitCode = 1
+  } else if (process.argv[2] === 'process') {
+    // Reprise manuelle de la file de traitement (étape 7). Aucune planification activée.
+    const result = await service.process(5)
+    console.log(JSON.stringify({ event:'bcr.media.process.batch', ...result }))
+    if (result.failed > 0) process.exitCode = 1
   } else {
     const port = Number(process.env.BCR_MEDIA_PORT)
     if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('BCR_MEDIA_PORT invalide')

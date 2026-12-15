@@ -77,8 +77,20 @@ set local role authenticated;
 -- Signature du contrat et associations des fiches.
 select pg_temp.login(1);
 select pg_temp.check_ok(public.bcr_accept_contract_v1('v1',true)->>'ok'='true','contrat 1');
+-- Depuis 12, le photographe choisit son nom de crédit avant de déposer.
+do $$ begin
+ if to_regprocedure('public.bcr_photographer_credit_v1(text)') is not null then
+  execute 'select public.bcr_photographer_credit_v1($1)' using 'Essai';
+ end if;
+end $$;
 select pg_temp.login(4);
 select pg_temp.check_ok(public.bcr_accept_contract_v1('v1',true)->>'ok'='true','contrat 4');
+-- Depuis 12, le photographe choisit son nom de crédit avant de déposer.
+do $$ begin
+ if to_regprocedure('public.bcr_photographer_credit_v1(text)') is not null then
+  execute 'select public.bcr_photographer_credit_v1($1)' using 'Essai';
+ end if;
+end $$;
 select pg_temp.login(2);
 select pg_temp.check_ok(public.bcr_claim_profile_v1('Same Name','QC1001')->>'status'='linked','titulaire majeur');
 select pg_temp.login(5);
@@ -153,7 +165,9 @@ select pg_temp.check_ok(public.bcr_player_media_v1(pg_temp.pid(1))->'items'='[]'
 reset role;
 insert into facts values
  ('bcr-originals',current_setting('bcr.photo')||'/source',jsonb_build_object('owner_id',pg_temp.u(1),'mime','image/jpeg','bytes',100)),
- ('bcr-previews',current_setting('bcr.photo')||'/watermarked','{"mime":"image/webp","bytes":50}');
+ ('bcr-previews',current_setting('bcr.photo')||'/watermarked','{"mime":"image/webp","bytes":50}'),
+ -- Vignette exigée depuis 12, sans effet avant.
+ ('bcr-previews',current_setting('bcr.photo')||'/thumb','{"mime":"image/webp","bytes":20}');
 set local role authenticated;
 select pg_temp.check_ok(public.bcr_media_confirm_v1(current_setting('bcr.photo')::uuid)->>'state'='uploaded','confirmation');
 reset role;
