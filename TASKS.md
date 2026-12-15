@@ -21,7 +21,9 @@
 - [x] Étape 9/20 — [Fiabilité des résultats et anti-abus](docs/etape-09-fiabilite.md). Migration 15 installée et testée en staging : état des matchs et de la collecte, suivi des corrections, blocage des associations, alertes, suspension de compte, `rls_auto_enable` fermé. Validé par le propriétaire (commit 78891cb).
 - [ ] Avant ouverture — limite par adresse IP à la passerelle (Cloudflare), suivi des matchs disparus de la source, mesure sur une vraie journée de collecte.
 - [ ] Live amateur filmé par un abonné, pointage automatique simple par IA, section séparée sans cote : à placer dans les étapes vidéo et abonnement.
-- [ ] Étapes 10–11 — Adaptation du Glicko-2 existant (dont le mixte séparé, désormais identifiable), classements.
+- [x] Étape 10/20 — [Cote BCR Glicko-2 v2](docs/etape-10-cotes.md). Migration 16 installée et testée en staging : simple, double et mixte séparés, moyenne d'équipe, provisoire sous 15 matchs, tournois Canada, ABC et RSEQ seulement. En attente de validation du propriétaire.
+- [ ] Avant classements publics — lire les organisateurs réels après une collecte et trancher les tournois en attente, calibrer la moyenne d'équipe et le seuil de 15 sur de vrais tournois.
+- [ ] Étape 11 — Classements (cotes provisoires et joueurs inactifs écartés).
 - [ ] Étapes 12–14 — Vidéo asynchrone, ingestion des moments forts, notifications.
 - [ ] Étapes 15–17 — Social, photographes, consentement et modération.
 - [ ] Étapes 18–20 — Abonnements, reprise des profils BCR existants, validation et documentation de lancement.
