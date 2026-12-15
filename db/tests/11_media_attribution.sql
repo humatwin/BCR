@@ -160,6 +160,10 @@ reset role;
 set local role service_role;
 select pg_temp.check_ok(public.bcr_media_ready_v1(current_setting('bcr.photo')::uuid,'watermarked')->>'state'='ready','variante');
 reset role;
+-- Le connecteur staging envoie le script en un seul message : statement_timestamp() y reste figé
+-- au début. On recule la diffusion d'une seconde pour que la galerie la voie comme via HTTP.
+update bcr_app.media_files set published_at=statement_timestamp()-interval '1 second'
+  where media_id=current_setting('bcr.photo')::uuid and published_at is not null;
 set local role anon;
 select set_config('request.jwt.claims','{"role":"anon"}',true);
 select pg_temp.check_ok(jsonb_array_length(public.bcr_player_media_v1(pg_temp.pid(1))->'items')=1,'galerie publique');

@@ -11,8 +11,9 @@
 - [ ] Avant collecte — consentement et retrait, intégration du client, protection de la passerelle, tests HTTP et purge quotidienne hors staging même sans trafic. Vérifier les plafonds selon les volumes. Adapter le comptage des abonnements à l'étape 18.
 - [x] Étape 5/20 — [Profils et chronologie](docs/etape-05-profils.md). Migration 10 installée et testée en staging. Validé par le propriétaire.
 - [ ] Vérification intégrée sur deux sessions HTTP réelles autorisées, limites de lecture et recours en cas d'usurpation avant ouverture. Protéger les informations des mineurs.
-- [x] Étape 6/20 — [Dépôt et attribution des photos](docs/etape-06-photos.md). Migration 11 testée sur base locale jetable. Validation utilisateur en attente.
-- [ ] Installer 11 sur staging puis rejouer la suite 11 et les régressions. Ajouter au contrat photographe la clause de responsabilité sur le droit à l'image, puis validation juridique.
+- [x] Étape 6/20 — [Dépôt et attribution des photos](docs/etape-06-photos.md). Migration 11 installée sur staging le 2026-12-15, suite 11 réussie. Validé par le propriétaire.
+- [x] Déclaration du photographe intégrée au [brouillon de contrat](docs/contrat-photographe-draft.md).
+- [ ] Validation juridique du contrat et de la déclaration, harmonisation des clauses 2, 3 et 6, traduction anglaise.
 - [ ] Étape 7/20 — Génération et contrôle des variantes optimisées et filigranées.
 - [ ] Étapes 8–11 — Matchs, vérification, adaptation du Glicko-2 existant, classements.
 - [ ] Étapes 12–14 — Vidéo asynchrone, ingestion des moments forts, notifications.

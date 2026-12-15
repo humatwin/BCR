@@ -17,6 +17,31 @@ Version [VERSION] • Entrée en vigueur [DATE] • Exploitant [NOM ET COORDONN�
 
 Case à afficher séparément — « J'ai lu et j'accepte les conditions des photographes BCR, version [VERSION]. »
 
+## Déclaration du photographe — clause de responsabilité sur le droit à l'image
+
+**À FAIRE VALIDER JURIDIQUEMENT AVANT PUBLICATION.** Texte fourni par le propriétaire le 2026-12-15, reproduit tel quel. Il s'affiche dans une fenêtre avec une case non précochée lorsque le photographe s'apprête à publier pour la première fois. Il complète les conditions ci-dessus et matérialise la décision du propriétaire du 2026-12-15 : le photographe publie sans autorisation préalable du joueur, sous sa propre responsabilité.
+
+> * Détenir les droits d’auteur ou les autorisations nécessaires au téléversement et à la diffusion des photographies soumises.
+> * Avoir obtenu, lorsque requis par la loi, le consentement des personnes photographiées ou de leurs représentants légaux.
+> * Respecter les droits à l’image, à la vie privée, à la réputation et à la propriété intellectuelle de toute personne concernée.
+> * Ne soumettre aucun contenu illicite, diffamatoire, discriminatoire ou portant atteinte aux droits d’autrui.
+>
+> J’autorise la plateforme à héberger, reproduire et diffuser les photographies dans le cadre de ses services, sans transfert de propriété de mes droits d’auteur.
+>
+> J’assume la responsabilité des contenus que je soumets et des conséquences juridiques découlant de tout manquement à la présente déclaration. Je m’engage, dans les limites permises par la loi, à indemniser la plateforme pour les préjudices résultant d’un tel manquement qui m’est imputable.
+>
+> La plateforme se réserve le droit de retirer tout contenu non conforme et de suspendre l’accès du compte concerné.
+>
+> En cochant cette case, je confirme avoir lu, compris et accepté l’intégralité de cette déclaration.
+
+Points à trancher lors de la revue juridique, sans modifier le texte ci-dessus :
+
+- Harmoniser avec les clauses 3 et 6. La clause 3 exige une autorisation vérifiable d'un parent pour un mineur et la clause 6 précise que la case ne remplace aucune autorisation. La déclaration renvoie au consentement « lorsque requis par la loi ». Le juriste choisit la formulation finale, en tenant compte de la Loi 25 et du droit à l'image au Québec (Code civil, art. 35 et 36).
+- La licence de la déclaration (« héberger, reproduire et diffuser ») est plus large que celle de la clause 2 (affichage aux personnes autorisées, badge, aucune vente). Garder une seule portée cohérente.
+- Préciser « la plateforme » par l'identité de l'exploitant.
+- Fournir une traduction anglaise validée avant publication. Aucune version anglaise n'est encore rédigée pour cette déclaration.
+- Côté technique, la déclaration fait partie de la version du contrat acceptée par la case existante (`bcr_accept_contract_v1`), avec horodatage serveur et nouvelle acceptation à chaque changement de texte.
+
 ## English
 
 Version [VERSION] • Effective [DATE] • Operator [NAME AND CONTACT DETAILS] • Contact [REMOVAL AND PRIVACY]

@@ -1,10 +1,10 @@
 # Étape 6/20 • Dépôt et attribution des photos
 
-La migration [11](../db/backend/11_media_attribution.sql) relie les photos de photographe aux fiches et aux rencontres validées. **Elle n'est pas encore installée sur le staging `tfhofsevbgrdeypryuqk`.** Les essais ont été faits sur une base PostgreSQL locale jetable qui rejoue le socle et les migrations 01 à 10 (voir Vérification). Aucun changement en production.
+La migration [11](../db/backend/11_media_attribution.sql) relie les photos de photographe aux fiches et aux rencontres validées. Installée sur le staging `tfhofsevbgrdeypryuqk` le 2026-12-15 (`bcr_media_attribution_v1`), suite 11 réussie. Premiers essais sur une base PostgreSQL locale jetable qui rejoue le socle et les migrations 01 à 10 (voir Vérification). Aucun changement en production.
 
 ## Décisions du propriétaire • 2026-12-15
 
-- **Publication sans autorisation préalable.** Le photographe publie directement dans sa galerie et sur les fiches des joueurs. Il en porte la responsabilité en vertu du contrat accepté avant son premier dépôt. Cette règle s'applique aussi aux fiches des comptes déclarés mineurs. Elle remplace le principe de l'étape 2 selon lequel le contrat ne valait pas consentement de la personne photographiée. **L'ébauche du [contrat](contrat-photographe-draft.md) doit recevoir une clause de responsabilité sur le droit à l'image et être validée juridiquement avant toute inscription réelle de photographe.**
+- **Publication sans autorisation préalable.** Le photographe publie directement dans sa galerie et sur les fiches des joueurs. Il en porte la responsabilité en vertu du contrat accepté avant son premier dépôt. Cette règle s'applique aussi aux fiches des comptes déclarés mineurs. Elle remplace le principe de l'étape 2 selon lequel le contrat ne valait pas consentement de la personne photographiée. La déclaration de responsabilité fournie par le propriétaire est intégrée au [contrat](contrat-photographe-draft.md). **L'ensemble doit être validé juridiquement avant toute inscription réelle de photographe.**
 - Au plus quatre joueurs par photo. Si une rencontre est indiquée, chaque joueur doit occuper une place validée de cette rencontre. Sans rencontre, on peut indiquer un tournoi et des joueurs, des joueurs seuls ou aucun joueur. Aucune attribution automatique.
 - Doublons : une même empreinte SHA-256 est refusée pour un même photographe. L'empreinte est déclarée par le client et sera contrôlée sur les octets à l'étape 7. Les quasi-doublons sont hors périmètre.
 - Corrections : le photographe corrige librement ses attributions, chaque changement est tracé. Le titulaire de la fiche (`linked` ou `approved`, ou l'amateur propriétaire) peut retirer son nom d'une photo. Le photographe ne peut plus l'y remettre. L'administrateur peut retirer un nom et suspendre une photo.
@@ -86,7 +86,7 @@ Le retrait d'un nom est immédiat, rejouable et définitif pour cette photo. La 
 
 ## Limites
 
-- Essais sur PostgreSQL 16 local avec un simulacre minimal de Supabase (rôles, `auth.users`, `auth.sessions`, `auth.jwt()`, `storage.buckets`, sans extension `http`). Le staging utilise PostgreSQL 17. Installation et suites à rejouer sur staging.
+- Premiers essais sur PostgreSQL 16 local avec un simulacre minimal de Supabase. Suite 11 rejouée sur le staging PostgreSQL 17 par le connecteur, qui envoie tout le script en un seul message : la suite tient compte de `statement_timestamp()` figé.
 - Un tournoi absent du calendrier collecté (`bcr_sync.tournaments`) ne peut pas être indiqué. Aucun titre inventé.
 - L'empreinte déclarée n'est pas encore comparée aux octets. Pas de détection des quasi-doublons.
 - Aucun test de volume des galeries. Les index `media_by_player`, `media_by_author` et `seats_match` sont en place.

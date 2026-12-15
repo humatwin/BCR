@@ -111,4 +111,10 @@ Le propriétaire a décidé que le photographe publie sans autorisation préalab
 
 Essais sur une base PostgreSQL 16 locale jetable avec un simulacre minimal de Supabase, rejouant collecteurs, instantané 01-02 et migrations 01 à 10. Suites existantes 10, 09, volume 09, 08, 07, 06, 05, 04, 03 et 02 réussies avant et après 11. Suite 11 réussie. Installation, retrait à vide, réinstallation, refus d'une seconde installation et refus du retrait avec données vérifiés. 18 tests Node média et analytique et 10 tests Auth réussis. Aucun test HTTP réel, aucun test de volume des galeries. Le contrat photographe doit recevoir une clause sur le droit à l'image et une validation juridique.
 
-Attendre la validation de l'étape 6. L'étape 7 sera menée dans un fil distinct.
+Étape 6 validée par le propriétaire le 2026-12-15.
+
+### Installation sur staging • 2026-12-15
+
+Cible vérifiée par le connecteur Supabase : projet `tfhofsevbgrdeypryuqk` (BCR-staging, PostgreSQL 17.12). Production `lzqcugneykyvfzttbjdm` non touchée. Migration 11 appliquée sous le nom `bcr_media_attribution_v1`. Suite 11 réussie (`bcr_media_11 = OK`) puis annulée. Le premier passage avait échoué sur « galerie publique » : le connecteur envoie le script en un seul message, donc `statement_timestamp()` reste figé au début et la diffusion horodatée ensuite paraissait future. La suite recule désormais cette date d'une seconde. Aucun changement des fonctions. Contrôle après coup : zéro compte, photo, fiche ou contrat de test, lecture Storage réelle restaurée, 29 tables bcr_app sous RLS. Régressions 10 et 08 à rejouer avec l'étape 7.
+
+La déclaration du photographe fournie par le propriétaire est intégrée telle quelle au [brouillon de contrat](docs/contrat-photographe-draft.md#déclaration-du-photographe--clause-de-responsabilité-sur-le-droit-à-limage), à valider juridiquement.
