@@ -388,7 +388,7 @@ private struct ProvinceMenu: View {
             Picker(selection: $province) {
                 Text("rankings.scope.canada").tag(String?.none)
                 ForEach(sortedCodes, id: \.self) { code in
-                    Text(LocalizedStringKey("province.\(code)")).tag(Optional(code))
+                    Text(verbatim: name(code)).tag(Optional(code))
                 }
             } label: {
                 Text("rankings.province.choose")
@@ -413,7 +413,7 @@ private struct ProvinceMenu: View {
     }
 
     private var current: Text {
-        province.map { Text(LocalizedStringKey("province.\($0)")) } ?? Text("rankings.scope.canada")
+        province.map { Text(verbatim: name($0)) } ?? Text("rankings.scope.canada")
     }
 
     /// Ordre alphabétique des noms dans la langue de l'app.
@@ -423,6 +423,8 @@ private struct ProvinceMenu: View {
         }
     }
 
+    /// Nom complet traduit. La clé est construite en `String` : une interpolation dans un
+    /// `LocalizedStringKey` chercherait la clé de format « province.%@ », qui n'existe pas.
     private func name(_ code: String) -> String {
         Bundle.main.localizedString(forKey: "province.\(code)", value: code, table: nil)
     }
