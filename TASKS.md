@@ -33,6 +33,10 @@ P0 remains open. Production project `lzqcugneykyvfzttbjdm` was verified read-onl
 
 - [x] Establish React + TypeScript + Vite shell, CSS tokens and UI primitives, typed legacy API boundary, mock preview, local live server and passing lint/build. See STATE.md.
 - [x] 1/18 · iOS design system and local component guide (2026-12-14). Pending owner validation.
-- [ ] 2/18 · After approval, add an in-app language selector and persistence over the system-based FR/EN resources.
+- [x] Navigation sombre et écrans publics inspirés des captures du propriétaire, branchés en lecture sur le staging (2026-12-15). En attente de validation. Voir STATE.md.
+- [ ] Connexion, inscription avec contrôle d'âge, onboarding et association de fiche (`bcr_claim_profile_v1`, `bcr_request_profile_v1`).
+- [ ] Affichage des photos publiées quand le service média sera hébergé (`bcr_media_url_v1`, vignette et grande version).
+- [ ] Classements quand l'étape 11 du backend sera livrée (`RankingRow` est prêt).
+- [ ] 2/18 · After approval, add an in-app language selector and persistence over the system-based FR/EN resources. Pour l'instant : réglage iOS par app, lien dans Plus › Réglages.
 - [ ] 3/18 · App navigation and session management, after step 2.
 - Later phases · 4–8 player profiles and photos, 9–11 matches and ratings, 12–14 highlights and notifications, 15–17 community and photographers, 18 subscriptions, consent, settings and release preparation.

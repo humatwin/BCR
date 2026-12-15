@@ -1,4 +1,15 @@
-# BCR handoff • 2026-12-14
+# BCR handoff • 2026-12-15
+
+## iPhone · Navigation et écrans publics · 2026-12-15
+
+Branche `claude/project-thread-rr72hs`, à fusionner dans `dev/frontend` après validation du propriétaire. Direction visuelle demandée le 2026-12-15 : très inspirée des captures fournies (structure et ambiance), simple et professionnelle, identité BCR, aucune photo.
+
+- L'app s'ouvre sur `RootView` : thème sombre forcé, barre du bas à cinq entrées (Accueil, Classements, **Ma fiche** au centre en disque rouge avec la feuille BCR, Tournois, Plus). Une pile de navigation par onglet, conservée au changement d'onglet. Le guide de l'étape 1 reste accessible dans Plus › Réglages.
+- Écrans : accueil en carrousel rouge (messages BCR, aucune actualité inventée) et tournois récents ; tournois avec recherche, journées, état de la collecte et rencontres ; fiche de match ; recherche de joueurs ; fiche joueur avec trois cotes BCR v2 (provisoire sous 15 matchs, jamais 1500 par défaut) et chronologie ; « Ma fiche » invité ; menu Plus ; réglages.
+- Lecture réelle du staging `tfhofsevbgrdeypryuqk` par `URLSession`, clé **publiable** seulement, aucune session : `bcr_find_events_v1`, `bcr_event_status_v1`, `bcr_event_day_v1`, `bcr_match_v1`, `bcr_find_profiles_v1`, `bcr_profile_v1`, `bcr_profile_timeline_v1`. Réponses `ok:false` affichées avec le message FR/EN du serveur. Le staging est vide au 2026-12-15 : les écrans affichent leurs états vides.
+- Non affiché faute de backend ou d'intégration : classements (étape 11), photos (service média non déployé), connexion et association de fiche (prochaine étape frontend). Aucun statut « en direct ».
+- Avatars et visuels génériques (silhouette, feuille BCR, lignes de terrain), décision du propriétaire du 2026-12-15. `BCRMark.png` reprend la feuille blanche du filigrane backend.
+- Vérifié sur le Mac du propriétaire, clone temporaire : `xcodebuild` pour simulateur réussi sans erreur ni avertissement Swift (mode Swift 6), lancement sur simulateur iPhone 17 sans plantage, accueil conforme. Les 149 clés FR et EN correspondent. Restent à vérifier à la main : navigation complète, VoiceOver, texte agrandi, et des données réelles une fois le staging alimenté.
 
 ## iPhone · Étape 1/18 · 2026-12-14
 

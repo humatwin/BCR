@@ -30,3 +30,11 @@
 - Prioritize native SwiftUI for iPhone, starting at iOS 16. Dynamic Type, VoiceOver, photo and video frameworks can be used directly. Keep the web prototype separate. No Android implementation is implied by this choice.
 - Use the supplied logo and brand colours. Use system typography and adaptive surfaces. Keep preview interactions local and separate from player data.
 - Use the versioned contracts from dev/backend, starting at 65a1699. Check for changes before wiring a feature. Backend and frontend step numbers are independent.
+
+## iPhone · Direction visuelle • 2026-12-15
+
+- Le propriétaire demande une app très inspirée des captures d'une app de badminton existante : thème sombre, accent rouge, barre du bas avec bouton central mis en avant, menu Plus plein écran, pastilles de filtre, cartes. On reprend la structure et l'ambiance, jamais le nom, le logo ni les textes de cette app.
+- Le bouton central est **Ma fiche** et non un direct : BCR n'a pas de score en direct et n'en simule jamais.
+- Aucune photo de joueur, de tournoi ou d'ambiance pour l'instant : avatar générique et visuels graphiques BCR. Les composants gardent la place d'une vraie image pour plus tard.
+- Si une fonction backend manque, l'écran affiche un état vide propre plutôt qu'une donnée fictive. Données fictives seulement dans les aperçus Xcode (`#if DEBUG`).
+- Lecture directe des RPC publiques par `URLSession`, sans dépendance externe. La clé publiable du staging est embarquée : elle est conçue pour un client et ne donne que les droits `anon`. Aucune clé secrète dans l'app.
