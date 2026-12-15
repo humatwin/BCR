@@ -64,6 +64,13 @@ struct HomeView: View {
         .fullScreenCover(item: $openedReel) { reel in
             ReelsViewer(reels: Reel.placeholders, start: reel.id)
         }
+        #if DEBUG
+        .task {
+            // Captures de contrôle : `-BCRReels 2` au lancement ouvre le lecteur sur le 2e moment fort.
+            let start = UserDefaults.standard.integer(forKey: "BCRReels")
+            if start > 0, openedReel == nil { openedReel = Reel.placeholders[min(start, Reel.placeholders.count) - 1] }
+        }
+        #endif
     }
 
     @ViewBuilder
