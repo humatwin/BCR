@@ -8,28 +8,34 @@ struct MyProfileView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
+                    BCRScreenHeader(title: "tab.me", subtitle: "me.eyebrow")
+                        .padding(.horizontal, Brand.Space.lg)
                     VStack(alignment: .leading, spacing: Brand.Space.lg) {
-                        BCRAvatar(size: 96, ring: Brand.white)
+                        HStack(alignment: .top) {
+                            BCRAvatar(size: 84, ring: Brand.white)
+                            Spacer()
+                            BCRMark(color: Brand.white.opacity(0.9)).frame(width: 40)
+                        }
                         Text("me.title")
-                            .font(Brand.TypeStyle.hero)
+                            .font(Brand.TypeStyle.screenDisplay)
+                            .textCase(.uppercase)
                             .fixedSize(horizontal: false, vertical: true)
                         Text("me.body")
-                            .font(.title3)
+                            .font(.callout)
                             .foregroundStyle(Brand.white.opacity(0.88))
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .foregroundStyle(Brand.white)
                     .padding(Brand.Space.xl)
-                    .padding(.top, Brand.Space.section)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background {
-                        ZStack(alignment: .trailing) {
-                            Brand.redGradient
-                            BCRWatermark(opacity: 0.1, size: 380).offset(x: 140, y: 30)
+                        ZStack(alignment: .topTrailing) {
+                            Brand.heroGradient
+                            BCRCourtMotif(opacity: 0.12, width: 190).offset(x: 70, y: -30)
                         }
-                        .ignoresSafeArea(edges: .top)
                     }
-                    .clipped()
+                    .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+                    .padding(.horizontal, Brand.Space.lg)
 
                     VStack(alignment: .leading, spacing: Brand.Space.lg) {
                         Feature(icon: "list.bullet.rectangle", title: "me.feature.results")
@@ -41,7 +47,7 @@ struct MyProfileView: View {
                                 .font(Brand.TypeStyle.label)
                                 .foregroundStyle(Brand.white)
                                 .frame(maxWidth: .infinity, minHeight: Brand.hitSize)
-                                .background(Brand.action, in: RoundedRectangle(cornerRadius: Brand.controlRadius))
+                                .background(Brand.maple, in: RoundedRectangle(cornerRadius: Brand.controlRadius, style: .continuous))
                         }
                         .buttonStyle(.plain)
                         .padding(.top, Brand.Space.sm)
@@ -79,60 +85,92 @@ struct MyProfileView: View {
     }
 }
 
-/// Menu « Plus » plein écran, en majuscules, grande feuille BCR en arrière-plan.
+/// Menu « Plus » : carte du compte, puis grille de tuiles vers chaque partie de l'app.
 struct MoreView: View {
     let openTab: (AppTab) -> Void
+
+    private let columns = [GridItem(.flexible(), spacing: Brand.Space.md),
+                           GridItem(.flexible(), spacing: Brand.Space.md)]
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    tabEntry("more.home", icon: "house", tab: .home)
-                    tabEntry("more.rankings", icon: "rosette", tab: .rankings)
-                    tabEntry("more.me", icon: "person.crop.circle", tab: .me)
-                    tabEntry("more.events", icon: "calendar", tab: .tournaments)
-                    linkEntry("more.players", icon: "person", route: .players)
-                    linkEntry("more.settings", icon: "gearshape", route: .settings)
+                VStack(alignment: .leading, spacing: Brand.Space.lg) {
+                    BCRScreenHeader(title: "tab.more", subtitle: "more.eyebrow")
+                    GuestCard()
+                    LazyVGrid(columns: columns, spacing: Brand.Space.md) {
+                        tabTile("more.home", icon: "house.fill", tab: .home)
+                        tabTile("more.rankings", icon: "trophy.fill", tab: .rankings)
+                        tabTile("more.me", icon: "person.crop.square.fill", tab: .me)
+                        tabTile("more.events", icon: "calendar", tab: .tournaments)
+                        linkTile("more.players", icon: "person.2.fill", route: .players)
+                        linkTile("more.settings", icon: "gearshape.fill", route: .settings)
+                    }
                 }
-                .padding(.horizontal, Brand.Space.section)
-                .padding(.top, 48)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Brand.Space.lg)
+                .padding(.bottom, Brand.Space.section)
             }
             .scrollIndicators(.hidden)
-            .background(alignment: .trailing) {
-                BCRWatermark(opacity: 0.08, size: 520)
-                    .offset(x: 230, y: 60)
-                    .ignoresSafeArea()
-            }
-            .clipped()
             .bcrRootScreen()
         }
     }
 
-    private func tabEntry(_ title: LocalizedStringKey, icon: String, tab: AppTab) -> some View {
-        Button { openTab(tab) } label: { row(title, icon: icon) }
+    private func tabTile(_ title: LocalizedStringKey, icon: String, tab: AppTab) -> some View {
+        Button { openTab(tab) } label: { tile(title, icon: icon) }
             .buttonStyle(.plain)
     }
 
-    private func linkEntry(_ title: LocalizedStringKey, icon: String, route: Route) -> some View {
-        NavigationLink(value: route) { row(title, icon: icon) }
+    private func linkTile(_ title: LocalizedStringKey, icon: String, route: Route) -> some View {
+        NavigationLink(value: route) { tile(title, icon: icon) }
             .buttonStyle(.plain)
     }
 
-    private func row(_ title: LocalizedStringKey, icon: String) -> some View {
-        HStack(spacing: Brand.Space.xl) {
+    private func tile(_ title: LocalizedStringKey, icon: String) -> some View {
+        VStack(alignment: .leading, spacing: Brand.Space.lg) {
             Image(systemName: icon)
-                .font(.system(size: 22))
-                .frame(width: 32)
+                .font(.title3)
+                .foregroundStyle(Brand.action)
+                .frame(width: 44, height: 44)
+                .background(Brand.pill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .accessibilityHidden(true)
             Text(title)
-                .font(.title2.weight(.regular))
+                .font(.headline.weight(.heavy))
                 .textCase(.uppercase)
-            Spacer(minLength: 0)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
         }
         .foregroundStyle(Brand.white)
-        .frame(minHeight: 64)
-        .contentShape(Rectangle())
+        .frame(maxWidth: .infinity, minHeight: 112, alignment: .leading)
+        .padding(Brand.Space.lg)
+        .background(Brand.raised, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Brand.hairline))
+        .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+    }
+}
+
+/// Carte du compte. Mode invité tant que la connexion n'est pas branchée.
+private struct GuestCard: View {
+    var body: some View {
+        HStack(spacing: Brand.Space.lg) {
+            BCRAvatar(size: 56)
+            VStack(alignment: .leading, spacing: Brand.Space.xs) {
+                Text("more.guest").font(.headline)
+                Text("more.guest.body")
+                    .font(Brand.TypeStyle.caption)
+                    .foregroundStyle(Brand.soft)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(Brand.Space.lg)
+        .background {
+            ZStack(alignment: .trailing) {
+                Brand.cardGradient
+                BCRCourtMotif(opacity: 0.06, width: 120).offset(x: 50)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        }
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Brand.hairline))
     }
 }
 

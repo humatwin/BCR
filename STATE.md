@@ -1,5 +1,16 @@
 # BCR handoff • 2026-12-15
 
+## iPhone · Design v2 · 2026-12-15
+
+Demande du propriétaire : garder l'esprit, mais se différencier de l'inspiration et améliorer le design. Ajouter les moments forts (reels tirés des lives) à l'accueil et deux classements seulement : la cote BCR et le classement de Badminton Canada.
+
+- Identité propre : grands titres condensés, très gras et italiques, alignés à gauche sous un surtitre rouge. Dégradé érable vers noir au lieu d'aplats rouges. Motif de terrain vu de dessus au lieu des lettres géantes. Coins continus.
+- Barre du bas flottante en verre dépoli, point rouge sous l'entrée active, bouton central carré arrondi en dégradé avec la feuille BCR.
+- Accueil : cartes « à la une » arrondies avec indicateur en points, section « Moments forts » en cartes verticales 9:16 marquée « Bientôt » (aucune vidéo inventée), tournois en bloc calendrier, accès aux joueurs.
+- Classements : sélecteur Cote BCR / Badminton Canada, pastilles de disciplines (Général seulement pour la cote BCR), note sur la source, état vide par source. Podium et lignes prêts pour l'étape 11.
+- Plus : carte du mode invité et grille de tuiles. Ma fiche et fiche joueur en cartes héros arrondies.
+- 160 clés FR et EN identiques.
+
 ## iPhone · Navigation et écrans publics · 2026-12-15
 
 Branche `claude/project-thread-rr72hs`, à fusionner dans `dev/frontend` après validation du propriétaire. Direction visuelle demandée le 2026-12-15 : très inspirée des captures fournies (structure et ambiance), simple et professionnelle, identité BCR, aucune photo.

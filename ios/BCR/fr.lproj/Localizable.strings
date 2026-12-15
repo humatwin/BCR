@@ -72,7 +72,7 @@
 
 /* Tournois */
 "events.title" = "Tournois";
-"events.subtitle" = "Calendrier collecté · Badminton";
+"events.subtitle" = "Calendrier collecté";
 "events.search" = "Chercher un tournoi";
 "events.empty.title" = "Aucun tournoi pour l'instant";
 "events.empty.message" = "Les tournois apparaîtront ici dès la prochaine collecte du calendrier.";
@@ -117,11 +117,8 @@
 
 /* Classements */
 "rankings.title" = "Classements";
-"rankings.subtitle" = "Cote BCR · Canada";
-"rankings.column.player" = "Rang / Joueur";
-"rankings.column.rating" = "Cote BCR";
+"rankings.subtitle" = "Canada";
 "rankings.empty.title" = "Bientôt disponibles";
-"rankings.empty.message" = "Les classements BCR par discipline arrivent prochainement. Les cotes de chaque joueur sont déjà visibles sur sa fiche.";
 "rankings.empty.action" = "Chercher un joueur";
 "rating.provisional" = "Provisoire";
 "rating.established" = "Établie";
@@ -165,3 +162,19 @@
 "settings.source.value" = "Préproduction";
 "settings.source.footer" = "Version de développement. Les données viennent de l'environnement de préproduction BCR, en lecture seule.";
 "settings.version" = "Version";
+
+/* Design v2 · moments forts, classements, compte */
+"home.reels" = "Moments forts";
+"home.soon" = "Bientôt";
+"home.reels.body" = "Les meilleurs échanges filmés pendant les lives BCR, en format vertical. Ils apparaîtront ici dès leur mise en ligne.";
+"rankings.source.bcr" = "Cote BCR";
+"rankings.source.canada" = "Badminton Canada";
+"discipline.overall" = "Général";
+"rankings.empty.bcr" = "Le classement de la cote BCR arrive bientôt. Chaque joueur voit déjà ses cotes sur sa fiche.";
+"rankings.empty.canada" = "Le classement officiel de Badminton Canada sera affiché ici dès qu'il sera relié à l'app.";
+"rankings.note.bcr" = "Cote indépendante calculée par BCR sur les matchs validés des tournois reconnus, dont ceux de Badminton Québec. Les cotes provisoires (moins de 15 matchs) ne sont pas classées.";
+"rankings.note.canada" = "Classement officiel publié par Badminton Canada, repris tel quel, sans calcul de BCR.";
+"me.eyebrow" = "Ton espace";
+"more.eyebrow" = "BCR";
+"more.guest" = "Mode invité";
+"more.guest.body" = "Toutes les fiches et tous les résultats sont consultables. La connexion arrive bientôt.";

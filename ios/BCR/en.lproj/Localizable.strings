@@ -72,7 +72,7 @@
 
 /* Tournaments */
 "events.title" = "Tournaments";
-"events.subtitle" = "Collected calendar · Badminton";
+"events.subtitle" = "Collected calendar";
 "events.search" = "Search tournaments";
 "events.empty.title" = "No tournaments yet";
 "events.empty.message" = "Tournaments will appear here after the next calendar collection.";
@@ -117,11 +117,8 @@
 
 /* Rankings */
 "rankings.title" = "Rankings";
-"rankings.subtitle" = "BCR rating · Canada";
-"rankings.column.player" = "Rank / Player";
-"rankings.column.rating" = "BCR rating";
+"rankings.subtitle" = "Canada";
 "rankings.empty.title" = "Coming soon";
-"rankings.empty.message" = "BCR rankings by discipline are coming soon. Each player's ratings are already shown on their profile.";
 "rankings.empty.action" = "Find a player";
 "rating.provisional" = "Provisional";
 "rating.established" = "Established";
@@ -165,3 +162,19 @@
 "settings.source.value" = "Pre-production";
 "settings.source.footer" = "Development build. Data comes from the BCR pre-production environment, read-only.";
 "settings.version" = "Version";
+
+/* Design v2 · moments forts, classements, compte */
+"home.reels" = "Highlights";
+"home.soon" = "Soon";
+"home.reels.body" = "The best rallies filmed during BCR live streams, in vertical format. They will appear here as soon as they are online.";
+"rankings.source.bcr" = "BCR rating";
+"rankings.source.canada" = "Badminton Canada";
+"discipline.overall" = "Overall";
+"rankings.empty.bcr" = "The BCR rating leaderboard is coming soon. Each player's ratings are already on their profile.";
+"rankings.empty.canada" = "The official Badminton Canada ranking will appear here once it is connected to the app.";
+"rankings.note.bcr" = "Independent rating calculated by BCR from validated matches at recognized tournaments, including Badminton Québec. Provisional ratings (fewer than 15 matches) are not ranked.";
+"rankings.note.canada" = "Official ranking published by Badminton Canada, shown as is, with no BCR calculation.";
+"me.eyebrow" = "Your space";
+"more.eyebrow" = "BCR";
+"more.guest" = "Guest mode";
+"more.guest.body" = "Every profile and result is open to browse. Sign-in is coming soon.";

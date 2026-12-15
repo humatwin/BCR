@@ -38,3 +38,6 @@
 - Aucune photo de joueur, de tournoi ou d'ambiance pour l'instant : avatar générique et visuels graphiques BCR. Les composants gardent la place d'une vraie image pour plus tard.
 - Si une fonction backend manque, l'écran affiche un état vide propre plutôt qu'une donnée fictive. Données fictives seulement dans les aperçus Xcode (`#if DEBUG`).
 - Lecture directe des RPC publiques par `URLSession`, sans dépendance externe. La clé publiable du staging est embarquée : elle est conçue pour un client et ne donne que les droits `anon`. Aucune clé secrète dans l'app.
+- Design v2 (2026-12-15) : l'app garde l'esprit sombre et rouge mais se distingue de la référence (titres condensés italiques à gauche, barre flottante, bouton central carré, motif de terrain, blocs calendrier, grille de tuiles).
+- Classements : deux sources seulement, la cote BCR (Elo propre à BCR, qui intègre les résultats de Badminton Québec) et le classement officiel de Badminton Canada. Pas de classement Badminton Québec séparé. La cote BCR « Générale » reste à définir côté backend (étape 11).
+- Accueil : les moments forts viendront uniquement des lives BCR (étapes 12–13 du backend), en format vertical.

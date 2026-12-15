@@ -1,33 +1,53 @@
 import SwiftUI
 
-/// Accueil : bandeau rouge « à la une » en carrousel, derniers tournois, accès aux joueurs.
-/// Aucune actualité inventée : les bandeaux présentent BCR, les listes viennent du backend.
+/// Accueil : carte « à la une » en carrousel, moments forts des lives, derniers tournois, joueurs.
+/// Aucune actualité ni vidéo inventée : les cartes présentent BCR, les listes viennent du backend.
 struct HomeView: View {
     let openTab: (AppTab) -> Void
-    @StateObject private var events = EventsStore(pageSize: 5)
+    @StateObject private var events = EventsStore(pageSize: 4)
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: Brand.Space.section) {
+                    TopBar()
                     HeroCarousel()
-                    VStack(alignment: .leading, spacing: Brand.Space.lg) {
+
+                    VStack(alignment: .leading, spacing: Brand.Space.md) {
+                        BCRSectionHeader(title: "home.reels", badge: "home.soon")
+                        Text("home.reels.body")
+                            .font(Brand.TypeStyle.caption)
+                            .foregroundStyle(Brand.soft)
+                            .fixedSize(horizontal: false, vertical: true)
+                        ScrollView(.horizontal) {
+                            HStack(spacing: Brand.Space.md) {
+                                ForEach(0..<4, id: \.self) { _ in BCRReelPlaceholder(width: 132) }
+                            }
+                            .padding(.horizontal, Brand.Space.lg)
+                        }
+                        .scrollIndicators(.hidden)
+                        .padding(.horizontal, -Brand.Space.lg)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(Text("home.reels.body"))
+                    }
+
+                    VStack(alignment: .leading, spacing: Brand.Space.md) {
                         BCRSectionHeader(title: "home.events", actionTitle: "list.all") {
                             openTab(.tournaments)
                         }
                         eventsSection
+                    }
 
+                    VStack(alignment: .leading, spacing: Brand.Space.md) {
                         BCRSectionHeader(title: "home.players")
-                            .padding(.top, Brand.Space.sm)
                         NavigationLink(value: Route.players) {
                             PlayersTeaser()
                         }
                         .buttonStyle(.plain)
                     }
-                    .padding(.horizontal, Brand.Space.lg)
-                    .padding(.top, Brand.Space.xl)
-                    .padding(.bottom, Brand.Space.section)
                 }
+                .padding(.horizontal, Brand.Space.lg)
+                .padding(.bottom, Brand.Space.section)
             }
             .scrollIndicators(.hidden)
             .refreshable { await events.load(query: nil) }
@@ -46,10 +66,10 @@ struct HomeView: View {
         case .loaded where events.items.isEmpty:
             BCREmptyState(icon: "calendar", title: "events.empty.title", message: "events.empty.message")
         case .loaded:
-            VStack(spacing: Brand.Space.md) {
+            VStack(spacing: Brand.Space.sm) {
                 ForEach(events.items) { event in
                     NavigationLink(value: Route.event(event)) {
-                        TournamentCard(event: event, compact: true)
+                        TournamentCard(event: event)
                     }
                     .buttonStyle(.plain)
                 }
@@ -58,93 +78,66 @@ struct HomeView: View {
     }
 }
 
-/// Carrousel plein largeur sur fond rouge, indicateurs en tirets.
+/// Logo et nom BCR en tête de l'accueil.
+private struct TopBar: View {
+    var body: some View {
+        HStack(spacing: Brand.Space.sm) {
+            if let logo = BrandAssets.logo {
+                Image(uiImage: logo)
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: 34, height: 34)
+                    .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                    .accessibilityHidden(true)
+            }
+            Text("brand")
+                .font(Brand.TypeStyle.screenDisplay)
+                .foregroundStyle(Brand.white)
+            Spacer()
+        }
+        .padding(.top, Brand.Space.sm)
+    }
+}
+
+/// Carrousel de cartes arrondies : dégradé érable, terrain en filigrane, indicateur en points.
 private struct HeroCarousel: View {
     private struct Slide: Identifiable {
         let id: Int
+        let icon: String
         let tag: LocalizedStringKey
         let title: LocalizedStringKey
         let body: LocalizedStringKey
     }
 
     private let slides = [
-        Slide(id: 0, tag: "hero.1.tag", title: "hero.1.title", body: "hero.1.body"),
-        Slide(id: 1, tag: "hero.2.tag", title: "hero.2.title", body: "hero.2.body"),
-        Slide(id: 2, tag: "hero.3.tag", title: "hero.3.title", body: "hero.3.body"),
+        Slide(id: 0, icon: "person.crop.square", tag: "hero.1.tag", title: "hero.1.title", body: "hero.1.body"),
+        Slide(id: 1, icon: "chart.line.uptrend.xyaxis", tag: "hero.2.tag", title: "hero.2.title", body: "hero.2.body"),
+        Slide(id: 2, icon: "checkmark.seal", tag: "hero.3.tag", title: "hero.3.title", body: "hero.3.body"),
     ]
 
     @State private var index = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: Brand.Space.sm) {
-                if let logo = BrandAssets.logo {
-                    Image(uiImage: logo)
-                        .resizable()
-                        .aspectRatio(contentMode: .fit)
-                        .frame(width: 40, height: 40)
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
-                        .accessibilityHidden(true)
-                }
-                Text("brand")
-                    .font(Brand.TypeStyle.wordmark)
-                    .foregroundStyle(Brand.white)
-                Spacer()
-            }
-            .padding(.horizontal, Brand.Space.xl)
-            .padding(.top, Brand.Space.sm)
-
+        VStack(spacing: Brand.Space.md) {
             TabView(selection: $index) {
                 ForEach(slides) { slide in
-                    VStack(alignment: .leading, spacing: Brand.Space.md) {
-                        Spacer(minLength: 0)
-                        Text(slide.tag)
-                            .font(Brand.TypeStyle.label)
-                            .textCase(.uppercase)
-                            .padding(.horizontal, Brand.Space.md)
-                            .padding(.vertical, Brand.Space.sm)
-                            .foregroundStyle(Brand.maple)
-                            .background(Brand.white, in: RoundedRectangle(cornerRadius: 10))
-                        Text(slide.title)
-                            .font(Brand.TypeStyle.hero)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text(slide.body)
-                            .font(.title3)
-                            .foregroundStyle(Brand.white.opacity(0.88))
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .foregroundStyle(Brand.white)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, Brand.Space.xl)
-                    .padding(.bottom, Brand.Space.md)
-                    .tag(slide.id)
-                    .accessibilityElement(children: .combine)
+                    card(slide).tag(slide.id)
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
-            .frame(height: 330)
+            .frame(height: 290)
 
-            HStack(spacing: Brand.Space.sm) {
+            HStack(spacing: 6) {
                 ForEach(slides) { slide in
                     Capsule()
-                        .fill(slide.id == index ? Brand.white : Brand.white.opacity(0.35))
-                        .frame(width: slide.id == index ? 120 : 34, height: 5)
+                        .fill(slide.id == index ? Brand.action : Brand.white.opacity(0.25))
+                        .frame(width: slide.id == index ? 22 : 7, height: 7)
                 }
             }
             .animation(.easeOut(duration: 0.25), value: index)
-            .padding(.horizontal, Brand.Space.xl)
-            .padding(.bottom, Brand.Space.section)
             .accessibilityHidden(true)
         }
-        .background {
-            ZStack(alignment: .trailing) {
-                Brand.redGradient
-                BCRWatermark(opacity: 0.1, size: 420).offset(x: 150, y: 40)
-            }
-            .ignoresSafeArea(edges: .top)
-        }
-        .clipped()
         .task(id: reduceMotion) {
             // Défilement automatique toutes les sept secondes, coupé si l'animation est réduite.
             guard !reduceMotion else { return }
@@ -155,13 +148,49 @@ private struct HeroCarousel: View {
             }
         }
     }
+
+    private func card(_ slide: Slide) -> some View {
+        VStack(alignment: .leading, spacing: Brand.Space.sm) {
+            HStack {
+                Label(slide.tag, systemImage: slide.icon)
+                    .font(Brand.TypeStyle.eyebrow)
+                    .textCase(.uppercase)
+                    .padding(.horizontal, Brand.Space.md)
+                    .padding(.vertical, 6)
+                    .overlay(Capsule().strokeBorder(Brand.white.opacity(0.6)))
+                Spacer()
+                BCRMark(color: Brand.white.opacity(0.9)).frame(width: 34)
+            }
+            Spacer(minLength: 0)
+            Text(slide.title)
+                .font(Brand.TypeStyle.screenDisplay)
+                .textCase(.uppercase)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(slide.body)
+                .font(.callout)
+                .foregroundStyle(Brand.white.opacity(0.85))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .foregroundStyle(Brand.white)
+        .padding(Brand.Space.xl)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .background {
+            ZStack(alignment: .topTrailing) {
+                Brand.heroGradient
+                BCRCourtMotif(opacity: 0.12, width: 190).offset(x: 60, y: -40)
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(Brand.white.opacity(0.12)))
+        .accessibilityElement(children: .combine)
+    }
 }
 
 /// Carte d'accès à la recherche de joueurs.
 private struct PlayersTeaser: View {
     var body: some View {
         HStack(spacing: Brand.Space.lg) {
-            BCRAvatar(size: 56)
+            BCRAvatar(size: 50)
             VStack(alignment: .leading, spacing: Brand.Space.xs) {
                 Text("home.players.title").font(.headline)
                 Text("home.players.body")
@@ -170,12 +199,15 @@ private struct PlayersTeaser: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
-            Image(systemName: "chevron.right")
-                .foregroundStyle(Brand.action)
+            Image(systemName: "magnifyingglass")
+                .font(.headline)
+                .foregroundStyle(Brand.white)
+                .frame(width: 40, height: 40)
+                .background(Brand.maple, in: Circle())
                 .accessibilityHidden(true)
         }
         .padding(Brand.Space.lg)
-        .background(Brand.raised, in: RoundedRectangle(cornerRadius: Brand.radius))
-        .overlay(RoundedRectangle(cornerRadius: Brand.radius).strokeBorder(Brand.hairline))
+        .background(Brand.raised, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Brand.hairline))
     }
 }

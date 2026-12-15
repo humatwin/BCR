@@ -3,58 +3,98 @@ import SwiftUI
 // Composants de l'app sombre. Aucun ne montre de photo : avatars et visuels restent génériques
 // tant que l'affichage des images n'est pas branché (décision du propriétaire, 2026-12-15).
 
-/// En-tête centré des écrans principaux : titre en majuscules et sous-titre discret.
+/// En-tête des écrans principaux : surtitre rouge, grand titre condensé italique, aligné à gauche.
 struct BCRScreenHeader: View {
     let title: LocalizedStringKey
     var subtitle: LocalizedStringKey? = nil
 
     var body: some View {
-        VStack(spacing: Brand.Space.xs) {
-            Text(title)
-                .font(Brand.TypeStyle.screenTitle)
-                .textCase(.uppercase)
-                .tracking(0.8)
-                .accessibilityAddTraits(.isHeader)
+        VStack(alignment: .leading, spacing: Brand.Space.xs) {
             if let subtitle {
                 Text(subtitle)
-                    .font(Brand.TypeStyle.caption)
-                    .foregroundStyle(Brand.soft)
+                    .font(Brand.TypeStyle.eyebrow)
+                    .tracking(1.2)
                     .textCase(.uppercase)
+                    .foregroundStyle(Brand.action)
             }
+            Text(title)
+                .font(Brand.TypeStyle.screenDisplay)
+                .textCase(.uppercase)
+                .accessibilityAddTraits(.isHeader)
         }
-        .multilineTextAlignment(.center)
-        .frame(maxWidth: .infinity)
-        .padding(.top, Brand.Space.lg)
-        .padding(.bottom, Brand.Space.lg)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, Brand.Space.xl)
+        .padding(.bottom, Brand.Space.sm)
     }
 }
 
-/// Titre de section avec lien « Voir tout » facultatif.
+/// Titre de section condensé italique, petite étiquette facultative et lien « Voir tout ».
 struct BCRSectionHeader: View {
     let title: LocalizedStringKey
+    var badge: LocalizedStringKey? = nil
     var actionTitle: LocalizedStringKey? = nil
     var action: (() -> Void)? = nil
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline) {
+        HStack(alignment: .center, spacing: Brand.Space.sm) {
             Text(title)
-                .font(Brand.TypeStyle.section)
+                .font(Brand.TypeStyle.sectionDisplay)
                 .textCase(.uppercase)
                 .accessibilityAddTraits(.isHeader)
+            if let badge {
+                Text(badge)
+                    .font(Brand.TypeStyle.eyebrow)
+                    .textCase(.uppercase)
+                    .padding(.horizontal, Brand.Space.sm)
+                    .padding(.vertical, 3)
+                    .foregroundStyle(Brand.action)
+                    .overlay(Capsule().strokeBorder(Brand.action.opacity(0.7)))
+            }
             Spacer(minLength: Brand.Space.sm)
             if let actionTitle, let action {
                 Button(action: action) {
                     HStack(spacing: Brand.Space.xs) {
-                        Text(actionTitle).textCase(.uppercase)
-                        Image(systemName: "chevron.right").imageScale(.small)
+                        Text(actionTitle)
+                        Image(systemName: "arrow.right").imageScale(.small)
                     }
                     .font(Brand.TypeStyle.label)
-                    .foregroundStyle(Brand.action)
+                    .foregroundStyle(Brand.white.opacity(0.8))
                     .frame(minHeight: 44)
                 }
                 .buttonStyle(.plain)
             }
         }
+    }
+}
+
+/// Sélecteur à deux ou trois segments, en pilule. Le segment actif est plein, en érable.
+struct BCRSegmented<Item: Hashable>: View {
+    let items: [Item]
+    @Binding var selected: Item
+    let title: (Item) -> LocalizedStringKey
+
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(items, id: \.self) { item in
+                let active = item == selected
+                Button {
+                    withAnimation(.easeOut(duration: 0.2)) { selected = item }
+                } label: {
+                    Text(title(item))
+                        .font(Brand.TypeStyle.label)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .frame(maxWidth: .infinity, minHeight: 40)
+                        .foregroundStyle(active ? Brand.white : Brand.soft)
+                        .background(active ? Brand.maple : Color.clear, in: Capsule())
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(active ? .isSelected : [])
+            }
+        }
+        .padding(4)
+        .background(Brand.pill, in: Capsule())
     }
 }
 
@@ -72,8 +112,9 @@ struct BCRPill: View {
                 .lineLimit(1)
                 .padding(.horizontal, Brand.Space.lg)
                 .frame(minWidth: 56, minHeight: 40)
-                .foregroundStyle(Brand.white)
-                .background(active ? Brand.action : Brand.pill, in: Capsule())
+                .foregroundStyle(active ? Brand.white : Brand.white.opacity(0.75))
+                .background(active ? Brand.action : Color.clear, in: Capsule())
+                .overlay(Capsule().strokeBorder(active ? Color.clear : Brand.hairline, lineWidth: 1))
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -118,6 +159,8 @@ struct BCRAvatar: View {
         .frame(width: size, height: size)
         .clipShape(Circle())
         .overlay(Circle().strokeBorder(ring, lineWidth: max(1, size / 28)))
+        .padding(max(2, size / 26))
+        .background(Circle().fill(Brand.heroGradient))
         .accessibilityHidden(true)
     }
 }
@@ -187,16 +230,30 @@ struct BCRChip: View {
     }
 }
 
-/// Pastille ronde blanche avec la feuille BCR, à la place d'un logo d'événement.
-struct BCREventDisc: View {
+/// Bloc calendrier : mois en rouge, jours en gros chiffres. Remplace un logo d'événement.
+struct BCRDateBlock: View {
+    let start: String?
+    let end: String?
     var size: CGFloat = 64
 
     var body: some View {
-        ZStack {
-            Circle().fill(Brand.white)
-            BCRMark(color: Brand.maple).padding(size * 0.2)
+        VStack(spacing: 0) {
+            Text(verbatim: BCRFormat.monthLabel(start, end))
+                .font(.caption2.weight(.heavy))
+                .textCase(.uppercase)
+                .foregroundStyle(Brand.white)
+                .frame(maxWidth: .infinity, minHeight: size * 0.3)
+                .background(Brand.maple)
+            Text(verbatim: BCRFormat.dayLabel(start, end))
+                .font(.title3.monospacedDigit().weight(.black).width(.condensed))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .padding(.horizontal, Brand.Space.xs)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .frame(width: size, height: size)
+        .frame(width: size, height: size * 1.05)
+        .background(Brand.pill)
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .accessibilityHidden(true)
     }
 }
@@ -235,10 +292,11 @@ struct BCREmptyState: View {
         .background {
             ZStack(alignment: .bottomTrailing) {
                 Brand.emberGradient
-                BCRWatermark(opacity: 0.08, size: 300).offset(x: 70, y: 60)
+                BCRCourtMotif(opacity: 0.1, width: 150).offset(x: 40, y: 90)
             }
-            .clipShape(RoundedRectangle(cornerRadius: Brand.radius))
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Brand.hairline))
     }
 }
 
@@ -292,5 +350,34 @@ struct BCRLoadMore: View {
             }
         }
         .padding(.top, Brand.Space.sm)
+    }
+}
+
+/// Carte verticale 9:16 réservée aux moments forts tirés des lives. Vide tant que l'étape
+/// backend des moments forts n'est pas livrée : aucune vidéo ni vignette inventée.
+struct BCRReelPlaceholder: View {
+    var width: CGFloat = 150
+
+    var body: some View {
+        ZStack {
+            Brand.cardGradient
+            BCRCourtMotif(opacity: 0.08, width: width * 0.8).offset(x: width * 0.15)
+            Image(systemName: "play.fill")
+                .font(.system(size: 20, weight: .bold))
+                .foregroundStyle(Brand.white.opacity(0.85))
+                .frame(width: 48, height: 48)
+                .background(Brand.white.opacity(0.12), in: Circle())
+            VStack(alignment: .leading, spacing: 6) {
+                Spacer()
+                Capsule().fill(Brand.white.opacity(0.18)).frame(width: width * 0.62, height: 8)
+                Capsule().fill(Brand.white.opacity(0.1)).frame(width: width * 0.4, height: 8)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(Brand.Space.md)
+        }
+        .frame(width: width, height: width * 16 / 9)
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Brand.hairline))
+        .accessibilityHidden(true)
     }
 }

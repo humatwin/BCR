@@ -34,14 +34,31 @@ extension Brand {
         ], startPoint: .top, endPoint: .bottom)
     }
 
-    /// Carte de tournoi générique, sans image.
+    /// Carte sombre générique, sans image.
     static var cardGradient: LinearGradient {
-        LinearGradient(colors: [Color(white: 0.13), Color(white: 0.05)],
+        LinearGradient(colors: [Color(white: 0.13), Color(white: 0.06)],
                        startPoint: .topLeading, endPoint: .bottomTrailing)
+    }
+
+    /// Bandeaux : érable profond vers le noir, plus sobre qu'un aplat rouge.
+    static var heroGradient: LinearGradient {
+        LinearGradient(stops: [
+            .init(color: action, location: 0),
+            .init(color: maple, location: 0.45),
+            .init(color: Color(.sRGB, red: 0.22, green: 0.04, blue: 0.08), location: 1),
+        ], startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 }
 
 extension Brand.TypeStyle {
+    /// Grand titre d'écran : condensé, très gras, italique. Signature BCR, distincte de la référence.
+    static let screenDisplay = Font.largeTitle.weight(.black).width(.condensed).italic()
+    /// Titre de section, même famille que le grand titre.
+    static let sectionDisplay = Font.title2.weight(.black).width(.condensed).italic()
+    /// Petit surtitre rouge au-dessus des titres.
+    static let eyebrow = Font.caption.weight(.bold)
+    /// Rang dans un classement.
+    static let rank = Font.title2.monospacedDigit().weight(.black).width(.condensed).italic()
     /// Titre centré des écrans, en majuscules.
     static let screenTitle = Font.title3.weight(.heavy)
     /// Titre de section, en majuscules.
@@ -93,5 +110,41 @@ struct BCRWatermark: View {
             .frame(width: size)
             .rotationEffect(.degrees(-12))
             .allowsHitTesting(false)
+    }
+}
+
+/// Lignes d'un terrain de badminton vu de dessus, motif graphique des cartes et bandeaux.
+struct BCRCourt: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.addRect(rect)
+        for fraction in [0.075, 0.925] {
+            path.move(to: CGPoint(x: rect.minX + rect.width * fraction, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.minX + rect.width * fraction, y: rect.maxY))
+        }
+        for fraction in [0.057, 0.352, 0.5, 0.648, 0.943] {
+            path.move(to: CGPoint(x: rect.minX, y: rect.minY + rect.height * fraction))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + rect.height * fraction))
+        }
+        path.move(to: CGPoint(x: rect.midX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.midX, y: rect.minY + rect.height * 0.352))
+        path.move(to: CGPoint(x: rect.midX, y: rect.minY + rect.height * 0.648))
+        path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
+        return path
+    }
+}
+
+/// Terrain décoratif incliné, à poser en arrière-plan d'une carte.
+struct BCRCourtMotif: View {
+    var opacity: Double = 0.09
+    var width: CGFloat = 170
+
+    var body: some View {
+        BCRCourt()
+            .stroke(Brand.white.opacity(opacity), lineWidth: 1.2)
+            .frame(width: width, height: width * 2.2)
+            .rotationEffect(.degrees(-28))
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }

@@ -38,40 +38,45 @@ struct RootView: View {
     }
 }
 
-/// Barre du bas sombre, entrée active en rouge, bouton central rouge qui déborde.
+/// Barre du bas flottante en verre dépoli. Bouton central carré arrondi, en dégradé érable,
+/// avec la feuille BCR. Entrée active : icône pleine rouge et point sous le libellé.
 struct BCRTabBar: View {
     @Binding var selected: AppTab
 
     var body: some View {
-        HStack(alignment: .bottom, spacing: 0) {
+        HStack(alignment: .center, spacing: 0) {
             item(.home, title: "tab.home", icon: "house", activeIcon: "house.fill")
-            item(.rankings, title: "tab.rankings", icon: "rosette", activeIcon: "rosette")
+            item(.rankings, title: "tab.rankings", icon: "trophy", activeIcon: "trophy.fill")
             center
             item(.tournaments, title: "tab.tournaments", icon: "calendar", activeIcon: "calendar")
-            item(.more, title: "tab.more", icon: "ellipsis", activeIcon: "ellipsis", rotated: true)
+            item(.more, title: "tab.more", icon: "square.grid.2x2", activeIcon: "square.grid.2x2.fill")
         }
-        .padding(.top, Brand.Space.sm)
+        .padding(.horizontal, Brand.Space.xs)
+        .padding(.vertical, 6)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 30, style: .continuous).strokeBorder(Brand.hairline))
+        .shadow(color: .black.opacity(0.55), radius: 18, y: 8)
+        .padding(.horizontal, Brand.Space.md)
         .padding(.bottom, Brand.Space.xs)
-        .frame(maxWidth: .infinity)
-        .background(Brand.chrome.ignoresSafeArea(edges: .bottom))
     }
 
-    private func item(_ tab: AppTab, title: LocalizedStringKey, icon: String,
-                      activeIcon: String, rotated: Bool = false) -> some View {
+    private func item(_ tab: AppTab, title: LocalizedStringKey, icon: String, activeIcon: String) -> some View {
         let active = selected == tab
         return Button { selected = tab } label: {
-            VStack(spacing: Brand.Space.xs) {
+            VStack(spacing: 3) {
                 Image(systemName: active ? activeIcon : icon)
-                    .font(.system(size: 21, weight: .regular))
-                    .rotationEffect(.degrees(rotated ? 90 : 0))
-                    .frame(height: 26)
+                    .font(.system(size: 19, weight: active ? .semibold : .regular))
+                    .frame(height: 24)
                 Text(title)
                     .font(Brand.TypeStyle.tab)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.75)
+                    .minimumScaleFactor(0.7)
+                Circle()
+                    .fill(active ? Brand.action : Color.clear)
+                    .frame(width: 4, height: 4)
             }
-            .foregroundStyle(active ? Brand.action : Brand.white)
-            .frame(maxWidth: .infinity, minHeight: 52)
+            .foregroundStyle(active ? Brand.action : Brand.white.opacity(0.8))
+            .frame(maxWidth: .infinity, minHeight: 54)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -81,26 +86,17 @@ struct BCRTabBar: View {
     private var center: some View {
         let active = selected == .me
         return Button { selected = .me } label: {
-            VStack(spacing: Brand.Space.xs) {
-                Color.clear
-                    .frame(height: 26)
-                    .overlay(alignment: .bottom) {
-                        ZStack {
-                            Circle()
-                                .fill(Brand.action)
-                                .shadow(color: Brand.action.opacity(0.6), radius: 14)
-                            BCRMark().padding(15)
-                        }
-                        .frame(width: 64, height: 64)
-                        .offset(y: 4)
-                    }
-                Text("tab.me")
-                    .font(Brand.TypeStyle.tab)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
-                    .foregroundStyle(active ? Brand.action : Brand.white)
+            ZStack {
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(Brand.heroGradient)
+                    .shadow(color: Brand.action.opacity(active ? 0.7 : 0.4), radius: active ? 14 : 8)
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .strokeBorder(Brand.white.opacity(active ? 0.9 : 0.25), lineWidth: active ? 2 : 1)
+                BCRMark().padding(13)
             }
-            .frame(maxWidth: .infinity, minHeight: 52)
+            .frame(width: 58, height: 58)
+            .offset(y: -12)
+            .frame(maxWidth: .infinity, minHeight: 54)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

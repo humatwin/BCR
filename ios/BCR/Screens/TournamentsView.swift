@@ -43,7 +43,7 @@ struct TournamentsView: View {
                 BCREmptyState(icon: "calendar", title: "events.empty.title", message: "events.empty.message")
             }
         case .loaded:
-            LazyVStack(spacing: Brand.Space.lg) {
+            LazyVStack(spacing: Brand.Space.sm) {
                 ForEach(store.items) { event in
                     NavigationLink(value: Route.event(event)) {
                         TournamentCard(event: event)
@@ -58,70 +58,40 @@ struct TournamentsView: View {
     }
 }
 
-/// Carte de tournoi : fond graphique BCR, pastille de dates, disque à la feuille, titre.
+/// Carte de tournoi : bloc calendrier, titre, durée. Sans image ni logo d'événement.
 struct TournamentCard: View {
     let event: EventSummary
-    var compact = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: compact ? Brand.Space.md : Brand.Space.section) {
-            BCRChip(text: Text(verbatim: BCRFormat.range(event.startsOn, event.endsOn)))
-            HStack(alignment: .center, spacing: Brand.Space.lg) {
-                BCREventDisc(size: compact ? 48 : 64)
-                VStack(alignment: .leading, spacing: Brand.Space.xs) {
-                    Text(verbatim: event.title)
-                        .font(compact ? .headline : .title3.weight(.bold))
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if let start = event.startsOn {
-                        Text(verbatim: BCRFormat.mediumDay(start))
-                            .font(Brand.TypeStyle.caption)
-                            .foregroundStyle(Brand.soft)
-                    }
-                }
-                Spacer(minLength: 0)
+        HStack(spacing: Brand.Space.lg) {
+            BCRDateBlock(start: event.startsOn, end: event.endsOn)
+            VStack(alignment: .leading, spacing: Brand.Space.xs) {
+                Text(verbatim: event.title)
+                    .font(.headline)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+                Text(verbatim: BCRFormat.range(event.startsOn, event.endsOn))
+                    .font(Brand.TypeStyle.caption)
+                    .foregroundStyle(Brand.soft)
             }
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Brand.soft)
+                .accessibilityHidden(true)
         }
         .foregroundStyle(Brand.white)
-        .padding(Brand.Space.lg)
+        .padding(Brand.Space.md)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
-            ZStack(alignment: .topTrailing) {
+            ZStack(alignment: .trailing) {
                 Brand.cardGradient
-                CourtPattern()
-                    .stroke(Brand.white.opacity(0.06), lineWidth: 1.2)
-                    .rotationEffect(.degrees(-24))
-                    .scaleEffect(1.4)
-                    .offset(x: 60, y: -10)
+                BCRCourtMotif(opacity: 0.05, width: 110).offset(x: 40)
             }
-            .clipShape(RoundedRectangle(cornerRadius: Brand.radius))
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
-        .overlay(RoundedRectangle(cornerRadius: Brand.radius).strokeBorder(Brand.hairline))
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Brand.hairline))
         .accessibilityElement(children: .combine)
-    }
-}
-
-/// Lignes de terrain décoratives pour les cartes sans image.
-struct CourtPattern: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        let width = rect.width * 0.5
-        let height = rect.height * 1.6
-        let box = CGRect(x: rect.maxX - width, y: rect.minY - height * 0.2, width: width, height: height)
-        path.addRect(box)
-        for fraction in [0.075, 0.925] {
-            path.move(to: CGPoint(x: box.minX + box.width * fraction, y: box.minY))
-            path.addLine(to: CGPoint(x: box.minX + box.width * fraction, y: box.maxY))
-        }
-        for fraction in [0.057, 0.352, 0.5, 0.648, 0.943] {
-            path.move(to: CGPoint(x: box.minX, y: box.minY + box.height * fraction))
-            path.addLine(to: CGPoint(x: box.maxX, y: box.minY + box.height * fraction))
-        }
-        path.move(to: CGPoint(x: box.midX, y: box.minY))
-        path.addLine(to: CGPoint(x: box.midX, y: box.minY + box.height * 0.352))
-        path.move(to: CGPoint(x: box.midX, y: box.minY + box.height * 0.648))
-        path.addLine(to: CGPoint(x: box.midX, y: box.maxY))
-        return path
     }
 }
 
@@ -164,10 +134,11 @@ struct TournamentDetailView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: Brand.Space.md) {
             HStack(spacing: Brand.Space.lg) {
-                BCREventDisc(size: 56)
+                BCRDateBlock(start: store.event.startsOn, end: store.event.endsOn)
                 VStack(alignment: .leading, spacing: Brand.Space.xs) {
                     Text(verbatim: store.event.title)
-                        .font(.title3.weight(.heavy))
+                        .font(Brand.TypeStyle.sectionDisplay)
+                        .textCase(.uppercase)
                         .fixedSize(horizontal: false, vertical: true)
                     Text(verbatim: BCRFormat.range(store.event.startsOn, store.event.endsOn))
                         .font(Brand.TypeStyle.label)
@@ -408,8 +379,8 @@ private struct SideCard: View {
         }
         .padding(Brand.Space.lg)
         .foregroundStyle(Brand.white)
-        .background(won ? AnyShapeStyle(Brand.redGradient) : AnyShapeStyle(Brand.raised),
-                    in: RoundedRectangle(cornerRadius: Brand.radius))
+        .background(won ? AnyShapeStyle(Brand.heroGradient) : AnyShapeStyle(Brand.raised),
+                    in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .overlay(alignment: .topTrailing) {
             if won {
                 Text("match.winner")

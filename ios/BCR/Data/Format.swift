@@ -79,6 +79,25 @@ enum BCRFormat {
         return "\(dayMonth.string(from: first)) – \(dayMonth.string(from: last))"
     }
 
+    private static let monthOnly = display("MMM")
+
+    /// Mois du bloc calendrier : « DÉC. » ou « NOV.–DÉC. ».
+    static func monthLabel(_ start: String?, _ end: String?) -> String {
+        guard let first = date(start) else { return "" }
+        let firstMonth = monthOnly.string(from: first)
+        guard let last = date(end) else { return firstMonth }
+        let lastMonth = monthOnly.string(from: last)
+        return lastMonth == firstMonth ? firstMonth : "\(firstMonth)–\(lastMonth)"
+    }
+
+    /// Jours du bloc calendrier : « 13 » ou « 7–13 ».
+    static func dayLabel(_ start: String?, _ end: String?) -> String {
+        guard let first = date(start) else { return "—" }
+        let firstDay = dayOnly.string(from: first)
+        guard let last = date(end), last != first else { return firstDay }
+        return "\(firstDay)–\(dayOnly.string(from: last))"
+    }
+
     /// Horodatage serveur (UTC) en heure locale de l'appareil.
     static func moment(_ value: String?) -> String? {
         guard let value else { return nil }

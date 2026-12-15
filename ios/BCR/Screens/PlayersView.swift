@@ -170,12 +170,14 @@ private struct ProfileBanner: View {
         .padding(Brand.Space.xl)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
-            ZStack(alignment: .trailing) {
-                Brand.redGradient
-                BCRWatermark(opacity: 0.1, size: 300).offset(x: 110, y: 20)
+            ZStack(alignment: .topTrailing) {
+                Brand.heroGradient
+                BCRCourtMotif(opacity: 0.12, width: 180).offset(x: 70, y: -30)
             }
         }
-        .clipped()
+        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .padding(.horizontal, Brand.Space.lg)
+        .padding(.top, Brand.Space.md)
     }
 
     /// Club, ville et province déclarés par le titulaire. Aucun lieu deviné.
@@ -201,12 +203,12 @@ private struct RatingStrip: View {
                         .foregroundStyle(Brand.soft)
                     if let rating {
                         Text(verbatim: BCRFormat.rating(rating.rating))
-                            .font(Brand.TypeStyle.bigFigure)
+                            .font(Brand.TypeStyle.rank)
                         Text(LocalizedStringKey(rating.isProvisional ? "rating.provisional" : "rating.established"))
                             .font(Brand.TypeStyle.caption)
                             .foregroundStyle(rating.isProvisional ? Brand.soft : Brand.gain)
                     } else {
-                        Text(verbatim: "—").font(Brand.TypeStyle.bigFigure)
+                        Text(verbatim: "—").font(Brand.TypeStyle.rank)
                         Text("rating.none")
                             .font(Brand.TypeStyle.caption)
                             .foregroundStyle(Brand.soft)
@@ -214,7 +216,13 @@ private struct RatingStrip: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(Brand.Space.md)
-                .background(Brand.raised, in: RoundedRectangle(cornerRadius: Brand.controlRadius))
+                .background(Brand.raised, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .overlay(alignment: .top) {
+                    // Filet rouge : la discipline a une cote établie.
+                    if let rating, !rating.isProvisional {
+                        Capsule().fill(Brand.action).frame(height: 3).padding(.horizontal, Brand.Space.md)
+                    }
+                }
                 .accessibilityElement(children: .combine)
             }
         }
