@@ -7,7 +7,22 @@ enum AppTab: Hashable, CaseIterable {
 
 /// Racine de l'app : une pile de navigation par onglet, conservée quand on change d'onglet.
 struct RootView: View {
-    @State private var tab = AppTab.home
+    @State private var tab: AppTab
+
+    init() {
+        var initial = AppTab.home
+        #if DEBUG
+        // Captures de contrôle : `-BCRTab rankings` au lancement ouvre directement un onglet.
+        switch UserDefaults.standard.string(forKey: "BCRTab") {
+        case "rankings": initial = .rankings
+        case "me": initial = .me
+        case "tournaments": initial = .tournaments
+        case "more": initial = .more
+        default: break
+        }
+        #endif
+        _tab = State(initialValue: initial)
+    }
 
     var body: some View {
         ZStack {
