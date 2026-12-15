@@ -256,7 +256,6 @@
 /* Live streaming */
 "live.badge" = "Live";
 "live.section" = "Live now";
-"live.watch" = "Watch";
 "live.join" = "Join as a spectator";
 "live.spectator" = "Spectator";
 "live.count %lld" = "Live streams: %lld";

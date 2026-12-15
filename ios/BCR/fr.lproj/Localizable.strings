@@ -256,7 +256,6 @@
 /* Diffusion en direct */
 "live.badge" = "En direct";
 "live.section" = "En direct";
-"live.watch" = "Regarder";
 "live.join" = "Rejoindre en spectateur";
 "live.spectator" = "Spectateur";
 "live.count %lld" = "Directs : %lld";
