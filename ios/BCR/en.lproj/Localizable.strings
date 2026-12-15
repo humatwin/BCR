@@ -251,4 +251,4 @@
 "reels.next" = "Swipe up";
 "reels.open %lld" = "Highlight %lld, coming soon";
 "reels.placeholder.title" = "Highlight coming soon";
-"reels.placeholder.body" = "The best rallies filmed during BCR live streams will play here full screen. Swipe up for the next one.";
+"reels.placeholder.body" = "The best rallies filmed during BCR live streams will play here full screen.";

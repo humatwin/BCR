@@ -132,7 +132,6 @@ private struct ReelPage: View {
             LinearGradient(colors: [.clear, Brand.night.opacity(0.75)], startPoint: .center, endPoint: .bottom)
                 .allowsHitTesting(false)
             VStack(alignment: .leading, spacing: Brand.Space.sm) {
-                BCRSoonBadge()
                 Text("reels.placeholder.title")
                     .font(Brand.TypeStyle.screenDisplay)
                     .textCase(.uppercase)
