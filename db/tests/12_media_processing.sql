@@ -52,8 +52,11 @@ select pg_temp.check_ok(public.bcr_photographer_credit_v1('  Studio   Lumière &
 select pg_temp.check_ok(public.bcr_photographer_credit_v1()->>'credit_name'='Studio Lumière & Fils','crédit relu');
 select pg_temp.login(3);
 select pg_temp.check_ok(public.bcr_accept_contract_v1('v1',true)->>'ok'='true','contrat 3');
-select pg_temp.check_ok(public.bcr_media_upload_v1('portfolio','image/jpeg',100,null,pg_temp.sha(9))->>'code'='credit_required','dépôt sans crédit');
-select pg_temp.check_ok(public.bcr_media_upload_v1('portfolio','image/jpeg',100,null,pg_temp.sha(9))#>>'{message,fr}' like 'Choisis%','message crédit');
+-- Après 13, le nom de crédit n'est plus exigé : ce cas est couvert par db/tests/13_media_public.sql.
+select pg_temp.check_ok(to_regprocedure('public.bcr_media_public_v1(uuid,text)') is not null
+  or public.bcr_media_upload_v1('portfolio','image/jpeg',100,null,pg_temp.sha(9))->>'code'='credit_required','dépôt sans crédit');
+select pg_temp.check_ok(to_regprocedure('public.bcr_media_public_v1(uuid,text)') is not null
+  or public.bcr_media_upload_v1('portfolio','image/jpeg',100,null,pg_temp.sha(9))#>>'{message,fr}' like 'Choisis%','message crédit');
 
 -- Dépôts : 1 photo acceptée, 2 photo refusée, 3 photo abandonnée, avatar de l'athlète.
 select pg_temp.login(1);

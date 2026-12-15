@@ -120,7 +120,6 @@ export function createMediaService({ env = process.env, transport = fetch, log =
       report('reject',code)
       return 'rejected'
     }
-    if (photographer && !item.credit) return fail('credit_missing')
     const download = await admin.storage.from('bcr-originals').download(item.original)
     if (download.error) {
       const status = Number(download.error.status ?? download.error.statusCode)
@@ -129,7 +128,7 @@ export function createMediaService({ env = process.env, transport = fetch, log =
     let variants
     try {
       variants = await render(Buffer.from(await download.data.arrayBuffer()), {
-        use:item.use, mime:item.mime, sha256:item.sha256, credit:item.credit, fontfile:env.BCR_WATERMARK_FONTFILE })
+        use:item.use, mime:item.mime, sha256:item.sha256 })
     } catch (failure) {
       if (failure instanceof Rejection) return reject(failure.code)
       return fail(failure instanceof WatermarkUnavailable ? 'watermark_unavailable' : 'processing_error')
@@ -177,9 +176,21 @@ export function createMediaService({ env = process.env, transport = fetch, log =
     return running
   }
 
+  // Étape 7 : un invité peut voir (jamais télécharger) une photo de photographe publiée.
+  // Plafond global par processus, en plus de la limitation par IP attendue à la passerelle.
+  const guestLimit = Number(env.BCR_GUEST_URLS_PER_MINUTE ?? 600)
+  let guestWindow = 0, guestCalls = 0
+  function guestAllowed() {
+    const minute = Math.floor(Date.now() / 60000)
+    if (minute !== guestWindow) { guestWindow = minute; guestCalls = 0 }
+    return Number.isInteger(guestLimit) && guestLimit > 0 && ++guestCalls <= guestLimit
+  }
+
   async function execute(action, input, token) {
-    const user = createClient(url,key,{ ...options, accessToken:async () => token })
-    const rpc = action === 'bcr_media_url_v1' ? 'bcr_media_access_v1' : action
+    const guest = token === null
+    const user = createClient(url,key,guest ? options : { ...options, accessToken:async () => token })
+    const rpc = action === 'bcr_media_url_v1' ? (guest ? 'bcr_media_public_v1' : 'bcr_media_access_v1') : action
+    if (guest) input = { p_media:input.p_media, p_size:input.p_size ?? 'large' }
     const { data, error: failure, status } = await user.rpc(rpc,input)
     if (failure || typeof data?.ok !== 'boolean') {
       if (status === 401 || status === 403) return error('session_required')
@@ -233,8 +244,10 @@ export function createMediaService({ env = process.env, transport = fetch, log =
     if (!Object.hasOwn(fields,action) || request.method !== 'POST' ||
         request.headers.get('content-type')?.split(';')[0].trim() !== 'application/json')
       return send(error('invalid_input'),400)
-    const token = /^Bearer ([^\s]+)$/i.exec(request.headers.get('authorization') ?? '')?.[1]
-    if (!token) return send(error('session_required'),401)
+    const header = request.headers.get('authorization')
+    const token = /^Bearer ([^\s]+)$/i.exec(header ?? '')?.[1] ?? null
+    // Sans session : seule la consultation d'une image publiée est permise.
+    if (!token && (header || action !== 'bcr_media_url_v1')) return send(error('session_required'),401)
     // Les fichiers passent directement par Storage. Limiter même les corps sans Content-Length.
     let raw = ''
     try {
@@ -246,6 +259,10 @@ export function createMediaService({ env = process.env, transport = fetch, log =
     let input
     try { input = JSON.parse(raw) } catch { return send(error('invalid_input'),400) }
     if (!valid(action,input)) return send(error('invalid_input'),400)
+    if (!token) {
+      if (input.p_download === true) return send(error('session_required'),401)
+      if (!guestAllowed()) return send(error('rate_limited'),429)
+    }
     try {
       const body = await execute(action,input,token)
       const status = { session_required:401, role_denied:403, storage_quota:409, confirm_deletion:409,

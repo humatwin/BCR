@@ -18,14 +18,14 @@ async function spread(bytes,region) {
   return Math.max(...stats.channels.slice(0,3).map(c=>c.stdev))
 }
 
-test('photo de photographe : redressée, métadonnées retirées, badge en bas à droite, deux tailles',async()=>{
+test('photo de photographe : redressée, métadonnées retirées, logo en bas à droite, deux tailles',async()=>{
   // 3000×2000 avec orientation EXIF 6 (rotation de 90°), fabricant, modèle et profil ICC.
   const original = await image(3000,2000).withExif({ IFD0:{ Make:'Fabricant', Model:'Modèle', Copyright:'Privé' } })
     .withMetadata({ orientation:6, icc:'p3' }).jpeg().toBuffer()
   const input = await sharp(original).metadata()
   assert.equal(input.orientation,6)
   assert.ok(input.exif && input.icc)
-  const { main,thumb } = await renderVariants(original,{ use:'portfolio',mime:'image/jpeg',sha256:sha(original),credit:'Studio Lumière & Fils' })
+  const { main,thumb } = await renderVariants(original,{ use:'portfolio',mime:'image/jpeg',sha256:sha(original) })
   for (const [bytes,side] of [[main,LIMITS.large],[thumb,LIMITS.thumb]]) {
     const meta = await sharp(bytes).metadata()
     assert.equal(meta.format,'webp')
@@ -37,14 +37,20 @@ test('photo de photographe : redressée, métadonnées retirées, badge en bas �
     assert.equal(meta.orientation,undefined)
     assert.ok(bytes.length <= LIMITS.maxOutput)
     const corner = Math.round(meta.width*0.3)
-    assert.ok(await spread(bytes,{ left:meta.width-corner,top:meta.height-Math.round(corner/3),width:corner,height:Math.round(corner/3) }) > 5,'badge')
+    const zone = { left:meta.width-corner,top:meta.height-corner,width:corner,height:corner }
+    assert.ok(await spread(bytes,zone) > 5,'logo')
+    // Logo sans couleur : sur un fond gris, les trois canaux restent égaux.
+    const { data } = await sharp(bytes).extract(zone).raw().toBuffer({ resolveWithObject:true })
+    let drift = 0
+    for (let i=0;i<data.length;i+=3) drift = Math.max(drift,Math.abs(data[i]-data[i+1]),Math.abs(data[i+1]-data[i+2]))
+    assert.ok(drift <= 6,'aucune couleur')
     assert.ok(await spread(bytes,{ left:0,top:0,width:corner,height:corner }) < 2,'reste de la photo intact')
   }
 })
 
 test('petite image non agrandie, PNG transparent accepté',async()=>{
   const png = await image(600,400,{ alpha:true }).png().toBuffer()
-  const { main,thumb } = await renderVariants(png,{ use:'player',mime:'image/png',credit:'Jo' })
+  const { main,thumb } = await renderVariants(png,{ use:'player',mime:'image/png' })
   assert.equal((await sharp(main).metadata()).width,600)
   assert.equal((await sharp(thumb).metadata()).width,480)
 })
@@ -79,21 +85,16 @@ test('refus : empreinte, format, fichier illisible ou tronqué, taille, animatio
       { mime:'image/webp' },'animated']
   ]
   for (const [bytes,job,code] of cases) {
-    await assert.rejects(renderVariants(bytes,{ use:'portfolio',credit:'Jo',...job }),
+    await assert.rejects(renderVariants(bytes,{ use:'portfolio',...job }),
       error => error instanceof Rejection && error.code===code, code)
   }
-})
-
-test('aucune diffusion sans nom de crédit',async()=>{
-  const jpeg = await image(400,300).jpeg().toBuffer()
-  await assert.rejects(renderVariants(jpeg,{ use:'portfolio',mime:'image/jpeg',credit:null }),WatermarkUnavailable)
 })
 
 // ---- Service : file de traitement simulée, SDK réel, aucun réseau.
 const id='00000000-0000-4000-a000-000000000009'
 const env={ BCR_SUPABASE_URL:'https://test.example.invalid', BCR_PUBLISHABLE_KEY:'sb_publishable_fixture',
   BCR_STORAGE_SECRET:'sb_secret_fixture' }
-const job = (over={}) => ({ id,use:'portfolio',mime:'image/jpeg',bytes:1,credit:'Jo',attempt:1,sha256:null,
+const job = (over={}) => ({ id,use:'portfolio',mime:'image/jpeg',bytes:1,credit:null,attempt:1,sha256:null,
   original:id+'/source',preview:id+'/watermarked',thumb:id+'/thumb',...over })
 
 function worker({ items, original, overrides={}, render }) {
@@ -134,7 +135,7 @@ test('traitement : téléchargement privé, deux versions déposées puis attest
   assert.deepEqual(ready.body,{ p_media:id,p_variant:'watermarked' })
   // L'original n'est jamais réécrit ni copié ailleurs.
   assert.equal(calls.filter(c=>c.path.includes('bcr-originals') && c.method!=='GET').length,0)
-  assert.doesNotMatch(JSON.stringify(logs),/00000000|Jo|fixture/)
+  assert.doesNotMatch(JSON.stringify(logs),/00000000|fixture/)
 })
 
 test('refus : fichiers retirés avant de signaler la raison',async()=>{
@@ -147,12 +148,11 @@ test('refus : fichiers retirés avant de signaler la raison',async()=>{
   assert.ok(calls.indexOf(reject) > calls.findLastIndex(c=>c.method==='DELETE'))
 })
 
-test('échecs passagers : stockage, police, nom manquant, sans refus ni publication',async()=>{
+test('échecs passagers : stockage ou logo indisponible, sans refus ni publication',async()=>{
   const original = await image(800,600).jpeg().toBuffer()
   const scenarios = [
     [{ items:[job()], original, overrides:{ '/object/bcr-originals/':()=>Response.json({ message:'busy' },{ status:503 }) } },'storage_unavailable'],
-    [{ items:[job()], original, overrides:{ '/object/bcr-previews/':()=>Response.json({ message:'busy' },{ status:500 }) } },'storage_unavailable'],
-    [{ items:[job({ credit:null })], original },'credit_missing']
+    [{ items:[job()], original, overrides:{ '/object/bcr-previews/':()=>Response.json({ message:'busy' },{ status:500 }) } },'storage_unavailable']
   ]
   for (const [setup,code] of scenarios) {
     const { calls,service } = worker(setup)
@@ -160,7 +160,7 @@ test('échecs passagers : stockage, police, nom manquant, sans refus ni publicat
     assert.deepEqual(calls.find(c=>c.path.endsWith('/bcr_media_fail_v1')).body,{ p_media:id,p_code:code })
     assert.equal(calls.some(c=>/bcr_media_(ready|reject)_v1$/.test(c.path)),false)
   }
-  // Rendu impossible (aucune police) : simulé par injection, jamais de diffusion sans badge.
+  // Logo inutilisable : simulé par injection, jamais de diffusion sans logo.
   const { calls,service } = worker({ items:[job()], original, render:async()=>{ throw new WatermarkUnavailable() } })
   assert.equal((await service.process()).failed,1)
   assert.deepEqual(calls.find(c=>c.path.endsWith('/bcr_media_fail_v1')).body,{ p_media:id,p_code:'watermark_unavailable' })

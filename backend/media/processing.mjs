@@ -1,5 +1,6 @@
 import sharp from 'sharp'
 import { createHash } from 'node:crypto'
+import { fileURLToPath } from 'node:url'
 
 // Étape 7. Transformation d'un original privé en versions diffusables.
 // sharp (libvips) décode réellement les pixels : un type MIME ou une extension ne suffit jamais.
@@ -26,44 +27,69 @@ const formats = { jpeg:'image/jpeg', png:'image/png', webp:'image/webp' }
 export class Rejection extends Error {
   constructor(code) { super(code); this.code = code }
 }
-// Le badge n'a pas pu être dessiné (police absente par exemple). Jamais de diffusion sans badge.
+// Le logo n'a pas pu être appliqué (fichier absent ou illisible). Jamais de diffusion sans logo.
 export class WatermarkUnavailable extends Error {
   constructor() { super('watermark_unavailable'); this.code = 'watermark_unavailable' }
 }
 
-// Le nom de crédit est validé en SQL. On échappe quand même le balisage Pango.
-function escapeMarkup(text) {
-  return text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/'/g,'&#39;').replace(/"/g,'&quot;')
+// Logo BCR blanc sur fond transparent, tiré de l'icône officielle (assets/bcr-watermark.png).
+// Décision du propriétaire (2026-12-15) : seulement le logo, transparent et sans couleur.
+const LOGO = fileURLToPath(new URL('./assets/bcr-watermark.png', import.meta.url))
+const logoCache = new Map()
+
+// Alpha du logo à la largeur voulue, octet par pixel, construit en JavaScript pour éviter
+// toute ambiguïté de canaux dans libvips.
+async function logoAlpha(width) {
+  if (!logoCache.has(width)) {
+    try {
+      const { data, info } = await sharp(LOGO).ensureAlpha().resize({ width }).raw().toBuffer({ resolveWithObject: true })
+      if (!info.width || !info.height || info.channels !== 4) throw new Error('logo illisible')
+      const alpha = Buffer.alloc(info.width * info.height)
+      for (let i = 0; i < alpha.length; i++) alpha[i] = data[i * 4 + 3]
+      logoCache.set(width, { alpha, width: info.width, height: info.height })
+    } catch { throw new WatermarkUnavailable() }
+  }
+  return logoCache.get(width)
 }
 
-// Badge « © Nom · BCR » : texte blanc sur fond noir à 45 %, coins arrondis.
-async function renderBadge(credit, imageWidth, imageHeight, fontfile) {
-  const margin = Math.max(6, Math.round(Math.min(imageWidth, imageHeight) * 0.02))
-  let size = Math.max(11, Math.round(imageWidth * 0.022))
-  for (;;) {
-    let text
-    try {
-      text = await sharp({ text: {
-        text: `<span foreground="white">${escapeMarkup('© ' + credit + ' · BCR')}</span>`,
-        font: `sans-serif bold ${size}`, dpi: 72, rgba: true, ...(fontfile ? { fontfile } : {})
-      } }).png().toBuffer({ resolveWithObject: true })
-    } catch { throw new WatermarkUnavailable() }
-    // Un texte vide signifie qu'aucune police n'a été trouvée : refuser plutôt que diffuser sans badge.
-    const alpha = (await sharp(text.data).stats()).channels[3]
-    if (!alpha || alpha.max === 0) throw new WatermarkUnavailable()
-    const pad = Math.max(4, Math.round(size * 0.45))
-    const width = text.info.width + 2 * pad, height = text.info.height + 2 * pad
-    if (width > imageWidth - 2 * margin || height > imageHeight - 2 * margin) {
-      if (size <= 8) throw new WatermarkUnavailable()
-      size = Math.max(8, Math.floor(size * 0.8))
-      continue
-    }
-    const radius = Math.round(height / 4)
-    const background = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
-      `<rect width="${width}" height="${height}" rx="${radius}" ry="${radius}" fill="black" fill-opacity="0.45"/></svg>`)
-    const input = await sharp(background).composite([{ input: text.data, left: pad, top: pad }]).png().toBuffer()
-    return { input, left: imageWidth - width - margin, top: imageHeight - height - margin }
+// Calque RGBA d'une seule teinte grise, alpha = alpha du logo × opacité, décalé de pad pixels.
+function tint(base, grey, opacity, pad) {
+  const width = base.width + 2 * pad, height = base.height + 2 * pad
+  const data = Buffer.alloc(width * height * 4)
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const o = (y * width + x) * 4
+    data[o] = data[o + 1] = data[o + 2] = grey
+    const sx = x - pad, sy = y - pad
+    if (sx >= 0 && sy >= 0 && sx < base.width && sy < base.height) data[o + 3] = Math.round(base.alpha[sy * base.width + sx] * opacity)
   }
+  return { data, width, height }
+}
+
+// Logo en bas à droite : blanc à 45 % avec une ombre grise diffuse à 25 % pour rester lisible sur fond clair.
+async function renderMark(imageWidth, imageHeight) {
+  const margin = Math.max(6, Math.round(Math.min(imageWidth, imageHeight) * 0.025))
+  const size = Math.max(40, Math.round(Math.min(imageWidth, imageHeight * 1.5) * 0.14))
+  const base = await logoAlpha(size)
+  if (base.width > imageWidth - 2 * margin || base.height > imageHeight - 2 * margin) throw new WatermarkUnavailable()
+  const blur = Math.max(1, Math.round(size / 60)), pad = blur * 2
+  const white = tint(base, 255, 0.45, 0)
+  const soft = tint(base, 0, 0.25, pad)
+  const shadow = await sharp(soft.data, { raw: { width: soft.width, height: soft.height, channels: 4 } })
+    .blur(blur).raw().toBuffer()
+  const left = imageWidth - base.width - margin, top = imageHeight - base.height - margin
+  const raw = (layer) => ({ width: layer.width, height: layer.height, channels: 4 })
+  // L'ombre peut déborder du cadre : on la rogne pour rester dans l'image.
+  const ox0 = left - pad + 1, oy0 = top - pad + 1
+  const sx = Math.max(0, ox0), sy = Math.max(0, oy0)
+  const cut = { left: sx - ox0, top: sy - oy0 }
+  cut.width = Math.min(soft.width - cut.left, imageWidth - sx)
+  cut.height = Math.min(soft.height - cut.top, imageHeight - sy)
+  const shadowLayer = await sharp(shadow, { raw: raw(soft) }).extract(cut)
+    .png().toBuffer()
+  return [
+    { input: shadowLayer, left: sx, top: sy },
+    { input: white.data, raw: raw(white), left, top }
+  ]
 }
 
 // WebP sous le plafond du conteneur, en baissant la qualité si nécessaire.
@@ -75,25 +101,25 @@ async function encode(pipeline, quality) {
   throw new Rejection('too_large')
 }
 
-async function watermarked(bytes, side, credit, fontfile, quality) {
+async function watermarked(bytes, side, quality) {
   const input = { limitInputPixels: LIMITS.maxPixels, failOn: 'error' }
   const { data, info } = await sharp(bytes, input).rotate()
     .resize({ width: side, height: side, fit: 'inside', withoutEnlargement: true })
     .toColourspace('srgb').raw().toBuffer({ resolveWithObject: true })
-  const badge = await renderBadge(credit, info.width, info.height, fontfile)
+  const marks = await renderMark(info.width, info.height)
   const pipeline = sharp(data, { raw: { width: info.width, height: info.height, channels: info.channels } })
-    .composite([badge])
+    .composite(marks)
   return encode(pipeline, quality)
 }
 
 /**
  * Valide un original et produit ses versions WebP.
  * @param {Buffer} bytes octets de l'original
- * @param {{use:string, mime:string, sha256?:string|null, credit?:string|null, fontfile?:string}} job
+ * @param {{use:string, mime:string, sha256?:string|null}} job
  * @returns {Promise<{main:Buffer, thumb?:Buffer}>} main = avatar, couverture ou grande version filigranée
  * @throws {Rejection|WatermarkUnavailable}
  */
-export async function renderVariants(bytes, { use, mime, sha256 = null, credit = null, fontfile }) {
+export async function renderVariants(bytes, { use, mime, sha256 = null }) {
   // 1. L'empreinte annoncée au dépôt doit correspondre aux octets reçus (doublons de l'étape 6).
   if (sha256 && createHash('sha256').update(bytes).digest('hex') !== sha256) throw new Rejection('hash_mismatch')
 
@@ -123,9 +149,8 @@ export async function renderVariants(bytes, { use, mime, sha256 = null, credit =
       .toColourspace('srgb'), 82) }
   }
   if (!['portfolio','player'].includes(use)) throw new Error('Usage inattendu')
-  if (typeof credit !== 'string' || credit.length < 2) throw new WatermarkUnavailable()
   return {
-    main: await watermarked(bytes, LIMITS.large, credit, fontfile, 82),
-    thumb: await watermarked(bytes, LIMITS.thumb, credit, fontfile, 75)
+    main: await watermarked(bytes, LIMITS.large, 82),
+    thumb: await watermarked(bytes, LIMITS.thumb, 75)
   }
 }

@@ -14,8 +14,8 @@
 - [x] Étape 6/20 — [Dépôt et attribution des photos](docs/etape-06-photos.md). Migration 11 installée sur staging le 2026-12-15, suite 11 réussie. Validé par le propriétaire.
 - [x] Déclaration du photographe intégrée au [brouillon de contrat](docs/contrat-photographe-draft.md).
 - [ ] Validation juridique du contrat et de la déclaration, harmonisation des clauses 2, 3 et 6, traduction anglaise.
-- [x] Étape 7/20 — [Traitement et filigrane](docs/etape-07-traitement.md). Migration 12 installée et testée en staging, 32 tests Node média. Validation du propriétaire en attente.
-- [ ] Avant ouverture — héberger le service média, planifier `node server.mjs process`, vérifier la police du badge sur l'hôte et contrôler visuellement une photo réelle. Décider de l'affichage aux invités et d'une galerie publique par photographe.
+- [x] Étape 7/20 — [Traitement et filigrane](docs/etape-07-traitement.md). Migrations 12 et 13 installées et testées en staging (logo BCR seul, vue invité). Validation du propriétaire en attente.
+- [ ] Avant ouverture — héberger le service média, planifier `node server.mjs process`, contrôler visuellement le logo sur une photo réelle et limiter les liens invités par adresse IP à la passerelle. Galerie publique par photographe : écartée pour l'instant.
 - [ ] Étapes 8–11 — Matchs, vérification, adaptation du Glicko-2 existant, classements.
 - [ ] Étapes 12–14 — Vidéo asynchrone, ingestion des moments forts, notifications.
 - [ ] Étapes 15–17 — Social, photographes, consentement et modération.

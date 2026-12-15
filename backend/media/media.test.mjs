@@ -72,7 +72,7 @@ test('chemins, rôles et vidéos arbitraires refusés sans appel réseau', async
   const { calls,post }=fixture()
   for (const data of [{p_media:id,path:'source'},{p_media:'../source'},{p_media:id,p_confirm:'true'}])
     assert.equal((await post('delete',data)).status,400)
-  assert.equal((await post('url',{p_media:id},false)).status,401)
+  assert.equal((await post('confirm',{p_media:id},false)).status,401)
   assert.equal((await post('upload',{p_use:'avatar',p_mime:'video/mp4',p_bytes:99})).status,400)
   assert.equal((await post('upload',{p_use:'player',p_mime:'image/jpeg',p_bytes:99,p_player:'BCR-'+id,author:'admin'})).status,400)
   assert.equal((await post('url',{p_media:'x'.repeat(3000)})).status,413)
@@ -226,4 +226,33 @@ test('étape 7 : la confirmation lance le traitement après la réponse',async()
   await service.idle()
   const claim=calls.find(c=>c.path.endsWith('/bcr_media_claim_v1'))
   assert.equal(claim.key,env.BCR_STORAGE_SECRET)
+})
+
+test('invité : consultation d’une photo publiée, jamais de téléchargement ni d’autre route',async()=>{
+  const { post,calls }=fixture({ bcr_media_public_v1:body=>Response.json({ ok:true,
+    path:body.p_size==='thumb' ? id+'/thumb' : preview,ttl:60,download:false }) })
+  const view=await post('url',{p_media:id,p_size:'thumb'},false)
+  assert.equal(view.status,200)
+  assert.equal(calls[0].path,'/rest/v1/rpc/bcr_media_public_v1')
+  assert.equal(calls[0].bearer,'Bearer '+env.BCR_PUBLISHABLE_KEY)
+  assert.deepEqual(calls[0].body,{p_media:id,p_size:'thumb'})
+  assert.equal(calls[1].path,'/storage/v1/object/sign/bcr-previews/'+id+'/thumb')
+  assert.equal((await post('url',{p_media:id},false)).status,200)
+  assert.equal(calls.at(-1).path,'/storage/v1/object/sign/bcr-previews/'+preview)
+  const before=calls.length
+  assert.equal((await post('url',{p_media:id,p_download:true},false)).status,401)
+  for (const op of ['upload','confirm','delete']) assert.equal((await post(op,{p_media:id},false)).status,401)
+  assert.equal(calls.length,before)
+})
+test('invité : plafond global par minute',async()=>{
+  const calls=[]
+  const service=createMediaService({ env:{ ...env,BCR_GUEST_URLS_PER_MINUTE:'2' },transport:async (input,init)=>{
+    const path=new URL(new Request(input,init).url).pathname
+    calls.push(path)
+    return path.includes('/object/sign/') ? Response.json({ signedURL:'/object/sign/bcr-previews/'+preview+'?token=x' })
+      : Response.json({ ok:true,path:preview,ttl:60,download:false })
+  } })
+  const guest=()=>service.handle(new Request('http://localhost/bcr_media_url_v1',{ method:'POST',
+    headers:{ 'content-type':'application/json' },body:JSON.stringify({ p_media:id }) }))
+  assert.deepEqual([(await guest()).status,(await guest()).status,(await guest()).status],[200,200,429])
 })
