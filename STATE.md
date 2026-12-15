@@ -1,5 +1,14 @@
 # BCR handoff • 2026-12-15
 
+## iPhone · Les deux classements affichés · 2026-12-15
+
+Demande du propriétaire : afficher dès maintenant les deux classements. Contrats de la PR backend 3 (étape 11), déjà installés sur le staging.
+
+- Cote BCR (`bcr_rankings_v1`) : Général hommes (`OM`) et Général femmes (`OW`), moyenne des cotes classées, puis SH SD DH DD DX. Général hommes par défaut. Provinces et catégories d'âge par `bcr_ranking_filters_v1`.
+- Badminton Canada (`bcr_national_rankings_v1`) : cinq listes, filtre par province (le rang reste national), rang et variation publiés, joueur ou paire relié à sa fiche BCR seulement quand le lien est sûr, points, nombre de tournois, « Source : Badminton Canada, semaine … ». Sans édition publiée (aucune collecte encore) : « Classement national à venir ».
+- Fiche joueur : rang au Général et rang national (`national` de `bcr_ranking_position_v1`).
+- Sur le staging, les deux classements sont vides au 2026-12-15 : aucune cote calculée, aucune collecte nationale.
+
 ## iPhone · Diffusion en direct · 2026-12-15
 
 Demande du propriétaire : dans Tournois, le direct vidéo d'un tournoi doit dominer sa fiche ; sur l'accueil, une petite notification en haut permet de rejoindre le direct comme spectateur.

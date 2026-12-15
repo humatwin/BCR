@@ -447,3 +447,75 @@ final class SessionStore: ObservableObject {
         }
     }
 }
+
+/// Classement officiel de Badminton Canada (`bcr_national_rankings_v1`) : une liste et une
+/// province facultative. Pagination par édition ; une nouvelle édition repart de la page 1.
+@MainActor
+final class NationalRankingsStore: ObservableObject {
+    struct Query: Hashable, Sendable {
+        var board: RankingBoard
+        var province: String?
+    }
+
+    @Published private(set) var items: [NationalRankingsPage.Item] = []
+    @Published private(set) var header: NationalRankingsPage?
+    @Published private(set) var phase = LoadPhase.idle
+    @Published private(set) var loadingMore = false
+
+    private var query: Query?
+    private var edition: Int?
+    private var nextOffset: Int?
+    private var generation = 0
+    private let pageSize = 50
+
+    var canLoadMore: Bool { nextOffset != nil }
+
+    func load(_ query: Query) async {
+        self.query = query
+        generation += 1
+        let current = generation
+        phase = .loading
+        do {
+            let page = try await fetch(query, offset: 0, edition: nil)
+            guard current == generation else { return }
+            header = page
+            items = page.items
+            edition = page.edition
+            nextOffset = page.nextOffset
+            phase = .loaded
+        } catch is CancellationError {
+            return
+        } catch {
+            guard current == generation else { return }
+            phase = .failed(BCRError.from(error).text)
+        }
+    }
+
+    func loadMore() async {
+        guard let query, let offset = nextOffset, !loadingMore else { return }
+        let current = generation
+        loadingMore = true
+        defer { loadingMore = false }
+        do {
+            let page = try await fetch(query, offset: offset, edition: edition)
+            guard current == generation else { return }
+            items += page.items
+            nextOffset = page.nextOffset
+        } catch BCRError.refused(code: "conflict", _) {
+            // Une nouvelle édition a été publiée entre deux pages : on recharge depuis le début.
+            await load(query)
+        } catch {
+            nextOffset = nil
+        }
+    }
+
+    private func fetch(_ query: Query, offset: Int, edition: Int?) async throws -> NationalRankingsPage {
+        try await BCRClient.shared.call("bcr_national_rankings_v1", [
+            "p_board": .string(query.board.rawValue),
+            "p_province": .optional(query.province),
+            "p_limit": .int(pageSize),
+            "p_offset": .int(offset),
+            "p_edition": edition.map(JSONValue.int) ?? .null,
+        ])
+    }
+}

@@ -263,11 +263,23 @@ private struct PositionCard: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.vertical, Brand.Space.md)
             case .loaded:
-                if let position, !position.pools.isEmpty {
+                if let position, !(position.pools.isEmpty && position.national.isEmpty) {
+                    let overall = position.positions.filter { RankingBoard(rawValue: $0.board)?.isOverall == true }
                     VStack(spacing: 0) {
+                        if let first = overall.first {
+                            PoolLine(title: RankingBoard.label(first.board), state: "ranked", matches: nil,
+                                     positions: overall)
+                            Divider().overlay(Brand.hairline)
+                        }
                         ForEach(Array(position.pools.enumerated()), id: \.offset) { index, pool in
                             if index > 0 { Divider().overlay(Brand.hairline) }
-                            PoolLine(pool: pool, positions: position.positions.filter { $0.board == pool.board })
+                            PoolLine(title: pool.board.map { RankingBoard.label($0) } ?? BCRFormat.pool(pool.pool),
+                                     state: pool.state, matches: pool.matches,
+                                     positions: position.positions.filter { $0.board == pool.board })
+                        }
+                        if !position.national.isEmpty {
+                            if !position.pools.isEmpty || !overall.isEmpty { Divider().overlay(Brand.hairline) }
+                            NationalLine(entries: position.national)
                         }
                     }
                 } else {
@@ -286,8 +298,12 @@ private struct PositionCard: View {
     }
 }
 
+/// Une liste de la cote BCR : rangs au Canada, en province et par âge, ou raison de l'absence.
 private struct PoolLine: View {
-    let pool: RankingPosition.Pool
+    let title: String
+    /// ranked, provisional, inactive, gender_unknown, no_rating ou pending_refresh.
+    let state: String
+    let matches: Int?
     let positions: [RankingPosition.Position]
 
     /// Rang général (Canada ou province), puis catégories d'âge.
@@ -297,17 +313,17 @@ private struct PoolLine: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Brand.Space.sm) {
             HStack(alignment: .firstTextBaseline) {
-                Text(verbatim: pool.board.map { Self.boardLabel($0) } ?? BCRFormat.pool(pool.pool))
+                Text(verbatim: title)
                     .font(.headline)
                 Spacer(minLength: Brand.Space.sm)
-                if pool.state != "ranked" {
-                    Text(state)
+                if state != "ranked" {
+                    Text(reason)
                         .font(Brand.TypeStyle.caption)
                         .foregroundStyle(Brand.soft)
                         .multilineTextAlignment(.trailing)
                 }
             }
-            if pool.state == "ranked" {
+            if state == "ranked" {
                 HStack(spacing: Brand.Space.sm) {
                     ForEach(main, id: \.self) { item in place(item) }
                 }
@@ -322,9 +338,9 @@ private struct PoolLine: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var state: LocalizedStringKey {
-        switch pool.state {
-        case "provisional": "position.provisional \(max(1, 15 - (pool.matches ?? 0)))"
+    private var reason: LocalizedStringKey {
+        switch state {
+        case "provisional": "position.provisional \(max(1, 15 - (matches ?? 0)))"
         case "inactive": "position.inactive"
         case "gender_unknown": "position.gender_unknown"
         case "pending_refresh": "position.pending"
@@ -352,16 +368,48 @@ private struct PoolLine: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Brand.pill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
+}
 
-    static func boardLabel(_ board: String) -> String {
-        switch board {
-        case "MS": String(localized: "discipline.ms")
-        case "WS": String(localized: "discipline.ws")
-        case "MD": String(localized: "discipline.md")
-        case "WD": String(localized: "discipline.wd")
-        case "XD": String(localized: "discipline.xd")
-        default: board
+/// Rangs du joueur dans l'édition publiée du classement national de Badminton Canada.
+private struct NationalLine: View {
+    let entries: [RankingPosition.National]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Brand.Space.sm) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("rankings.source.canada").font(.headline)
+                Spacer(minLength: Brand.Space.sm)
+                if let week = entries.first?.week {
+                    Text("rankings.national.week \(week)")
+                        .font(Brand.TypeStyle.caption)
+                        .foregroundStyle(Brand.soft)
+                }
+            }
+            HStack(spacing: Brand.Space.sm) {
+                ForEach(entries, id: \.self) { entry in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(RankingBoard(rawValue: entry.board)?.short ?? LocalizedStringKey(entry.board))
+                            .font(Brand.TypeStyle.caption)
+                            .textCase(.uppercase)
+                            .foregroundStyle(Brand.soft)
+                        HStack(alignment: .firstTextBaseline, spacing: Brand.Space.xs) {
+                            Text("rank.ordinal \(entry.rank)").font(Brand.TypeStyle.rank)
+                            BCRMovement(movement: entry.movement, rank: entry.rank, previous: entry.previousRank)
+                        }
+                        if let points = entry.points {
+                            Text("rankings.points \(points.formatted(.number.precision(.fractionLength(0))))")
+                                .font(Brand.TypeStyle.caption)
+                                .foregroundStyle(Brand.soft)
+                        }
+                    }
+                    .padding(Brand.Space.sm)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Brand.pill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+            }
         }
+        .padding(.vertical, Brand.Space.md)
+        .accessibilityElement(children: .combine)
     }
 }
 

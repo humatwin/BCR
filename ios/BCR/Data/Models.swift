@@ -230,9 +230,13 @@ struct MatchSheet: Decodable, Sendable {
 
 // MARK: Classements (étape 11)
 
-/// Les cinq listes de la cote BCR. Le double messieurs et le double dames partagent la cote double.
+/// Listes de la cote BCR : Général messieurs et dames (moyenne des cotes classées), puis les cinq
+/// disciplines. Le double messieurs et le double dames partagent la cote double. Le classement
+/// national de Badminton Canada n'a que les cinq disciplines.
 enum RankingBoard: String, CaseIterable, Sendable, Hashable {
-    case ms = "MS", ws = "WS", md = "MD", wd = "WD", xd = "XD"
+    case om = "OM", ow = "OW", ms = "MS", ws = "WS", md = "MD", wd = "WD", xd = "XD"
+
+    var isOverall: Bool { self == .om || self == .ow }
 }
 
 /// Règles d'entrée dans une liste : cote établie et match récent.
@@ -320,12 +324,23 @@ struct RankingPosition: Decodable, Sendable {
         let lastWeek: String?
     }
 
+    /// Rang dans l'édition publiée du classement national de Badminton Canada.
+    struct National: Decodable, Sendable, Hashable {
+        let board: String
+        let rank: Int
+        let previousRank: Int?
+        let movement: String?
+        let points: Double?
+        let week: String?
+    }
+
     let asOf: String?
     let province: String?
     let positions: [Position]
     let pools: [Pool]
+    let national: [National]
 
-    private enum Keys: String, CodingKey { case asOf, province, positions, pools }
+    private enum Keys: String, CodingKey { case asOf, province, positions, pools, national }
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: Keys.self)
@@ -333,7 +348,39 @@ struct RankingPosition: Decodable, Sendable {
         province = try container.decodeIfPresent(String.self, forKey: .province)
         positions = try container.decodeIfPresent([Position].self, forKey: .positions) ?? []
         pools = try container.decodeIfPresent([Pool].self, forKey: .pools) ?? []
+        national = (try? container.decodeIfPresent([National].self, forKey: .national)) ?? []
     }
+}
+
+/// Page du classement officiel de Badminton Canada, `bcr_national_rankings_v1`. Rangs, points et
+/// tournois sont ceux publiés, sans calcul de BCR. Un joueur n'est relié à sa fiche (`idBcr`) que
+/// si son numéro et son nom correspondent.
+struct NationalRankingsPage: Decodable, Sendable {
+    struct Player: Decodable, Sendable, Hashable {
+        let name: String
+        let province: String?
+        let idBcr: String?
+    }
+
+    struct Item: Decodable, Sendable, Hashable {
+        let rank: Int
+        let previousRank: Int?
+        let movement: String?
+        let points: Double?
+        let tournaments: Int?
+        let clubs: [String]?
+        let players: [Player]
+    }
+
+    let source: String?
+    let edition: Int?
+    let week: String?
+    let collectedAt: String?
+    let board: String?
+    let province: String?
+    let total: Int?
+    let nextOffset: Int?
+    let items: [Item]
 }
 
 // MARK: Photos, compte et mesure d'usage

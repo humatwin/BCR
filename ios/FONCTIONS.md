@@ -1,6 +1,6 @@
 # Fonctions du backend et leur place dans l'app iPhone
 
-Mise à jour le 2026-12-15, d'après les droits d'exécution relevés sur le staging `tfhofsevbgrdeypryuqk` : 66 fonctions publiques `bcr_*`, dont 16 ouvertes aux invités, 26 pour les comptes, 17 pour l'administrateur et 7 internes. L'app n'appelle que le staging, avec la clé publiable et sans session.
+Mise à jour le 2026-12-15, d'après les droits d'exécution relevés sur le staging `tfhofsevbgrdeypryuqk` : 67 fonctions publiques `bcr_*`, dont 17 ouvertes aux invités, 26 pour les comptes, 17 pour l'administrateur et 7 internes. L'app n'appelle que le staging, avec la clé publiable et sans session.
 
 ## Légende
 
@@ -10,7 +10,7 @@ Mise à jour le 2026-12-15, d'après les droits d'exécution relevés sur le sta
 - **Hors app** : outil d'administration web séparé, réservé au propriétaire (voir `frontend-ecrans.md`, section 4).
 - **Interne** : service photo ou tâche planifiée, sans écran.
 
-## Lectures ouvertes aux invités (16)
+## Lectures ouvertes aux invités (17)
 
 | Fonction | Écran et élément | État |
 | --- | --- | --- |
@@ -21,9 +21,10 @@ Mise à jour le 2026-12-15, d'après les droits d'exécution relevés sur le sta
 | `bcr_find_profiles_v1` | Joueurs : recherche (deux lettres minimum) | Branchée |
 | `bcr_profile_v1` | Fiche joueur : bandeau, lieu déclaré, bio, trois cotes | Branchée |
 | `bcr_profile_timeline_v1` | Fiche joueur : chronologie des matchs et des cotes, paginée | Branchée |
-| `bcr_rankings_v1` | Classements, Cote BCR : podium, rangs, variation, province, nombre de matchs, pagination | Branchée |
+| `bcr_rankings_v1` | Classements, Cote BCR : Général hommes et femmes, puis les cinq disciplines. Podium, rangs, variation, province, nombre de matchs, pagination | Branchée |
+| `bcr_national_rankings_v1` | Classements, Badminton Canada : cinq listes, filtre par province, rang, variation, joueur ou paire (lien vers la fiche si sûr), points, tournois, semaine de la source | Branchée (vide jusqu'à la première collecte) |
 | `bcr_ranking_filters_v1` | Classements, Cote BCR : pastilles Canada / provinces et catégories d'âge (seulement les listes non vides) | Branchée |
-| `bcr_ranking_position_v1` | Fiche joueur : section « Classement », rang au Canada, en province et par âge, ou raison de l'absence | Branchée |
+| `bcr_ranking_position_v1` | Fiche joueur : section « Classement », rang au Général, par discipline (Canada, province, âge) ou raison de l'absence, et rang national Badminton Canada | Branchée |
 | `bcr_player_media_v1` | Fiche joueur : section « Photos », nombre de photos publiées (affichage des images : Bientôt) | Branchée |
 | `bcr_me_v1` | Ma fiche : étiquette « Invité » | Branchée |
 | `bcr_track_event_v1` | Réglages : « Statistiques d'utilisation », désactivées par défaut. Signaux : ouverture, classements, tournois, fiche, match, recherche (jamais les termes) | Branchée, avec accord |
@@ -79,13 +80,12 @@ Mise à jour le 2026-12-15, d'après les droits d'exécution relevés sur le sta
 | --- | --- | --- |
 | Accueil : « Moments forts » | Aucune fonction ne sert encore les extraits vidéo des lives | Quatre emplacements vides. Un toucher ouvre le lecteur plein écran (glisser vers le haut pour le suivant), avec « Moment fort à venir » |
 | Accueil : notification « En direct ». Tournois : section « En direct », étiquette sur la carte, direct dominant en tête de la fiche du tournoi, plein écran spectateur | Aucune fonction ne sert encore de diffusion en direct ; le fournisseur vidéo n'est pas choisi | Rien n'apparaît : jamais « En direct » sans diffusion réelle. Les écrans sont prêts et vérifiés avec un mode démo réservé au développement (`-BCRLiveDemo`) |
-| Classements : Cote BCR « Général » | Le backend calcule cinq listes par discipline, pas de liste toutes disciplines | « Bientôt disponibles » |
-| Classements : Badminton Canada | Aucune lecture du classement officiel | « Bientôt disponibles » |
 
 ## Vérifications (2026-12-15, staging, rôle invité, transaction en lecture seule)
 
 - `bcr_rankings_v1` (MS, Canada) et (WS, QC) : `ok`, `total` 0, `items` vides, règles 15 matchs et 12 mois. Liste `ZZ` : `invalid_input`. Page 2 avec un instantané périmé : `conflict`.
 - `bcr_ranking_filters_v1` : `provinces` et `ages` vides.
+- `bcr_rankings_v1` (OM, Général messieurs) : `ok`, liste vide. `bcr_national_rankings_v1` (MS ; MD au Québec) : `ok`, `edition` nulle, liste vide ; liste `OM` refusée (`invalid_input`) ; page 2 d'une édition périmée : `conflict`.
 - `bcr_ranking_position_v1` et `bcr_player_media_v1` sur une fiche inconnue : `player_unavailable` et `unavailable`.
 - `bcr_event_matches_v1` sur un tournoi inconnu : `items` vides.
 - `bcr_track_event_v1` sans accord : `{"ok":true,"tracked":false}`, rien d'écrit.

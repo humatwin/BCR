@@ -38,7 +38,7 @@ P0 remains open. Production project `lzqcugneykyvfzttbjdm` was verified read-onl
 - [ ] Affichage des photos publiées quand le service média sera hébergé (`bcr_media_url_v1`, vignette et grande version).
 - [x] Chaque fonction du backend reliée à un élément visible, « Bientôt » sinon (2026-12-15). Voir ios/FONCTIONS.md. Classements de la cote BCR branchés sur l'étape 11.
 - [x] Retours visuels du 2026-12-15 : bouton central blanc, « BCR » en texte, sans surtitre, moments forts en plein écran façon Reels.
-- [ ] Classement « Général » de la cote BCR et classement Badminton Canada : attendent une fonction backend.
+- [x] Classement « Général » de la cote BCR (hommes, femmes) et classement Badminton Canada affichés (2026-12-15). Vides sur le staging jusqu'au calcul des cotes et à la première collecte nationale.
 - [ ] Moments forts : brancher les extraits des lives quand le backend les servira (le lecteur est prêt).
 - [x] Diffusion en direct : direct dominant dans la fiche du tournoi, notification sur l'accueil, plein écran spectateur (2026-12-15). Écrans prêts, mode démo Debug.
 - [ ] Brancher les directs sur la fonction backend des lives quand le fournisseur vidéo sera choisi (`LiveDirectory.refresh`).

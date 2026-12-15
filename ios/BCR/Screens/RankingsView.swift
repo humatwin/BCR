@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Deux familles de classements : la cote BCR (Glicko-2 propre à BCR, étape 11 du backend) et le
-/// classement officiel de Badminton Canada, que le backend ne sert pas encore.
+/// Deux classements : la cote BCR (Glicko-2 propre à BCR, `bcr_rankings_v1`) et le classement
+/// officiel de Badminton Canada, repris tel quel (`bcr_national_rankings_v1`).
 enum RankingSource: CaseIterable, Hashable {
     case bcr, canada
 
@@ -12,21 +12,20 @@ enum RankingSource: CaseIterable, Hashable {
         }
     }
 
-    /// La cote BCR a un classement général en plus des disciplines.
-    var disciplines: [RankingDiscipline] {
+    /// La cote BCR a un Général messieurs et dames en plus des disciplines.
+    var boards: [RankingBoard] {
         switch self {
-        case .bcr: [.overall, .ms, .ws, .md, .wd, .xd]
+        case .bcr: [.om, .ow, .ms, .ws, .md, .wd, .xd]
         case .canada: [.ms, .ws, .md, .wd, .xd]
         }
     }
 }
 
-enum RankingDiscipline: CaseIterable, Hashable {
-    case overall, ms, ws, md, wd, xd
-
+extension RankingBoard {
     var short: LocalizedStringKey {
         switch self {
-        case .overall: "discipline.overall"
+        case .om: "discipline.om.short"
+        case .ow: "discipline.ow.short"
         case .ms: "discipline.ms.short"
         case .ws: "discipline.ws.short"
         case .md: "discipline.md.short"
@@ -35,32 +34,44 @@ enum RankingDiscipline: CaseIterable, Hashable {
         }
     }
 
-    /// Liste correspondante du backend. Le général n'en a pas encore.
-    var board: RankingBoard? {
-        switch self {
-        case .overall: nil
-        case .ms: .ms
-        case .ws: .ws
-        case .md: .md
-        case .wd: .wd
-        case .xd: .xd
+    /// Libellé complet d'une liste reçue du backend (« MS », « OM »…).
+    static func label(_ code: String) -> String {
+        switch code {
+        case "OM": String(localized: "discipline.om")
+        case "OW": String(localized: "discipline.ow")
+        case "MS": String(localized: "discipline.ms")
+        case "WS": String(localized: "discipline.ws")
+        case "MD": String(localized: "discipline.md")
+        case "WD": String(localized: "discipline.wd")
+        case "XD": String(localized: "discipline.xd")
+        default: code
         }
     }
 }
 
-/// Classements : choix de la source, de la discipline, puis de la province et de la catégorie
-/// d'âge. La cote BCR lit `bcr_rankings_v1` et `bcr_ranking_filters_v1`.
+/// Provinces et territoires proposés pour filtrer le classement national (le rang reste national).
+private let nationalProvinces = ["QC", "ON", "BC", "AB", "MB", "SK", "NS", "NB", "NL", "PE", "YT", "NT", "NU"]
+
+/// Classements : choix de la source, de la liste, puis de la province (et de la catégorie d'âge
+/// pour la cote BCR).
 struct RankingsView: View {
     @StateObject private var store = RankingsStore()
+    @StateObject private var national = NationalRankingsStore()
     @State private var source = RankingSource.bcr
-    @State private var discipline = RankingDiscipline.ms
+    @State private var board = RankingBoard.om
     @State private var province: String?
     @State private var age: String?
 
-    /// Liste à charger, ou nil quand l'écran montre un état « Bientôt ».
-    private var query: RankingsStore.Query? {
-        guard source == .bcr, let board = discipline.board else { return nil }
-        return .init(board: board, province: province, age: age)
+    private enum Load: Hashable {
+        case bcr(RankingsStore.Query)
+        case canada(NationalRankingsStore.Query)
+    }
+
+    private var load: Load {
+        switch source {
+        case .bcr: .bcr(.init(board: board, province: province, age: age))
+        case .canada: .canada(.init(board: board, province: province))
+        }
     }
 
     var body: some View {
@@ -69,86 +80,95 @@ struct RankingsView: View {
                 VStack(alignment: .leading, spacing: Brand.Space.lg) {
                     BCRScreenHeader(title: "rankings.title")
                     BCRSegmented(items: RankingSource.allCases, selected: $source) { $0.title }
-                    BCRPillBar(items: source.disciplines, selected: $discipline) { $0.short }
+                    BCRPillBar(items: source.boards, selected: $board) { $0.short }
                         .padding(.horizontal, -Brand.Space.lg)
-                    if query != nil { filters }
+                    filters
                     SourceNote(source: source)
-                    content
+                    switch source {
+                    case .bcr: bcrList
+                    case .canada: nationalList
+                    }
                 }
                 .padding(.horizontal, Brand.Space.lg)
                 .padding(.bottom, Brand.Space.section)
             }
             .scrollIndicators(.hidden)
-            .refreshable { if let query { await store.load(query) } }
+            .refreshable { await run(load) }
             .bcrRootScreen()
         }
         .onChange(of: source) { newSource in
-            // Le classement général n'existe que pour la cote BCR.
-            if !newSource.disciplines.contains(discipline) { discipline = .ms }
-        }
-        .onChange(of: discipline) { _ in
-            // Les provinces et catégories dépendent de la liste choisie.
+            // Le Général n'existe que pour la cote BCR ; les filtres changent avec la source.
+            if !newSource.boards.contains(board) { board = .ms }
             province = nil
             age = nil
         }
-        .task(id: query) {
-            guard let query else { return }
-            await store.load(query)
+        .onChange(of: board) { _ in
+            // Les provinces et catégories de la cote BCR dépendent de la liste choisie.
+            if source == .bcr {
+                province = nil
+                age = nil
+            }
+        }
+        .task(id: load) { await run(load) }
+    }
+
+    private func run(_ load: Load) async {
+        switch load {
+        case .bcr(let query): await store.load(query)
+        case .canada(let query): await national.load(query)
         }
     }
 
-    /// Pastilles Canada / provinces et catégories d'âge. N'apparaissent que si la liste en a.
+    // MARK: Filtres
+
     @ViewBuilder
     private var filters: some View {
-        if let filters = store.filters, !filters.provinces.isEmpty {
-            ScrollView(.horizontal) {
-                HStack(spacing: Brand.Space.sm) {
-                    BCRPill(title: "rankings.scope.canada", active: province == nil) { province = nil }
-                    ForEach(filters.provinces, id: \.self) { item in
-                        BCRPill(label: Text(verbatim: item.province), active: province == item.province) {
-                            province = item.province
-                        }
-                    }
-                }
-                .padding(.horizontal, Brand.Space.lg)
+        switch source {
+        case .bcr:
+            // Seulement les listes non vides (`bcr_ranking_filters_v1`).
+            if let filters = store.filters, !filters.provinces.isEmpty {
+                provinceBar(filters.provinces.map(\.province))
             }
-            .scrollIndicators(.hidden)
-            .padding(.horizontal, -Brand.Space.lg)
-        }
-        if let filters = store.filters, !filters.ages.isEmpty {
-            ScrollView(.horizontal) {
-                HStack(spacing: Brand.Space.sm) {
+            if let filters = store.filters, !filters.ages.isEmpty {
+                pillRow {
                     BCRPill(title: "rankings.age.all", active: age == nil) { age = nil }
                     ForEach(filters.ages, id: \.self) { item in
                         BCRPill(label: Text(verbatim: item.age), active: age == item.age) { age = item.age }
                     }
                 }
-                .padding(.horizontal, Brand.Space.lg)
             }
-            .scrollIndicators(.hidden)
-            .padding(.horizontal, -Brand.Space.lg)
+        case .canada:
+            provinceBar(nationalProvinces)
         }
     }
 
-    @ViewBuilder
-    private var content: some View {
-        switch (source, query) {
-        case (.canada, _):
-            soon(icon: "flag", message: "rankings.empty.canada")
-        case (.bcr, .none):
-            soon(icon: "trophy", message: "rankings.empty.overall")
-        case (.bcr, .some(let query)):
-            list(query)
+    private func provinceBar(_ codes: [String]) -> some View {
+        pillRow {
+            BCRPill(title: "rankings.scope.canada", active: province == nil) { province = nil }
+            ForEach(codes, id: \.self) { code in
+                BCRPill(label: Text(verbatim: code), active: province == code) { province = code }
+            }
         }
     }
 
+    private func pillRow<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: Brand.Space.sm) { content() }
+                .padding(.horizontal, Brand.Space.lg)
+        }
+        .scrollIndicators(.hidden)
+        .padding(.horizontal, -Brand.Space.lg)
+    }
+
+    // MARK: Cote BCR
+
     @ViewBuilder
-    private func list(_ query: RankingsStore.Query) -> some View {
+    private var bcrList: some View {
         switch store.phase {
         case .idle, .loading:
             BCRLoading()
         case .failed(let message):
-            BCRErrorState(message: message) { Task { await store.load(query) } }
+            BCRErrorState(message: message) { Task { await run(load) } }
         case .loaded where store.items.isEmpty:
             let rules = store.header?.rules
             VStack(spacing: Brand.Space.md) {
@@ -164,12 +184,12 @@ struct RankingsView: View {
                         .foregroundStyle(Brand.soft)
                 }
                 let podium = store.items.prefix(3)
-                if podium.count == 3, podium.map(\.rank) == [1, 2, 3] {
+                let showPodium = podium.count == 3 && podium.map(\.rank) == [1, 2, 3]
+                if showPodium {
                     RankingPodium(entries: Array(podium))
                 }
                 LazyVStack(spacing: 0) {
-                    ForEach(podium.count == 3 && podium.map(\.rank) == [1, 2, 3]
-                            ? Array(store.items.dropFirst(3)) : store.items) { item in
+                    ForEach(showPodium ? Array(store.items.dropFirst(3)) : store.items) { item in
                         NavigationLink(value: Route.player(id: item.idBcr)) {
                             RankingRow(item: item)
                         }
@@ -184,10 +204,45 @@ struct RankingsView: View {
         }
     }
 
-    private func soon(icon: String, message: LocalizedStringKey) -> some View {
-        VStack(spacing: Brand.Space.md) {
-            BCREmptyState(icon: icon, title: "rankings.empty.title", message: message)
-            findPlayer
+    // MARK: Badminton Canada
+
+    @ViewBuilder
+    private var nationalList: some View {
+        switch national.phase {
+        case .idle, .loading:
+            BCRLoading()
+        case .failed(let message):
+            BCRErrorState(message: message) { Task { await run(load) } }
+        case .loaded where national.header?.edition == nil:
+            // Aucune édition publiée : la première collecte n'a pas encore eu lieu.
+            VStack(spacing: Brand.Space.md) {
+                BCREmptyState(icon: "flag", title: "rankings.national.empty.title",
+                              message: "rankings.national.empty.message")
+                findPlayer
+            }
+        case .loaded where national.items.isEmpty:
+            VStack(spacing: Brand.Space.md) {
+                BCREmptyState(icon: "flag", title: "rankings.national.none.title",
+                              message: "rankings.national.none.message")
+                findPlayer
+            }
+        case .loaded:
+            VStack(alignment: .leading, spacing: Brand.Space.lg) {
+                if let week = national.header?.week {
+                    Text("rankings.national.source \(week)")
+                        .font(Brand.TypeStyle.caption)
+                        .foregroundStyle(Brand.soft)
+                }
+                LazyVStack(spacing: 0) {
+                    ForEach(Array(national.items.enumerated()), id: \.offset) { _, item in
+                        NationalRow(item: item)
+                        Divider().overlay(Brand.hairline)
+                    }
+                    if national.canLoadMore {
+                        BCRLoadMore(loading: national.loadingMore) { Task { await national.loadMore() } }
+                    }
+                }
+            }
         }
     }
 
@@ -200,6 +255,67 @@ struct RankingsView: View {
                 .background(Brand.maple, in: RoundedRectangle(cornerRadius: Brand.controlRadius, style: .continuous))
         }
         .buttonStyle(.plain)
+    }
+}
+
+/// Ligne du classement national : rang publié, variation, joueur ou paire (reliés à leur fiche
+/// BCR quand le lien est sûr), province, points et nombre de tournois.
+struct NationalRow: View {
+    let item: NationalRankingsPage.Item
+
+    var body: some View {
+        HStack(alignment: .center, spacing: Brand.Space.md) {
+            VStack(spacing: 2) {
+                Text(verbatim: "\(item.rank)")
+                    .font(Brand.TypeStyle.rank)
+                    .foregroundStyle(item.rank <= 3 ? Brand.action : Brand.white)
+                BCRMovement(movement: item.movement, rank: item.rank, previous: item.previousRank)
+            }
+            .frame(width: 44)
+            VStack(alignment: .leading, spacing: Brand.Space.sm) {
+                ForEach(Array(item.players.enumerated()), id: \.offset) { _, player in
+                    if let id = player.idBcr {
+                        NavigationLink(value: Route.player(id: id)) { name(player, linked: true) }
+                            .buttonStyle(.plain)
+                    } else {
+                        name(player, linked: false)
+                    }
+                }
+            }
+            Spacer(minLength: Brand.Space.sm)
+            VStack(alignment: .trailing, spacing: 2) {
+                if let points = item.points {
+                    Text("rankings.points \(points.formatted(.number.precision(.fractionLength(0))))")
+                        .font(.headline.monospacedDigit().weight(.heavy))
+                }
+                if let tournaments = item.tournaments {
+                    Text("rankings.tournaments \(tournaments)")
+                        .font(Brand.TypeStyle.caption)
+                        .foregroundStyle(Brand.soft)
+                }
+            }
+        }
+        .foregroundStyle(Brand.white)
+        .padding(.vertical, Brand.Space.md)
+    }
+
+    private func name(_ player: NationalRankingsPage.Player, linked: Bool) -> some View {
+        HStack(spacing: Brand.Space.sm) {
+            BCRAvatar(size: 34)
+            VStack(alignment: .leading, spacing: 1) {
+                BCRPlayerName(name: player.name)
+                if let province = player.province {
+                    Text(verbatim: province).font(Brand.TypeStyle.caption).foregroundStyle(Brand.soft)
+                }
+            }
+            if linked {
+                Image(systemName: "chevron.right")
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(Brand.soft)
+                    .accessibilityHidden(true)
+            }
+        }
+        .contentShape(Rectangle())
     }
 }
 

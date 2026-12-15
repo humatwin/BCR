@@ -116,7 +116,6 @@
 
 /* Rankings */
 "rankings.title" = "Rankings";
-"rankings.empty.title" = "Coming soon";
 "rankings.empty.action" = "Find a player";
 "rating.provisional" = "Provisional";
 "rating.established" = "Established";
@@ -161,10 +160,8 @@
 "home.reels.body" = "The best rallies filmed during BCR live streams, in vertical format. They will appear here as soon as they are online.";
 "rankings.source.bcr" = "BCR rating";
 "rankings.source.canada" = "Badminton Canada";
-"discipline.overall" = "Overall";
-"rankings.empty.canada" = "The official Badminton Canada ranking will appear here once it is connected to the app.";
-"rankings.note.bcr" = "Independent rating calculated by BCR from validated matches at recognized tournaments, including Badminton Québec. Provisional ratings (fewer than 15 matches) are not ranked.";
-"rankings.note.canada" = "Official ranking published by Badminton Canada, shown as is, with no BCR calculation.";
+"rankings.note.bcr" = "Independent rating computed by BCR from validated matches in recognized tournaments, including Badminton Québec events. Overall is the average of a player's ranked ratings. Provisional ratings (fewer than 15 matches) are not ranked.";
+"rankings.note.canada" = "Official ranking published weekly by Badminton Canada, shown as is: ranks, points and tournaments are not recalculated by BCR.";
 "more.guest" = "Guest mode";
 "more.guest.body" = "Every profile and result is open to browse. Sign-in is coming soon.";
 
@@ -172,7 +169,6 @@
 "soon" = "Soon";
 "soon.hint" = "Not available in the app yet.";
 "account.required" = "Requires a BCR account.";
-"rankings.empty.overall" = "The overall BCR rating ranking, across all disciplines, will appear here once the backend computes it. Rankings by discipline are already available.";
 "rankings.scope.canada" = "Canada";
 "rankings.age.all" = "All ages";
 "rankings.none.title" = "No ranked players yet";
@@ -266,3 +262,17 @@
 "live.dismiss" = "Hide the live notification";
 "live.sound.on" = "Turn sound on";
 "live.sound.off" = "Mute";
+
+/* Rankings: BCR overall and Badminton Canada */
+"discipline.om" = "Overall men";
+"discipline.ow" = "Overall women";
+"discipline.om.short" = "Overall M";
+"discipline.ow.short" = "Overall W";
+"rankings.national.source %@" = "Source: Badminton Canada, week %@";
+"rankings.national.week %@" = "Week %@";
+"rankings.national.empty.title" = "National ranking coming soon";
+"rankings.national.empty.message" = "Badminton Canada's official ranking will appear here after its first collection, then update every week.";
+"rankings.national.none.title" = "No entries";
+"rankings.national.none.message" = "No player from this province in this list.";
+"rankings.points %@" = "%@ pts";
+"rankings.tournaments %lld" = "Tournaments: %lld";
