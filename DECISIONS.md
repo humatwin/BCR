@@ -60,3 +60,9 @@ Les utilisateurs ne déposent aucune vidéo. Le traitement interne reçoit un fl
 Compter séparément les ouvertures et les interactions sur 1, 7 et 30 jours. Mesurer les retours exacts à J+1, J+7 et J+30. Dédupliquer les comptes multiappareils et distinguer les invités consentants par jeton aléatoire pseudonymisé. La conversion est une estimation sur sept jours, sans conserver le lien entre les deux identifiants. Conserver 90 dates de détail puis uniquement les agrégats généraux. Aucun profilage individuel des consultations. La province reste facultative et les clubs sont issus de liens métier, sans géolocalisation.
 
 Les quatre fonctions de suivi et de lecture sont documentées dans le [guide](docs/etape-04-analytique.md). Mesure technique facultative par échantillonnage, désactivée par défaut pour limiter les ressources. Utiliser une valeur nulle pour les abonnements indisponibles et les taux sans dénominateur. Les périodes de rétention incomplètes restent nulles.
+
+## Profils et chronologie • 2026-12-14
+
+Les fiches sportives restent consultables sans connexion, même sans propriétaire ou numéro de membre. Aucun choix de fiche privée. Un blocage d'exploitation explicite reste possible. Les informations personnalisées des comptes déclarés mineurs restent réservées au titulaire. Nom sportif, résultats et cote sont protégés. Le club déclaré n'accorde aucun droit.
+
+L'association directe est déclarative. Le nom complet et le numéro peuvent être connus d'un tiers. L'administrateur seul peut réattribuer ou retirer la fiche sur dossier, avec une trace de sa décision. Le retrait interdit toute reprise automatique. Conserver les historiques amateur et officiel distincts. Les fiches sans clé de membre ont un parcours manuel. Chronologie limitée aux rencontres validées et aux périodes Glicko-2. Aucune déduction de podium ni de rang. Voir [étape 5](docs/etape-05-profils.md).

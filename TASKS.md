@@ -5,12 +5,14 @@
 - [x] Étape 1/20 — [Schéma central](docs/etape-01-schema-central.md) installé et testé en staging. Validé par le propriétaire.
 - [x] Étape 2/20 — [Backend Auth et rôles](docs/etape-02-auth.md) en staging. Sept RPC testées, dix tests SDK et gabarits hors réseau. Signature explicite sans approbation. Validé par le propriétaire.
 - [ ] Activation externe séparée — URL HTTPS, paramètres de sécurité et contrôle avant collecte, modèles, comptes de test autorisés, Google et Apple, tests réels et attribution privée au seul propriétaire vérifié. Contrat à valider avant publication. Aucun achat autorisé.
-- [ ] Étape 5 — développer l'[association directe du joueur](docs/etape-02-auth.md#association-directe-du-joueur) par nom complet et numéro Badminton Canada. Un seul compte et un seul courriel confirmé par fiche. Préciser la visibilité, les champs modifiables, les fiches sans numéro exploitable, les contestations et la chronologie avant développement. Tester la concurrence.
 - [x] Étape 3/20 — [Stockage privé](docs/etape-03-stockage.md) installé en staging. Service Node testé localement. Validé par le propriétaire.
 - [ ] Intégration réelle — hébergement du service, JWT de test, transfert interrompu puis repris, confirmation et retrait par API. Valider les aperçus et liens expirés avec le traitement de l'étape 7. Prévoir la reprise du nettoyage avant ouverture. Aucun job en staging.
 - [x] Étape 4/20 — [Analytique d'utilisation](docs/etape-04-analytique.md) en staging, tests SQL, volume et serveur réussis. Validé par le propriétaire.
-- [ ] Avant collecte — consentement et retrait, intégration du client, protection de la passerelle, tests HTTP et purge quotidienne hors staging même sans trafic. Vérifier les plafonds selon les volumes. Adapter le comptage des associations à l'étape 5, puis des abonnements à l'étape 18.
-- [ ] Étapes 5–7 — Profil et revendication, attribution, filigranes.
+- [ ] Avant collecte — consentement et retrait, intégration du client, protection de la passerelle, tests HTTP et purge quotidienne hors staging même sans trafic. Vérifier les plafonds selon les volumes. Adapter le comptage des abonnements à l'étape 18.
+- [x] Étape 5/20 — [Profils et chronologie](docs/etape-05-profils.md). Migration 10 installée et testée en staging. Validation utilisateur en attente.
+- [ ] Vérification intégrée sur deux sessions HTTP réelles autorisées, limites de lecture et recours en cas d'usurpation avant ouverture. Protéger les informations des mineurs.
+- [ ] Étape 6/20 — Dépôt et attribution des photos aux joueurs et aux matchs après validation.
+- [ ] Étape 7/20 — Génération et contrôle des variantes optimisées et filigranées.
 - [ ] Étapes 8–11 — Matchs, vérification, adaptation du Glicko-2 existant, classements.
 - [ ] Étapes 12–14 — Vidéo asynchrone, ingestion des moments forts, notifications.
 - [ ] Étapes 15–17 — Social, photographes, consentement et modération.

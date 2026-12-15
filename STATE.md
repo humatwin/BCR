@@ -94,3 +94,11 @@ La conversion invitée est estimée par installation consentante, les abonnement
 Contrôle agrégé en production, transaction en lecture seule. Sur 3626 fiches du registre, 2335 ont un nom non vide et une clé de membre distincte au format attendu. Les 1291 autres ne disposent pas de cette clé. Ces volumes ne représentent ni des comptes ni des identités vérifiées. Aucune fiche copiée. Staging vide.
 
 Conserver les règles d'association directe du [guide des comptes](docs/etape-02-auth.md#association-directe-du-joueur). La contrainte actuelle de player_claims exige une preuve pour le statut approved. Prévoir un état distinct pour une association déclarée, sans attestation fictive. Harmoniser la lecture du compte et les indicateurs de l'étape 4. Les choix de confidentialité et de traitement des exceptions restent à préciser. Aucun changement du schéma à cette étape de préparation.
+
+## Étape 5/20 • Profils • 2026-12-15
+
+[Guide des neuf RPC](docs/etape-05-profils.md). Migration 10 installée sur staging, aucun déploiement en production. Fiches sportives publiques et personnalisations séparées. Liaison par nom et numéro, état linked distinct de la revue approved. L'administrateur peut traiter les dossiers manuels et les contestations. Historique amateur distinct. Couverture ajoutée aux médias. Compte et métriques adaptés. Traitement des images et filigranes encore à réaliser.
+
+Installation, retrait à vide, réinstallation et refus du retrait avec données vérifiés. Suite SQL 10 réussie, ainsi que les régressions 09, 08, 07, 06 et 04. Dix-sept tests Node locaux réussis. Les deux connexions de staging ont donné un seul titulaire, sans chevauchement réel des transactions via le connecteur. Test local sur deux connexions PostgreSQL 17 avec la fonction de liaison, les contraintes et des dépendances simulées. Blocage constaté via pg_blocking_pids, un seul titulaire après validation de la première transaction. Serveur temporaire retiré. Staging vidé des fixtures, aucun compte, session, profil, dossier ou fichier de test persistant. Aucun test HTTP de bout en bout avec de vrais identifiants. Le risque de première association abusive demeure.
+
+Étapes 1 à 4 validées. Attendre la validation explicite de l'étape 5 avant le développement de l'étape 6. Une demande de résumé ne vaut pas validation.

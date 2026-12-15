@@ -164,3 +164,19 @@ test('la mesure facultative du serveur ne contient aucun identifiant de photo',a
   assert.equal(samples[0].p_failed,false)
   assert.doesNotMatch(JSON.stringify(samples),/example-user|fixture|00000000/)
 })
+
+test('couverture réservée, affichable sans option de téléchargement et supprimable',async()=>{
+  const cover=id+'/cover'
+  const { post,calls }=fixture({
+    bcr_media_access_v1:body=>Response.json({ok:true,path:cover,ttl:60,download:body.p_download ?? false}),
+    bcr_media_cleanup_v1:()=>Response.json([{...task,preview:cover}])
+  })
+  assert.equal((await post('upload',{p_use:'cover',p_bytes:123,p_mime:'image/jpeg'})).status,200)
+  assert.equal((await post('upload',{p_use:'cover',p_player:'BCR-'+id,p_bytes:123,p_mime:'image/jpeg'})).status,400)
+  const view=await post('url',{p_media:id})
+  assert.equal(view.status,200)
+  assert.equal(calls.at(-1).path,'/storage/v1/object/sign/bcr-previews/'+cover)
+  assert.equal((await post('url',{p_media:id,p_download:true})).status,503)
+  assert.equal((await post('delete',{p_media:id,p_confirm:true})).status,200)
+  assert.deepEqual(calls.filter(c=>c.method==='DELETE').map(c=>c.body.prefixes),[[cover],[id+'/source']])
+})

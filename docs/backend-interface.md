@@ -147,3 +147,7 @@ Voir [le contrat Auth v1](etape-02-auth.md) pour l'invité, le compte confirmé,
 ## Analytique d'utilisation
 
 Voir [mesures, consentement et contrats](etape-04-analytique.md). Ne pas envoyer de signal d'usage avant accord. Distinguer l'ouverture d'une interaction. Le suivi doit rester facultatif et ne jamais bloquer la navigation. Aucun secret de mesure technique dans l'application.
+
+## Profils et revendication
+
+Les [neuf RPC de l'étape 5](etape-05-profils.md) donnent un accès public limité au répertoire, à la fiche et à sa chronologie. Les trois RPC sportives détaillées de 04 conservent leurs permissions. Vérifier la révision avant toute modification. Le statut linked signale un lien déclaré et approved une revue manuelle. Ajouter la variante cover au service média.

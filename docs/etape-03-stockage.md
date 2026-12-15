@@ -7,24 +7,25 @@ Projet Supabase de staging `tfhofsevbgrdeypryuqk`. Les deux conteneurs privés e
 | Usage | Autorisation de dépôt | Destination | Version accessible |
 | --- | --- | --- | --- |
 | `avatar` | Compte athlète connecté | Sa propre photo de profil, jamais un autre joueur | Avatar optimisé pour affichage |
+| `cover` | Compte athlète connecté | Sa propre couverture | Couverture optimisée pour affichage |
 | `portfolio` | Photographe avec contrat courant accepté | Sa propre galerie | Photo avec filigrane |
 | `player` | Photographe avec contrat courant accepté | Proposition sur un profil joueur public existant | Photo avec filigrane |
 | Vidéo | Aucun dépôt utilisateur | Flux d'analyse interne des lives | Aucune vidéo source conservée dans BCR |
 
 Le rôle parent, entraîneur ou administrateur seul ne donne aucun droit de dépôt. Un compte multirôle peut utiliser ses propres rôles admissibles. Le changement de mode ne permet pas de contourner les permissions. Le contrat en vigueur est contrôlé à la réservation, au transfert et à la confirmation. La personne qui a déposé une photo peut encore la retirer après un changement de contrat.
 
-Un dépôt ne publie rien. Avant publication, l'auteur seul peut demander la version prête. La future publication devra vérifier toutes les autorisations, notamment pour les mineurs. Le retrait de visibilité de la fiche bloque les nouvelles lectures par les autres comptes. Une fois publiée, une version filigranée est téléchargeable gratuitement par les comptes connectés autorisés. Aucune URL d'original n'est délivrée, même à l'auteur. L'avatar est destiné à l'affichage, sans bouton ni lien de téléchargement dédié. Une image affichée peut toujours être copiée.
+Un dépôt ne publie rien. Avant publication, l'auteur seul peut demander la version prête. La future publication devra vérifier toutes les autorisations, notamment pour les mineurs. Le retrait de visibilité de la fiche bloque les nouvelles lectures par les autres comptes. Une fois publiée, une version filigranée est téléchargeable gratuitement par les comptes connectés autorisés. Aucune URL d'original n'est délivrée, même à l'auteur. L'avatar et la couverture sont destinés à l'affichage, sans bouton ni lien de téléchargement dédié. Une image affichée peut toujours être copiée.
 
 ## Infrastructure et plafonds de test
 
 | Conteneur privé | Types MIME | Maximum par fichier | Chemin généré |
 | --- | --- | --- | --- |
 | `bcr-originals` | image/jpeg, image/png, image/webp | 20 Mio | `<media_id>/source` |
-| `bcr-previews` | image/webp, image/jpeg | 5 Mio | `<media_id>/avatar` ou `<media_id>/watermarked` |
+| `bcr-previews` | image/webp, image/jpeg | 5 Mio | `<media_id>/avatar`, `<media_id>/cover` ou `<media_id>/watermarked` |
 
 L'accès public et le versionnement sont désactivés sur les deux conteneurs. Une seule politique autorise l'insertion d'un original par la session qui l'a réservé. Aucune lecture directe, écriture des variantes, substitution de fichier ou suppression directe par un client. Une clé opaque ne vaut jamais permission. L'application utilise les [liens signés de Supabase Storage](https://supabase.com/docs/reference/javascript/storage-from-createsignedurl) avec son [CDN standard](https://supabase.com/docs/guides/storage/cdn/fundamentals).
 
-Les limites de départ sont ajustables dans `bcr_app.storage_limits`. Un avatar par athlète, dix photos de galerie par photographe toutes cibles confondues, 32 réservations ou photos au total. À pleine capacité cela représente au maximum 800 Mio pour les paires original et dérivé, sans compter des transferts temporaires ou d'autres usages de l'organisation. Ces seuils de staging ne constituent pas des forfaits commerciaux. Pas de quota vidéo utilisateur. La réservation expire au bout d'une heure. Les appels applicatifs SQL sont limités à 120 par compte et par minute. L'hôte devra limiter aussi les requêtes par IP et surveiller les transferts et le stockage avant ouverture. Les liens expirent après 60 secondes par défaut.
+Les limites de départ sont ajustables dans `bcr_app.storage_limits`. Un avatar et une couverture par athlète, dix photos de galerie par photographe toutes cibles confondues, 32 réservations ou photos au total. À pleine capacité cela représente au maximum 800 Mio pour les paires original et dérivé, sans compter des transferts temporaires ou d'autres usages de l'organisation. Ces seuils de staging ne constituent pas des forfaits commerciaux. Pas de quota vidéo utilisateur. La réservation expire au bout d'une heure. Les appels applicatifs SQL sont limités à 120 par compte et par minute. L'hôte devra limiter aussi les requêtes par IP et surveiller les transferts et le stockage avant ouverture. Les liens expirent après 60 secondes par défaut.
 
 L'analyse d'un live utilise `consumeLiveForAnalysis(source, analyzer, signal)`. Le flux et le consommateur sont fermés après succès, interruption ou erreur. Aucun fichier local, objet vidéo ou route d'import vidéo dans ce module. La source et le consommateur internes devront eux aussi respecter l'absence d'archivage. Les futures tâches d'analyse et la création des moments forts sont distinctes et restent aux étapes 12 et 13.
 
@@ -91,7 +92,7 @@ Réponse après vérification du propriétaire Storage, de la taille et du type 
 {"ok":true,"state":"uploaded"}
 ```
 
-La confirmation est rejouable. L'original reste isolé. À l'étape 7, le traitement de confiance devra décoder et valider l'image avec des limites de résolution, retirer les métadonnées sensibles, produire une version optimisée et vérifier le filigrane pour les galeries. Les métadonnées MIME seules ne prouvent pas la validité du contenu. Le traitement écrira la variante sans écrasement puis appellera la RPC réservée au serveur `bcr_media_ready_v1(p_media,p_variant)` avec `avatar` ou `watermarked`. Il devra nettoyer sa sortie si une suppression simultanée invalide la photo. Ce jalon n'implémente ni le rendu ni la publication. En leur absence, aucun aperçu artificiel, lien de secours ou original ne sera servi.
+La confirmation est rejouable. L'original reste isolé. À l'étape 7, le traitement de confiance devra décoder et valider l'image avec des limites de résolution, retirer les métadonnées sensibles, produire une version optimisée et vérifier le filigrane pour les galeries. Les métadonnées MIME seules ne prouvent pas la validité du contenu. Le traitement écrira la variante sans écrasement puis appellera la RPC réservée au serveur `bcr_media_ready_v1(p_media,p_variant)` avec `avatar`, `cover` ou `watermarked`. Il devra nettoyer sa sortie si une suppression simultanée invalide la photo. Ce jalon n'implémente ni le rendu ni la publication. En leur absence, aucun aperçu artificiel, lien de secours ou original ne sera servi.
 
 ### 3. Demander une version autorisée
 
@@ -129,7 +130,7 @@ Afficher l'avertissement. Sur confirmation explicite uniquement, renvoyer le mê
 {"ok":true,"state":"deleted"}
 ```
 
-Aucune corbeille. Pour changer d'avatar, retirer explicitement l'ancien avant le nouveau dépôt. En cas d'échec partiel, HTTP 202 `cleanup_pending` signifie que le média est masqué et que la suppression physique reste à terminer. Réessayer avec le même identifiant ou exécuter en interne `node server.mjs cleanup`. Cette commande traite au plus vingt suppressions et réservations expirées par appel. Examiner les échecs et répéter jusqu'à épuisement. Aucun cron activé en staging. Les places restent comptées jusqu'à la purge. Seul le serveur peut appeler `bcr_media_cleanup_v1` et `bcr_media_purge_v1`. Ne pas appeler la RPC SQL de suppression seule depuis le frontend.
+Aucune corbeille. Pour changer d'avatar ou de couverture, retirer explicitement le média précédent avant le nouveau dépôt. En cas d'échec partiel, HTTP 202 `cleanup_pending` signifie que le média est masqué et que la suppression physique reste à terminer. Réessayer avec le même identifiant ou exécuter en interne `node server.mjs cleanup`. Cette commande traite au plus vingt suppressions et réservations expirées par appel. Examiner les échecs et répéter jusqu'à épuisement. Aucun cron activé en staging. Les places restent comptées jusqu'à la purge. Seul le serveur peut appeler `bcr_media_cleanup_v1` et `bcr_media_purge_v1`. Ne pas appeler la RPC SQL de suppression seule depuis le frontend.
 
 ### Refus et tests manuels
 

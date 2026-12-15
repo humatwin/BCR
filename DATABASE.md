@@ -98,3 +98,9 @@ La politique bcr_insert_original contrôle la clé, la session et la réservatio
 Deux tables privées sous RLS. activity_days regroupe les signaux par jour de Montréal, type d'acteur et pseudonyme. usage_totals regroupe les volumes, catégories, cohortes et performances. Les compteurs par profil sont temporaires. Les autres agrégats restent disponibles après le nettoyage. Un index sur users.created_at sert aux fenêtres d'inscription. Aucun déclencheur sur les tables métier antérieures.
 
 Le suivi des usages est accessible à anon et authenticated. La mesure technique et la maintenance exigent le rôle serveur. Les trois rapports vérifient la session et le rôle administrateur. bcr_usage_cleanup_v1 retire par lots les détails âgés d'au moins 90 jours et les profils périmés. Aucune planification sur staging.
+
+## Profils 10
+
+[Migration](db/backend/10_profiles.sql), [retrait protégé](db/rollback/10_profiles.down.sql), [tests](db/tests/10_profiles.sql) et [contrats](docs/etape-05-profils.md). Les fiches conservent les clés du registre. Les tables profile_details, profile_reviews et profile_limits sont privées sous RLS. Les vues directory et current_links servent la projection sportive et les liens dont le courriel correspond encore. Les contrôles de visibilité explicites ont priorité. La vue players de 06 et les règles antérieures de suivi restent distinctes.
+
+player_claims accepte linked et withdrawn sans preuve. approved et revoked exigent toujours une vérification pour le bon bénéficiaire. Index uniques partiels sur compte, profil, empreinte d'adresse et numéro. Le serveur verrouille la fiche et vérifie l'ancien titulaire avant transfert. Couverture ajoutée au contrat de 08. Les scripts 10 remplacent les fonctions concernées de 07 à 09 en conservant leurs signatures. Ne jamais rejouer les migrations antérieures au-dessus de 10.

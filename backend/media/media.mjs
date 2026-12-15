@@ -35,7 +35,7 @@ function valid(action, input) {
   if (!input || typeof input !== 'object' || Array.isArray(input) ||
       Object.keys(input).some(k => !fields[action].includes(k))) return false
   if (action === 'bcr_media_upload_v1') {
-    return ['avatar','portfolio','player'].includes(input.p_use) &&
+    return ['avatar','cover','portfolio','player'].includes(input.p_use) &&
       ['image/jpeg','image/webp','image/png'].includes(input.p_mime) &&
       Number.isInteger(input.p_bytes) && input.p_bytes > 0 && input.p_bytes <= 20971520 &&
       (input.p_use === 'player' ? typeof input.p_player === 'string' &&
@@ -66,7 +66,7 @@ export function createMediaService({ env = process.env, transport = fetch, log =
     for (const task of tasks) {
       try {
         if (!uuid.test(task.id) || (id && task.id !== id) || task.original !== task.id+'/source' ||
-            ![task.id+'/avatar',task.id+'/watermarked'].includes(task.preview)) throw new Error('Cible inattendue')
+            ![task.id+'/avatar',task.id+'/cover',task.id+'/watermarked'].includes(task.preview)) throw new Error('Cible inattendue')
         // L'API peut être rejouée après un retrait partiel. Ne jamais effacer par SQL.
         for (const [bucket,path] of [['bcr-previews',task.preview],['bcr-originals',task.original]]) {
           const result = await admin.storage.from(bucket).remove([path])
@@ -106,7 +106,7 @@ export function createMediaService({ env = process.env, transport = fetch, log =
       const { path, ttl, download } = data
       if (!Number.isSafeInteger(ttl) || ttl < 1 || ttl > 300 ||
           download !== (input.p_download ?? false) ||
-          !(path === input.p_media+'/watermarked' || (!download && path === input.p_media+'/avatar')))
+          !(path === input.p_media+'/watermarked' || (!download && [input.p_media+'/avatar',input.p_media+'/cover'].includes(path))))
         return error('media_unavailable')
       const signed = await admin.storage.from('bcr-previews').createSignedUrl(path,ttl,{ download })
       if (signed.error || !signed.data?.signedUrl || new URL(signed.data.signedUrl).origin !== url)
