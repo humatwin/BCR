@@ -118,8 +118,8 @@ begin
   exception when sqlstate 'BCR01' then
     update runs set state='unchanged',n=old_n,version_id=prev where id=rid;
   when others then
-    update runs set state='rejected',reason=sqlstate||' '||case when sqlstate='P0001' then left(sqlerrm,90)
-      else 'validation or network failure' end where id=rid;
+    -- Message d'origine conservé (erreur réseau ou de lecture) : aucune donnée personnelle n'y figure.
+    update runs set state='rejected',reason=sqlstate||' '||left(sqlerrm,90) where id=rid;
   end;
   return rid;
 end $$;
