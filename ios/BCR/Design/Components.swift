@@ -31,7 +31,7 @@ struct BCRSectionHeader: View {
                 .font(Brand.TypeStyle.sectionDisplay)
                 .textCase(.uppercase)
                 .accessibilityAddTraits(.isHeader)
-            if let badge { BCRBadge(title: badge) }
+            if let badge { BCRSoonBadge(title: badge) }
             Spacer(minLength: Brand.Space.sm)
             if let actionTitle, let action {
                 Button(action: action) {
@@ -375,7 +375,7 @@ struct BCRReelPlaceholder: View {
 }
 
 /// Petite étiquette cerclée de rouge (« Bientôt »).
-struct BCRBadge: View {
+struct BCRSoonBadge: View {
     var title: LocalizedStringKey = "soon"
 
     var body: some View {
@@ -418,7 +418,7 @@ struct BCRSoonRow: View {
                 }
             }
             Spacer(minLength: Brand.Space.sm)
-            BCRBadge()
+            BCRSoonBadge()
         }
         .padding(.vertical, Brand.Space.sm)
         .accessibilityElement(children: .combine)
