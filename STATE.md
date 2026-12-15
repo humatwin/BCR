@@ -87,4 +87,10 @@ Contrôle limité au staging en lecture seule. Aucun compte BCR, rôle ou profil
 
 Création, retrait à vide, réinstallation et refus de retrait avec historique testés en transaction. Suites SQL 09, volume 09, 07 et 08 réussies sur staging. Sur 20 000 lignes fictives de deux dates, le résumé a compté 10 000 ouvertures distinctes et 5 000 comptes engagés en sept jours. Une exécution SQL après installation a pris 46,10 ms et la table avec index occupait 3 833 856 octets. Ce relevé ponctuel ne mesure ni le réseau ni la charge concurrente. 16 tests Node réussis, dont l'intégration avec le serveur média. Aucune donnée de test persistante. Aucun essai HTTP avec JWT réel.
 
-La conversion invitée est estimée par installation consentante, les abonnements payants restent indisponibles. Avant collecte réelle, intégrer le consentement côté client, activer la maintenance des expirations hors staging et vérifier la capacité. Attendre la validation du propriétaire avant l'étape 5.
+La conversion invitée est estimée par installation consentante, les abonnements payants restent indisponibles. Avant collecte réelle, intégrer le consentement côté client, activer la maintenance des expirations hors staging et vérifier la capacité. Étape 4 validée par le propriétaire.
+
+## Étape 5/20 • Préparation des profils • 2026-12-14
+
+Contrôle agrégé en production, transaction en lecture seule. Sur 3626 fiches du registre, 2335 ont un nom non vide et une clé de membre distincte au format attendu. Les 1291 autres ne disposent pas de cette clé. Ces volumes ne représentent ni des comptes ni des identités vérifiées. Aucune fiche copiée. Staging vide.
+
+Conserver les règles d'association directe du [guide des comptes](docs/etape-02-auth.md#association-directe-du-joueur). La contrainte actuelle de player_claims exige une preuve pour le statut approved. Prévoir un état distinct pour une association déclarée, sans attestation fictive. Harmoniser la lecture du compte et les indicateurs de l'étape 4. Les choix de confidentialité et de traitement des exceptions restent à préciser. Aucun changement du schéma à cette étape de préparation.
