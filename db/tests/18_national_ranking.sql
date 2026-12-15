@@ -41,11 +41,12 @@ create function pg_temp.url(cat int, ed int, pg int) returns text language sql i
  select format('https://badmintoncanada.tournamentsoftware.com/ranking/category.aspx?id=%s&category=%s&C%sFOG=&p=%s&ps=100',ed,cat,cat,pg)
 $$;
 -- variant : base (édition 100), moves (101, mouvements), short (101, volume trop faible),
--- header, pagination, incomplete, cells (101, une anomalie dans la première page du simple messieurs).
+-- header, pagination, incomplete, cells (101, une anomalie dans la première page du simple messieurs), none (site muet).
 create function pg_temp.load(ed int, wk text, variant text) returns void language plpgsql as $$
 declare ms text:=''; n int:=case when variant='short' then 5 else 101 end; i int;
 begin
  delete from pg_temp.pages;
+ if variant='none' then return; end if;
  insert into pg_temp.pages values('https://badmintoncanada.tournamentsoftware.com/ranking/ranking.aspx?rid=22',
   '<select name="ctl00$dlPublication" id="dlPublication"><option value="90">40-2026</option>'
   ||'<option selected="selected" value="'||ed||'">'||wk||'</option></select>');
@@ -122,7 +123,7 @@ select pg_temp.check_ok(public.bcr_national_rankings_v1('MS') @> '{"ok":true,"to
 select pg_temp.load(100,'50-2026','base');
 select set_config('bcr.r1',bcr_sync.refresh_national()::text,true);
 select pg_temp.check_ok((select (state,n,version_id) from bcr_sync.runs where id=current_setting('bcr.r1')::bigint)
-  =('published',108,current_setting('bcr.r1')::bigint),'édition publiée');
+  =('published'::text,108,current_setting('bcr.r1')::bigint),'édition publiée');
 select pg_temp.check_ok((select count(*) from pg_temp.calls)=7
   and (select count(*) from bcr_sync.national where board='MS')=101
   and (select max(pos) from bcr_sync.national where board='MS')=101
@@ -130,14 +131,14 @@ select pg_temp.check_ok((select count(*) from pg_temp.calls)=7
   and (select names[2] from bcr_sync.national where board='XD')='Éloïse Gagné'
   and (select clubs from bcr_sync.national where board='WS' and pos=1)=array['Club & Cie'],'lignes enregistrées');
 
--- 6. Même édition : rien n'est relu ; édition plus ancienne : refusée.
+-- 6. Même édition : aucune catégorie n'est relue (l'appel à l'accueil est annulé avec le bloc) ; édition plus ancienne : refusée.
 select set_config('bcr.r2',bcr_sync.refresh_national()::text,true);
 select pg_temp.check_ok((select (state,n,version_id) from bcr_sync.runs where id=current_setting('bcr.r2')::bigint)
-  =('unchanged',108,current_setting('bcr.r1')::bigint) and (select count(*) from pg_temp.calls)=8,'édition inchangée');
+  =('unchanged'::text,108,current_setting('bcr.r1')::bigint) and (select count(*) from pg_temp.calls)=7,'édition inchangée');
 select pg_temp.load(99,'49-2026','base');
 select set_config('bcr.r3',bcr_sync.refresh_national()::text,true);
 select pg_temp.check_ok((select (state,reason) from bcr_sync.runs where id=current_setting('bcr.r3')::bigint)
-  =('rejected','P0001 BC edition older') and bcr_app.national_current()=current_setting('bcr.r1')::bigint,'édition plus ancienne');
+  =('rejected'::text,'P0001 BC edition older'::text) and bcr_app.national_current()=current_setting('bcr.r1')::bigint,'édition plus ancienne');
 
 -- 7. Anomalies : la version publiée reste en place.
 create function pg_temp.reject(variant text) returns text language plpgsql as $$
@@ -154,7 +155,6 @@ select pg_temp.check_ok(pg_temp.reject('pagination')='rejected P0001 BC paginati
 select pg_temp.check_ok(pg_temp.reject('incomplete')='rejected P0001 BC page incomplete','page incomplète');
 select pg_temp.check_ok(pg_temp.reject('cells')='rejected P0001 BC row structure changed','structure de ligne');
 select pg_temp.check_ok(pg_temp.reject('short')='rejected P0001 BC incomplete feed','volume trop faible');
-delete from pg_temp.pages;
 select pg_temp.check_ok(pg_temp.reject('none')='rejected P0001 BC HTTP 404','site indisponible');
 
 -- 8. Lecture publique (invité).
@@ -208,9 +208,9 @@ reset role;
 -- 9. Nouvelle édition : elle remplace la précédente ; une page demandée avec l'ancienne édition est refusée.
 select pg_temp.load(101,'51-2026','moves');
 select set_config('bcr.r4',bcr_sync.refresh_national()::text,true);
+select pg_temp.check_ok((select state from bcr_sync.runs where id=current_setting('bcr.r4')::bigint)='published','édition 101 publiée');
 set local role authenticated;
-select pg_temp.check_ok((select state from bcr_sync.runs where id=current_setting('bcr.r4')::bigint)='published'
-  and public.bcr_national_rankings_v1('MS',null,3) @> '{"edition":101,"week":"51-2026"}'
+select pg_temp.check_ok(public.bcr_national_rankings_v1('MS',null,3) @> '{"edition":101,"week":"51-2026"}'
   and public.bcr_national_rankings_v1('MS',null,3)->'items'->0 @> '{"rank":2,"movement":"down"}'
   and public.bcr_national_rankings_v1('MS',null,3)->'items'->2 @> '{"rank":1,"movement":"up"}'
   and public.bcr_national_rankings_v1('MS',null,3,3,100)->>'code'='conflict'
