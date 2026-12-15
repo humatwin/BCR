@@ -67,18 +67,23 @@ select pg_temp.check_ok(not exists(select from bcr_sync.history_search_items('<h
 
 -- 3. Démarrage et file.
 create temporary table pg_temp.run as select bcr_sync.history_start(date '2025-09-01',date '2025-12-01') id;
-select pg_temp.check_ok((select count(*) from bcr_sync.history_queue where kind='search' and page=1)=4,'une recherche par mois');
+select pg_temp.check_ok((select count(*) from bcr_sync.history_queue where kind='search' and page=7)=13
+  and exists(select from bcr_sync.history_queue where kind='search' and month='2025-12-01' and page=1),'une recherche par semaine, dernière plage raccourcie');
 do $$ begin perform bcr_sync.history_start(); raise exception 'second démarrage accepté'; exception when raise_exception then
   if sqlerrm not like '%déjà en cours%' then raise; end if; end $$;
-select pg_temp.check_ok(bcr_sync.history_apply((select id from bcr_sync.history_queue where kind='search' and month='2025-10-01'),200,h)=5,'recherche appliquée') from pg_temp.search_html;
+select pg_temp.check_ok(bcr_sync.history_apply((select id from bcr_sync.history_queue where kind='search' and month='2025-09-29'),200,h)=5,'recherche appliquée') from pg_temp.search_html;
 select pg_temp.check_ok((select count(*) from bcr_sync.tournaments t join pg_temp.run r on t.batch=r.id)=5,'tournois enregistrés');
 select pg_temp.check_ok((select array_agg(tid order by tid) from bcr_sync.history_queue where kind='index')=(select array_agg(x order by x) from unnest(array[pg_temp.ev(1),pg_temp.ev(4)]) x),'seuls ABC et RSEQ à lire (international étranger, club et annulé écartés)');
-select pg_temp.check_ok(not exists(select from bcr_sync.history_queue where kind='search' and page=2),'page incomplète : pas de page suivante');
--- Page pleine (20 résultats) : la suivante est ajoutée ; les doublons ne changent rien.
-select bcr_sync.history_apply((select id from bcr_sync.history_queue where kind='search' and month='2025-11-01'),200,
-  (select string_agg(pg_temp.item(pg_temp.ev(100+i),'Club '||i,'Club | Laval','2025-11-0'||(1+i%9),null),'') from generate_series(1,20) i));
-select pg_temp.check_ok(exists(select from bcr_sync.history_queue where kind='search' and month='2025-11-01' and page=2),'page suivante');
-do $$ begin perform bcr_sync.history_apply((select id from bcr_sync.history_queue where kind='search' and month='2025-12-01'),500,'x');
+select pg_temp.check_ok((select count(*) from bcr_sync.history_queue where kind='search' and page=1)=1,'plage incomplète : pas de découpage');
+-- Plage pleine (50 résultats) : redécoupée jour par jour ; une journée pleine est signalée.
+select bcr_sync.history_apply((select id from bcr_sync.history_queue where kind='search' and month='2025-11-03' and page=7),200,
+  (select string_agg(pg_temp.item(pg_temp.ev(100+i),'Club '||i,E'Club\r\n  | Laval','2025-11-0'||(3+i%7),null),'') from generate_series(1,50) i));
+select pg_temp.check_ok((select count(*) from bcr_sync.history_queue where kind='search' and page=1 and month between '2025-11-03' and '2025-11-09')=7,'découpage par jour');
+select pg_temp.check_ok((select organizer from bcr_sync.tournaments where tid=pg_temp.ev(101))='Club','espaces de l''organisateur normalisés');
+select bcr_sync.history_apply((select id from bcr_sync.history_queue where kind='search' and month='2025-11-03' and page=1),200,
+  (select string_agg(pg_temp.item(pg_temp.ev(200+i),'Club '||i,'Club | Laval','2025-11-03',null),'') from generate_series(1,50) i));
+select pg_temp.check_ok((select reason from bcr_sync.history_queue where kind='search' and month='2025-11-03' and page=1) like 'plafond%','journée pleine signalée');
+do $$ begin perform bcr_sync.history_apply((select id from bcr_sync.history_queue where kind='search' and month='2025-11-10'),500,'x');
   raise exception 'erreur HTTP acceptée'; exception when raise_exception then if sqlerrm not like 'HTTP 500' then raise; end if; end $$;
 
 -- 4. Index : seules les journées de la période et déjà jouées.

@@ -28,7 +28,8 @@ language sql stable set search_path=pg_catalog as $$
   end
 $$;
 
--- 3. File de travail. search : une page de résultats d'un mois ; index : la page Matches d'un tournoi reconnu
+-- 3. File de travail. search : la recherche sur une plage de dates (month = premier jour, page = nombre de jours) ;
+-- le site renvoie au plus 50 tournois par recherche, donc des plages d'une semaine, redécoupées par jour si pleines ; index : la page Matches d'un tournoi reconnu
 -- (liste des journées) ; day : une journée de matchs.
 create table bcr_sync.history_queue(
   id bigint generated always as identity primary key,
@@ -38,7 +39,7 @@ create table bcr_sync.history_queue(
   state text not null default 'todo' check(state in ('todo','done','failed')),
   tries int not null default 0, n int, reason text, read_at timestamptz,
   unique nulls not distinct (kind,month,page,tid,day),
-  check((kind='search' and month is not null and page between 1 and 200 and tid is null and day is null)
+  check((kind='search' and month is not null and page between 1 and 31 and tid is null and day is null)
      or (kind='index' and tid is not null and month is null and day is null)
      or (kind='day' and tid is not null and day is not null and month is null))
 );
@@ -53,7 +54,7 @@ language sql immutable set search_path=pg_catalog as $$
   with b as (select x from regexp_split_to_table(html,'class="media__wrapper"') with ordinality s(x,i) where i>1),
   f as (select substring(x from '(?i)/sport/tournament\?id=([0-9a-f-]{36})') id,
                substring(x from 'title="([^"]+)"[[:space:]]+class="media__link"') t,
-               substring(x from 'icon-marker.*?nav-link__value">([^<]+)<') s,
+               regexp_replace(substring(x from 'icon-marker.*?nav-link__value">([^<]+)<'),'[[:space:]]+',' ','g') s,
                array(select m[1] from regexp_matches(x,'<time datetime="([0-9]{4}-[0-9]{2}-[0-9]{2})','g') m) d
         from b)
   select id::uuid, bcr_sync.clean(t), nullif(bcr_sync.clean(split_part(s,' | ',1)),''),
@@ -87,8 +88,13 @@ begin
         insert into history_queue(run,kind,tid) values(q.run,'index',t.tid) on conflict do nothing;
       end if;
     end loop;
-    -- 20 résultats par page : une page pleine appelle la suivante.
-    if nr>=20 then insert into history_queue(run,kind,month,page) values(q.run,'search',q.month,q.page+1) on conflict do nothing; end if;
+    -- Au plus 50 résultats par recherche : une plage pleine est redécoupée jour par jour.
+    if nr>=50 and q.page>1 then
+      insert into history_queue(run,kind,month,page)
+      select q.run,'search',d::date,1 from generate_series(q.month,q.month+q.page-1,interval '1 day') d on conflict do nothing;
+    elsif nr>=50 then
+      update history_queue set reason='plafond de 50 résultats atteint sur une journée' where id=p_item;
+    end if;
   elsif q.kind='index' then
     if position(lower(q.tid::text) in lower(html))=0 then raise exception 'tournoi non confirmé'; end if;
     select min(starts_on),max(ends_on) into first_day,last_day from tournaments where tid=q.tid and batch=q.run;
@@ -107,20 +113,22 @@ begin
     values(q.tid,q.day,'infinity',now(),'ok',md5(html),nr,0)
     on conflict(tid,j) do update set lu=excluded.lu,etat='ok',empreinte=excluded.empreinte,n=excluded.n,erreurs=0;
   end if;
-  update history_queue set state='done',n=nr,reason=null,read_at=now(),tries=tries+1 where id=p_item;
+  update history_queue set state='done',n=nr,read_at=now(),tries=tries+1,
+    reason=case when reason like 'plafond%' then reason end where id=p_item;
   return nr;
 end $$;
 
--- 6. Démarrage : un lot « ts » et une recherche par mois.
-create function bcr_sync.history_start(p_from date default date '2025-09-01',p_to date default null) returns bigint
+-- 6. Démarrage : un lot « ts » et une recherche par semaine. La recherche commence un mois plus tôt que les matchs
+-- (1er août 2025) pour trouver les ligues commencées avant septembre ; seules les journées depuis le 1er septembre sont lues.
+create function bcr_sync.history_start(p_from date default date '2025-08-01',p_to date default null) returns bigint
 language plpgsql set search_path=pg_catalog,bcr_sync as $$
-declare rid bigint; m date; last_m date:=date_trunc('month',coalesce(p_to,(now() at time zone 'America/Montreal')::date))::date;
+declare rid bigint; m date; last_d date:=coalesce(p_to,(now() at time zone 'America/Montreal')::date);
 begin
   if exists(select from history_queue where state='todo') then raise exception 'Une reprise est déjà en cours'; end if;
-  if p_from is null or p_from<date '2015-01-01' or p_from>last_m+31 then raise exception 'période invalide'; end if;
+  if p_from is null or p_from<date '2015-01-01' or p_from>last_d then raise exception 'période invalide'; end if;
   insert into runs(src,url,state) values('ts','https://badmintoncanada.tournamentsoftware.com/find/tournament','pending') returning id into rid;
-  for m in select generate_series(date_trunc('month',p_from),last_m,interval '1 month')::date loop
-    insert into history_queue(run,kind,month,page) values(rid,'search',m,1);
+  for m in select generate_series(p_from,last_d,interval '7 days')::date loop
+    insert into history_queue(run,kind,month,page) values(rid,'search',m,least(7,last_d-m+1));
   end loop;
   return rid;
 end $$;
@@ -141,8 +149,9 @@ begin
     begin
       if q.kind='search' then
         url:='https://badmintoncanada.tournamentsoftware.com/find/tournament/DoSearch';
-        body:=format('Page=%s&TournamentExtendedFilter.SportID=2&TournamentFilter.DateFilterType=0&TournamentFilter.StartDate=%s&TournamentFilter.EndDate=%s&TournamentFilter.Q=&TournamentExtendedFilter.StatusFilterID=false',
-                     q.page,to_char(q.month,'YYYY-MM-DD'),to_char((q.month+interval '1 month'-interval '1 day')::date,'YYYY-MM-DD'));
+        -- Page=3 : le site renvoie les pages cumulées, plafonnées à 50 résultats.
+        body:=format('Page=3&TournamentExtendedFilter.SportID=2&TournamentFilter.DateFilterType=0&TournamentFilter.StartDate=%s&TournamentFilter.EndDate=%s&TournamentFilter.Q=&TournamentExtendedFilter.StatusFilterID=false',
+                     to_char(q.month,'YYYY-MM-DD'),to_char(q.month+q.page-1,'YYYY-MM-DD'));
         r:=extensions.http(('POST',url,array[extensions.http_header('X-Requested-With','XMLHttpRequest')],'application/x-www-form-urlencoded',body)::extensions.http_request);
       elsif q.kind='index' then
         r:=extensions.http_get('https://badmintoncanada.tournamentsoftware.com/tournament/'||q.tid||'/Matches');
