@@ -13,8 +13,9 @@ export async function consumeLiveForAnalysis(source, analyzer, signal) {
 }
 
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/
+const sha256 = /^[a-f0-9]{64}$/
 const fields = {
-  bcr_media_upload_v1: ['p_use','p_mime','p_bytes','p_player'],
+  bcr_media_upload_v1: ['p_use','p_mime','p_bytes','p_player','p_sha256'],
   bcr_media_confirm_v1: ['p_media'],
   bcr_media_url_v1: ['p_media','p_download'],
   bcr_media_delete_v1: ['p_media','p_confirm']
@@ -39,7 +40,10 @@ function valid(action, input) {
       ['image/jpeg','image/webp','image/png'].includes(input.p_mime) &&
       Number.isInteger(input.p_bytes) && input.p_bytes > 0 && input.p_bytes <= 20971520 &&
       (input.p_use === 'player' ? typeof input.p_player === 'string' &&
-        input.p_player.startsWith('BCR-') && uuid.test(input.p_player.slice(4)) : input.p_player == null)
+        input.p_player.startsWith('BCR-') && uuid.test(input.p_player.slice(4)) : input.p_player == null) &&
+      // Empreinte SHA-256 du fichier, obligatoire pour les photos de photographe (doublons, étape 6).
+      (['portfolio','player'].includes(input.p_use) ? sha256.test(input.p_sha256 ?? '') :
+        input.p_sha256 == null || sha256.test(input.p_sha256))
   }
   return typeof input.p_media === 'string' && uuid.test(input.p_media) &&
     ['p_download','p_confirm'].every(k => !(k in input) || typeof input[k] === 'boolean')
@@ -150,7 +154,7 @@ export function createMediaService({ env = process.env, transport = fetch, log =
     try {
       const body = await execute(action,input,token)
       const status = { session_required:401, role_denied:403, storage_quota:409, confirm_deletion:409,
-        cleanup_pending:202, rate_limited:429, media_unavailable:503 }
+        cleanup_pending:202, rate_limited:429, media_unavailable:503, duplicate_photo:409 }
       return send(body,body.ok ? 200 : (status[body.code] ?? 400))
     } catch { return send(error('media_unavailable'),503) }
   }

@@ -51,12 +51,14 @@ Lancer `node server.mjs` sur la boucle locale ou utiliser `createMediaService().
 ```
 
 ```json
-{"p_use":"portfolio","p_mime":"image/jpeg","p_bytes":123456}
+{"p_use":"portfolio","p_mime":"image/jpeg","p_bytes":123456,"p_sha256":"<empreinte SHA-256 hexadécimale minuscule>"}
 ```
 
 ```json
-{"p_use":"player","p_player":"BCR-00000000-0000-4000-a000-000000000001","p_mime":"image/jpeg","p_bytes":123456}
+{"p_use":"player","p_player":"BCR-00000000-0000-4000-a000-000000000001","p_mime":"image/jpeg","p_bytes":123456,"p_sha256":"<empreinte SHA-256 hexadécimale minuscule>"}
 ```
+
+Depuis l'[étape 6](etape-06-photos.md), `p_sha256` est obligatoire pour `portfolio` et `player`. Un doublon répond HTTP 409 `duplicate_photo`.
 
 Exemple de réponse pour le premier cas, identifiants fictifs
 

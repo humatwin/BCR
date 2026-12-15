@@ -151,3 +151,7 @@ Voir [mesures, consentement et contrats](etape-04-analytique.md). Ne pas envoyer
 ## Profils et revendication
 
 Les [neuf RPC de l'étape 5](etape-05-profils.md) donnent un accès public limité au répertoire, à la fiche et à sa chronologie. Les trois RPC sportives détaillées de 04 conservent leurs permissions. Vérifier la révision avant toute modification. Le statut linked signale un lien déclaré et approved une revue manuelle. Ajouter la variante cover au service média.
+
+## Photos et attribution
+
+Les [huit RPC de l'étape 6](etape-06-photos.md) permettent au photographe de trouver un tournoi et une rencontre validée, d'attribuer une photo à un à quatre joueurs, de la publier et de suivre ses dépôts. La galerie d'une fiche est publique. Le titulaire retire son nom, l'administrateur suspend. Le service média exige désormais `p_sha256` pour les photos de photographe.

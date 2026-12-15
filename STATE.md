@@ -101,4 +101,14 @@ Conserver les règles d'association directe du [guide des comptes](docs/etape-02
 
 Installation, retrait à vide, réinstallation et refus du retrait avec données vérifiés. Suite SQL 10 réussie, ainsi que les régressions 09, 08, 07, 06 et 04. Dix-sept tests Node locaux réussis. Les deux connexions de staging ont donné un seul titulaire, sans chevauchement réel des transactions via le connecteur. Test local sur deux connexions PostgreSQL 17 avec la fonction de liaison, les contraintes et des dépendances simulées. Blocage constaté via pg_blocking_pids, un seul titulaire après validation de la première transaction. Serveur temporaire retiré. Staging vidé des fixtures, aucun compte, session, profil, dossier ou fichier de test persistant. Aucun test HTTP de bout en bout avec de vrais identifiants. Le risque de première association abusive demeure.
 
-Étapes 1 à 4 validées. Attendre la validation explicite de l'étape 5 avant le développement de l'étape 6. Une demande de résumé ne vaut pas validation.
+Étape 5 validée par le propriétaire le 2026-12-15.
+
+## Étape 6/20 • Photos • 2026-12-15
+
+[Guide des huit RPC](docs/etape-06-photos.md). Migration 11 écrite et testée, **pas encore installée sur staging** faute d'accès au connecteur staging dans cette session. Aucun changement en production.
+
+Le propriétaire a décidé que le photographe publie sans autorisation préalable, sous sa responsabilité contractuelle, y compris sur la fiche d'un mineur. Attribution manuelle de un à quatre joueurs, rencontre validée facultative, tournoi du calendrier collecté. Empreinte SHA-256 contre les doublons d'un même photographe, obligatoire au service média. Corrections tracées, retrait définitif d'un nom par le titulaire ou l'administrateur, suspension administrative. Publication en deux temps, la diffusion attend la variante filigranée de l'étape 7.
+
+Essais sur une base PostgreSQL 16 locale jetable avec un simulacre minimal de Supabase, rejouant collecteurs, instantané 01-02 et migrations 01 à 10. Suites existantes 10, 09, volume 09, 08, 07, 06, 05, 04, 03 et 02 réussies avant et après 11. Suite 11 réussie. Installation, retrait à vide, réinstallation, refus d'une seconde installation et refus du retrait avec données vérifiés. 18 tests Node média et analytique et 10 tests Auth réussis. Aucun test HTTP réel, aucun test de volume des galeries. Le contrat photographe doit recevoir une clause sur le droit à l'image et une validation juridique.
+
+Attendre la validation de l'étape 6. L'étape 7 sera menée dans un fil distinct.

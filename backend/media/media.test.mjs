@@ -62,7 +62,7 @@ test('serveur HTTP local, aucune clé de service sur la réservation et la confi
 })
 test('transfert TUS limité à la réservation et sans jetons intégrés', async()=>{
   const { post }=fixture()
-  const data=await (await post('upload',{p_use:'portfolio',p_mime:'image/webp',p_bytes:123})).json()
+  const data=await (await post('upload',{p_use:'portfolio',p_mime:'image/webp',p_bytes:123,p_sha256:'a'.repeat(64)})).json()
   assert.equal(data.tus.chunkSize,6291456)
   assert.match(data.tus.endpoint,/storage\/v1\/upload\/resumable$/)
   assert.deepEqual(data.tus.metadata,{bucketName:'bcr-originals',objectName:id+'/source',contentType:'image/webp'})
@@ -179,4 +179,18 @@ test('couverture réservée, affichable sans option de téléchargement et suppr
   assert.equal((await post('url',{p_media:id,p_download:true})).status,503)
   assert.equal((await post('delete',{p_media:id,p_confirm:true})).status,200)
   assert.deepEqual(calls.filter(c=>c.method==='DELETE').map(c=>c.body.prefixes),[[cover],[id+'/source']])
+})
+
+test('empreinte obligatoire pour le photographe et doublon signalé en 409',async()=>{
+  const { calls,post }=fixture({ bcr_media_upload_v1:()=>Response.json({ ok:false,code:'duplicate_photo',media_id:id,
+    message:{ fr:'Tu as déjà déposé cette photo.',en:'You already uploaded this photo.' } }) })
+  assert.equal((await post('upload',{p_use:'portfolio',p_mime:'image/jpeg',p_bytes:9})).status,400)
+  assert.equal((await post('upload',{p_use:'player',p_mime:'image/jpeg',p_bytes:9,p_player:'BCR-'+id,p_sha256:'A'.repeat(64)})).status,400)
+  assert.equal((await post('upload',{p_use:'avatar',p_mime:'image/jpeg',p_bytes:9,p_sha256:'z'})).status,400)
+  assert.equal(calls.length,0)
+  const response=await post('upload',{p_use:'player',p_mime:'image/jpeg',p_bytes:9,p_player:'BCR-'+id,p_sha256:'b'.repeat(64)})
+  assert.equal(response.status,409)
+  assert.deepEqual(await response.json(),{ ok:false,code:'duplicate_photo',media_id:id,
+    message:{ fr:'Tu as déjà déposé cette photo.',en:'You already uploaded this photo.' } })
+  assert.equal(calls.at(-1).body.p_sha256,'b'.repeat(64))
 })
