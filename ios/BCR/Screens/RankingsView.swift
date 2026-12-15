@@ -57,10 +57,20 @@ private let nationalProvinces = ["QC", "ON", "BC", "AB", "MB", "SK", "NS", "NB",
 struct RankingsView: View {
     @StateObject private var store = RankingsStore()
     @StateObject private var national = NationalRankingsStore()
-    @State private var source = RankingSource.bcr
-    @State private var board = RankingBoard.om
+    @State private var source: RankingSource
+    @State private var board: RankingBoard
     @State private var province: String?
     @State private var age: String?
+
+    init() {
+        var initial = RankingSource.bcr
+        #if DEBUG
+        // Captures de contrôle : `-BCRRankingSource canada` ouvre le classement de Badminton Canada.
+        if UserDefaults.standard.string(forKey: "BCRRankingSource") == "canada" { initial = .canada }
+        #endif
+        _source = State(initialValue: initial)
+        _board = State(initialValue: initial == .bcr ? .om : .ms)
+    }
 
     private enum Load: Hashable {
         case bcr(RankingsStore.Query)
