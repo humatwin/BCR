@@ -39,3 +39,129 @@
 "state.success" = "Contenu disponible";
 "retry" = "Réessayer";
 "local" = "Simulation locale";
+
+/* App · navigation */
+"tab.home" = "Accueil";
+"tab.rankings" = "Classements";
+"tab.me" = "Ma fiche";
+"tab.tournaments" = "Tournois";
+"tab.more" = "Plus";
+
+/* Listes et erreurs */
+"list.all" = "Voir tout";
+"list.more" = "Afficher plus";
+"search.clear" = "Effacer la recherche";
+"error.generic" = "Le service ne répond pas comme prévu. Réessaie dans un instant.";
+"error.offline" = "Connexion impossible. Vérifie ton réseau puis réessaie.";
+"error.stale" = "La liste a été mise à jour. Recharge-la.";
+
+/* Accueil */
+"hero.1.tag" = "Ta fiche";
+"hero.1.title" = "Tu joues.\nLe système publie.";
+"hero.1.body" = "Résultats, progression et photos de tes matchs, au même endroit.";
+"hero.2.tag" = "Cote BCR";
+"hero.2.title" = "Une cote indépendante.";
+"hero.2.body" = "En simple, en double et en mixte, calculée sur les tournois reconnus du Québec et du Canada.";
+"hero.3.tag" = "Tournois";
+"hero.3.title" = "Des résultats vérifiés.";
+"hero.3.body" = "Seuls les résultats validés à la source sont publiés.";
+"home.events" = "Tournois récents";
+"home.players" = "Joueurs";
+"home.players.title" = "Chercher un joueur";
+"home.players.body" = "Toutes les fiches sont publiques, même sans compte.";
+
+/* Tournois */
+"events.title" = "Tournois";
+"events.subtitle" = "Calendrier collecté · Badminton";
+"events.search" = "Chercher un tournoi";
+"events.empty.title" = "Aucun tournoi pour l'instant";
+"events.empty.message" = "Les tournois apparaîtront ici dès la prochaine collecte du calendrier.";
+"events.none.title" = "Aucun tournoi trouvé";
+"events.none.message" = "Essaie un autre mot du titre.";
+"event.screen" = "Tournoi";
+"event.nodays.title" = "Aucune journée suivie";
+"event.nodays.message" = "Les journées de ce tournoi n'ont pas encore été lues.";
+"event.nomatches.title" = "Aucune rencontre";
+"event.nomatches.message" = "Aucune rencontre n'a été reçue pour cette journée.";
+"collection.ok" = "Source lue";
+"collection.error" = "Lecture en échec, nouvel essai prévu";
+"collection.stopped" = "Lecture arrêtée";
+"collection.notread" = "Pas encore lue";
+"status.validated" = "Validé";
+"status.correction" = "En correction";
+"status.correction.long" = "Résultat en cours de correction à la source.";
+"status.pending" = "En vérification";
+"status.noresult" = "Pas encore de résultat";
+"status.special" = "Statut particulier";
+"match.screen" = "Match";
+"match.winner" = "Gagnant";
+"match.hidden" = "Joueur masqué";
+
+/* Disciplines */
+"discipline.ms" = "Simple masculin";
+"discipline.ws" = "Simple féminin";
+"discipline.md" = "Double masculin";
+"discipline.wd" = "Double féminin";
+"discipline.xd" = "Double mixte";
+"discipline.singles" = "Simple";
+"discipline.doubles" = "Double";
+"discipline.unknown" = "Discipline à préciser";
+"discipline.ms.short" = "SH";
+"discipline.ws.short" = "SD";
+"discipline.md.short" = "DH";
+"discipline.wd.short" = "DD";
+"discipline.xd.short" = "DX";
+"pool.singles" = "Simple";
+"pool.doubles" = "Double";
+"pool.mixed" = "Mixte";
+
+/* Classements */
+"rankings.title" = "Classements";
+"rankings.subtitle" = "Cote BCR · Canada";
+"rankings.column.player" = "Rang / Joueur";
+"rankings.column.rating" = "Cote BCR";
+"rankings.empty.title" = "Bientôt disponibles";
+"rankings.empty.message" = "Les classements BCR par discipline arrivent prochainement. Les cotes de chaque joueur sont déjà visibles sur sa fiche.";
+"rankings.empty.action" = "Chercher un joueur";
+"rating.provisional" = "Provisoire";
+"rating.established" = "Établie";
+"rating.none" = "Pas encore de cote";
+
+/* Joueurs */
+"players.title" = "Joueurs";
+"players.search" = "Nom du joueur";
+"players.hint.title" = "Trouve un joueur";
+"players.hint.message" = "Tape au moins deux lettres du nom.";
+"players.none.title" = "Aucun joueur trouvé";
+"players.none.message" = "Vérifie l'orthographe ou essaie le début du nom.";
+"player.screen" = "Fiche joueur";
+"player.amateur" = "Profil amateur";
+"player.unavailable" = "Cette fiche n'est pas disponible.";
+"timeline.title" = "Chronologie";
+"timeline.empty.title" = "Aucun match validé";
+"timeline.empty.message" = "Les matchs validés et l'évolution de la cote apparaîtront ici.";
+"timeline.win" = "V";
+"timeline.loss" = "D";
+
+/* Ma fiche */
+"me.title" = "Ta fiche BCR";
+"me.body" = "Associe ta fiche avec ton nom et ton numéro Badminton Canada pour retrouver tout ton historique.";
+"me.feature.results" = "Tes résultats de tournois validés";
+"me.feature.rating" = "Ta cote BCR en simple, double et mixte";
+"me.feature.photos" = "Les photos de tes matchs";
+"me.find" = "Chercher ma fiche";
+"me.soon" = "La connexion et l'association de ta fiche arrivent à la prochaine étape.";
+
+/* Plus et réglages */
+"more.home" = "Accueil";
+"more.rankings" = "Classements";
+"more.me" = "Ma fiche";
+"more.events" = "Tournois";
+"more.players" = "Joueurs";
+"more.settings" = "Réglages";
+"settings.language" = "Langue de l'app";
+"settings.language.footer" = "Choisis français ou anglais dans les réglages iOS de BCR.";
+"settings.source" = "Données";
+"settings.source.value" = "Préproduction";
+"settings.source.footer" = "Version de développement. Les données viennent de l'environnement de préproduction BCR, en lecture seule.";
+"settings.version" = "Version";

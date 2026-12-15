@@ -1,0 +1,296 @@
+import Foundation
+
+// États de chargement des écrans. Chaque magasin lit une seule famille de fonctions publiques
+// et ignore les réponses d'une recherche remplacée entre-temps.
+
+enum LoadPhase: Equatable {
+    case idle
+    case loading
+    case loaded
+    case failed(String)
+}
+
+/// Tournois du calendrier collecté, avec recherche et pagination.
+@MainActor
+final class EventsStore: ObservableObject {
+    @Published private(set) var items: [EventSummary] = []
+    @Published private(set) var phase = LoadPhase.idle
+    @Published private(set) var canLoadMore = false
+    @Published private(set) var loadingMore = false
+
+    private let pageSize: Int
+    private var query: String?
+    private var generation = 0
+
+    init(pageSize: Int = 20) { self.pageSize = pageSize }
+
+    func loadIfNeeded() async {
+        if phase == .idle { await load(query: nil) }
+    }
+
+    func load(query raw: String?) async {
+        let trimmed = raw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let query = trimmed.count >= 2 ? trimmed : nil
+        self.query = query
+        generation += 1
+        let current = generation
+        phase = .loading
+        do {
+            let page = try await fetch(offset: 0)
+            guard current == generation else { return }
+            items = page
+            canLoadMore = page.count == pageSize
+            phase = .loaded
+        } catch is CancellationError {
+            return
+        } catch {
+            guard current == generation else { return }
+            phase = .failed(BCRError.from(error).text)
+        }
+    }
+
+    func loadMore() async {
+        guard canLoadMore, !loadingMore else { return }
+        let current = generation
+        loadingMore = true
+        defer { loadingMore = false }
+        do {
+            let page = try await fetch(offset: items.count)
+            guard current == generation else { return }
+            items += page
+            canLoadMore = page.count == pageSize
+        } catch {
+            canLoadMore = false
+        }
+    }
+
+    private func fetch(offset: Int) async throws -> [EventSummary] {
+        let response: ItemsResponse<EventSummary> = try await BCRClient.shared.call("bcr_find_events_v1", [
+            "p_query": .optional(query), "p_limit": .int(pageSize), "p_offset": .int(offset),
+        ])
+        return response.items
+    }
+}
+
+/// Recherche dans le répertoire public des joueurs (deux caractères minimum).
+@MainActor
+final class PlayersStore: ObservableObject {
+    @Published private(set) var items: [ProfileHit] = []
+    @Published private(set) var phase = LoadPhase.idle
+    @Published private(set) var canLoadMore = false
+    @Published private(set) var loadingMore = false
+
+    private let pageSize = 30
+    private var query = ""
+    private var generation = 0
+
+    func search(_ raw: String) async {
+        let query = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.query = query
+        generation += 1
+        let current = generation
+        guard query.count >= 2 else {
+            items = []
+            canLoadMore = false
+            phase = .idle
+            return
+        }
+        phase = .loading
+        do {
+            let page = try await fetch(offset: 0)
+            guard current == generation else { return }
+            items = page
+            canLoadMore = page.count == pageSize
+            phase = .loaded
+        } catch is CancellationError {
+            return
+        } catch {
+            guard current == generation else { return }
+            phase = .failed(BCRError.from(error).text)
+        }
+    }
+
+    func loadMore() async {
+        guard canLoadMore, !loadingMore else { return }
+        let current = generation
+        loadingMore = true
+        defer { loadingMore = false }
+        do {
+            let page = try await fetch(offset: items.count)
+            guard current == generation else { return }
+            items += page
+            canLoadMore = page.count == pageSize
+        } catch {
+            canLoadMore = false
+        }
+    }
+
+    private func fetch(offset: Int) async throws -> [ProfileHit] {
+        let response: ItemsResponse<ProfileHit> = try await BCRClient.shared.call("bcr_find_profiles_v1", [
+            "p_query": .string(query), "p_limit": .int(pageSize), "p_offset": .int(offset),
+        ])
+        return response.items
+    }
+}
+
+/// Fiche publique d'un joueur et sa chronologie paginée par instantané.
+@MainActor
+final class ProfileStore: ObservableObject {
+    @Published private(set) var profile: PlayerProfile?
+    @Published private(set) var timeline: [TimelineEntry] = []
+    @Published private(set) var phase = LoadPhase.idle
+    @Published private(set) var nextOffset: Int?
+    @Published private(set) var loadingMore = false
+
+    let playerID: String
+    private var snapshot: String?
+    private let pageSize = 20
+
+    init(playerID: String) { self.playerID = playerID }
+
+    func loadIfNeeded() async {
+        if phase == .idle { await load() }
+    }
+
+    func load() async {
+        phase = .loading
+        do {
+            let player = playerID
+            async let profile: PlayerProfile = BCRClient.shared.call("bcr_profile_v1", ["p_player": .string(player)])
+            async let page = fetchTimeline(offset: 0, snapshot: nil)
+            let (loadedProfile, firstPage) = try await (profile, page)
+            self.profile = loadedProfile
+            timeline = firstPage.items
+            snapshot = firstPage.snapshot
+            nextOffset = firstPage.nextOffset
+            phase = .loaded
+        } catch is CancellationError {
+            return
+        } catch {
+            let failure = BCRError.from(error)
+            // Une fiche inconnue ou suspendue répond « unavailable » : message propre à l'app.
+            phase = .failed(failure.code == "unavailable" ? String(localized: "player.unavailable") : failure.text)
+        }
+    }
+
+    func loadMore() async {
+        guard let offset = nextOffset, !loadingMore else { return }
+        loadingMore = true
+        defer { loadingMore = false }
+        do {
+            let page = try await fetchTimeline(offset: offset, snapshot: snapshot)
+            timeline += page.items
+            nextOffset = page.nextOffset
+        } catch BCRError.http(409) {
+            // L'instantané a changé : on repart de la première page.
+            await load()
+        } catch {
+            nextOffset = nil
+        }
+    }
+
+    private func fetchTimeline(offset: Int, snapshot: String?) async throws -> TimelinePage {
+        try await BCRClient.shared.call("bcr_profile_timeline_v1", [
+            "p_player": .string(playerID), "p_limit": .int(pageSize),
+            "p_offset": .int(offset), "p_snapshot": .optional(snapshot),
+        ])
+    }
+}
+
+/// Journées d'un tournoi et rencontres de la journée choisie, avec leur état.
+@MainActor
+final class EventStore: ObservableObject {
+    @Published private(set) var status: EventStatus?
+    @Published private(set) var phase = LoadPhase.idle
+    @Published var selectedDay: String?
+    @Published private(set) var day: EventDay?
+    @Published private(set) var dayPhase = LoadPhase.idle
+
+    let event: EventSummary
+
+    init(event: EventSummary) { self.event = event }
+
+    func loadIfNeeded() async {
+        if phase == .idle { await load() }
+    }
+
+    func load() async {
+        phase = .loading
+        do {
+            let loaded: EventStatus = try await BCRClient.shared.call("bcr_event_status_v1", ["p_event": .string(event.id)])
+            status = loaded
+            phase = .loaded
+            // Par défaut, la dernière journée ayant des rencontres, sinon la première.
+            let preferred = loaded.days.last { ($0.counts?.total ?? 0) > 0 } ?? loaded.days.first
+            if selectedDay == nil, let preferred {
+                selectedDay = preferred.day
+                await loadDay()
+            }
+        } catch is CancellationError {
+            return
+        } catch {
+            phase = .failed(BCRError.from(error).text)
+        }
+    }
+
+    func select(_ day: String) async {
+        guard day != selectedDay else { return }
+        selectedDay = day
+        await loadDay()
+    }
+
+    func loadDay() async {
+        guard let selected = selectedDay else { return }
+        dayPhase = .loading
+        do {
+            let loaded: EventDay = try await BCRClient.shared.call("bcr_event_day_v1", [
+                "p_event": .string(event.id), "p_day": .string(selected),
+                "p_status": .null, "p_limit": 100, "p_offset": 0,
+            ])
+            guard selected == selectedDay else { return }
+            day = loaded
+            dayPhase = .loaded
+        } catch is CancellationError {
+            return
+        } catch {
+            guard selected == selectedDay else { return }
+            dayPhase = .failed(BCRError.from(error).text)
+        }
+    }
+}
+
+/// Fiche d'un match validé.
+@MainActor
+final class MatchStore: ObservableObject {
+    @Published private(set) var sheet: MatchSheet?
+    @Published private(set) var phase = LoadPhase.idle
+
+    let event: String
+    let day: String
+    let match: String
+
+    init(event: String, day: String, match: String) {
+        self.event = event
+        self.day = day
+        self.match = match
+    }
+
+    func loadIfNeeded() async {
+        if phase == .idle { await load() }
+    }
+
+    func load() async {
+        phase = .loading
+        do {
+            let loaded: MatchSheet = try await BCRClient.shared.call("bcr_match_v1", [
+                "p_event": .string(event), "p_day": .string(day), "p_match": .string(match),
+            ])
+            sheet = loaded
+            phase = .loaded
+        } catch is CancellationError {
+            return
+        } catch {
+            phase = .failed(BCRError.from(error).text)
+        }
+    }
+}

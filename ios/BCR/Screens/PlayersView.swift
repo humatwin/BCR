@@ -1,0 +1,281 @@
+import SwiftUI
+
+/// Recherche dans le répertoire public des joueurs (fiches de compétition et amateurs).
+struct PlayersView: View {
+    @StateObject private var store = PlayersStore()
+    @State private var query = ""
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Brand.Space.lg) {
+                BCRSearchField(hint: "players.search", text: $query)
+                    .padding(.top, Brand.Space.md)
+                content
+            }
+            .padding(.horizontal, Brand.Space.lg)
+            .padding(.bottom, Brand.Space.section)
+        }
+        .scrollIndicators(.hidden)
+        .scrollDismissesKeyboard(.interactively)
+        .bcrPushedScreen("players.title")
+        .task(id: query) {
+            try? await Task.sleep(nanoseconds: 300_000_000)
+            guard !Task.isCancelled else { return }
+            await store.search(query)
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch store.phase {
+        case .idle:
+            BCREmptyState(icon: "person.2", title: "players.hint.title", message: "players.hint.message")
+        case .loading:
+            BCRLoading()
+        case .failed(let message):
+            BCRErrorState(message: message) { Task { await store.search(query) } }
+        case .loaded where store.items.isEmpty:
+            BCREmptyState(icon: "magnifyingglass", title: "players.none.title", message: "players.none.message")
+        case .loaded:
+            LazyVStack(spacing: 0) {
+                ForEach(store.items) { hit in
+                    NavigationLink(value: Route.player(id: hit.idBcr)) {
+                        PlayerRow(hit: hit)
+                    }
+                    .buttonStyle(.plain)
+                    Divider().overlay(Brand.hairline)
+                }
+                if store.canLoadMore {
+                    BCRLoadMore(loading: store.loadingMore) { Task { await store.loadMore() } }
+                }
+            }
+        }
+    }
+}
+
+/// Ligne de joueur : avatar générique, nom sur deux poids, type de fiche.
+struct PlayerRow: View {
+    let hit: ProfileHit
+
+    var body: some View {
+        HStack(spacing: Brand.Space.lg) {
+            BCRAvatar(size: 56)
+            VStack(alignment: .leading, spacing: Brand.Space.xs) {
+                BCRPlayerName(name: hit.name)
+                if hit.isAmateur {
+                    Text("player.amateur")
+                        .font(Brand.TypeStyle.caption)
+                        .foregroundStyle(Brand.soft)
+                }
+            }
+            Spacer(minLength: Brand.Space.sm)
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Brand.soft)
+                .accessibilityHidden(true)
+        }
+        .padding(.vertical, Brand.Space.md)
+        .contentShape(Rectangle())
+    }
+}
+
+/// Fiche publique d'un joueur : bandeau rouge, cotes BCR, chronologie.
+struct PlayerProfileView: View {
+    @StateObject private var store: ProfileStore
+
+    init(playerID: String) {
+        _store = StateObject(wrappedValue: ProfileStore(playerID: playerID))
+    }
+
+    var body: some View {
+        ScrollView {
+            switch store.phase {
+            case .idle, .loading:
+                BCRLoading().padding(.top, 80)
+            case .failed(let message):
+                BCRErrorState(message: message) { Task { await store.load() } }
+                    .padding(Brand.Space.lg)
+            case .loaded:
+                if let profile = store.profile {
+                    VStack(alignment: .leading, spacing: 0) {
+                        ProfileBanner(profile: profile)
+                        VStack(alignment: .leading, spacing: Brand.Space.lg) {
+                            RatingStrip(profile: profile)
+                            if let bio = profile.fields?.bio, !bio.isEmpty {
+                                Text(verbatim: bio)
+                                    .font(Brand.TypeStyle.body)
+                                    .foregroundStyle(Brand.white.opacity(0.85))
+                            }
+                            BCRSectionHeader(title: "timeline.title")
+                                .padding(.top, Brand.Space.sm)
+                            timeline
+                        }
+                        .padding(Brand.Space.lg)
+                    }
+                }
+            }
+        }
+        .scrollIndicators(.hidden)
+        .refreshable { await store.load() }
+        .bcrPushedScreen("player.screen")
+        .task { await store.loadIfNeeded() }
+    }
+
+    @ViewBuilder
+    private var timeline: some View {
+        if store.timeline.isEmpty {
+            BCREmptyState(icon: "clock.arrow.circlepath", title: "timeline.empty.title",
+                          message: "timeline.empty.message")
+        } else {
+            LazyVStack(spacing: 0) {
+                ForEach(Array(store.timeline.enumerated()), id: \.offset) { _, entry in
+                    TimelineRow(entry: entry)
+                    Divider().overlay(Brand.hairline)
+                }
+                if store.nextOffset != nil {
+                    BCRLoadMore(loading: store.loadingMore) { Task { await store.loadMore() } }
+                }
+            }
+        }
+    }
+}
+
+private struct ProfileBanner: View {
+    let profile: PlayerProfile
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Brand.Space.lg) {
+            HStack(alignment: .center, spacing: Brand.Space.lg) {
+                BCRAvatar(size: 92, ring: Brand.white)
+                VStack(alignment: .leading, spacing: Brand.Space.xs) {
+                    BCRPlayerName(name: profile.name, large: true)
+                    if let place = place {
+                        Text(verbatim: place)
+                            .font(Brand.TypeStyle.label)
+                            .foregroundStyle(Brand.white.opacity(0.85))
+                    }
+                }
+            }
+            if profile.isAmateur {
+                Text("player.amateur")
+                    .font(Brand.TypeStyle.caption)
+                    .textCase(.uppercase)
+                    .padding(.horizontal, Brand.Space.sm)
+                    .padding(.vertical, Brand.Space.xs)
+                    .foregroundStyle(Brand.maple)
+                    .background(Brand.white, in: Capsule())
+            }
+        }
+        .foregroundStyle(Brand.white)
+        .padding(Brand.Space.xl)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            ZStack(alignment: .trailing) {
+                Brand.redGradient
+                BCRWatermark(opacity: 0.1, size: 300).offset(x: 110, y: 20)
+            }
+        }
+        .clipped()
+    }
+
+    /// Club, ville et province déclarés par le titulaire. Aucun lieu deviné.
+    private var place: String? {
+        let fields = profile.fields
+        let parts = [fields?.club, fields?.city, fields?.province].compactMap { $0 }.filter { !$0.isEmpty }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+}
+
+/// Trois cotes BCR : simple, double, mixte. Jamais 1500 par défaut.
+private struct RatingStrip: View {
+    let profile: PlayerProfile
+
+    var body: some View {
+        HStack(spacing: Brand.Space.sm) {
+            ForEach(RatingPool.allCases, id: \.self) { pool in
+                let rating = profile.rating(for: pool)
+                VStack(alignment: .leading, spacing: Brand.Space.xs) {
+                    Text(verbatim: BCRFormat.pool(pool.rawValue))
+                        .font(Brand.TypeStyle.caption)
+                        .textCase(.uppercase)
+                        .foregroundStyle(Brand.soft)
+                    if let rating {
+                        Text(verbatim: BCRFormat.rating(rating.rating))
+                            .font(Brand.TypeStyle.bigFigure)
+                        Text(LocalizedStringKey(rating.isProvisional ? "rating.provisional" : "rating.established"))
+                            .font(Brand.TypeStyle.caption)
+                            .foregroundStyle(rating.isProvisional ? Brand.soft : Brand.gain)
+                    } else {
+                        Text(verbatim: "—").font(Brand.TypeStyle.bigFigure)
+                        Text("rating.none")
+                            .font(Brand.TypeStyle.caption)
+                            .foregroundStyle(Brand.soft)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(Brand.Space.md)
+                .background(Brand.raised, in: RoundedRectangle(cornerRadius: Brand.controlRadius))
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+}
+
+/// Ligne de chronologie : un match validé ou une période de cote.
+private struct TimelineRow: View {
+    let entry: TimelineEntry
+
+    var body: some View {
+        switch entry {
+        case .match(let match):
+            HStack(spacing: Brand.Space.md) {
+                Text(LocalizedStringKey(match.won == true ? "timeline.win" : "timeline.loss"))
+                    .font(.headline.weight(.heavy))
+                    .frame(width: 36, height: 36)
+                    .foregroundStyle(Brand.white)
+                    .background(match.won == true ? Brand.action : Brand.pill, in: Circle())
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: BCRFormat.discipline(kind: match.kind, gender: match.gender,
+                                                        age: match.age, raw: match.discipline))
+                        .font(.headline)
+                    Text(verbatim: BCRFormat.mediumDay(match.day))
+                        .font(Brand.TypeStyle.caption)
+                        .foregroundStyle(Brand.soft)
+                }
+                Spacer(minLength: Brand.Space.sm)
+                Text(verbatim: BCRFormat.games(match.ownGames))
+                    .font(Brand.TypeStyle.figures)
+            }
+            .padding(.vertical, Brand.Space.md)
+            .accessibilityElement(children: .combine)
+        case .rating(let rating):
+            HStack(spacing: Brand.Space.md) {
+                Image(systemName: "chart.line.uptrend.xyaxis")
+                    .frame(width: 36, height: 36)
+                    .foregroundStyle(Brand.action)
+                    .background(Brand.pill, in: Circle())
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: BCRFormat.pool(rating.pool)).font(.headline)
+                    Text(verbatim: BCRFormat.mediumDay(rating.week))
+                        .font(Brand.TypeStyle.caption)
+                        .foregroundStyle(Brand.soft)
+                }
+                Spacer(minLength: Brand.Space.sm)
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text(verbatim: BCRFormat.rating(rating.rating))
+                        .font(Brand.TypeStyle.figures)
+                    if rating.provisional == true {
+                        Text("rating.provisional")
+                            .font(Brand.TypeStyle.caption)
+                            .foregroundStyle(Brand.soft)
+                    }
+                }
+            }
+            .padding(.vertical, Brand.Space.md)
+            .accessibilityElement(children: .combine)
+        case .other:
+            EmptyView()
+        }
+    }
+}
