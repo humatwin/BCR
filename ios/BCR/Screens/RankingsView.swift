@@ -135,7 +135,7 @@ struct RankingsView: View {
         switch (source, query) {
         case (.canada, _):
             soon(icon: "flag", message: "rankings.empty.canada")
-        case (.bcr, nil):
+        case (.bcr, .none):
             soon(icon: "trophy", message: "rankings.empty.overall")
         case (.bcr, .some(let query)):
             list(query)

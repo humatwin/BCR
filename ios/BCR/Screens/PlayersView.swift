@@ -261,6 +261,7 @@ private struct PositionCard: View {
                     .font(Brand.TypeStyle.caption)
                     .foregroundStyle(Brand.soft)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, Brand.Space.md)
             case .loaded:
                 if let position, !position.pools.isEmpty {
                     VStack(spacing: 0) {
@@ -274,6 +275,7 @@ private struct PositionCard: View {
                         .font(Brand.TypeStyle.caption)
                         .foregroundStyle(Brand.soft)
                         .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.vertical, Brand.Space.md)
                 }
             }
         }

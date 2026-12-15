@@ -178,9 +178,9 @@ final class ProfileStore: ObservableObject {
             phase = .failed(failure.code == "unavailable" ? String(localized: "player.unavailable") : failure.text)
             return
         }
-        async let position: Void = loadPosition()
-        async let photos: Void = loadPhotos()
-        _ = await (position, photos)
+        async let rankingRead: Void = loadPosition()
+        async let photoRead: Void = loadPhotos()
+        _ = await (rankingRead, photoRead)
     }
 
     /// Place dans les cinq listes de la cote BCR (`bcr_ranking_position_v1`).
