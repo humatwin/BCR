@@ -252,3 +252,18 @@
 "reels.open %lld" = "Moment fort %lld, bientôt";
 "reels.placeholder.title" = "Moment fort à venir";
 "reels.placeholder.body" = "Les meilleurs échanges filmés pendant les lives BCR s'afficheront ici en plein écran.";
+
+/* Diffusion en direct */
+"live.badge" = "En direct";
+"live.section" = "En direct";
+"live.watch" = "Regarder";
+"live.join" = "Rejoindre en spectateur";
+"live.spectator" = "Spectateur";
+"live.count %lld" = "Directs : %lld";
+"live.banner %@" = "En direct : %@";
+"live.loading" = "Connexion au direct…";
+"live.failed" = "Diffusion indisponible pour l'instant.";
+"live.close" = "Quitter le direct";
+"live.dismiss" = "Masquer la notification du direct";
+"live.sound.on" = "Activer le son";
+"live.sound.off" = "Couper le son";

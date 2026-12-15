@@ -11,7 +11,7 @@ Lancer avec ⌘R : l'app s'ouvre sur l'accueil sombre. Elle lit le staging BCR e
 
 Parcours manuel : chaque onglet, le bouton central, Plus › Joueurs, une recherche de deux lettres, Plus › Réglages › Guide de style, puis le même parcours en anglais et avec texte agrandi.
 
-Chaque fonction du backend et son écran : [FONCTIONS.md](FONCTIONS.md). Moments forts : toucher une carte de l'accueil ouvre le lecteur plein écran, glisser vers le haut passe au suivant. Réglages › Statistiques d'utilisation : désactivées par défaut.
+Chaque fonction du backend et son écran : [FONCTIONS.md](FONCTIONS.md). Moments forts : toucher une carte de l'accueil ouvre le lecteur plein écran, glisser vers le haut passe au suivant. Réglages › Statistiques d'utilisation : désactivées par défaut. Directs : aucun tant que le backend n'en sert pas ; en Debug, `-BCRLiveDemo 1`, `detail` ou `spectator` affiche un direct de démonstration (flux de test d'Apple).
 
 # Guide de style · Étape 1/18
 

@@ -1,13 +1,21 @@
 import SwiftUI
 
-/// Accueil : carte « à la une » en carrousel, moments forts des lives (lecteur plein écran façon
-/// Reels), derniers tournois, joueurs.
+/// Accueil : notification d'un direct en cours (seulement s'il existe), carte « à la une » en
+/// carrousel, moments forts des lives (lecteur plein écran façon Reels), derniers tournois, joueurs.
 /// Aucune actualité ni vidéo inventée : les cartes présentent BCR, les listes viennent du backend.
 struct HomeView: View {
     let openTab: (AppTab) -> Void
     @StateObject private var events = EventsStore(pageSize: 4)
     /// Moment fort ouvert en plein écran.
     @State private var openedReel: Reel?
+    @ObservedObject private var lives = LiveDirectory.shared
+    /// Direct ouvert en spectateur, et directs dont la notification a été masquée.
+    @State private var watching: LiveBroadcast?
+    @State private var hiddenLives: Set<String> = []
+
+    private var bannerLives: [LiveBroadcast] {
+        lives.broadcasts.filter { !hiddenLives.contains($0.id) }
+    }
 
     var body: some View {
         NavigationStack {
@@ -57,7 +65,20 @@ struct HomeView: View {
                 .padding(.bottom, Brand.Space.section)
             }
             .scrollIndicators(.hidden)
-            .refreshable { await events.load(query: nil) }
+            .refreshable {
+                await lives.refresh()
+                await events.load(query: nil)
+            }
+            // Notification d'un direct en cours, seulement s'il y en a un.
+            .safeAreaInset(edge: .top, spacing: 0) {
+                LiveBanner(broadcasts: bannerLives,
+                           open: { watching = $0 },
+                           dismiss: { hiddenLives.formUnion(lives.broadcasts.map(\.id)) })
+            }
+            .animation(.spring(response: 0.4, dampingFraction: 0.85), value: bannerLives.map(\.id))
+            .fullScreenCover(item: $watching) { broadcast in
+                LiveSpectatorView(broadcasts: lives.broadcasts(for: broadcast.event.id), start: broadcast)
+            }
             .bcrRootScreen()
         }
         .task { await events.loadIfNeeded() }
@@ -69,6 +90,11 @@ struct HomeView: View {
             // Captures de contrôle : `-BCRReels 2` au lancement ouvre le lecteur sur le 2e moment fort.
             let start = UserDefaults.standard.integer(forKey: "BCRReels")
             if start > 0, openedReel == nil { openedReel = Reel.placeholders[min(start, Reel.placeholders.count) - 1] }
+            // `-BCRLiveDemo spectator` ouvre directement le direct de démonstration.
+            if LiveDirectory.demoMode == "spectator" {
+                await lives.refresh()
+                if watching == nil { watching = lives.broadcasts.first }
+            }
         }
         #endif
     }

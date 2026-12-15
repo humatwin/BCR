@@ -40,6 +40,8 @@ P0 remains open. Production project `lzqcugneykyvfzttbjdm` was verified read-onl
 - [x] Retours visuels du 2026-12-15 : bouton central blanc, « BCR » en texte, sans surtitre, moments forts en plein écran façon Reels.
 - [ ] Classement « Général » de la cote BCR et classement Badminton Canada : attendent une fonction backend.
 - [ ] Moments forts : brancher les extraits des lives quand le backend les servira (le lecteur est prêt).
+- [x] Diffusion en direct : direct dominant dans la fiche du tournoi, notification sur l'accueil, plein écran spectateur (2026-12-15). Écrans prêts, mode démo Debug.
+- [ ] Brancher les directs sur la fonction backend des lives quand le fournisseur vidéo sera choisi (`LiveDirectory.refresh`).
 - [ ] 2/18 · After approval, add an in-app language selector and persistence over the system-based FR/EN resources. Pour l'instant : réglage iOS par app, lien dans Plus › Réglages.
 - [ ] 3/18 · App navigation and session management, after step 2.
 - Later phases · 4–8 player profiles and photos, 9–11 matches and ratings, 12–14 highlights and notifications, 15–17 community and photographers, 18 subscriptions, consent, settings and release preparation.

@@ -78,6 +78,7 @@ Mise à jour le 2026-12-15, d'après les droits d'exécution relevés sur le sta
 | Écran | Ce qui manque | Affichage actuel |
 | --- | --- | --- |
 | Accueil : « Moments forts » | Aucune fonction ne sert encore les extraits vidéo des lives | Quatre emplacements vides. Un toucher ouvre le lecteur plein écran (glisser vers le haut pour le suivant), avec « Moment fort à venir » |
+| Accueil : notification « En direct ». Tournois : section « En direct », étiquette sur la carte, direct dominant en tête de la fiche du tournoi, plein écran spectateur | Aucune fonction ne sert encore de diffusion en direct ; le fournisseur vidéo n'est pas choisi | Rien n'apparaît : jamais « En direct » sans diffusion réelle. Les écrans sont prêts et vérifiés avec un mode démo réservé au développement (`-BCRLiveDemo`) |
 | Classements : Cote BCR « Général » | Le backend calcule cinq listes par discipline, pas de liste toutes disciplines | « Bientôt disponibles » |
 | Classements : Badminton Canada | Aucune lecture du classement officiel | « Bientôt disponibles » |
 

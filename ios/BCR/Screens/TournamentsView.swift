@@ -3,14 +3,17 @@ import SwiftUI
 /// Calendrier collecté : recherche et cartes de tournois génériques, sans image.
 struct TournamentsView: View {
     @StateObject private var store = EventsStore()
+    @ObservedObject private var lives = LiveDirectory.shared
     @State private var query = ""
+    @State private var path = NavigationPath()
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: Brand.Space.lg) {
                     BCRScreenHeader(title: "events.title")
                     BCRSearchField(hint: "events.search", text: $query)
+                    if !lives.liveEvents.isEmpty { liveSection }
                     content
                 }
                 .padding(.horizontal, Brand.Space.lg)
@@ -18,14 +21,38 @@ struct TournamentsView: View {
             }
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.interactively)
-            .refreshable { await store.load(query: query) }
+            .refreshable {
+                await lives.refresh()
+                await store.load(query: query)
+            }
             .bcrRootScreen()
         }
+        #if DEBUG
+        .task {
+            // `-BCRLiveDemo detail` ouvre la fiche du tournoi de démonstration.
+            guard LiveDirectory.demoMode == "detail" else { return }
+            await lives.refresh()
+            if path.isEmpty, let event = lives.liveEvents.first { path.append(Route.event(event)) }
+        }
+        #endif
         .task(id: query) {
             // Petite pause pour ne pas interroger le serveur à chaque lettre.
             if !query.isEmpty { try? await Task.sleep(nanoseconds: 350_000_000) }
             guard !Task.isCancelled else { return }
             await store.load(query: query)
+        }
+    }
+
+    /// Tournois qui ont un direct en cours, au-dessus du calendrier.
+    private var liveSection: some View {
+        VStack(alignment: .leading, spacing: Brand.Space.sm) {
+            BCRSectionHeader(title: "live.section")
+            ForEach(lives.liveEvents) { event in
+                NavigationLink(value: Route.event(event)) {
+                    TournamentCard(event: event, live: true)
+                }
+                .buttonStyle(.plain)
+            }
         }
     }
 
@@ -46,7 +73,7 @@ struct TournamentsView: View {
             LazyVStack(spacing: Brand.Space.sm) {
                 ForEach(store.items) { event in
                     NavigationLink(value: Route.event(event)) {
-                        TournamentCard(event: event)
+                        TournamentCard(event: event, live: lives.isLive(event.id))
                     }
                     .buttonStyle(.plain)
                 }
@@ -58,14 +85,17 @@ struct TournamentsView: View {
     }
 }
 
-/// Carte de tournoi : bloc calendrier, titre, durée. Sans image ni logo d'événement.
+/// Carte de tournoi : bloc calendrier, titre, durée, étiquette « En direct » s'il y a une
+/// diffusion. Sans image ni logo d'événement.
 struct TournamentCard: View {
     let event: EventSummary
+    var live = false
 
     var body: some View {
         HStack(spacing: Brand.Space.lg) {
             BCRDateBlock(start: event.startsOn, end: event.endsOn)
             VStack(alignment: .leading, spacing: Brand.Space.xs) {
+                if live { LiveBadge(compact: true) }
                 Text(verbatim: event.title)
                     .font(.headline)
                     .lineLimit(2)
@@ -90,14 +120,18 @@ struct TournamentCard: View {
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Brand.hairline))
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
+            .strokeBorder(live ? Brand.action.opacity(0.7) : Brand.hairline))
         .accessibilityElement(children: .combine)
     }
 }
 
-/// Un tournoi : journées, état de la collecte et rencontres de la journée choisie.
+/// Un tournoi : le direct en tête s'il y en a un, puis journées, état de la collecte et
+/// rencontres de la journée choisie.
 struct TournamentDetailView: View {
     @StateObject private var store: EventStore
+    @ObservedObject private var lives = LiveDirectory.shared
+    @State private var watching: LiveBroadcast?
 
     init(event: EventSummary) {
         _store = StateObject(wrappedValue: EventStore(event: event))
@@ -106,6 +140,11 @@ struct TournamentDetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Brand.Space.lg) {
+                let broadcasts = lives.broadcasts(for: store.event.id)
+                if !broadcasts.isEmpty {
+                    LiveStage(broadcasts: broadcasts, visible: watching == nil) { watching = $0 }
+                        .padding(.top, Brand.Space.md)
+                }
                 header
                 switch store.phase {
                 case .idle, .loading:
@@ -126,9 +165,16 @@ struct TournamentDetailView: View {
             .padding(.bottom, Brand.Space.section)
         }
         .scrollIndicators(.hidden)
-        .refreshable { await store.load(); await store.loadDay() }
+        .refreshable {
+            await lives.refresh()
+            await store.load()
+            await store.loadDay()
+        }
         .bcrPushedScreen("event.screen")
         .task { await store.loadIfNeeded() }
+        .fullScreenCover(item: $watching) { broadcast in
+            LiveSpectatorView(broadcasts: lives.broadcasts(for: store.event.id), start: broadcast)
+        }
     }
 
     private var header: some View {

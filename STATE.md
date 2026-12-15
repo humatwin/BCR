@@ -1,5 +1,14 @@
 # BCR handoff • 2026-12-15
 
+## iPhone · Diffusion en direct · 2026-12-15
+
+Demande du propriétaire : dans Tournois, le direct vidéo d'un tournoi doit dominer sa fiche ; sur l'accueil, une petite notification en haut permet de rejoindre le direct comme spectateur.
+
+- Fiche du tournoi : image du direct pleine largeur en tête (16:9, lecture muette), étiquette « En direct » et terrain, choix du terrain s'il y a plusieurs directs, bouton « Rejoindre en spectateur ». Un toucher ouvre le plein écran avec le son (image entière, son même en mode silencieux, changement de terrain, couper le son).
+- Accueil : notification compacte en verre dépoli en haut de l'écran (« En direct », tournoi, terrain, « Regarder »), masquable. Tournois : section « En direct » au-dessus du calendrier et étiquette sur la carte.
+- Aucune fonction du backend ne sert encore de direct et le fournisseur vidéo n'est pas choisi : `LiveDirectory` renvoie une liste vide, donc rien n'apparaît. Jamais « En direct » sans diffusion réelle.
+- Vérification : mode démo réservé aux compilations Debug, `-BCRLiveDemo 1` (notification), `detail` (fiche du tournoi), `spectator` (plein écran), avec le flux de test public d'Apple et un tournoi marqué « démo ».
+
 ## iPhone · Chaque fonction du backend reliée à l'app · 2026-12-15
 
 Demande du propriétaire : chaque fonction du backend doit avoir une représentation visible dans l'app ; celles qui ne sont pas prêtes s'affichent « Bientôt ». Tableau complet : [ios/FONCTIONS.md](ios/FONCTIONS.md).

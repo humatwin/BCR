@@ -261,6 +261,13 @@ final class EventStore: ObservableObject {
     }
 
     func load() async {
+        #if DEBUG
+        // Le tournoi du direct de démonstration n'existe pas dans le backend.
+        if event.id.hasPrefix("demo-") {
+            phase = .loaded
+            return
+        }
+        #endif
         phase = .loading
         do {
             let loaded: EventStatus = try await BCRClient.shared.call("bcr_event_status_v1", ["p_event": .string(event.id)])

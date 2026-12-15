@@ -252,3 +252,18 @@
 "reels.open %lld" = "Highlight %lld, coming soon";
 "reels.placeholder.title" = "Highlight coming soon";
 "reels.placeholder.body" = "The best rallies filmed during BCR live streams will play here full screen.";
+
+/* Live streaming */
+"live.badge" = "Live";
+"live.section" = "Live now";
+"live.watch" = "Watch";
+"live.join" = "Join as a spectator";
+"live.spectator" = "Spectator";
+"live.count %lld" = "Live streams: %lld";
+"live.banner %@" = "Live: %@";
+"live.loading" = "Connecting to the live stream…";
+"live.failed" = "The live stream is unavailable right now.";
+"live.close" = "Leave the live stream";
+"live.dismiss" = "Hide the live notification";
+"live.sound.on" = "Turn sound on";
+"live.sound.off" = "Mute";

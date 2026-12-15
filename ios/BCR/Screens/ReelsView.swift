@@ -223,19 +223,22 @@ private final class ReelPlayback: ObservableObject {
     }
 }
 
-/// Couche AVPlayer remplissant le cadre (comme un Reel), sans commandes système.
-private struct PlayerLayerView: UIViewRepresentable {
+/// Couche AVPlayer sans commandes système. Plein cadre par défaut (comme un Reel) ; le
+/// spectateur d'un direct voit l'image entière (`.resizeAspect`).
+struct PlayerLayerView: UIViewRepresentable {
     let player: AVPlayer
+    var gravity: AVLayerVideoGravity = .resizeAspectFill
 
     func makeUIView(context: Context) -> PlayerUIView {
         let view = PlayerUIView()
-        view.playerLayer.videoGravity = .resizeAspectFill
+        view.playerLayer.videoGravity = gravity
         view.playerLayer.player = player
         return view
     }
 
     func updateUIView(_ view: PlayerUIView, context: Context) {
         if view.playerLayer.player !== player { view.playerLayer.player = player }
+        if view.playerLayer.videoGravity != gravity { view.playerLayer.videoGravity = gravity }
     }
 
     final class PlayerUIView: UIView {

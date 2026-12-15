@@ -20,6 +20,7 @@ struct RootView: View {
         case "more": initial = .more
         default: break
         }
+        if LiveDirectory.demoMode == "detail" { initial = .tournaments }
         #endif
         _tab = State(initialValue: initial)
     }
@@ -40,7 +41,10 @@ struct RootView: View {
         .preferredColorScheme(.dark)
         .tint(Brand.action)
         // Mesure d'usage : seulement si l'utilisateur l'a activée dans les réglages.
-        .task { UsageTracker.shared.track(.open) }
+        .task {
+            UsageTracker.shared.track(.open)
+            await LiveDirectory.shared.refresh()
+        }
         .onChange(of: tab) { newTab in
             switch newTab {
             case .rankings: UsageTracker.shared.track(.rankings)
