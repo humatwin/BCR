@@ -24,3 +24,9 @@
 - Use a responsive React + TypeScript application built with Vite for the first frontend surface. It can serve desktop and mobile browsers with a local live preview, while the documented product needs web/mobile access and the repository has no current frontend project.
 - Keep the API client read-only and typed against observed legacy FastAPI contracts. Default to mock metadata until backend integration is explicitly ready. Do not infer support for provincial rankings; the legacy route returns 501.
 - Use lightweight CSS custom properties and reusable primitives for the initial design system. Keep feature flows and visual direction open for owner input.
+
+## iPhone • 2026-12-14
+
+- Prioritize native SwiftUI for iPhone, starting at iOS 16. Dynamic Type, VoiceOver, photo and video frameworks can be used directly. Keep the web prototype separate. No Android implementation is implied by this choice.
+- Use the supplied logo and brand colours. Use system typography and adaptive surfaces. Keep preview interactions local and separate from player data.
+- Use the versioned contracts from dev/backend, starting at 65a1699. Check for changes before wiring a feature. Backend and frontend step numbers are independent.

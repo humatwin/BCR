@@ -1,0 +1,20 @@
+# BCR sur iPhone · Étape 1/18
+
+Ouvrir `ios/BCR.xcodeproj` dans Xcode 16 ou plus récent, choisir le schéma BCR et un simulateur iPhone sous iOS 16 ou plus récent, puis lancer avec ⌘R. Aucune dépendance externe ni clé requise. L’identifiant de l’aperçu local est provisoire.
+
+## Vérification du guide
+
+1. Dans **Identité**, vérifier le logo, le slogan, les quatre couleurs et les spécimens typographiques. Agrandir la taille du texte dans les réglages d’accessibilité du simulateur et vérifier le défilement.
+2. Dans **Composants**, saisir un libellé, toucher **Appliquer** et vérifier le badge. Un libellé vide ou composé d’espaces désactive le bouton. **Réinitialiser** rétablit l’exemple. **Action importante** ouvre une alerte locale.
+3. Dans **États**, sélectionner chacun des quatre états de la carte. **Réessayer** passe de l’erreur au contenu disponible sans appel réseau. Le chargement reste affiché jusqu’à la sélection d’un autre état.
+4. Relancer en français puis en anglais via les options de langue du schéma Xcode. Vérifier également le mode sombre. Le sélecteur dans l’app est prévu à l’étape 2.
+
+## Structure
+
+- `BCR/Design` regroupe les couleurs, la typographie système, les espacements, les composants et les états de contenu.
+- `BCR/Preview` contient le guide interactif. Ses onglets servent uniquement à examiner les composants. Les valeurs saisies sont éphémères.
+- `BCR/fr.lproj` et `BCR/en.lproj` contiennent les textes. Le PNG fourni est utilisé dans le guide. L’icône de distribution reste à préparer.
+
+## Contrats de référence
+
+Aucun appel réseau dans ce guide. Avant chaque intégration, vérifier les versions courantes sur `dev/backend`. Au commit `ebbf969`, les [statistiques, matchs et cotes](https://github.com/humatwin/BCR/blob/ebbf96937d7a27c396f76ec69f182055b183e1d1/docs/backend-interface.md) sont décrits pour le projet de préproduction. Voir aussi [l’authentification](https://github.com/humatwin/BCR/blob/ebbf96937d7a27c396f76ec69f182055b183e1d1/docs/etape-02-auth.md) et [les photos privées](https://github.com/humatwin/BCR/blob/ebbf96937d7a27c396f76ec69f182055b183e1d1/docs/etape-03-stockage.md). [L’analytique](https://github.com/humatwin/BCR/blob/ebbf96937d7a27c396f76ec69f182055b183e1d1/docs/etape-04-analytique.md) est documentée, sans collecte dans cet aperçu. La liaison des profils, les essais avec de vraies sessions et l’hébergement du service photo restent à confirmer. Ne jamais embarquer de clé secrète.

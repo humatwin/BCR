@@ -2,7 +2,7 @@
 
 Backend P0 remains open and separate. Frontend work is authorized on dev/frontend.
 
-## P0 • Resume here
+## Backend P0 • historical reference
 
 - [ ] Investigate the default-plan timeout on bcr_actif.matchs_joueurs. Start with EXPLAIN without ANALYZE in staging, check cardinality and join plans against matchs_lies. The previous transaction disabled nested loops locally. Do not change global settings. Run the bounded check in DATABASE.md. Confirm 8,280 historical keys, balanced winner/loser counts, 2 or 4 unique participants per match and no overlap with incoming records. Compare live intake separately and explain exclusions. Verify individual profile latency.
 - [ ] Rehearse the schema snapshot in a disposable database with jobs disabled. Confirm dependencies, grants, triggers and restored IDs. Compare with live definitions before any migration. There is no verified clean rebuild yet.
@@ -32,4 +32,7 @@ P0 remains open. Production project `lzqcugneykyvfzttbjdm` was verified read-onl
 ## Frontend
 
 - [x] Establish React + TypeScript + Vite shell, CSS tokens and UI primitives, typed legacy API boundary, mock preview, local live server and passing lint/build. See STATE.md.
-- [ ] Define visual direction and first user-facing features with the owner before extending the shell.
+- [x] 1/18 · iOS design system and local component guide (2026-12-14). Pending owner validation.
+- [ ] 2/18 · After approval, add an in-app language selector and persistence over the system-based FR/EN resources.
+- [ ] 3/18 · App navigation and session management, after step 2.
+- Later phases · 4–8 player profiles and photos, 9–11 matches and ratings, 12–14 highlights and notifications, 15–17 community and photographers, 18 subscriptions, consent, settings and release preparation.

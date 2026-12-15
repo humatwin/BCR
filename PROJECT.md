@@ -24,4 +24,6 @@ BCR serves active badminton players in Canada, initially Québec Élite ABC. One
 
 ## Frontend foundation
 
-The frontend is being established under frontend/ as a responsive React + TypeScript web application using Vite. The local preview uses mock metadata by default. API contracts and a read-only client are kept separate from UI components; the existing FastAPI implementation is a legacy reference and some routes, including provincial rankings, are unsupported. Feature behavior and visual direction remain to be defined with the owner.
+The original web prototype was built under frontend/ as a responsive React + TypeScript web application using Vite. The local preview uses mock metadata by default. API contracts and a read-only client are kept separate from UI components; the existing FastAPI implementation is a legacy reference and some routes, including provincial rankings, are unsupported. The iPhone app is now the priority. See [the iOS guide](ios/README.md).
+
+BCR APP connects the Canadian badminton community through claimable player profiles, sports results, ratings, photos and match highlights. The owner will validate one frontend step at a time. Account access, media handling and purchases require confirmed backend contracts.

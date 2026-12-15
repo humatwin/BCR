@@ -1,6 +1,16 @@
 # BCR handoff • 2026-12-14
 
-**Resume with TASKS.md P0.** No product development during this handoff. The historical linking migration committed in Supabase. The default combined player query timed out. Do not repeat the import.
+## iPhone · Étape 1/18 · 2026-12-14
+
+Sur `dev/frontend`, ouvrir [le guide SwiftUI](ios/README.md). La prochaine étape attend la validation du propriétaire. Le prototype web reste indépendant. Aucun appel réseau, aucune modification du backend. Les contrats de préproduction figurent sur `dev/backend`, dont l’étape 4 a avancé au commit `ebbf969`.
+
+- Guide local avec logo, palette, typographie, boutons, cartes, champ, badges, sélection de sections et états de contenu. Le logo destiné au dépôt conserve les pixels fournis sans les métadonnées d’auteur.
+- Xcode 27.2 a compilé la cible iPhone pour le simulateur iOS 26.2. Logo et traductions inclus dans le paquet. Les deux ressources ont les mêmes 41 clés. Rendu hors écran de la page Identité vérifié via SwiftUI sur Mac Catalyst en français, anglais, modes clair et sombre et avec texte agrandi.
+- Le simulateur a bloqué à l’installation et a été arrêté. Lancement et interactions sur iPhone, clavier, VoiceOver et taille de texte sur appareil restent à vérifier. Le rendu statique ne reproduit pas certains contrôles UIKit. Voir le parcours manuel dans le guide.
+
+## Historique du backend avant la séparation des branches
+
+No product development during this handoff. The historical linking migration committed in Supabase. The default combined player query timed out. Do not repeat the import.
 
 ## Production check at 17:46 UTC
 
