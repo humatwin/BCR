@@ -90,3 +90,11 @@ Les RPC v1 s'appuient sur auth.users, auth.sessions et les liens privés de 06. 
 [Installation](db/backend/08_storage.sql), [retrait](db/rollback/08_storage.down.sql), [suite transactionnelle](db/tests/08_storage.sql), [guide](docs/etape-03-stockage.md). Les conteneurs privés bcr-originals et bcr-previews précèdent la migration. bcr_app.media_files complète media et media_players avec la destination, la réservation et les états pending, uploaded, ready ou deleting. Une proposition de profil ne vaut pas autorisation de publication. storage_limits contient la configuration et media_requests les compteurs bornés par compte.
 
 La politique bcr_insert_original contrôle la clé, la session et la réservation. Aucune autre politique client sur Storage. Les RPC upload, confirm, access et delete sont réservées au rôle authenticated. Les RPC ready, cleanup et purge sont réservées au service. Contrôler les droits avant tout ajout de politique permissive. Le service retire les deux fichiers via Storage avant la purge des références en base. Pas de suppression SQL directe des objets.
+
+## Mesures d'utilisation 09
+
+[Migration](db/backend/09_usage.sql), [retrait](db/rollback/09_usage.down.sql), [suite transactionnelle](db/tests/09_usage.sql), [mesure de volume](db/tests/09_volume.sql), [contrat et exemples](docs/etape-04-analytique.md).
+
+Deux tables privées sous RLS. activity_days regroupe les signaux par jour de Montréal, type d'acteur et pseudonyme. usage_totals regroupe les volumes, catégories, cohortes et performances. Les compteurs par profil sont temporaires. Les autres agrégats restent disponibles après le nettoyage. Un index sur users.created_at sert aux fenêtres d'inscription. Aucun déclencheur sur les tables métier antérieures.
+
+Le suivi des usages est accessible à anon et authenticated. La mesure technique et la maintenance exigent le rôle serveur. Les trois rapports vérifient la session et le rôle administrateur. bcr_usage_cleanup_v1 retire par lots les détails âgés d'au moins 90 jours et les profils périmés. Aucune planification sur staging.

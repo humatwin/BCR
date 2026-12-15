@@ -140,3 +140,27 @@ test('flux interne du live sans stockage, fermeture même en erreur ou annulatio
     assert.ok(source.destroyed && analyzer.destroyed)
   }
 })
+
+test('la mesure facultative du serveur ne contient aucun identifiant de photo',async t=>{
+  const { service }=fixture()
+  const samples=[]
+  const server=createLocalServer(service,{
+    env:{ ...env, BCR_ANALYTICS_SECRET:env.BCR_STORAGE_SECRET, BCR_METRICS_SAMPLE_RATE:'1' },
+    transport:async (url,options)=>{
+      samples.push(JSON.parse(options.body))
+      return Response.json({ok:true})
+    }
+  })
+  server.listen(0,'127.0.0.1')
+  await once(server,'listening')
+  t.after(()=>server.close())
+  const response=await fetch('http://127.0.0.1:'+server.address().port+'/bcr_media_confirm_v1',{
+    method:'POST',headers:{ 'content-type':'application/json',authorization:'Bearer example-user' },
+    body:JSON.stringify({p_media:id})
+  })
+  assert.equal(response.status,200)
+  assert.equal(samples.length,1)
+  assert.equal(samples[0].p_feature,'media')
+  assert.equal(samples[0].p_failed,false)
+  assert.doesNotMatch(JSON.stringify(samples),/example-user|fixture|00000000/)
+})

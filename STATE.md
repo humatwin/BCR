@@ -80,3 +80,11 @@ Création, retrait sur base vide, réinstallation et refus de retrait avec donn�
 ## Étape 4/20 • Préparation de l'analytique d'utilisation • 2026-12-14
 
 Contrôle limité au staging en lecture seule. Aucun compte BCR, rôle ou profil revendiqué en staging. Les dates de création des comptes existent. Le registre des joueurs et les événements de tournois ne mesurent pas l'utilisation de l'application. Pas encore de source d'activité applicative quotidienne ou d'abonnements. Préserver la différence entre une mesure nulle et une donnée indisponible. Les parcours d'association directe et d'abonnement restent respectivement aux étapes 5 et 18. Aucune collecte ajoutée.
+
+## Étape 4/20 • 2026-12-14
+
+[Guide d'analytique](docs/etape-04-analytique.md). Migration 09 installée sur staging. 23 tables bcr_app sous RLS. Quatre RPC de suivi et d'administration, une RPC privée de maintenance. Programme de mesure du serveur média désactivé par défaut. Aucun appel externe ajouté en staging, aucun cron, aucun changement de production.
+
+Création, retrait à vide, réinstallation et refus de retrait avec historique testés en transaction. Suites SQL 09, volume 09, 07 et 08 réussies sur staging. Sur 20 000 lignes fictives de deux dates, le résumé a compté 10 000 ouvertures distinctes et 5 000 comptes engagés en sept jours. Une exécution SQL après installation a pris 46,10 ms et la table avec index occupait 3 833 856 octets. Ce relevé ponctuel ne mesure ni le réseau ni la charge concurrente. 16 tests Node réussis, dont l'intégration avec le serveur média. Aucune donnée de test persistante. Aucun essai HTTP avec JWT réel.
+
+La conversion invitée est estimée par installation consentante, les abonnements payants restent indisponibles. Avant collecte réelle, intégrer le consentement côté client, activer la maintenance des expirations hors staging et vérifier la capacité. Attendre la validation du propriétaire avant l'étape 5.

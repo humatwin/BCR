@@ -2,16 +2,19 @@ import { createServer } from 'node:http'
 import { Readable } from 'node:stream'
 import { pathToFileURL } from 'node:url'
 import { createMediaService } from './media.mjs'
+import { measureHandler } from '../analytics/performance.mjs'
 
 // Écoute locale uniquement. Une passerelle HTTPS est nécessaire pour l'accès externe.
-export function createLocalServer(service) {
+export function createLocalServer(service, metrics = { env:{} }) {
+  // Désactivé par défaut, y compris pour les tests et les serveurs intégrés.
+  const handle = measureHandler(request => service.handle(request), { ...metrics, feature:'media' })
   return createServer(async (req,res) => {
     try {
       const request = new Request(new URL(req.url,'http://localhost'), {
         method:req.method, headers:req.headers,
         body:req.method === 'POST' ? Readable.toWeb(req) : undefined, duplex:'half'
       })
-      const response = await service.handle(request)
+      const response = await handle(request)
       res.writeHead(response.status,Object.fromEntries(response.headers))
       res.end(Buffer.from(await response.arrayBuffer()))
     } catch {
@@ -29,6 +32,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   } else {
     const port = Number(process.env.BCR_MEDIA_PORT)
     if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('BCR_MEDIA_PORT invalide')
-    createLocalServer(service).listen(port,'127.0.0.1')
+    createLocalServer(service,{ env:process.env }).listen(port,'127.0.0.1')
   }
 }

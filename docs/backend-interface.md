@@ -143,3 +143,7 @@ Voir [le contrat Auth v1](etape-02-auth.md) pour l'invité, le compte confirmé,
 ## Stockage des photos
 
 [Les quatre routes média](etape-03-stockage.md) passent par le service Node. Transférer les octets directement à Storage avec la session utilisateur et la réservation. Demander le lien signé et la suppression au serveur. Aucune clé secrète dans le client. Ne pas activer le téléchargement avant disponibilité du rendu filigrané et des contrôles de publication.
+
+## Analytique d'utilisation
+
+Voir [mesures, consentement et contrats](etape-04-analytique.md). Ne pas envoyer de signal d'usage avant accord. Distinguer l'ouverture d'une interaction. Le suivi doit rester facultatif et ne jamais bloquer la navigation. Aucun secret de mesure technique dans l'application.

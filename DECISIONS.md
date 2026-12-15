@@ -54,3 +54,9 @@ Le propriétaire a retenu l'[association directe du joueur](docs/etape-02-auth.m
 Un athlète peut déposer son avatar. Seul un photographe ayant accepté le contrat courant peut déposer une photo de galerie sur son profil ou proposer une photo sur une fiche joueur. Conserver l'original privé et une variante optimisée. Le téléchargement gratuit d'une photo de photographe exige la variante filigranée. Aucun lien de secours vers l'original. Supprimer sans corbeille après avertissement et confirmation. Retrait de visibilité immédiat pour les nouvelles demandes, reprise de la suppression physique en cas d'erreur.
 
 Les utilisateurs ne déposent aucune vidéo. Le traitement interne reçoit un flux des lives et ne conserve pas sa source dans l'application. Les plafonds de staging protègent le stockage disponible et restent ajustables. Aucun quota commercial fixé. Voir [portée et limites du stockage](docs/etape-03-stockage.md).
+
+## Mesures de l'application • 2026-12-14
+
+Compter séparément les ouvertures et les interactions sur 1, 7 et 30 jours. Mesurer les retours exacts à J+1, J+7 et J+30. Dédupliquer les comptes multiappareils et distinguer les invités consentants par jeton aléatoire pseudonymisé. La conversion est une estimation sur sept jours, sans conserver le lien entre les deux identifiants. Conserver 90 dates de détail puis uniquement les agrégats généraux. Aucun profilage individuel des consultations. La province reste facultative et les clubs sont issus de liens métier, sans géolocalisation.
+
+Les quatre fonctions de suivi et de lecture sont documentées dans le [guide](docs/etape-04-analytique.md). Mesure technique facultative par échantillonnage, désactivée par défaut pour limiter les ressources. Utiliser une valeur nulle pour les abonnements indisponibles et les taux sans dénominateur. Les périodes de rétention incomplètes restent nulles.
