@@ -72,7 +72,6 @@
 
 /* Tournois */
 "events.title" = "Tournois";
-"events.subtitle" = "Calendrier collecté";
 "events.search" = "Chercher un tournoi";
 "events.empty.title" = "Aucun tournoi pour l'instant";
 "events.empty.message" = "Les tournois apparaîtront ici dès la prochaine collecte du calendrier.";
@@ -117,7 +116,6 @@
 
 /* Classements */
 "rankings.title" = "Classements";
-"rankings.subtitle" = "Canada";
 "rankings.empty.title" = "Bientôt disponibles";
 "rankings.empty.action" = "Chercher un joueur";
 "rating.provisional" = "Provisoire";
@@ -143,14 +141,9 @@
 /* Ma fiche */
 "me.title" = "Ta fiche BCR";
 "me.body" = "Associe ta fiche avec ton nom et ton numéro Badminton Canada pour retrouver tout ton historique.";
-"me.feature.results" = "Tes résultats de tournois validés";
-"me.feature.rating" = "Ta cote BCR en simple, double et mixte";
-"me.feature.photos" = "Les photos de tes matchs";
 "me.find" = "Chercher ma fiche";
-"me.soon" = "La connexion et l'association de ta fiche arrivent à la prochaine étape.";
 
 /* Plus et réglages */
-"more.home" = "Accueil";
 "more.rankings" = "Classements";
 "more.me" = "Ma fiche";
 "more.events" = "Tournois";
@@ -165,16 +158,92 @@
 
 /* Design v2 · moments forts, classements, compte */
 "home.reels" = "Moments forts";
-"home.soon" = "Bientôt";
 "home.reels.body" = "Les meilleurs échanges filmés pendant les lives BCR, en format vertical. Ils apparaîtront ici dès leur mise en ligne.";
 "rankings.source.bcr" = "Cote BCR";
 "rankings.source.canada" = "Badminton Canada";
 "discipline.overall" = "Général";
-"rankings.empty.bcr" = "Le classement de la cote BCR arrive bientôt. Chaque joueur voit déjà ses cotes sur sa fiche.";
 "rankings.empty.canada" = "Le classement officiel de Badminton Canada sera affiché ici dès qu'il sera relié à l'app.";
 "rankings.note.bcr" = "Cote indépendante calculée par BCR sur les matchs validés des tournois reconnus, dont ceux de Badminton Québec. Les cotes provisoires (moins de 15 matchs) ne sont pas classées.";
 "rankings.note.canada" = "Classement officiel publié par Badminton Canada, repris tel quel, sans calcul de BCR.";
-"me.eyebrow" = "Ton espace";
-"more.eyebrow" = "BCR";
 "more.guest" = "Mode invité";
 "more.guest.body" = "Toutes les fiches et tous les résultats sont consultables. La connexion arrive bientôt.";
+
+/* Fonctions du backend reliées à l'app */
+"soon" = "Bientôt";
+"soon.hint" = "Pas encore disponible dans l'app.";
+"account.required" = "Exige un compte BCR.";
+"rankings.empty.overall" = "Le classement général de la cote BCR, toutes disciplines confondues, sera affiché ici dès que le backend le calculera. Les classements par discipline sont déjà disponibles.";
+"rankings.scope.canada" = "Canada";
+"rankings.age.all" = "Tous les âges";
+"rankings.none.title" = "Aucun joueur classé pour l'instant";
+"rankings.none.message %lld %lld" = "Pour être classé, il faut au moins %1$lld matchs dans la discipline et un match dans les %2$lld derniers mois.";
+"rankings.asof %@" = "Classement au %@. Les flèches comparent avec la semaine précédente.";
+"rankings.matches %lld" = "%lld matchs";
+"rankings.move.up %lld" = "Monte de %lld places";
+"rankings.move.down %lld" = "Descend de %lld places";
+"rankings.move.new" = "Nouveau";
+"rankings.move.same" = "Même place";
+"rank.ordinal %lld" = "%lldᵉ";
+"rank.of %lld" = "sur %lld";
+"position.title" = "Classement";
+"position.error" = "Classement indisponible pour l'instant.";
+"position.none" = "Ce joueur n'a pas encore de cote BCR.";
+"position.provisional %lld" = "Encore %lld matchs avant d'être classé";
+"position.inactive" = "Hors classement : aucun match depuis 12 mois";
+"position.gender_unknown" = "En attente de vérification";
+"position.no_rating" = "Pas encore de cote";
+"position.pending" = "Mise à jour en cours";
+"photos.title" = "Photos";
+"photos.none" = "Aucune photo publiée pour l'instant.";
+"photos.count %lld" = "Photos publiées : %lld. Leur affichage arrive avec le service photo.";
+"photos.many %lld" = "Photos publiées : %lld et plus. Leur affichage arrive avec le service photo.";
+"photos.error" = "Photos indisponibles pour l'instant.";
+"player.yours" = "C'est ta fiche ?";
+"player.claim" = "Associer cette fiche à mon compte";
+"match.mistake" = "Une erreur ?";
+"match.report" = "Signaler une erreur";
+"match.report.detail" = "Réservé au titulaire connecté d'une fiche de ce match.";
+"me.state.guest" = "Invité";
+"me.group.account" = "Compte";
+"me.signin" = "Créer un compte ou me connecter";
+"me.signin.detail" = "Courriel confirmé, puis inscription BCR.";
+"me.roles" = "Mes rôles";
+"me.roles.detail" = "Athlète, parent, entraîneur ou photographe, et passer de l'un à l'autre.";
+"me.group.profile" = "Ma fiche";
+"me.claim" = "Associer ma fiche";
+"me.claim.detail" = "Avec ton nom complet et ton numéro Badminton Canada.";
+"me.review" = "Demander un examen";
+"me.review.detail" = "Si l'association automatique ne fonctionne pas.";
+"me.amateur" = "Créer une fiche amateur";
+"me.amateur.detail" = "Pour jouer sans numéro Badminton Canada.";
+"me.edit" = "Modifier ma fiche";
+"me.edit.detail" = "Bio, club, ville, province, main et disciplines.";
+"me.avatar" = "Photo de profil et bannière";
+"me.avatar.detail" = "Avec le service photo.";
+"me.group.data" = "Mes données";
+"me.stats" = "Mes statistiques";
+"me.stats.detail" = "Victoires, manches, partenaires et forme récente.";
+"me.history" = "Historique de ma cote";
+"me.history.detail" = "Semaine par semaine, en simple, double et mixte.";
+"me.reports" = "Mes signalements";
+"me.reports.detail" = "Suivre ou retirer une erreur signalée sur un match.";
+"me.untag" = "Photos où je suis identifié";
+"me.untag.detail" = "Retirer mon identification d'une photo.";
+"more.photographer" = "Photographe";
+"photographer.intro" = "Les photographes BCR publient les photos des matchs et identifient les joueurs. Cet espace ouvrira avec la connexion et le service photo.";
+"photographer.group.start" = "Pour commencer";
+"photographer.contract" = "Contrat photographe";
+"photographer.contract.detail" = "Lire et accepter le contrat de diffusion.";
+"photographer.credit" = "Nom de crédit";
+"photographer.credit.detail" = "Le nom affiché sous tes photos, facultatif.";
+"photographer.group.photos" = "Mes photos";
+"photographer.upload" = "Téléverser des photos";
+"photographer.upload.detail" = "Les originaux reçoivent le logo BCR et une vignette.";
+"photographer.tag" = "Identifier les joueurs";
+"photographer.tag.detail" = "Choisir le tournoi, la rencontre, puis les joueurs.";
+"photographer.publish" = "Publier";
+"photographer.publish.detail" = "Les photos publiées apparaissent sur la fiche des joueurs.";
+"photographer.mine" = "Suivi de mes photos";
+"photographer.mine.detail" = "État du traitement et suppression.";
+"settings.usage" = "Statistiques d'utilisation";
+"settings.usage.footer" = "Désactivées par défaut. Si tu les actives, l'app compte les ouvertures et les écrans consultés sous un identifiant aléatoire gardé 90 jours sur cet appareil. Jamais tes recherches ni ta position. Désactive-les pour effacer cet identifiant.";

@@ -1,47 +1,20 @@
 import SwiftUI
 import UIKit
 
-/// Bouton central « Ma fiche ». Tant que la connexion n'est pas branchée dans l'app,
-/// on explique ce que la fiche apportera et on propose de chercher sa fiche publique.
+/// Bouton central « Ma fiche ». Tant que la connexion n'est pas branchée dans l'app, l'écran
+/// montre l'état de session (`bcr_me_v1`, invité) et une entrée « Bientôt » pour chaque fonction
+/// du compte qui existe déjà dans le backend.
 struct MyProfileView: View {
+    @StateObject private var session = SessionStore()
+
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    BCRScreenHeader(title: "tab.me", subtitle: "me.eyebrow")
+                    BCRScreenHeader(title: "tab.me")
                         .padding(.horizontal, Brand.Space.lg)
-                    VStack(alignment: .leading, spacing: Brand.Space.lg) {
-                        HStack(alignment: .top) {
-                            BCRAvatar(size: 84, ring: Brand.white)
-                            Spacer()
-                            BCRMark(color: Brand.white.opacity(0.9)).frame(width: 40)
-                        }
-                        Text("me.title")
-                            .font(Brand.TypeStyle.screenDisplay)
-                            .textCase(.uppercase)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text("me.body")
-                            .font(.callout)
-                            .foregroundStyle(Brand.white.opacity(0.88))
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .foregroundStyle(Brand.white)
-                    .padding(Brand.Space.xl)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background {
-                        Brand.heroGradient
-                            .overlay(alignment: .topTrailing) {
-                                BCRCourtMotif(opacity: 0.12, width: 190).offset(x: 70, y: -30)
-                            }
-                    }
-                    .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-                    .padding(.horizontal, Brand.Space.lg)
-
-                    VStack(alignment: .leading, spacing: Brand.Space.lg) {
-                        Feature(icon: "list.bullet.rectangle", title: "me.feature.results")
-                        Feature(icon: "chart.line.uptrend.xyaxis", title: "me.feature.rating")
-                        Feature(icon: "camera", title: "me.feature.photos")
-
+                    hero
+                    VStack(alignment: .leading, spacing: Brand.Space.xl) {
                         NavigationLink(value: Route.players) {
                             Text("me.find")
                                 .font(Brand.TypeStyle.label)
@@ -50,38 +23,68 @@ struct MyProfileView: View {
                                 .background(Brand.maple, in: RoundedRectangle(cornerRadius: Brand.controlRadius, style: .continuous))
                         }
                         .buttonStyle(.plain)
-                        .padding(.top, Brand.Space.sm)
 
-                        Text("me.soon")
-                            .font(Brand.TypeStyle.caption)
-                            .foregroundStyle(Brand.soft)
-                            .frame(maxWidth: .infinity)
-                            .multilineTextAlignment(.center)
+                        BCRSoonGroup(title: "me.group.account") {
+                            BCRSoonRow(icon: "person.crop.circle.badge.plus", title: "me.signin", detail: "me.signin.detail")
+                            BCRSoonRow(icon: "person.2.fill", title: "me.roles", detail: "me.roles.detail")
+                        }
+                        BCRSoonGroup(title: "me.group.profile") {
+                            BCRSoonRow(icon: "link", title: "me.claim", detail: "me.claim.detail")
+                            BCRSoonRow(icon: "doc.text.magnifyingglass", title: "me.review", detail: "me.review.detail")
+                            BCRSoonRow(icon: "figure.badminton", title: "me.amateur", detail: "me.amateur.detail")
+                            BCRSoonRow(icon: "square.and.pencil", title: "me.edit", detail: "me.edit.detail")
+                            BCRSoonRow(icon: "person.crop.square", title: "me.avatar", detail: "me.avatar.detail")
+                        }
+                        BCRSoonGroup(title: "me.group.data") {
+                            BCRSoonRow(icon: "chart.bar.xaxis", title: "me.stats", detail: "me.stats.detail")
+                            BCRSoonRow(icon: "chart.line.uptrend.xyaxis", title: "me.history", detail: "me.history.detail")
+                            BCRSoonRow(icon: "exclamationmark.bubble", title: "me.reports", detail: "me.reports.detail")
+                            BCRSoonRow(icon: "tag.slash", title: "me.untag", detail: "me.untag.detail")
+                        }
                     }
-                    .padding(Brand.Space.xl)
+                    .padding(Brand.Space.lg)
+                    .padding(.bottom, Brand.Space.section)
                 }
             }
             .scrollIndicators(.hidden)
             .bcrRootScreen()
         }
+        .task { await session.loadIfNeeded() }
     }
 
-    private struct Feature: View {
-        let icon: String
-        let title: LocalizedStringKey
-
-        var body: some View {
-            HStack(spacing: Brand.Space.lg) {
-                Image(systemName: icon)
-                    .font(.title3)
-                    .foregroundStyle(Brand.action)
-                    .frame(width: 44, height: 44)
-                    .background(Brand.pill, in: Circle())
-                    .accessibilityHidden(true)
-                Text(title).font(.headline)
-                Spacer(minLength: 0)
+    private var hero: some View {
+        VStack(alignment: .leading, spacing: Brand.Space.lg) {
+            HStack(alignment: .top) {
+                BCRAvatar(size: 84, ring: Brand.white)
+                Spacer()
+                // État lu dans le backend : « invité » tant que la connexion n'est pas branchée.
+                Label("me.state.guest", systemImage: "person.crop.circle.badge.questionmark")
+                    .font(Brand.TypeStyle.caption)
+                    .padding(.horizontal, Brand.Space.sm)
+                    .padding(.vertical, Brand.Space.xs)
+                    .background(Brand.white.opacity(0.16), in: Capsule())
+                    .opacity(session.state?.state == "guest" ? 1 : 0)
             }
+            Text("me.title")
+                .font(Brand.TypeStyle.screenDisplay)
+                .textCase(.uppercase)
+                .fixedSize(horizontal: false, vertical: true)
+            Text("me.body")
+                .font(.callout)
+                .foregroundStyle(Brand.white.opacity(0.88))
+                .fixedSize(horizontal: false, vertical: true)
         }
+        .foregroundStyle(Brand.white)
+        .padding(Brand.Space.xl)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            Brand.heroGradient
+                .overlay(alignment: .topTrailing) {
+                    BCRCourtMotif(opacity: 0.12, width: 190).offset(x: 70, y: -30)
+                }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .padding(.horizontal, Brand.Space.lg)
     }
 }
 
@@ -96,14 +99,14 @@ struct MoreView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Brand.Space.lg) {
-                    BCRScreenHeader(title: "tab.more", subtitle: "more.eyebrow")
+                    BCRScreenHeader(title: "tab.more")
                     GuestCard()
                     LazyVGrid(columns: columns, spacing: Brand.Space.md) {
-                        tabTile("more.home", icon: "house.fill", tab: .home)
                         tabTile("more.rankings", icon: "trophy.fill", tab: .rankings)
-                        tabTile("more.me", icon: "person.crop.square.fill", tab: .me)
                         tabTile("more.events", icon: "calendar", tab: .tournaments)
                         linkTile("more.players", icon: "person.2.fill", route: .players)
+                        tabTile("more.me", icon: "person.crop.square.fill", tab: .me)
+                        linkTile("more.photographer", icon: "camera.fill", route: .photographer)
                         linkTile("more.settings", icon: "gearshape.fill", route: .settings)
                     }
                 }
@@ -174,9 +177,45 @@ private struct GuestCard: View {
     }
 }
 
-/// Réglages : langue (réglage iOS de l'app), source des données, guide de style, version.
+/// Espace photographe. Les fonctions existent dans le backend (étapes 3, 6 et 7) mais exigent
+/// un compte photographe et le service photo, qui n'est pas encore en ligne.
+struct PhotographerView: View {
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Brand.Space.xl) {
+                HStack(alignment: .top, spacing: Brand.Space.md) {
+                    Image(systemName: "camera.aperture")
+                        .font(.title2)
+                        .foregroundStyle(Brand.action)
+                        .accessibilityHidden(true)
+                    Text("photographer.intro")
+                        .font(Brand.TypeStyle.body)
+                        .foregroundStyle(Brand.white.opacity(0.85))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                BCRSoonGroup(title: "photographer.group.start") {
+                    BCRSoonRow(icon: "signature", title: "photographer.contract", detail: "photographer.contract.detail")
+                    BCRSoonRow(icon: "textformat", title: "photographer.credit", detail: "photographer.credit.detail")
+                }
+                BCRSoonGroup(title: "photographer.group.photos") {
+                    BCRSoonRow(icon: "square.and.arrow.up", title: "photographer.upload", detail: "photographer.upload.detail")
+                    BCRSoonRow(icon: "person.crop.square.filled.and.at.rectangle", title: "photographer.tag", detail: "photographer.tag.detail")
+                    BCRSoonRow(icon: "paperplane", title: "photographer.publish", detail: "photographer.publish.detail")
+                    BCRSoonRow(icon: "photo.on.rectangle", title: "photographer.mine", detail: "photographer.mine.detail")
+                }
+            }
+            .padding(Brand.Space.lg)
+            .padding(.bottom, Brand.Space.section)
+        }
+        .scrollIndicators(.hidden)
+        .bcrPushedScreen("more.photographer")
+    }
+}
+
+/// Réglages : langue (réglage iOS de l'app), mesure d'usage, source des données, guide, version.
 struct SettingsView: View {
     @Environment(\.openURL) private var openURL
+    @ObservedObject private var usage = UsageTracker.shared
 
     var body: some View {
         List {
@@ -188,6 +227,16 @@ struct SettingsView: View {
                 }
             } footer: {
                 Text("settings.language.footer")
+            }
+
+            // Accord explicite exigé par le backend avant toute mesure (`bcr_track_event_v1`).
+            Section {
+                Toggle(isOn: $usage.consent) {
+                    Label("settings.usage", systemImage: "chart.bar")
+                }
+                .tint(Brand.action)
+            } footer: {
+                Text("settings.usage.footer")
             }
 
             Section {

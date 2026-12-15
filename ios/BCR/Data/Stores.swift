@@ -133,7 +133,8 @@ final class PlayersStore: ObservableObject {
     }
 }
 
-/// Fiche publique d'un joueur et sa chronologie paginée par instantané.
+/// Fiche publique d'un joueur, sa chronologie paginée par instantané, sa place dans les
+/// classements BCR et le nombre de photos publiées où il est identifié.
 @MainActor
 final class ProfileStore: ObservableObject {
     @Published private(set) var profile: PlayerProfile?
@@ -141,6 +142,11 @@ final class ProfileStore: ObservableObject {
     @Published private(set) var phase = LoadPhase.idle
     @Published private(set) var nextOffset: Int?
     @Published private(set) var loadingMore = false
+    /// Lectures secondaires : un échec n'empêche pas d'afficher la fiche.
+    @Published private(set) var position: RankingPosition?
+    @Published private(set) var positionPhase = LoadPhase.idle
+    @Published private(set) var photoCount: Int?
+    @Published private(set) var photoPhase = LoadPhase.idle
 
     let playerID: String
     private var snapshot: String?
@@ -170,8 +176,48 @@ final class ProfileStore: ObservableObject {
             let failure = BCRError.from(error)
             // Une fiche inconnue ou suspendue répond « unavailable » : message propre à l'app.
             phase = .failed(failure.code == "unavailable" ? String(localized: "player.unavailable") : failure.text)
+            return
+        }
+        async let position: Void = loadPosition()
+        async let photos: Void = loadPhotos()
+        _ = await (position, photos)
+    }
+
+    /// Place dans les cinq listes de la cote BCR (`bcr_ranking_position_v1`).
+    func loadPosition() async {
+        positionPhase = .loading
+        do {
+            let loaded: RankingPosition = try await BCRClient.shared.call("bcr_ranking_position_v1", [
+                "p_player": .string(playerID),
+            ])
+            position = loaded
+            positionPhase = .loaded
+        } catch is CancellationError {
+            return
+        } catch {
+            positionPhase = .failed(BCRError.from(error).text)
         }
     }
+
+    /// Photos publiées où le joueur est identifié (`bcr_player_media_v1`). On compte seulement :
+    /// l'affichage des images attend le service photo.
+    func loadPhotos() async {
+        photoPhase = .loading
+        do {
+            let page: PlayerMediaPage = try await BCRClient.shared.call("bcr_player_media_v1", [
+                "p_player": .string(playerID), "p_limit": .int(Self.photoPageSize), "p_offset": 0,
+            ])
+            photoCount = page.items.count
+            photoPhase = .loaded
+        } catch is CancellationError {
+            return
+        } catch {
+            photoPhase = .failed(BCRError.from(error).text)
+        }
+    }
+
+    /// Au-delà, l'app affiche « 50+ ».
+    static let photoPageSize = 50
 
     func loadMore() async {
         guard let offset = nextOffset, !loadingMore else { return }
@@ -291,6 +337,106 @@ final class MatchStore: ObservableObject {
             return
         } catch {
             phase = .failed(BCRError.from(error).text)
+        }
+    }
+}
+
+/// Classement de la cote BCR : une liste (discipline), une portée (Canada ou province) et une
+/// catégorie d'âge facultative. Pagination par instantané ; un instantané périmé repart de la page 1.
+@MainActor
+final class RankingsStore: ObservableObject {
+    struct Query: Hashable, Sendable {
+        var board: RankingBoard
+        var province: String?
+        var age: String?
+    }
+
+    @Published private(set) var items: [RankingItem] = []
+    @Published private(set) var header: RankingsPage?
+    @Published private(set) var filters: RankingFilters?
+    @Published private(set) var phase = LoadPhase.idle
+    @Published private(set) var loadingMore = false
+
+    private var query: Query?
+    private var snapshot: String?
+    private var nextOffset: Int?
+    private var generation = 0
+    private let pageSize = 50
+
+    var canLoadMore: Bool { nextOffset != nil }
+
+    func load(_ query: Query) async {
+        self.query = query
+        generation += 1
+        let current = generation
+        phase = .loading
+        do {
+            // Les filtres dépendent seulement de la liste : relus quand elle change.
+            if filters?.board != query.board.rawValue {
+                let loaded: RankingFilters = try await BCRClient.shared.call("bcr_ranking_filters_v1", [
+                    "p_board": .string(query.board.rawValue),
+                ])
+                guard current == generation else { return }
+                filters = loaded
+            }
+            let page = try await fetch(query, offset: 0, snapshot: nil)
+            guard current == generation else { return }
+            header = page
+            items = page.items
+            snapshot = page.snapshot
+            nextOffset = page.nextOffset
+            phase = .loaded
+        } catch is CancellationError {
+            return
+        } catch {
+            guard current == generation else { return }
+            phase = .failed(BCRError.from(error).text)
+        }
+    }
+
+    func loadMore() async {
+        guard let query, let offset = nextOffset, !loadingMore else { return }
+        let current = generation
+        loadingMore = true
+        defer { loadingMore = false }
+        do {
+            let page = try await fetch(query, offset: offset, snapshot: snapshot)
+            guard current == generation else { return }
+            items += page.items
+            nextOffset = page.nextOffset
+        } catch BCRError.refused(code: "conflict", _) {
+            // Le classement a été actualisé entre deux pages : on recharge depuis le début.
+            await load(query)
+        } catch {
+            nextOffset = nil
+        }
+    }
+
+    private func fetch(_ query: Query, offset: Int, snapshot: String?) async throws -> RankingsPage {
+        try await BCRClient.shared.call("bcr_rankings_v1", [
+            "p_board": .string(query.board.rawValue),
+            "p_scope": .string(query.province == nil ? "canada" : "province"),
+            "p_area": .optional(query.province),
+            "p_age": .optional(query.age),
+            "p_limit": .int(pageSize),
+            "p_offset": .int(offset),
+            "p_snapshot": .optional(snapshot),
+        ])
+    }
+}
+
+/// État de la session (`bcr_me_v1`). Sans connexion dans l'app, la réponse est « guest ».
+@MainActor
+final class SessionStore: ObservableObject {
+    @Published private(set) var state: SessionState?
+
+    func loadIfNeeded() async {
+        guard state == nil else { return }
+        do {
+            let loaded: SessionState = try await BCRClient.shared.call("bcr_me_v1")
+            state = loaded
+        } catch {
+            // Sans réponse, l'écran reste en mode invité par défaut.
         }
     }
 }

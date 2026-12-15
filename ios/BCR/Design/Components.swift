@@ -41,15 +41,7 @@ struct BCRSectionHeader: View {
                 .font(Brand.TypeStyle.sectionDisplay)
                 .textCase(.uppercase)
                 .accessibilityAddTraits(.isHeader)
-            if let badge {
-                Text(badge)
-                    .font(Brand.TypeStyle.eyebrow)
-                    .textCase(.uppercase)
-                    .padding(.horizontal, Brand.Space.sm)
-                    .padding(.vertical, 3)
-                    .foregroundStyle(Brand.action)
-                    .overlay(Capsule().strokeBorder(Brand.action.opacity(0.7)))
-            }
+            if let badge { BCRBadge(title: badge) }
             Spacer(minLength: Brand.Space.sm)
             if let actionTitle, let action {
                 Button(action: action) {
@@ -100,13 +92,23 @@ struct BCRSegmented<Item: Hashable>: View {
 
 /// Pastille de filtre : rouge plein si active, gris sinon.
 struct BCRPill: View {
-    let title: LocalizedStringKey
+    let label: Text
     let active: Bool
     let action: () -> Void
 
+    init(title: LocalizedStringKey, active: Bool, action: @escaping () -> Void) {
+        self.init(label: Text(title), active: active, action: action)
+    }
+
+    init(label: Text, active: Bool, action: @escaping () -> Void) {
+        self.label = label
+        self.active = active
+        self.action = action
+    }
+
     var body: some View {
         Button(action: action) {
-            Text(title)
+            label
                 .font(Brand.TypeStyle.label)
                 .textCase(.uppercase)
                 .lineLimit(1)
@@ -379,5 +381,116 @@ struct BCRReelPlaceholder: View {
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Brand.hairline))
         .accessibilityHidden(true)
+    }
+}
+
+/// Petite étiquette cerclée de rouge (« Bientôt »).
+struct BCRBadge: View {
+    var title: LocalizedStringKey = "soon"
+
+    var body: some View {
+        Text(title)
+            .font(Brand.TypeStyle.eyebrow)
+            .textCase(.uppercase)
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.horizontal, Brand.Space.sm)
+            .padding(.vertical, 3)
+            .foregroundStyle(Brand.action)
+            .overlay(Capsule().strokeBorder(Brand.action.opacity(0.7)))
+    }
+}
+
+/// Entrée visible d'une fonction du backend qui n'est pas encore branchée dans l'app
+/// (souvent parce qu'elle exige un compte). Atténuée, non interactive, marquée « Bientôt ».
+struct BCRSoonRow: View {
+    let icon: String
+    let title: LocalizedStringKey
+    var detail: LocalizedStringKey? = nil
+
+    var body: some View {
+        HStack(spacing: Brand.Space.md) {
+            Image(systemName: icon)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Brand.white.opacity(0.7))
+                .frame(width: 40, height: 40)
+                .background(Brand.pill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Brand.white.opacity(0.85))
+                if let detail {
+                    Text(detail)
+                        .font(Brand.TypeStyle.caption)
+                        .foregroundStyle(Brand.soft)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer(minLength: Brand.Space.sm)
+            BCRBadge()
+        }
+        .padding(.vertical, Brand.Space.sm)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(Text("soon.hint"))
+    }
+}
+
+/// Groupe de lignes « Bientôt » dans une carte, avec un titre de section.
+struct BCRSoonGroup<Content: View>: View {
+    let title: LocalizedStringKey
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Brand.Space.sm) {
+            Text(title)
+                .font(Brand.TypeStyle.eyebrow)
+                .tracking(1.2)
+                .textCase(.uppercase)
+                .foregroundStyle(Brand.soft)
+                .accessibilityAddTraits(.isHeader)
+            VStack(alignment: .leading, spacing: 0) { content }
+                .padding(.horizontal, Brand.Space.md)
+                .padding(.vertical, Brand.Space.xs)
+                .background(Brand.raised, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Brand.hairline))
+        }
+    }
+}
+
+/// Variation de rang depuis la semaine précédente : flèche et nombre de places, ou « Nouveau ».
+struct BCRMovement: View {
+    let movement: String?
+    let rank: Int
+    let previous: Int?
+
+    var body: some View {
+        switch movement {
+        case "up", "down":
+            let up = movement == "up"
+            let delta = abs((previous ?? rank) - rank)
+            HStack(spacing: 2) {
+                Image(systemName: up ? "arrowtriangle.up.fill" : "arrowtriangle.down.fill")
+                    .imageScale(.small)
+                Text(verbatim: "\(delta)")
+            }
+            .font(.caption.monospacedDigit().weight(.bold))
+            .foregroundStyle(up ? Brand.gain : Brand.action)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(up ? "rankings.move.up \(delta)" : "rankings.move.down \(delta)"))
+        case "new":
+            Text("rankings.move.new")
+                .font(.caption2.weight(.heavy))
+                .textCase(.uppercase)
+                .foregroundStyle(Brand.white)
+                .padding(.horizontal, 6)
+                .padding(.vertical, 2)
+                .background(Brand.maple, in: Capsule())
+        default:
+            Text(verbatim: "–")
+                .font(.caption.weight(.bold))
+                .foregroundStyle(Brand.soft)
+                .accessibilityLabel(Text("rankings.move.same"))
+        }
     }
 }

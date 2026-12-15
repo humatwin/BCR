@@ -72,7 +72,6 @@
 
 /* Tournaments */
 "events.title" = "Tournaments";
-"events.subtitle" = "Collected calendar";
 "events.search" = "Search tournaments";
 "events.empty.title" = "No tournaments yet";
 "events.empty.message" = "Tournaments will appear here after the next calendar collection.";
@@ -117,7 +116,6 @@
 
 /* Rankings */
 "rankings.title" = "Rankings";
-"rankings.subtitle" = "Canada";
 "rankings.empty.title" = "Coming soon";
 "rankings.empty.action" = "Find a player";
 "rating.provisional" = "Provisional";
@@ -143,14 +141,9 @@
 /* My profile */
 "me.title" = "Your BCR profile";
 "me.body" = "Link your profile with your name and Badminton Canada number to find your full history.";
-"me.feature.results" = "Your validated tournament results";
-"me.feature.rating" = "Your BCR rating in singles, doubles and mixed";
-"me.feature.photos" = "Photos from your matches";
 "me.find" = "Find my profile";
-"me.soon" = "Sign-in and profile linking arrive in the next step.";
 
 /* More and settings */
-"more.home" = "Home";
 "more.rankings" = "Rankings";
 "more.me" = "My profile";
 "more.events" = "Tournaments";
@@ -165,16 +158,92 @@
 
 /* Design v2 · moments forts, classements, compte */
 "home.reels" = "Highlights";
-"home.soon" = "Soon";
 "home.reels.body" = "The best rallies filmed during BCR live streams, in vertical format. They will appear here as soon as they are online.";
 "rankings.source.bcr" = "BCR rating";
 "rankings.source.canada" = "Badminton Canada";
 "discipline.overall" = "Overall";
-"rankings.empty.bcr" = "The BCR rating leaderboard is coming soon. Each player's ratings are already on their profile.";
 "rankings.empty.canada" = "The official Badminton Canada ranking will appear here once it is connected to the app.";
 "rankings.note.bcr" = "Independent rating calculated by BCR from validated matches at recognized tournaments, including Badminton Québec. Provisional ratings (fewer than 15 matches) are not ranked.";
 "rankings.note.canada" = "Official ranking published by Badminton Canada, shown as is, with no BCR calculation.";
-"me.eyebrow" = "Your space";
-"more.eyebrow" = "BCR";
 "more.guest" = "Guest mode";
 "more.guest.body" = "Every profile and result is open to browse. Sign-in is coming soon.";
+
+/* Fonctions du backend reliées à l'app */
+"soon" = "Soon";
+"soon.hint" = "Not available in the app yet.";
+"account.required" = "Requires a BCR account.";
+"rankings.empty.overall" = "The overall BCR rating ranking, across all disciplines, will appear here once the backend computes it. Rankings by discipline are already available.";
+"rankings.scope.canada" = "Canada";
+"rankings.age.all" = "All ages";
+"rankings.none.title" = "No ranked players yet";
+"rankings.none.message %lld %lld" = "To be ranked, a player needs at least %1$lld matches in the discipline and a match in the last %2$lld months.";
+"rankings.asof %@" = "Rankings as of %@. Arrows compare with the previous week.";
+"rankings.matches %lld" = "%lld matches";
+"rankings.move.up %lld" = "Up %lld places";
+"rankings.move.down %lld" = "Down %lld places";
+"rankings.move.new" = "New";
+"rankings.move.same" = "No change";
+"rank.ordinal %lld" = "#%lld";
+"rank.of %lld" = "of %lld";
+"position.title" = "Rankings";
+"position.error" = "Rankings are unavailable right now.";
+"position.none" = "This player has no BCR rating yet.";
+"position.provisional %lld" = "%lld more matches before being ranked";
+"position.inactive" = "Unranked: no match in 12 months";
+"position.gender_unknown" = "Pending review";
+"position.no_rating" = "No rating yet";
+"position.pending" = "Update in progress";
+"photos.title" = "Photos";
+"photos.none" = "No published photos yet.";
+"photos.count %lld" = "Published photos: %lld. Viewing arrives with the photo service.";
+"photos.many %lld" = "Published photos: %lld or more. Viewing arrives with the photo service.";
+"photos.error" = "Photos are unavailable right now.";
+"player.yours" = "Is this you?";
+"player.claim" = "Link this profile to my account";
+"match.mistake" = "Something wrong?";
+"match.report" = "Report a mistake";
+"match.report.detail" = "For the signed-in owner of a profile in this match.";
+"me.state.guest" = "Guest";
+"me.group.account" = "Account";
+"me.signin" = "Create an account or sign in";
+"me.signin.detail" = "Confirmed email, then BCR sign-up.";
+"me.roles" = "My roles";
+"me.roles.detail" = "Athlete, parent, coach or photographer, and switch between them.";
+"me.group.profile" = "My profile";
+"me.claim" = "Link my profile";
+"me.claim.detail" = "With your full name and Badminton Canada number.";
+"me.review" = "Request a review";
+"me.review.detail" = "If automatic linking doesn't work.";
+"me.amateur" = "Create an amateur profile";
+"me.amateur.detail" = "To play without a Badminton Canada number.";
+"me.edit" = "Edit my profile";
+"me.edit.detail" = "Bio, club, city, province, hand and disciplines.";
+"me.avatar" = "Profile photo and banner";
+"me.avatar.detail" = "With the photo service.";
+"me.group.data" = "My data";
+"me.stats" = "My stats";
+"me.stats.detail" = "Wins, games, partners and recent form.";
+"me.history" = "My rating history";
+"me.history.detail" = "Week by week, in singles, doubles and mixed.";
+"me.reports" = "My reports";
+"me.reports.detail" = "Track or withdraw a match error report.";
+"me.untag" = "Photos I'm tagged in";
+"me.untag.detail" = "Remove my tag from a photo.";
+"more.photographer" = "Photographer";
+"photographer.intro" = "BCR photographers publish match photos and tag players. This space opens with sign-in and the photo service.";
+"photographer.group.start" = "Getting started";
+"photographer.contract" = "Photographer agreement";
+"photographer.contract.detail" = "Read and accept the publishing agreement.";
+"photographer.credit" = "Credit name";
+"photographer.credit.detail" = "The name shown under your photos, optional.";
+"photographer.group.photos" = "My photos";
+"photographer.upload" = "Upload photos";
+"photographer.upload.detail" = "Originals get the BCR logo and a thumbnail.";
+"photographer.tag" = "Tag players";
+"photographer.tag.detail" = "Pick the tournament, the match, then the players.";
+"photographer.publish" = "Publish";
+"photographer.publish.detail" = "Published photos appear on players' profiles.";
+"photographer.mine" = "Track my photos";
+"photographer.mine.detail" = "Processing status and deletion.";
+"settings.usage" = "Usage statistics";
+"settings.usage.footer" = "Off by default. If you turn them on, the app counts launches and screens viewed under a random identifier kept for 90 days on this device. Never your searches or location. Turn them off to erase this identifier.";

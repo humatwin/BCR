@@ -22,6 +22,8 @@ struct PlayersView: View {
             try? await Task.sleep(nanoseconds: 300_000_000)
             guard !Task.isCancelled else { return }
             await store.search(query)
+            // Signal « recherche » seulement : jamais les termes saisis.
+            if store.phase == .loaded { UsageTracker.shared.track(.search) }
         }
     }
 
@@ -79,7 +81,8 @@ struct PlayerRow: View {
     }
 }
 
-/// Fiche publique d'un joueur : bandeau rouge, cotes BCR, chronologie.
+/// Fiche publique d'un joueur : bandeau rouge, cotes BCR, place au classement, photos,
+/// chronologie, puis l'association de la fiche (bientôt, exige un compte).
 struct PlayerProfileView: View {
     @StateObject private var store: ProfileStore
 
@@ -106,9 +109,19 @@ struct PlayerProfileView: View {
                                     .font(Brand.TypeStyle.body)
                                     .foregroundStyle(Brand.white.opacity(0.85))
                             }
+                            BCRSectionHeader(title: "position.title")
+                                .padding(.top, Brand.Space.sm)
+                            PositionCard(phase: store.positionPhase, position: store.position)
+                            BCRSectionHeader(title: "photos.title", badge: "soon")
+                                .padding(.top, Brand.Space.sm)
+                            PhotosCard(phase: store.photoPhase, count: store.photoCount)
                             BCRSectionHeader(title: "timeline.title")
                                 .padding(.top, Brand.Space.sm)
                             timeline
+                            BCRSoonGroup(title: "player.yours") {
+                                BCRSoonRow(icon: "link", title: "player.claim", detail: "account.required")
+                            }
+                            .padding(.top, Brand.Space.sm)
                         }
                         .padding(Brand.Space.lg)
                     }
@@ -118,7 +131,10 @@ struct PlayerProfileView: View {
         .scrollIndicators(.hidden)
         .refreshable { await store.load() }
         .bcrPushedScreen("player.screen")
-        .task { await store.loadIfNeeded() }
+        .task {
+            await store.loadIfNeeded()
+            if store.profile != nil { UsageTracker.shared.track(.profile, player: store.playerID) }
+        }
     }
 
     @ViewBuilder
@@ -226,6 +242,164 @@ private struct RatingStrip: View {
                 .accessibilityElement(children: .combine)
             }
         }
+    }
+}
+
+/// Place du joueur dans les listes de la cote BCR, par discipline (`bcr_ranking_position_v1`).
+/// Une discipline sans rang explique pourquoi : provisoire, inactive, sexe à vérifier, etc.
+private struct PositionCard: View {
+    let phase: LoadPhase
+    let position: RankingPosition?
+
+    var body: some View {
+        Group {
+            switch phase {
+            case .idle, .loading:
+                ProgressView().tint(Brand.white).frame(maxWidth: .infinity, minHeight: 64)
+            case .failed:
+                Text("position.error")
+                    .font(Brand.TypeStyle.caption)
+                    .foregroundStyle(Brand.soft)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            case .loaded:
+                if let position, !position.pools.isEmpty {
+                    VStack(spacing: 0) {
+                        ForEach(Array(position.pools.enumerated()), id: \.offset) { index, pool in
+                            if index > 0 { Divider().overlay(Brand.hairline) }
+                            PoolLine(pool: pool, positions: position.positions.filter { $0.board == pool.board })
+                        }
+                    }
+                } else {
+                    Text("position.none")
+                        .font(Brand.TypeStyle.caption)
+                        .foregroundStyle(Brand.soft)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+        }
+        .padding(.horizontal, Brand.Space.md)
+        .padding(.vertical, Brand.Space.xs)
+        .background(Brand.raised, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Brand.hairline))
+    }
+}
+
+private struct PoolLine: View {
+    let pool: RankingPosition.Pool
+    let positions: [RankingPosition.Position]
+
+    /// Rang général (Canada ou province), puis catégories d'âge.
+    private var main: [RankingPosition.Position] { positions.filter { $0.age == nil } }
+    private var ages: [RankingPosition.Position] { positions.filter { $0.age != nil } }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Brand.Space.sm) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(verbatim: pool.board.map { Self.boardLabel($0) } ?? BCRFormat.pool(pool.pool))
+                    .font(.headline)
+                Spacer(minLength: Brand.Space.sm)
+                if pool.state != "ranked" {
+                    Text(state)
+                        .font(Brand.TypeStyle.caption)
+                        .foregroundStyle(Brand.soft)
+                        .multilineTextAlignment(.trailing)
+                }
+            }
+            if pool.state == "ranked" {
+                HStack(spacing: Brand.Space.sm) {
+                    ForEach(main, id: \.self) { item in place(item) }
+                }
+                if !ages.isEmpty {
+                    HStack(spacing: Brand.Space.sm) {
+                        ForEach(ages, id: \.self) { item in place(item) }
+                    }
+                }
+            }
+        }
+        .padding(.vertical, Brand.Space.md)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var state: LocalizedStringKey {
+        switch pool.state {
+        case "provisional": "position.provisional \(max(1, 15 - (pool.matches ?? 0)))"
+        case "inactive": "position.inactive"
+        case "gender_unknown": "position.gender_unknown"
+        case "pending_refresh": "position.pending"
+        default: "position.no_rating"
+        }
+    }
+
+    private func place(_ item: RankingPosition.Position) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: item.age ?? (item.scope == "province" ? (item.area ?? "") : String(localized: "rankings.scope.canada")))
+                .font(Brand.TypeStyle.caption)
+                .textCase(.uppercase)
+                .foregroundStyle(Brand.soft)
+            HStack(alignment: .firstTextBaseline, spacing: Brand.Space.xs) {
+                Text("rank.ordinal \(item.rank)").font(Brand.TypeStyle.rank)
+                BCRMovement(movement: item.movement, rank: item.rank, previous: item.previousRank)
+            }
+            if let total = item.of {
+                Text("rank.of \(total)")
+                    .font(Brand.TypeStyle.caption)
+                    .foregroundStyle(Brand.soft)
+            }
+        }
+        .padding(Brand.Space.sm)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Brand.pill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    static func boardLabel(_ board: String) -> String {
+        switch board {
+        case "MS": String(localized: "discipline.ms")
+        case "WS": String(localized: "discipline.ws")
+        case "MD": String(localized: "discipline.md")
+        case "WD": String(localized: "discipline.wd")
+        case "XD": String(localized: "discipline.xd")
+        default: board
+        }
+    }
+}
+
+/// Photos publiées où le joueur est identifié (`bcr_player_media_v1`). On affiche le nombre ;
+/// les images attendent le service photo (aucune image inventée).
+private struct PhotosCard: View {
+    let phase: LoadPhase
+    let count: Int?
+
+    var body: some View {
+        HStack(spacing: Brand.Space.md) {
+            Image(systemName: "photo.on.rectangle.angled")
+                .font(.title3)
+                .foregroundStyle(Brand.action)
+                .frame(width: 44, height: 44)
+                .background(Brand.pill, in: Circle())
+                .accessibilityHidden(true)
+            Group {
+                switch (phase, count) {
+                case (.loaded, .some(0)):
+                    Text("photos.none")
+                case (.loaded, .some(let count)):
+                    let key: LocalizedStringKey = count >= ProfileStore.photoPageSize
+                        ? "photos.many \(count)" : "photos.count \(count)"
+                    Text(key)
+                case (.failed, _):
+                    Text("photos.error")
+                default:
+                    Text("state.loading")
+                }
+            }
+            .font(Brand.TypeStyle.caption)
+            .foregroundStyle(Brand.white.opacity(0.85))
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+        .padding(Brand.Space.md)
+        .background(Brand.raised, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Brand.hairline))
+        .accessibilityElement(children: .combine)
     }
 }
 

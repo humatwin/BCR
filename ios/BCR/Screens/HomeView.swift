@@ -14,7 +14,7 @@ struct HomeView: View {
                     HeroCarousel()
 
                     VStack(alignment: .leading, spacing: Brand.Space.md) {
-                        BCRSectionHeader(title: "home.reels", badge: "home.soon")
+                        BCRSectionHeader(title: "home.reels", badge: "soon")
                         Text("home.reels.body")
                             .font(Brand.TypeStyle.caption)
                             .foregroundStyle(Brand.soft)

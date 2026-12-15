@@ -39,6 +39,15 @@ struct RootView: View {
         }
         .preferredColorScheme(.dark)
         .tint(Brand.action)
+        // Mesure d'usage : seulement si l'utilisateur l'a activée dans les réglages.
+        .task { UsageTracker.shared.track(.open) }
+        .onChange(of: tab) { newTab in
+            switch newTab {
+            case .rankings: UsageTracker.shared.track(.rankings)
+            case .tournaments: UsageTracker.shared.track(.tournaments)
+            default: break
+            }
+        }
     }
 
     @ViewBuilder
@@ -139,6 +148,7 @@ extension View {
             case .player(let id): PlayerProfileView(playerID: id)
             case .event(let event): TournamentDetailView(event: event)
             case .match(let event, let day, let match): MatchView(event: event, day: day, match: match)
+            case .photographer: PhotographerView()
             case .settings: SettingsView()
             case .styleGuide: StyleGuide().navigationTitle(Text("guide"))
             }

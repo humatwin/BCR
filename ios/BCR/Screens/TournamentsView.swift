@@ -9,7 +9,7 @@ struct TournamentsView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Brand.Space.lg) {
-                    BCRScreenHeader(title: "events.title", subtitle: "events.subtitle")
+                    BCRScreenHeader(title: "events.title")
                     BCRSearchField(hint: "events.search", text: $query)
                     content
                 }
@@ -317,7 +317,10 @@ struct MatchView: View {
             .padding(.vertical, Brand.Space.lg)
         }
         .bcrPushedScreen("match.screen")
-        .task { await store.loadIfNeeded() }
+        .task {
+            await store.loadIfNeeded()
+            if store.sheet != nil { UsageTracker.shared.track(.matches) }
+        }
     }
 
     @ViewBuilder
@@ -339,6 +342,11 @@ struct MatchView: View {
                  won: sheet.winner == "A")
         SideCard(players: sheet.sides.b, games: (sheet.games ?? []).map { $0.count > 1 ? $0[1] : 0 },
                  won: sheet.winner == "B")
+        // Signalement d'erreur par le titulaire d'une fiche (`bcr_match_report_v1`) : exige un compte.
+        BCRSoonGroup(title: "match.mistake") {
+            BCRSoonRow(icon: "exclamationmark.bubble", title: "match.report", detail: "match.report.detail")
+        }
+        .padding(.top, Brand.Space.sm)
     }
 }
 
