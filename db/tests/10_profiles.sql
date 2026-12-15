@@ -38,8 +38,9 @@ insert into auth.sessions(id,user_id,created_at,updated_at)
 set local search_path=pg_catalog,bcr_actif;
 -- Avoid advancing the persistent identity sequences during a rollback test.
 insert into bcr_sync.runs(id,src,url) overriding system value values(-1,'ca','fixture');
-insert into bcr_sync.tournaments(batch,tid,title,date_raw,starts_on,ends_on)
-values(-1,md5('fixture')::uuid,'Fixture','test','2024-01-01','2025-12-31');
+-- Organisateur reconnu : depuis 16, seule la cote v2 des tournois reconnus alimente la chronologie.
+insert into bcr_sync.tournaments(batch,tid,title,organizer,date_raw,starts_on,ends_on)
+values(-1,md5('fixture')::uuid,'Fixture','Badminton Québec','test','2024-01-01','2025-12-31');
 insert into registre(id_bcr,nom,cle_interne)
 select 'BCR-'||md5(i::text)::uuid,case when i<=2 then 'Same Name' else 'Test '||i end,
        'member|QC000'||i from generate_series(1,5) i;
