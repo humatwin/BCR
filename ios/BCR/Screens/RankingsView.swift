@@ -92,8 +92,7 @@ struct RankingsView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Brand.Space.lg) {
-                    BCRScreenHeader(title: "rankings.title")
-                    BCRSegmented(items: RankingSource.allCases, selected: $source) { $0.title }
+                    RankingsTitleMenu(source: $source, detail: detail)
                     BCRPillBar(items: source.boards, selected: $board) { $0.short }
                         .padding(.horizontal, -Brand.Space.lg)
                     filters
@@ -124,6 +123,14 @@ struct RankingsView: View {
             }
         }
         .task(id: load) { await run(load) }
+    }
+
+    /// Date de la liste affichée, sous le titre : actualisation de la cote ou semaine publiée.
+    private var detail: Text? {
+        switch source {
+        case .bcr: store.header?.asOf.map { Text("rankings.updated \(BCRFormat.mediumDay($0))") }
+        case .canada: national.header?.week.map { Text("rankings.national.week \($0)") }
+        }
     }
 
     private func run(_ load: Load) async {
@@ -192,11 +199,6 @@ struct RankingsView: View {
             }
         case .loaded:
             VStack(alignment: .leading, spacing: Brand.Space.lg) {
-                if let asOf = store.header?.asOf {
-                    Text("rankings.asof \(BCRFormat.mediumDay(asOf))")
-                        .font(Brand.TypeStyle.caption)
-                        .foregroundStyle(Brand.soft)
-                }
                 let podium = store.items.prefix(3)
                 let showPodium = podium.count == 3 && podium.map(\.rank) == [1, 2, 3]
                 if showPodium {
@@ -242,11 +244,6 @@ struct RankingsView: View {
             }
         case .loaded:
             VStack(alignment: .leading, spacing: Brand.Space.lg) {
-                if let week = national.header?.week {
-                    Text("rankings.national.source \(week)")
-                        .font(Brand.TypeStyle.caption)
-                        .foregroundStyle(Brand.soft)
-                }
                 LazyVStack(spacing: 0) {
                     ForEach(Array(national.items.enumerated()), id: \.offset) { _, item in
                         NationalRow(item: item)
@@ -330,6 +327,54 @@ struct NationalRow: View {
             }
         }
         .contentShape(Rectangle())
+    }
+}
+
+/// Titre de l'écran avec une flèche : un toucher ouvre le choix du classement (Cote BCR ou
+/// Badminton Canada). Sous le titre, la source choisie et sa date.
+private struct RankingsTitleMenu: View {
+    @Binding var source: RankingSource
+    let detail: Text?
+
+    var body: some View {
+        Menu {
+            Picker(selection: $source) {
+                ForEach(RankingSource.allCases, id: \.self) { item in
+                    Label(item.title, systemImage: item == .bcr ? "function" : "building.columns").tag(item)
+                }
+            } label: {
+                Text("rankings.choose")
+            }
+        } label: {
+            VStack(alignment: .leading, spacing: Brand.Space.xs) {
+                HStack(alignment: .center, spacing: Brand.Space.sm) {
+                    Text("rankings.title")
+                        .font(Brand.TypeStyle.screenDisplay)
+                        .textCase(.uppercase)
+                    Image(systemName: "chevron.down")
+                        .font(.title3.weight(.heavy))
+                }
+                .foregroundStyle(Brand.white)
+                HStack(spacing: Brand.Space.xs) {
+                    Text(source.title)
+                    if let detail {
+                        Text(verbatim: "·")
+                        detail
+                    }
+                }
+                .font(Brand.TypeStyle.label)
+                .foregroundStyle(Brand.soft)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .padding(.top, Brand.Space.xl)
+        .padding(.bottom, Brand.Space.xs)
+        .accessibilityLabel(Text("rankings.title"))
+        .accessibilityValue(Text(source.title))
+        .accessibilityHint(Text("rankings.choose"))
     }
 }
 

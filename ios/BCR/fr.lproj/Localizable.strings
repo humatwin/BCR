@@ -173,7 +173,6 @@
 "rankings.age.all" = "Tous les âges";
 "rankings.none.title" = "Aucun joueur classé pour l'instant";
 "rankings.none.message %lld %lld" = "Pour être classé, il faut au moins %1$lld matchs dans la discipline et un match dans les %2$lld derniers mois.";
-"rankings.asof %@" = "Classement au %@. Les flèches comparent avec la semaine précédente.";
 "rankings.matches %lld" = "%lld matchs";
 "rankings.move.up %lld" = "Monte de %lld places";
 "rankings.move.down %lld" = "Descend de %lld places";
@@ -268,7 +267,6 @@
 "discipline.ow" = "Général femmes";
 "discipline.om.short" = "Général H";
 "discipline.ow.short" = "Général F";
-"rankings.national.source %@" = "Source : Badminton Canada, semaine %@";
 "rankings.national.week %@" = "Semaine %@";
 "rankings.national.empty.title" = "Classement national à venir";
 "rankings.national.empty.message" = "Le classement officiel de Badminton Canada s'affichera ici après sa première collecte, puis sera mis à jour chaque semaine.";
@@ -276,3 +274,5 @@
 "rankings.national.none.message" = "Aucun joueur de cette province dans cette liste.";
 "rankings.points %@" = "%@ pts";
 "rankings.tournaments %lld" = "Tournois : %lld";
+"rankings.choose" = "Choisir le classement";
+"rankings.updated %@" = "Mise à jour : %@";
