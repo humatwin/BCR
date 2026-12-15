@@ -179,6 +179,7 @@ language plpgsql set search_path=pg_catalog,bcr_actif as $$
 declare m record; p record; u text; ids jsonb; e text; created int:=0; n int:=0; k int; rejected int:=0;
 begin
   if not pg_try_advisory_xact_lock(63982571) then return jsonb_build_object('busy',true); end if;
+  drop table if exists pg_temp.bcr_hist_cand, pg_temp.bcr_hist_choices;
   create temporary table bcr_hist_cand on commit drop as select * from candidats where j>=p_since;
   create index on bcr_hist_cand(tid,j,ref,version);
   create temporary table bcr_hist_choices on commit drop as
