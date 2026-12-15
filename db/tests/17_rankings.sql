@@ -113,13 +113,13 @@ select pg_temp.check_ok((select as_of=pg_temp.today() and compared_to=date_trunc
   from bcr_stats.rankings_state_v1),'dates de référence');
 
 -- Indices par fiche.
-select pg_temp.check_ok((select gender='men' and gender_state='rule' and province is null and city is null
+select pg_temp.check_ok((select gender='men' and gender_state='rule' and province is null
    from bcr_stats.ranking_players_v1 where player=pg_temp.pid(3)),'fiche 3 : messieurs, sans province');
-select pg_temp.check_ok((select gender='men' and province='ON' and province_source='declared' and city_key='ON/ottawa' and city='Ottawa'
-   from bcr_stats.ranking_players_v1 where player=pg_temp.pid(1)),'fiche 1 : province et ville déclarées (majeur)');
+select pg_temp.check_ok((select gender='men' and province='ON' and province_source='declared'
+   from bcr_stats.ranking_players_v1 where player=pg_temp.pid(1)),'fiche 1 : province déclarée (majeur)');
 select pg_temp.check_ok((select gender='men' and abc_gender='men' and province='QC' and province_source='abc'
    from bcr_stats.ranking_players_v1 where player=pg_temp.pid(2)),'fiche 2 : ABC, Québec');
-select pg_temp.check_ok((select gender='women' and province='QC' and province_source='abc' and city is null
+select pg_temp.check_ok((select gender='women' and province='QC' and province_source='abc'
    from bcr_stats.ranking_players_v1 where player=pg_temp.pid(4)),'fiche 4 : déclaration du mineur ignorée');
 select pg_temp.check_ok((select gender is null and gender_state='conflict' and women_draws=30 and abc_gender='men'
    from bcr_stats.ranking_players_v1 where player=pg_temp.pid(6)),'fiche 6 : conflit');
@@ -145,8 +145,8 @@ select pg_temp.check_ok((select matches from bcr_stats.rankings_v1 where board='
   'tournoi non reconnu sans effet');
 select pg_temp.check_ok(pg_temp.board('MS','province','QC')=array[pg_temp.pid(2)]
   and pg_temp.board('MS','province','ON')=array[pg_temp.pid(1)]
-  and pg_temp.board('MS','city','ON/ottawa')=array[pg_temp.pid(1)]
-  and pg_temp.board('WS','province','BC')='{}' and pg_temp.board('WS','city','BC/victoria')='{}','province et ville');
+  and pg_temp.board('WS','province','BC')='{}'
+  and not exists(select from bcr_stats.rankings_v1 where scope not in ('canada','province')),'province, aucune ville');
 select pg_temp.check_ok(pg_temp.board('MS','canada','','U17')=array[pg_temp.pid(1),pg_temp.pid(3)]
   and pg_temp.board('MS','province','ON','U17')=array[pg_temp.pid(1)]
   and pg_temp.board('XD','canada','','U17')=array[pg_temp.pid(1)],'catégorie d''âge');
@@ -183,7 +183,7 @@ select pg_temp.check_ok(jsonb_array_length(current_setting('bcr.p')::jsonb->'ite
 select pg_temp.check_ok(public.bcr_rankings_v1('MS','canada',null,null,2,2,now()+interval '1 hour')->>'code'='conflict','instantané périmé');
 select pg_temp.check_ok(public.bcr_rankings_v1('WS')->'items' @> jsonb_build_array(jsonb_build_object('id_bcr',pg_temp.pid(8),'movement','new'))
   ,'mouvement nouveau');
-select pg_temp.check_ok(public.bcr_rankings_v1('MS','city','ON/ottawa')->>'total'='1'
+select pg_temp.check_ok(public.bcr_rankings_v1('MS','city','ON/ottawa')->>'code'='invalid_input'
   and public.bcr_rankings_v1('MS','canada',null,'U17')->>'total'='2'
   and public.bcr_rankings_v1('MD')->'items'='[]'::jsonb,'filtres et liste vide');
 select pg_temp.check_ok(public.bcr_rankings_v1('XS')->>'code'='invalid_input'
@@ -196,12 +196,12 @@ select pg_temp.check_ok(public.bcr_rankings_v1('XS')->>'code'='invalid_input'
   and public.bcr_rankings_v1('MS','canada',null,null,10,10)->>'code'='invalid_input','paramètres refusés');
 select set_config('bcr.f',public.bcr_ranking_filters_v1('MS')::text,true);
 select pg_temp.check_ok(current_setting('bcr.f')::jsonb @> '{"provinces":[{"province":"ON","players":1},{"province":"QC","players":1}],
-  "cities":[{"area":"ON/ottawa","province":"ON","city":"Ottawa","players":1}],"ages":[{"age":"U17","players":2}]}'
+  "ages":[{"age":"U17","players":2}]}' and not current_setting('bcr.f')::jsonb ? 'cities'
   and public.bcr_ranking_filters_v1('XX')->>'code'='invalid_input','filtres');
 select set_config('bcr.m',public.bcr_ranking_position_v1(pg_temp.pid(1))::text,true);
 select pg_temp.check_ok(current_setting('bcr.m')::jsonb @> jsonb_build_object('ok',true,'province','ON','positions',jsonb_build_array(
     jsonb_build_object('board','MS','scope','canada','rank',1,'of',3),
-    jsonb_build_object('board','MS','scope','city','area','ON/ottawa','rank',1,'of',1),
+    jsonb_build_object('board','MS','scope','province','area','ON','rank',1,'of',1),
     jsonb_build_object('board','XD','scope','canada','rank',1)))
   and current_setting('bcr.m')::jsonb->'pools' @> '[{"pool":"singles","state":"ranked"},{"pool":"doubles","state":"no_rating"},{"pool":"mixed","state":"ranked"}]',
   'positions de la fiche 1');

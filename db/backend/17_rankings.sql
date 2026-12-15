@@ -1,7 +1,7 @@
 -- 17 • Classements BCR (étape 11). Une transaction après 16.
--- Classements tirés de la cote publiée (v2) : simple et double par sexe, mixte, au Canada, par province,
--- par ville et par catégorie d'âge. Les cotes provisoires (moins de 15 matchs) et les joueurs inactifs
--- (aucun match reconnu depuis 12 mois dans la discipline) sont écartés. Le classement est calculé à
+-- Classements tirés de la cote publiée (v2) : simple et double par sexe, mixte, au Canada, par province
+-- et par catégorie d'âge (pas de classement par ville, décision du propriétaire). Les cotes provisoires
+-- (moins de 15 matchs) et les joueurs inactifs (aucun match reconnu depuis 12 mois dans la discipline) sont écartés. Le classement est calculé à
 -- l'actualisation des statistiques, jamais pendant une lecture. Aucune donnée de collecte n'est modifiée.
 do $$ begin
   if to_regclass('bcr_stats.ratings_v2') is null
@@ -22,22 +22,20 @@ alter table bcr_app.ranking_genders enable row level security;
 revoke all on bcr_app.ranking_genders from public,anon,authenticated,service_role;
 
 -- 2. Données calculées à l'actualisation.
--- Une ligne par fiche ayant au moins une cote v2 : indices de sexe, province et ville utilisables.
+-- Une ligne par fiche ayant au moins une cote v2 : indices de sexe et province utilisable.
 create table bcr_stats.ranking_players_v1 (
   player text primary key references bcr_actif.registre(id_bcr),
   gender text check(gender in ('men','women')),
   gender_state text not null check(gender_state in ('admin','rule','unknown','conflict','excluded')),
   men_draws int not null, women_draws int not null, abc_gender text check(abc_gender in ('men','women','both')),
   province text, province_source text check(province_source in ('declared','abc')),
-  city_key text, city text,
-  check((province is null)=(province_source is null) and (city_key is null)=(city is null)
-    and (city_key is null or province is not null))
+  check((province is null)=(province_source is null))
 );
--- Un rang par liste : board (MS, WS, MD, WD, XD), portée (canada, province, city), zone et catégorie d'âge.
+-- Un rang par liste : board (MS, WS, MD, WD, XD), portée (canada, province), zone et catégorie d'âge.
 -- area et age valent '' pour « toutes ». previous_rank : rang à la fin de la semaine précédente.
 create table bcr_stats.rankings_v1 (
   board text not null check(board in ('MS','WS','MD','WD','XD')),
-  scope text not null check(scope in ('canada','province','city')),
+  scope text not null check(scope in ('canada','province')),
   area text not null, age text not null,
   rank int not null check(rank>0), player text not null references bcr_actif.registre(id_bcr),
   previous_rank int check(previous_rank>0),
@@ -75,7 +73,7 @@ $$;
 
 -- Indices par fiche. Sexe : tableaux genrés joués (tous les matchs validés, étape 8) et classe ABC
 -- (« A mas », « B fem »…). Un seul sexe indiqué : retenu ; deux : conflit à trancher par l'administrateur.
--- Province : déclarée par un titulaire majeur, sinon Québec pour un membre ABC. Ville : déclarée seulement.
+-- Province : déclarée par un titulaire majeur, sinon Québec pour un membre ABC.
 -- Les renseignements d'un compte mineur ou bloqué ne sont jamais utilisés, comme sur la fiche publique.
 create function bcr_stats.refresh_ranking_players_v1() returns bigint language plpgsql
 set search_path=pg_catalog,bcr_stats as $$
@@ -105,8 +103,7 @@ begin
     (coalesce(dr.men,0)>0 or coalesce(abc.g in ('men','both'),false)) has_m,
     (coalesce(dr.women,0)>0 or coalesce(abc.g in ('women','both'),false)) has_w,
     case when de.fields->>'province' in ('AB','BC','MB','NB','NL','NS','NT','NU','ON','PE','QC','SK','YT')
-      then de.fields->>'province' end decl_prov,
-    nullif(bcr_sync.norm(coalesce(de.fields->>'city','')),'') city_norm,btrim(de.fields->>'city') city_raw
+      then de.fields->>'province' end decl_prov
   from rated p left join draws dr using(player) left join abc using(player) left join declared de using(player)
   left join bcr_app.ranking_genders o on o.id_bcr=p.player
  ), placed as (
@@ -120,9 +117,7 @@ begin
      case when has_m then 'men' else 'women' end end,
    case when admin_g='none' then 'excluded' when admin_g is not null then 'admin'
      when has_m and has_w then 'conflict' when has_m or has_w then 'rule' else 'unknown' end,
-   men,women,abc_g,prov,prov_src,
-   case when decl_prov is not null and city_norm is not null then decl_prov||'/'||city_norm end,
-   case when decl_prov is not null and city_norm is not null then city_raw end
+   men,women,abc_g,prov,prov_src
  from placed;
  get diagnostics n=row_count;
  return n;
@@ -139,7 +134,7 @@ language sql stable set search_path=pg_catalog,bcr_stats as $$
   select distinct on(player,pool) player,pool,rating,rd,total,period_start
   from ratings_v2 where period_start<=p_day order by player,pool,period_start desc
  ), listed as (
-  select ranking_board_v1(c.pool,p.gender) board,c.*,p.province,p.city_key
+  select ranking_board_v1(c.pool,p.gender) board,c.*,p.province
   from cur c join ranking_players_v1 p using(player)
   where c.total>=15 and ranking_active_v1(c.period_start,p_day)
     and exists(select from bcr_app.directory d where d.id_bcr=c.player)
@@ -153,7 +148,7 @@ language sql stable set search_path=pg_catalog,bcr_stats as $$
  ), expanded as (
   select l.board,g.scope,g.area,a.age,l.player,l.rating,l.rd,l.total,l.period_start
   from listed l
-  cross join lateral (values ('canada',''),('province',l.province),('city',l.city_key)) g(scope,area)
+  cross join lateral (values ('canada',''),('province',l.province)) g(scope,area)
   cross join lateral (select '' age union all select x.age from ages x where x.player=l.player) a
   where l.board is not null and g.area is not null
  )
@@ -230,10 +225,9 @@ declare stamp timestamptz; st bcr_stats.rankings_state_v1; a text:=coalesce(p_ar
   total int; items jsonb;
 begin
   if p_board is null or p_board not in ('MS','WS','MD','WD','XD')
-    or p_scope is null or p_scope not in ('canada','province','city')
+    or p_scope is null or p_scope not in ('canada','province')
     or (p_scope='canada' and p_area is not null)
     or (p_scope='province' and (p_area is null or p_area not in ('AB','BC','MB','NB','NL','NS','NT','NU','ON','PE','QC','SK','YT')))
-    or (p_scope='city' and (p_area is null or length(p_area)>130 or p_area !~ '^(AB|BC|MB|NB|NL|NS|NT|NU|ON|PE|QC|SK|YT)/[a-z0-9]+( [a-z0-9]+)*$'))
     or (p_age is not null and p_age !~ '^[UO][0-9]{1,2}$')
     or p_limit is null or p_limit not between 1 and 100 or p_offset is null or p_offset not between 0 and 100000
     or (p_offset>0 and p_snapshot is null) then return bcr_app.ranking_error('invalid_input'); end if;
@@ -253,24 +247,19 @@ begin
     'next_offset',case when p_offset+p_limit<total then p_offset+p_limit end);
 end $$;
 
--- Filtres disponibles pour une liste : provinces, villes (200 plus peuplées) et catégories d'âge.
+-- Filtres disponibles pour une liste : provinces et catégories d'âge.
 create function public.bcr_ranking_filters_v1(p_board text)
 returns jsonb language plpgsql stable security definer set search_path=pg_catalog as $$
-declare stamp timestamptz; provinces jsonb; cities jsonb; ages jsonb;
+declare stamp timestamptz; provinces jsonb; ages jsonb;
 begin
   if p_board is null or p_board not in ('MS','WS','MD','WD','XD') then return bcr_app.ranking_error('invalid_input'); end if;
   select refreshed_at into stamp from bcr_stats.snapshot_v1 where singleton;
   select coalesce(jsonb_agg(jsonb_build_object('province',area,'players',n) order by area),'[]') into provinces
     from (select area,count(*) n from bcr_stats.rankings_v1 where board=p_board and scope='province' and age='' group by area) x;
-  select coalesce(jsonb_agg(jsonb_build_object('area',area,'province',split_part(area,'/',1),'city',city,'players',n)
-      order by n desc,area),'[]') into cities
-    from (select r.area,min(p.city) city,count(*) n from bcr_stats.rankings_v1 r
-          join bcr_stats.ranking_players_v1 p on p.player=r.player
-          where r.board=p_board and r.scope='city' and r.age='' group by r.area order by n desc,r.area limit 200) x;
   select coalesce(jsonb_agg(jsonb_build_object('age',age,'players',n) order by age),'[]') into ages
     from (select age,count(*) n from bcr_stats.rankings_v1 where board=p_board and scope='canada' and age<>'' group by age) x;
   return jsonb_build_object('ok',true,'snapshot',stamp,'board',p_board,
-    'provinces',provinces,'cities',cities,'ages',ages);
+    'provinces',provinces,'ages',ages);
 end $$;
 
 -- Positions d'une fiche (« Ma position » et fiche publique) et raison d'une absence par discipline.
@@ -288,7 +277,7 @@ begin
       'movement',case when r.previous_rank is null then 'new' when r.previous_rank>r.rank then 'up'
         when r.previous_rank<r.rank then 'down' else 'same' end,
       'of',(select count(*) from bcr_stats.rankings_v1 x where (x.board,x.scope,x.area,x.age)=(r.board,r.scope,r.area,r.age)))
-      order by r.board,case r.scope when 'canada' then 1 when 'province' then 2 else 3 end,r.age),'[]') into positions
+      order by r.board,case r.scope when 'canada' then 1 else 2 end,r.age),'[]') into positions
     from bcr_stats.rankings_v1 r where r.player=p_player;
   select jsonb_agg(jsonb_build_object('pool',p.pool,'board',bcr_stats.ranking_board_v1(p.pool,pl.gender),
       'matches',c.total,'last_week',c.period_start,

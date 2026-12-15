@@ -23,8 +23,8 @@
 - [ ] Live amateur filmé par un abonné, pointage automatique simple par IA, section séparée sans cote : à placer dans les étapes vidéo et abonnement.
 - [x] Étape 10/20 — [Cote BCR Glicko-2 v2](docs/etape-10-cotes.md). Migration 16 installée et testée en staging : simple, double et mixte séparés, moyenne d'équipe, provisoire sous 15 matchs, tournois Canada, ABC et RSEQ seulement. Validé par le propriétaire (PR 1, commit 8edd90f).
 - [ ] Avant classements publics — lire les organisateurs réels après une collecte et trancher les tournois en attente, calibrer la moyenne d'équipe et le seuil de 15 sur de vrais tournois.
-- [x] Étape 11/20 — [Classements BCR](docs/etape-11-classements.md). Migration 17 installée et testée en staging : simple et double par sexe, mixte, Canada, province, ville et catégorie d'âge, provisoires et inactifs (12 mois) écartés, variation hebdomadaire, « Ma position ». En attente de validation du propriétaire.
-- [ ] Avant classements publics — mesurer après la première collecte la part de sexes inconnus ou en conflit et les trancher, vérifier villes et catégories d'âge réelles, calibrer la cote (étape 10).
+- [x] Étape 11/20 — [Classements BCR](docs/etape-11-classements.md). Migration 17 installée et testée en staging : simple et double par sexe, mixte, Canada, province et catégorie d'âge (pas de ville), provisoires et inactifs (12 mois) écartés, variation hebdomadaire, « Ma position ». En attente de validation du propriétaire.
+- [ ] Avant classements publics — mesurer après la première collecte la part de sexes inconnus ou en conflit et les trancher, vérifier les catégories d'âge réelles, calibrer la cote (étape 10).
 - [ ] Étapes 12–14 — Vidéo asynchrone, ingestion des moments forts, notifications.
 - [ ] Étapes 15–17 — Social, photographes, consentement et modération.
 - [ ] Étapes 18–20 — Abonnements, reprise des profils BCR existants, validation et documentation de lancement.
