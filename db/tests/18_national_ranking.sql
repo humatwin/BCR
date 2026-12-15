@@ -1,13 +1,17 @@
--- En entier, sur staging vide seulement, après 18. Aucun appel réseau : la lecture des pages est remplacée
+-- En entier, sur staging vide seulement (une collecte Badminton Canada est tolérée), après 18. Aucun appel réseau : la lecture des pages est remplacée
 -- dans la transaction par des pages d'essai de même structure que le site. Rien ne persiste.
 begin;
 set local statement_timeout='60s';
 do $$ begin
  if to_regclass('cron.job') is not null or exists(select from auth.users)
-    or exists(select from bcr_actif.registre) or exists(select from bcr_sync.runs)
+    or exists(select from bcr_actif.registre) or exists(select from bcr_sync.runs where src<>'bc')
     or exists(select from bcr_app.ranking_genders)
  then raise exception 'Staging vide et isolé requis'; end if;
 end $$;
+-- Une vraie collecte Badminton Canada peut être gardée sur staging (choix du propriétaire, 2026-12-15) :
+-- elle est mise de côté dans la transaction et revient avec l'annulation finale.
+delete from bcr_sync.national;
+delete from bcr_sync.runs where src='bc';
 create function pg_temp.check_ok(ok boolean, label text) returns void language plpgsql as $$
 begin
   if ok is not true then raise exception 'Échec %',label; end if;

@@ -6,7 +6,7 @@ do $$ begin
     or exists(select from auth.sessions) or exists(select from bcr_app.users)
     or exists(select from bcr_app.photographer_contracts) or exists(select from bcr_app.media)
     or exists(select from bcr_actif.reception) or exists(select from bcr_actif.registre)
-    or exists(select from bcr_sync.runs)
+    or exists(select from bcr_sync.runs where src<>'bc')
  then raise exception 'Staging vide et isolé requis'; end if;
 end $$;
 create function pg_temp.check_ok(ok boolean, label text) returns void language plpgsql as $$

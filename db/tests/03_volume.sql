@@ -6,7 +6,7 @@ do $$ begin
  if to_regclass('cron.job') is not null or exists(select from registre)
     or exists(select from scores_lot1) or exists(select from resultats)
     or exists(select from reception) or exists(select from observations)
-    or exists(select from bcr_sync.runs) then
+    or exists(select from bcr_sync.runs where src<>'bc') then
    raise exception 'Requires an empty, unscheduled staging database';
  end if;
 end $$;
