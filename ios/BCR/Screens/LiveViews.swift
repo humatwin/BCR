@@ -120,17 +120,24 @@ struct LiveBanner: View {
                                         .foregroundStyle(Brand.soft)
                                 }
                             }
-                            Text(verbatim: [first.event.title, first.court].compactMap { $0 }.joined(separator: " · "))
+                            Text(verbatim: first.event.title)
                                 .font(.subheadline.weight(.semibold))
                                 .lineLimit(1)
+                                .minimumScaleFactor(0.85)
+                            if let court = first.court {
+                                Text(verbatim: court)
+                                    .font(Brand.TypeStyle.caption)
+                                    .foregroundStyle(Brand.soft)
+                                    .lineLimit(1)
+                            }
                         }
                         Spacer(minLength: Brand.Space.xs)
-                        Text("live.watch")
-                            .font(.caption.weight(.heavy))
-                            .textCase(.uppercase)
-                            .padding(.horizontal, Brand.Space.md)
-                            .padding(.vertical, 7)
-                            .background(Brand.action, in: Capsule())
+                        // « Regarder » : pastille ronde pour laisser la largeur au nom du tournoi.
+                        Image(systemName: "play.fill")
+                            .font(.footnote.weight(.heavy))
+                            .frame(width: 34, height: 34)
+                            .background(Brand.action, in: Circle())
+                            .accessibilityHidden(true)
                     }
                     .contentShape(Rectangle())
                 }
