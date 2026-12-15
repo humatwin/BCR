@@ -1,4 +1,4 @@
-# BCR handoff • 2026-12-14
+# BCR handoff • 2026-12-15
 
 **Backend branch** `dev/backend`. Production is read-only. Staging uses disposable fixtures only. Never replay the historical import in production.
 
@@ -129,4 +129,6 @@ Staging : suites 12, 11, 10 et 08 réussies puis annulées. Seconde installation
 
 Révision du 2026-12-15 à la demande du propriétaire. Le badge nominatif est remplacé par le logo BCR seul, en blanc sans couleur et transparent, en bas à droite (fichier `backend/media/assets/bcr-watermark.png` tiré de l'icône officielle, aucune police requise). Les invités voient les photos publiées sans pouvoir les télécharger. Pas de galerie publique par photographe pour l'instant. Migration 13 installée sur staging (`bcr_media_public_v1`) : nouvelle RPC `bcr_media_public_v1` pour `anon`, et le dépôt n'exige plus de nom de crédit (table et RPC du nom conservées, rien n'est supprimé). Le service média accepte `bcr_media_url_v1` sans session, plafonné globalement par `BCR_GUEST_URLS_PER_MINUTE`.
 
-Staging : suites 13 et 12 réussies puis annulées, seconde installation refusée, retrait de 13 vérifié puis annulé. Après coup : zéro compte, photo, contrat ou objet Storage, 13 toujours installée, toutes les tables bcr_app sous RLS. Les suites 08, 10 et 11 n'ont pas été rejouées : 13 ne fait qu'assouplir le dépôt et ajouter une fonction. 28 tests Node média et analytique et 10 tests Auth réussis, rendu du logo contrôlé visuellement sur fond clair et sombre. Limite : la passerelle doit encore limiter les invités par adresse IP. Attendre la validation de l'étape 7.
+Staging : suites 13 et 12 réussies puis annulées, seconde installation refusée, retrait de 13 vérifié puis annulé. Après coup : zéro compte, photo, contrat ou objet Storage, 13 toujours installée, toutes les tables bcr_app sous RLS. Les suites 08, 10 et 11 n'ont pas été rejouées : 13 ne fait qu'assouplir le dépôt et ajouter une fonction. 28 tests Node média et analytique et 10 tests Auth réussis, rendu du logo contrôlé visuellement sur fond clair et sombre. Limite : la passerelle doit encore limiter les invités par adresse IP.
+
+Étape 7 validée par le propriétaire le 2026-12-15 (commit ea57a4a).
