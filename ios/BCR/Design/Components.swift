@@ -290,11 +290,11 @@ struct BCREmptyState: View {
         .padding(.vertical, 56)
         .frame(maxWidth: .infinity)
         .background {
-            ZStack(alignment: .bottomTrailing) {
-                Brand.emberGradient
-                BCRCourtMotif(opacity: 0.1, width: 150).offset(x: 40, y: 90)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            Brand.emberGradient
+                .overlay(alignment: .bottomTrailing) {
+                    BCRCourtMotif(opacity: 0.1, width: 150).offset(x: 40, y: 90)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
         .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Brand.hairline))
     }

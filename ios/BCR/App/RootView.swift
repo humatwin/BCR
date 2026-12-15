@@ -72,7 +72,17 @@ struct BCRTabBar: View {
         .overlay(RoundedRectangle(cornerRadius: 30, style: .continuous).strokeBorder(Brand.hairline))
         .shadow(color: .black.opacity(0.55), radius: 18, y: 8)
         .padding(.horizontal, Brand.Space.md)
+        .padding(.top, Brand.Space.lg)
         .padding(.bottom, Brand.Space.xs)
+        .background {
+            LinearGradient(stops: [
+                .init(color: Brand.night.opacity(0), location: 0),
+                .init(color: Brand.night.opacity(0.92), location: 0.45),
+                .init(color: Brand.night, location: 1),
+            ], startPoint: .top, endPoint: .bottom)
+            .ignoresSafeArea(edges: .bottom)
+            .allowsHitTesting(false)
+        }
     }
 
     private func item(_ tab: AppTab, title: LocalizedStringKey, icon: String, activeIcon: String) -> some View {

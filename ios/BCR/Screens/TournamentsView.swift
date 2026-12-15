@@ -84,11 +84,11 @@ struct TournamentCard: View {
         .padding(Brand.Space.md)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
-            ZStack(alignment: .trailing) {
-                Brand.cardGradient
-                BCRCourtMotif(opacity: 0.05, width: 110).offset(x: 40)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            Brand.cardGradient
+                .overlay(alignment: .trailing) {
+                    BCRCourtMotif(opacity: 0.05, width: 110).offset(x: 40)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
         .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Brand.hairline))
         .accessibilityElement(children: .combine)

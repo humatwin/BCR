@@ -29,10 +29,10 @@ struct MyProfileView: View {
                     .padding(Brand.Space.xl)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background {
-                        ZStack(alignment: .topTrailing) {
-                            Brand.heroGradient
-                            BCRCourtMotif(opacity: 0.12, width: 190).offset(x: 70, y: -30)
-                        }
+                        Brand.heroGradient
+                            .overlay(alignment: .topTrailing) {
+                                BCRCourtMotif(opacity: 0.12, width: 190).offset(x: 70, y: -30)
+                            }
                     }
                     .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
                     .padding(.horizontal, Brand.Space.lg)
@@ -164,11 +164,11 @@ private struct GuestCard: View {
         }
         .padding(Brand.Space.lg)
         .background {
-            ZStack(alignment: .trailing) {
-                Brand.cardGradient
-                BCRCourtMotif(opacity: 0.06, width: 120).offset(x: 50)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            Brand.cardGradient
+                .overlay(alignment: .trailing) {
+                    BCRCourtMotif(opacity: 0.06, width: 120).offset(x: 50)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
         .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Brand.hairline))
     }

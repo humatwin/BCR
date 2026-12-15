@@ -175,10 +175,10 @@ private struct HeroCarousel: View {
         .padding(Brand.Space.xl)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .background {
-            ZStack(alignment: .topTrailing) {
-                Brand.heroGradient
-                BCRCourtMotif(opacity: 0.12, width: 190).offset(x: 60, y: -40)
-            }
+            Brand.heroGradient
+                .overlay(alignment: .topTrailing) {
+                    BCRCourtMotif(opacity: 0.12, width: 190).offset(x: 60, y: -40)
+                }
         }
         .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(Brand.white.opacity(0.12)))

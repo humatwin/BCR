@@ -170,10 +170,10 @@ private struct ProfileBanner: View {
         .padding(Brand.Space.xl)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
-            ZStack(alignment: .topTrailing) {
-                Brand.heroGradient
-                BCRCourtMotif(opacity: 0.12, width: 180).offset(x: 70, y: -30)
-            }
+            Brand.heroGradient
+                .overlay(alignment: .topTrailing) {
+                    BCRCourtMotif(opacity: 0.12, width: 180).offset(x: 70, y: -30)
+                }
         }
         .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
         .padding(.horizontal, Brand.Space.lg)
