@@ -382,16 +382,19 @@ struct RankingPosition: Decodable, Sendable {
     }
 
     let asOf: String?
+    /// Instantané des classements lus : à repasser à `bcr_rankings_v1` pour toute page après la première.
+    let snapshot: String?
     let province: String?
     let positions: [Position]
     let pools: [Pool]
     let national: [National]
 
-    private enum Keys: String, CodingKey { case asOf, province, positions, pools, national }
+    private enum Keys: String, CodingKey { case asOf, snapshot, province, positions, pools, national }
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: Keys.self)
         asOf = try container.decodeIfPresent(String.self, forKey: .asOf)
+        snapshot = try container.decodeIfPresent(String.self, forKey: .snapshot)
         province = try container.decodeIfPresent(String.self, forKey: .province)
         positions = try container.decodeIfPresent([Position].self, forKey: .positions) ?? []
         pools = try container.decodeIfPresent([Pool].self, forKey: .pools) ?? []

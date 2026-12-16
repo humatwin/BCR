@@ -88,7 +88,8 @@ final class MyRatingStore: ObservableObject {
                 "p_area": .optional(list.province), "p_age": .optional(nil),
                 "p_limit": .int(Self.nearbySpan),
                 "p_offset": .int(Self.nearbyOffset(rank: list.spot.rank, of: list.spot.of)),
-                "p_snapshot": .optional(nil),
+                // Obligatoire dès que l'offset dépasse 0 : la page doit venir du même instantané que le rang.
+                "p_snapshot": .optional(list.snapshot),
             ])
             nearby = page.items
             nearbyBoard = list.board
@@ -111,10 +112,10 @@ final class MyRatingStore: ObservableObject {
               let board = RankingBoard(rawValue: code) else { return nil }
         if let province = position.province,
            let spot = position.position(board: board, province: province, age: nil) {
-            return NearbyList(board: board, province: province, spot: spot)
+            return NearbyList(board: board, province: province, spot: spot, snapshot: position.snapshot)
         }
         guard let spot = position.position(board: board, province: nil, age: nil) else { return nil }
-        return NearbyList(board: board, province: nil, spot: spot)
+        return NearbyList(board: board, province: nil, spot: spot, snapshot: position.snapshot)
     }
 }
 
@@ -123,6 +124,8 @@ struct NearbyList: Sendable, Equatable {
     let board: RankingBoard
     let province: String?
     let spot: RankingPosition.Position
+    /// Instantané de la position, sans lequel `bcr_rankings_v1` refuse une page décalée.
+    let snapshot: String?
 }
 
 extension RankingPosition {

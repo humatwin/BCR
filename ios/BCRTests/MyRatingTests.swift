@@ -6,7 +6,7 @@ import XCTest
 final class MyRatingTests: XCTestCase {
     private func position() throws -> RankingPosition {
         let json = #"""
-        {"as_of":"2026-12-07","province":"QC","national":[],
+        {"as_of":"2026-12-15","snapshot":"2026-12-16T03:27:39.054158+00:00","province":"QC","national":[],
          "pools":[{"pool":"singles","board":"MS","state":"ranked","matches":35,"last_week":"2026-12-07",
                    "matches_to_division":0,
                    "division":{"version":"divisions-v1","tier":4,"name":{"fr":"Platine","en":"Platinum"},
@@ -61,6 +61,9 @@ final class MyRatingTests: XCTestCase {
         XCTAssertEqual(list.province, "QC")
         XCTAssertEqual(list.spot.rank, 17)
         XCTAssertEqual(list.spot.of, 161)
+        // bcr_rankings_v1 refuse une page décalée sans l'instantané (invalid_input) : on repasse celui
+        // de la position, pour que les rangs lus soient ceux de la même actualisation.
+        XCTAssertEqual(list.snapshot, "2026-12-16T03:27:39.054158+00:00")
         // Discipline sans liste dans la réponse : rien à montrer.
         XCTAssertNil(MyRatingStore.nearbyList(try position(), pool: .mixed))
     }
