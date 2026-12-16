@@ -381,3 +381,12 @@
 "more.account.body" = "Compte connecté. Change de mode ou déconnecte-toi dans Ma fiche.";
 "welcome.back" = "Retour";
 "welcome.use" = "Utiliser ce mode";
+
+"ok" = "OK";
+"rankings.board.choose" = "Choisir la liste";
+"rankings.age.choose" = "Choisir la catégorie d'âge";
+"rankings.about" = "À propos de ce classement";
+"season.wins %@ %lld %lld" = "de victoires en %1$@ (%2$lld sur %3$lld matchs)";
+"season.none %@" = "Aucun match en %@";
+"timeline.tournament" = "Tournoi";
+"timeline.record %lld %lld" = "%1$lld V · %2$lld D";

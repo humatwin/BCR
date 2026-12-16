@@ -485,3 +485,30 @@ struct BCRMovement: View {
         }
     }
 }
+
+/// Pastille qui ouvre un menu (discipline, province, âge…) : libellé et chevron, rouge quand un
+/// filtre autre que celui par défaut est choisi. Remplace les rangées de pastilles pour désencombrer.
+struct BCRMenuPill<Content: View>: View {
+    let label: Text
+    var active = false
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        Menu {
+            content()
+        } label: {
+            HStack(spacing: Brand.Space.sm) {
+                label
+                Image(systemName: "chevron.down").font(.caption.weight(.heavy))
+            }
+            .font(Brand.TypeStyle.label)
+            .lineLimit(1)
+            .padding(.horizontal, Brand.Space.md)
+            .frame(minHeight: 36)
+            .foregroundStyle(Brand.white)
+            .background(active ? Brand.action : Brand.pill, in: Capsule())
+            .contentShape(Capsule())
+        }
+        .accessibilityValue(label)
+    }
+}

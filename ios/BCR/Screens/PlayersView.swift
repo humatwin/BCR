@@ -111,7 +111,7 @@ struct PlayerProfileView: View {
             case .loaded:
                 if let profile = store.profile {
                     LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
-                        ProfileHeader(profile: profile)
+                        ProfileHeader(profile: profile, season: store.season)
                             .padding(.horizontal, Brand.Space.lg)
                             .padding(.top, Brand.Space.lg)
                         actions(profile)
@@ -179,14 +179,15 @@ struct PlayerProfileView: View {
 
     @ViewBuilder
     private var timeline: some View {
-        if store.timeline.isEmpty {
+        if !store.timeline.contains(where: { if case .match = $0 { true } else { false } }) && store.nextOffset == nil {
             BCREmptyState(icon: "clock.arrow.circlepath", title: "timeline.empty.title",
                           message: "timeline.empty.message")
         } else {
-            LazyVStack(spacing: 0) {
-                ForEach(Array(store.timeline.enumerated()), id: \.offset) { _, entry in
-                    TimelineRow(entry: entry)
-                    Divider().overlay(Brand.hairline)
+            LazyVStack(alignment: .leading, spacing: 0) {
+                // Matchs regroupés par tournoi, du plus récent au plus ancien. Les périodes de cote
+                // restent dans l'onglet Classement.
+                ForEach(TournamentGroup.make(from: store.timeline), id: \.key) { group in
+                    TournamentGroupView(group: group, title: group.id.flatMap { store.eventTitles[$0] })
                 }
                 if store.nextOffset != nil {
                     BCRLoadMore(loading: store.loadingMore) { Task { await store.loadMore() } }
@@ -221,6 +222,7 @@ enum ProfileTab: String, CaseIterable, Hashable {
 /// type de fiche, lieu et bio, alignés à gauche. Aucun bandeau ni dégradé.
 private struct ProfileHeader: View {
     let profile: PlayerProfile
+    let season: SeasonRecord?
 
     var body: some View {
         VStack(alignment: .leading, spacing: Brand.Space.md) {
@@ -245,6 +247,20 @@ private struct ProfileHeader: View {
                     Text(verbatim: place)
                         .font(.subheadline)
                         .foregroundStyle(Brand.soft)
+                }
+                if let season, let rate = season.winRate {
+                    // Bilan simple de l'année, avec le nombre de matchs (jamais un pourcentage seul).
+                    (Text(verbatim: "\(rate) %").fontWeight(.bold).foregroundColor(Brand.white)
+                        + Text(verbatim: " ")
+                        + Text("season.wins \(String(season.year)) \(season.wins) \(season.matches)"))
+                        .font(.subheadline)
+                        .foregroundStyle(Brand.soft)
+                        .padding(.top, 2)
+                } else if let season {
+                    Text("season.none \(String(season.year))")
+                        .font(.subheadline)
+                        .foregroundStyle(Brand.soft)
+                        .padding(.top, 2)
                 }
                 if let bio = profile.fields?.bio, !bio.isEmpty {
                     Text(verbatim: bio)
@@ -394,50 +410,85 @@ private struct ProfilePhotos: View {
 private struct PositionCard: View {
     let phase: LoadPhase
     let position: RankingPosition?
+    /// Liste affichée, choisie dans le menu (Général, une discipline ou Badminton Canada).
+    @State private var selected: String?
+
+    /// Une entrée du menu : identifiant stable et libellé.
+    private struct Option: Hashable {
+        let id: String
+        let title: String
+    }
+
+    private var overall: [RankingPosition.Position] {
+        position?.positions.filter { RankingBoard(rawValue: $0.board)?.isOverall == true } ?? []
+    }
+
+    private var options: [Option] {
+        guard let position else { return [] }
+        var list: [Option] = []
+        if let first = overall.first { list.append(Option(id: "overall", title: RankingBoard.label(first.board))) }
+        for (index, pool) in position.pools.enumerated() {
+            list.append(Option(id: "pool-\(index)",
+                               title: pool.board.map { RankingBoard.label($0) } ?? BCRFormat.pool(pool.pool)))
+        }
+        if !position.national.isEmpty {
+            list.append(Option(id: "national", title: String(localized: "rankings.source.canada")))
+        }
+        return list
+    }
 
     var body: some View {
-        Group {
-            switch phase {
-            case .idle, .loading:
-                ProgressView().tint(Brand.white).frame(maxWidth: .infinity, minHeight: 64)
-            case .failed:
-                Text("position.error")
-                    .font(Brand.TypeStyle.caption)
-                    .foregroundStyle(Brand.soft)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.vertical, Brand.Space.md)
-            case .loaded:
-                if let position, !(position.pools.isEmpty && position.national.isEmpty) {
-                    let overall = position.positions.filter { RankingBoard(rawValue: $0.board)?.isOverall == true }
-                    VStack(spacing: 0) {
-                        if let first = overall.first {
-                            PoolLine(title: RankingBoard.label(first.board), state: "ranked", matches: nil,
-                                     positions: overall)
-                            Divider().overlay(Brand.hairline)
+        switch phase {
+        case .idle, .loading:
+            ProgressView().tint(Brand.white).frame(maxWidth: .infinity, minHeight: 64)
+        case .failed:
+            note("position.error")
+        case .loaded:
+            let options = options
+            if let position, let current = options.first(where: { $0.id == selected }) ?? options.first {
+                VStack(alignment: .leading, spacing: Brand.Space.md) {
+                    if options.count > 1 {
+                        BCRMenuPill(label: Text(verbatim: current.title)) {
+                            Picker(selection: Binding(get: { current.id }, set: { selected = $0 })) {
+                                ForEach(options, id: \.id) { option in
+                                    Text(verbatim: option.title).tag(option.id)
+                                }
+                            } label: { Text("rankings.board.choose") }
                         }
-                        ForEach(Array(position.pools.enumerated()), id: \.offset) { index, pool in
-                            if index > 0 { Divider().overlay(Brand.hairline) }
-                            PoolLine(title: pool.board.map { RankingBoard.label($0) } ?? BCRFormat.pool(pool.pool),
-                                     state: pool.state, matches: pool.matches,
-                                     positions: position.positions.filter { $0.board == pool.board })
-                        }
-                        if !position.national.isEmpty {
-                            if !position.pools.isEmpty || !overall.isEmpty { Divider().overlay(Brand.hairline) }
-                            NationalLine(entries: position.national)
-                        }
+                        .accessibilityLabel(Text("rankings.board.choose"))
                     }
-                } else {
-                    Text("position.none")
-                        .font(Brand.TypeStyle.caption)
-                        .foregroundStyle(Brand.soft)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.vertical, Brand.Space.md)
+                    line(for: current.id, in: position)
+                        .padding(.horizontal, Brand.Space.md)
+                        .padding(.vertical, Brand.Space.xs)
+                        .background(Brand.raised, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 }
+            } else {
+                note("position.none")
             }
         }
-        .padding(.horizontal, Brand.Space.md)
-        .padding(.vertical, Brand.Space.xs)
-        .background(Brand.raised, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+
+    @ViewBuilder
+    private func line(for id: String, in position: RankingPosition) -> some View {
+        if id == "overall", let first = overall.first {
+            PoolLine(title: RankingBoard.label(first.board), state: "ranked", matches: nil, positions: overall,
+                     showTitle: false)
+        } else if id == "national" {
+            NationalLine(entries: position.national)
+        } else if id.hasPrefix("pool-"), let index = Int(id.dropFirst(5)), position.pools.indices.contains(index) {
+            let pool = position.pools[index]
+            PoolLine(title: pool.board.map { RankingBoard.label($0) } ?? BCRFormat.pool(pool.pool),
+                     state: pool.state, matches: pool.matches,
+                     positions: position.positions.filter { $0.board == pool.board }, showTitle: false)
+        }
+    }
+
+    private func note(_ key: LocalizedStringKey) -> some View {
+        Text(key)
+            .font(Brand.TypeStyle.caption)
+            .foregroundStyle(Brand.soft)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, Brand.Space.md)
     }
 }
 
@@ -448,6 +499,8 @@ private struct PoolLine: View {
     let state: String
     let matches: Int?
     let positions: [RankingPosition.Position]
+    /// Faux quand le menu au-dessus nomme déjà la liste.
+    var showTitle = true
 
     /// Rang général (Canada ou province), puis catégories d'âge.
     private var main: [RankingPosition.Position] { positions.filter { $0.age == nil } }
@@ -455,16 +508,22 @@ private struct PoolLine: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Brand.Space.sm) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(verbatim: title)
-                    .font(.headline)
-                Spacer(minLength: Brand.Space.sm)
-                if state != "ranked" {
-                    Text(reason)
-                        .font(Brand.TypeStyle.caption)
-                        .foregroundStyle(Brand.soft)
-                        .multilineTextAlignment(.trailing)
+            if showTitle {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(verbatim: title)
+                        .font(.headline)
+                    Spacer(minLength: Brand.Space.sm)
+                    if state != "ranked" {
+                        Text(reason)
+                            .font(Brand.TypeStyle.caption)
+                            .foregroundStyle(Brand.soft)
+                            .multilineTextAlignment(.trailing)
+                    }
                 }
+            } else if state != "ranked" {
+                Text(reason)
+                    .font(Brand.TypeStyle.caption)
+                    .foregroundStyle(Brand.soft)
             }
             if state == "ranked" {
                 // Grille de trois colonnes au plus : six catégories d'âge passent sur deux rangées.
@@ -525,16 +584,13 @@ private struct NationalLine: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Brand.Space.sm) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("rankings.source.canada").font(.headline)
-                Spacer(minLength: Brand.Space.sm)
-                if let week = entries.first?.week {
-                    Text("rankings.national.week \(week)")
-                        .font(Brand.TypeStyle.caption)
-                        .foregroundStyle(Brand.soft)
-                }
+            if let week = entries.first?.week {
+                Text("rankings.national.week \(week)")
+                    .font(Brand.TypeStyle.caption)
+                    .foregroundStyle(Brand.soft)
             }
-            HStack(spacing: Brand.Space.sm) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: Brand.Space.sm, alignment: .top)],
+                      alignment: .leading, spacing: Brand.Space.sm) {
                 ForEach(entries, id: \.self) { entry in
                     VStack(alignment: .leading, spacing: 2) {
                         Text(RankingBoard(rawValue: entry.board)?.short ?? LocalizedStringKey(entry.board))
@@ -622,6 +678,76 @@ private struct TimelineRow: View {
             .accessibilityElement(children: .combine)
         case .other:
             EmptyView()
+        }
+    }
+}
+
+/// Matchs consécutifs d'un même tournoi dans la chronologie.
+struct TournamentGroup {
+    /// UUID du tournoi (nil si la source ne le donne pas) et position du premier match.
+    let id: String?
+    let index: Int
+    let matches: [TimelineMatch]
+
+    var key: String { "\(index)-\(id ?? "")" }
+    var wins: Int { matches.filter { $0.won == true }.count }
+    var losses: Int { matches.filter { $0.won == false }.count }
+    var firstDay: String? { matches.map(\.day).min() }
+    var lastDay: String? { matches.map(\.day).max() }
+
+    /// Regroupe les matchs qui se suivent avec le même tournoi ; les périodes de cote sont ignorées.
+    static func make(from timeline: [TimelineEntry]) -> [TournamentGroup] {
+        var groups: [TournamentGroup] = []
+        var current: [TimelineMatch] = []
+        var currentID: String?
+        func close() {
+            if !current.isEmpty { groups.append(TournamentGroup(id: currentID, index: groups.count, matches: current)) }
+            current = []
+        }
+        for entry in timeline {
+            guard case .match(let match) = entry else { continue }
+            if !current.isEmpty && match.tournament != currentID { close() }
+            currentID = match.tournament
+            current.append(match)
+        }
+        close()
+        return groups
+    }
+}
+
+/// Un tournoi de la chronologie : nom, dates et bilan, puis ses matchs.
+private struct TournamentGroupView: View {
+    let group: TournamentGroup
+    let title: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: Brand.Space.sm) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Group {
+                        if let title { Text(verbatim: title) } else { Text("timeline.tournament") }
+                    }
+                    .font(.subheadline.weight(.bold))
+                    .lineLimit(2)
+                    if let first = group.firstDay, let last = group.lastDay {
+                        Text(verbatim: BCRFormat.range(first, last))
+                            .font(Brand.TypeStyle.caption)
+                            .foregroundStyle(Brand.soft)
+                    }
+                }
+                Spacer(minLength: Brand.Space.sm)
+                Text("timeline.record \(group.wins) \(group.losses)")
+                    .font(Brand.TypeStyle.caption.monospacedDigit())
+                    .foregroundStyle(Brand.soft)
+            }
+            .padding(.top, Brand.Space.lg)
+            .padding(.bottom, Brand.Space.xs)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
+            ForEach(Array(group.matches.enumerated()), id: \.offset) { _, match in
+                TimelineRow(entry: .match(match))
+                Divider().overlay(Brand.hairline)
+            }
         }
     }
 }

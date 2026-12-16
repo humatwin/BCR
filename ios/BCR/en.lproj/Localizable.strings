@@ -381,3 +381,12 @@
 "more.account.body" = "Signed in. Switch modes or sign out in My profile.";
 "welcome.back" = "Back";
 "welcome.use" = "Use this mode";
+
+"ok" = "OK";
+"rankings.board.choose" = "Choose the list";
+"rankings.age.choose" = "Choose the age group";
+"rankings.about" = "About this ranking";
+"season.wins %@ %lld %lld" = "wins in %1$@ (%2$lld of %3$lld matches)";
+"season.none %@" = "No matches in %@";
+"timeline.tournament" = "Tournament";
+"timeline.record %lld %lld" = "%1$lld W · %2$lld L";
