@@ -1,4 +1,4 @@
--- Migration 24 : recherche de joueurs mise en avant et tournois par circuit. Tourne sur le staging rempli :
+-- Migration 25 : recherche de joueurs mise en avant et tournois par circuit. Tourne sur le staging rempli :
 -- fiches d'essai aux noms improbables, tout est annulé. Relancer aussi db/tests/recherche.sql (dev/backend) :
 -- des fiches sans cote gardent l'ordre d'avant (début du nom, puis alphabétique).
 begin;

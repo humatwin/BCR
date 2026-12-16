@@ -15,10 +15,10 @@ struct ProfileHit: Decodable, Sendable, Hashable, Identifiable {
     let idBcr: String
     let name: String
     let kind: String?
-    /// Meilleure cote BCR et sa discipline (migration 24), `nil` sans cote.
+    /// Meilleure cote BCR et sa discipline (migration 25), `nil` sans cote.
     var bestRating: Double? = nil
     var bestPool: String? = nil
-    /// Tournois joués dans les 365 derniers jours (migration 24).
+    /// Tournois joués dans les 365 derniers jours (migration 25).
     var tournaments: Int? = nil
 
     var id: String { idBcr }

@@ -1,4 +1,4 @@
--- Retrait de 24 : rien à protéger (aucune donnée). Rend à bcr_find_profiles_v1 l'ordre du correctif
+-- Retrait de 25 : rien à protéger (aucune donnée). Rend à bcr_find_profiles_v1 l'ordre du correctif
 -- bcr_profiles_v1_search_words (début du nom, puis alphabétique), sans les trois champs ajoutés.
 drop function public.bcr_find_events_v3(text,text,integer,integer),bcr_app.event_circuit(text,text);
 create or replace function public.bcr_find_profiles_v1(p_query text,p_limit int default 20,p_offset int default 0)

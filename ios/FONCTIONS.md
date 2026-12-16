@@ -1,6 +1,6 @@
 # Fonctions du backend et leur place dans l'app iPhone
 
-Mise à jour le 2026-12-16, d'après les droits d'exécution relevés sur le staging `tfhofsevbgrdeypryuqk` : 68 fonctions publiques `bcr_*`, dont 18 ouvertes aux invités, 26 pour les comptes, 17 pour l'administrateur et 7 internes. L'app n'appelle que le staging, avec la clé publiable, et le jeton de la session une fois connecté (Supabase Auth, courriel et mot de passe).
+Mise à jour le 2026-12-16, d'après les droits d'exécution relevés sur le staging `tfhofsevbgrdeypryuqk` : 71 fonctions publiques `bcr_*`, dont 19 ouvertes aux invités, 26 pour les comptes, 17 pour l'administrateur et 7 internes. L'app n'appelle que le staging, avec la clé publiable, et le jeton de la session une fois connecté (Supabase Auth, courriel et mot de passe).
 
 ## Légende
 
@@ -14,16 +14,18 @@ Mise à jour le 2026-12-16, d'après les droits d'exécution relevés sur le sta
 
 | Fonction | Écran et élément | État |
 | --- | --- | --- |
-| `bcr_find_events_v3` | Tournois : listes « Principaux » (ABC, RSEQ universitaire, canadiens) et « Autres », recherche, étiquette du circuit (migration 24) | Branchée |
+| `bcr_find_events_v3` | Tournois : listes « Principaux » (ABC, RSEQ universitaire, canadiens) et « Autres », recherche, étiquette du circuit (migration 25) | Branchée |
 | `bcr_find_events_v1` | Remplacée par v3 dans l'app | Plus utilisée |
 | `bcr_profile_card_v1` | Fiche joueur : bouton de partage en haut à droite, image story (étape 15) | Branchée |
 | `bcr_event_status_v1` | Tournoi : journées, état de la collecte | Branchée |
 | `bcr_event_day_v1` | Tournoi : rencontres de la journée choisie, avec leur statut | Branchée |
 | `bcr_match_v1` | Match : joueurs, manches, gagnant, correction en cours | Branchée |
-| `bcr_find_profiles_v1` | Joueurs : recherche (deux lettres minimum), les mieux cotés et les plus actifs d'abord, meilleure cote et tournois de l'année sur chaque ligne (migration 24) | Branchée |
+| `bcr_find_profiles_v1` | Joueurs : recherche (deux lettres minimum), les mieux cotés et les plus actifs d'abord, meilleure cote et tournois de l'année sur chaque ligne (migration 25) | Branchée |
 | `bcr_profile_v1` | Fiche joueur : bandeau, lieu déclaré, bio, trois cotes avec leur division (`division`, `matches_to_division`), prochain palier de la discipline choisie. Aussi « Ta cote » sur l'accueil pour le titulaire connecté | Branchée |
 | `bcr_profile_timeline_v1` | Fiche joueur : chronologie des matchs et des cotes, paginée ; lue par lots de 50 pour le bilan de l'année, la courbe de l'onglet Progression et l'effet de chaque semaine de tournoi | Branchée |
 | `bcr_head_to_head_v1` | Fiche joueur, onglet H2H : adversaires rencontrés et bilan ; écran Face-à-face : victoires, taux de victoire en carrière, matchs l'un contre l'autre (migration 23) | Branchée |
+| `bcr_avatars_v1` | Photo de profil partout où un avatar s'affiche, lue par lots de 100 (migration 24) | Branchée |
+| `bcr_set_avatar_v1` | Ma fiche : toucher l'avatar, choisir ou retirer sa photo de profil (après dépôt direct dans Storage) | Branchée |
 | `bcr_player_milestones_v1` | Fiche joueur, onglet Progression : jalons de la discipline choisie (migration 22) | Branchée |
 | `bcr_divisions_v1` | Échelle des divisions et nombre de joueurs par palier | Pas encore utilisée : la division arrive déjà avec la fiche, les classements et la position |
 | `bcr_rankings_v1` | Classements, Cote BCR : Général hommes et femmes, puis les cinq disciplines. Podium, rangs, variation, province, nombre de matchs, écusson de division, pagination. Aussi « Joueurs de ton niveau » (sept lignes autour du titulaire) | Branchée |
@@ -49,7 +51,7 @@ Mise à jour le 2026-12-16, d'après les droits d'exécution relevés sur le sta
 | `bcr_request_profile_v1` | Ma fiche : « Demander un examen » | Bientôt |
 | `bcr_amateur_create_v1` | Ma fiche : « Créer une fiche amateur » | Bientôt |
 | `bcr_update_profile_v1` | Ma fiche : « Modifier ma fiche » | Bientôt |
-| `bcr_media_upload_v1`, `bcr_media_confirm_v1` (avatar, couverture) | Ma fiche : « Photo de profil et bannière » | Bientôt |
+| `bcr_media_upload_v1`, `bcr_media_confirm_v1` (avatar, couverture) | Bannière seulement ; la photo de profil passe par `bcr_set_avatar_v1` | Bientôt |
 | `bcr_player_stats_v1` | Ma fiche, Mes données : « Mes statistiques » | Bientôt |
 | `bcr_ratings_v2`, `bcr_ratings_v1` | Ma fiche, Mes données : « Historique de ma cote » | Bientôt |
 | `bcr_my_match_reports_v1`, `bcr_match_report_withdraw_v1` | Ma fiche, Mes données : « Mes signalements » | Bientôt |

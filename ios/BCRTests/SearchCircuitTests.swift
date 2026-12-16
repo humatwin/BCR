@@ -2,7 +2,7 @@ import SwiftUI
 import XCTest
 @testable import BCR
 
-/// Fiche (photos d'abord), recherche mise en avant et tournois par circuit (migration 24).
+/// Fiche (photos d'abord), recherche mise en avant et tournois par circuit (migration 25).
 @MainActor
 final class SearchCircuitTests: XCTestCase {
     private func decoder() -> JSONDecoder {

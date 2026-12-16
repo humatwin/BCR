@@ -49,7 +49,7 @@ private struct H2HOpponentRow: View {
 
     var body: some View {
         HStack(spacing: Brand.Space.md) {
-            BCRAvatar(size: 44)
+            BCRAvatar(size: 44, player: opponent.idBcr)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: opponent.name)
                     .font(.headline)
@@ -185,7 +185,7 @@ private struct H2HPlayersHeader: View {
     private func side(_ profile: PlayerProfile, tint: Color) -> some View {
         NavigationLink(value: Route.player(id: profile.idBcr)) {
             VStack(spacing: Brand.Space.sm) {
-                BCRAvatar(size: 72, ring: tint)
+                BCRAvatar(size: 72, ring: tint, player: profile.idBcr)
                 let parts = BCRFormat.nameParts(profile.name)
                 VStack(spacing: 0) {
                     if !parts.given.isEmpty {

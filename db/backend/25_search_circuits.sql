@@ -1,4 +1,4 @@
--- Migration 24 : recherche de joueurs mise en avant et tournois par circuit (demande de JN, 2026-12-16).
+-- Migration 25 : recherche de joueurs mise en avant et tournois par circuit (demande de JN, 2026-12-16).
 -- Lecture seule, aucune table nouvelle. Dépend de la migration 23 de l'étape 15 (favoris :
 -- bcr_app.my_profiles, my_favorites, favorite_account, favorite_error), déjà installée sur staging.
 --
@@ -32,7 +32,7 @@ begin
     or p_limit is null or p_limit not between 1 and 50 or p_offset is null or p_offset not between 0 and 10000
     then return bcr_app.profile_error('invalid_input'); end if;
   -- Chaque mot cherché doit commencer un mot du nom, dans n'importe quel ordre, accents, majuscules et traits
-  -- d'union ignorés (correctif bcr_profiles_v1_search_words). Ordre (migration 24) : nom identique à la
+  -- d'union ignorés (correctif bcr_profiles_v1_search_words). Ordre (migration 25) : nom identique à la
   -- recherche, puis indice de mise en avant (cote prudente et tournois de l'année), puis les noms qui
   -- commencent par la recherche, puis l'ordre alphabétique.
   words:=array(select w from regexp_split_to_table(bcr_sync.norm(p_query),' ') w where w<>'' limit 6);

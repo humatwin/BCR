@@ -134,10 +134,21 @@ struct BCRPillBar<Item: Hashable>: View {
     }
 }
 
-/// Avatar générique : silhouette blanche sur disque anthracite. Jamais de photo pour l'instant.
+/// Avatar : photo de profil de la fiche quand le titulaire en a déposé une, sinon silhouette blanche
+/// sur disque anthracite.
 struct BCRAvatar: View {
     var size: CGFloat = 52
     var ring: Color = Brand.hairline
+    /// Fiche dont on montre la photo de profil, si le titulaire en a déposé une (migration 24).
+    /// Sans fiche ou sans photo : la silhouette générique.
+    var player: String? = nil
+    @ObservedObject private var avatars = AvatarCache.shared
+
+    init(size: CGFloat = 52, ring: Color = Brand.hairline, player: String? = nil) {
+        self.size = size
+        self.ring = ring
+        self.player = player
+    }
 
     var body: some View {
         ZStack {
@@ -148,6 +159,17 @@ struct BCRAvatar: View {
                 .foregroundStyle(Brand.white.opacity(0.85))
                 .padding(size * 0.24)
                 .offset(y: size * 0.04)
+            if let player, let url = avatars.url(for: player) {
+                AsyncImage(url: url) { phase in
+                    if let image = phase.image {
+                        image.resizable().scaledToFill()
+                    }
+                }
+                .id(url)
+            }
+        }
+        .task(id: player) {
+            if let player { avatars.request([player]) }
         }
         .frame(width: size, height: size)
         .clipShape(Circle())

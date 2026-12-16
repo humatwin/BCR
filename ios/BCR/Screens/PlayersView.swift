@@ -1,4 +1,5 @@
 import Charts
+import PhotosUI
 import SwiftUI
 
 /// Recherche dans le répertoire public des joueurs (fiches de compétition et amateurs),
@@ -93,7 +94,7 @@ struct PlayerRow: View {
 
     var body: some View {
         HStack(spacing: Brand.Space.lg) {
-            BCRAvatar(size: 56)
+            BCRAvatar(size: 56, player: hit.idBcr)
             VStack(alignment: .leading, spacing: Brand.Space.xs) {
                 BCRPlayerName(name: hit.name)
                 if hit.isAmateur {
@@ -154,7 +155,8 @@ struct PlayerProfileView: View {
                 if let profile = store.profile {
                     LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
                         ProfileHeader(profile: profile, season: store.season,
-                                      pool: pool(profile), choose: choose)
+                                      pool: pool(profile), choose: choose,
+                                      editable: account.ownProfile == store.playerID)
                             .padding(.horizontal, Brand.Space.lg)
                             .padding(.top, Brand.Space.lg)
                         DivisionSummary(pool: pool(profile), rating: profile.rating(for: pool(profile)))
@@ -325,11 +327,17 @@ private struct ProfileHeader: View {
     let season: SeasonRecord?
     let pool: RatingPool
     let choose: (RatingPool) -> Void
+    /// Vrai sur la fiche du compte athlète connecté : toucher l'avatar change la photo de profil.
+    var editable = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: Brand.Space.md) {
             HStack(alignment: .center, spacing: Brand.Space.xl) {
-                BCRAvatar(size: 84)
+                if editable {
+                    AvatarEditor(player: profile.idBcr)
+                } else {
+                    BCRAvatar(size: 84, player: profile.idBcr)
+                }
                 HStack(spacing: 0) {
                     ForEach(RatingPool.allCases, id: \.self) { item in
                         Button { choose(item) } label: {
@@ -385,6 +393,81 @@ private struct ProfileHeader: View {
         let fields = profile.fields
         let parts = [fields?.club, fields?.city, fields?.province].compactMap { $0 }.filter { !$0.isEmpty }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+}
+
+/// Avatar modifiable de sa propre fiche : la photothèque s'ouvre, la photo est recadrée en carré,
+/// déposée puis visible par tous. Un menu propose aussi de la retirer.
+private struct AvatarEditor: View {
+    let player: String
+    @ObservedObject private var avatars = AvatarCache.shared
+    @State private var item: PhotosPickerItem?
+    @State private var picking = false
+    @State private var busy = false
+    @State private var failure: String?
+
+    var body: some View {
+        Menu {
+            Button { picking = true } label: { Label("avatar.choose", systemImage: "photo") }
+            if avatars.url(for: player) != nil {
+                Button(role: .destructive) { Task { await remove() } } label: {
+                    Label("avatar.remove", systemImage: "trash")
+                }
+            }
+        } label: {
+            BCRAvatar(size: 84, player: player)
+                .overlay(alignment: .bottomTrailing) {
+                    Image(systemName: busy ? "hourglass" : "camera.fill")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(Brand.white)
+                        .frame(width: 26, height: 26)
+                        .background(Brand.action, in: Circle())
+                        .overlay(Circle().strokeBorder(Brand.night, lineWidth: 2))
+                }
+                .overlay {
+                    if busy { ProgressView().tint(Brand.white) }
+                }
+        }
+        .disabled(busy)
+        .accessibilityLabel(Text("avatar.edit"))
+        .photosPicker(isPresented: $picking, selection: $item, matching: .images)
+        .onChange(of: item) { selected in
+            guard let selected else { return }
+            Task { await upload(selected) }
+        }
+        .alert(Text("avatar.error"), isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
+            Button("ok", role: .cancel) { failure = nil }
+        } message: {
+            Text(verbatim: failure ?? "")
+        }
+    }
+
+    private func upload(_ selected: PhotosPickerItem) async {
+        busy = true
+        defer { busy = false; item = nil }
+        do {
+            guard let data = try await selected.loadTransferable(type: Data.self) else {
+                throw AvatarUploadError.unreadable
+            }
+            _ = try await AvatarUploader.upload(data, player: player)
+            BCRHaptics.selection()
+        } catch AvatarUploadError.unreadable {
+            failure = String(localized: "avatar.unreadable")
+        } catch AvatarUploadError.tooLarge {
+            failure = String(localized: "avatar.toolarge")
+        } catch {
+            failure = BCRError.from(error).text
+        }
+    }
+
+    private func remove() async {
+        busy = true
+        defer { busy = false }
+        do {
+            try await AvatarUploader.remove(player: player)
+        } catch {
+            failure = BCRError.from(error).text
+        }
     }
 }
 

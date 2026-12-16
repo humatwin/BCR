@@ -449,6 +449,13 @@
 "h2h.winrate" = "Win rate";
 "h2h.results" = "Results";
 
+/* Profile photo */
+"avatar.edit" = "Change my profile photo";
+"avatar.choose" = "Choose a photo";
+"avatar.remove" = "Remove photo";
+"avatar.error" = "Photo not saved";
+"avatar.unreadable" = "This image can't be read. Choose another photo.";
+"avatar.toolarge" = "This image is too large. Choose another photo.";
 // Fiche, recherche et tournois par circuit (2026-12-16)
 "share.profile" = "Share profile";
 "share.failed" = "Couldn't prepare the image. Try again in a moment.";

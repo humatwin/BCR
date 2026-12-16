@@ -449,6 +449,13 @@
 "h2h.winrate" = "Taux de victoire";
 "h2h.results" = "Résultats";
 
+/* Photo de profil */
+"avatar.edit" = "Changer ma photo de profil";
+"avatar.choose" = "Choisir une photo";
+"avatar.remove" = "Retirer la photo";
+"avatar.error" = "Photo non enregistrée";
+"avatar.unreadable" = "Cette image ne peut pas être lue. Choisis une autre photo.";
+"avatar.toolarge" = "Cette image est trop lourde. Choisis une autre photo.";
 // Fiche, recherche et tournois par circuit (2026-12-16)
 "share.profile" = "Partager la fiche";
 "share.failed" = "Impossible de préparer l'image. Réessaie dans un instant.";

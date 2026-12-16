@@ -199,17 +199,22 @@ struct ProfileStoryCard: View {
             ForEach(RatingPool.allCases, id: \.self) { pool in
                 let rating = card.ratings?.first { $0.pool == pool.rawValue }
                 VStack(alignment: .leading, spacing: 8) {
+                    // Une seule ligne : « 2 072 » tient dans la case, quitte à réduire la taille.
                     Text(verbatim: rating.map { BCRFormat.rating($0.rating) } ?? "—")
-                        .font(.system(size: 88, weight: .heavy).monospacedDigit())
+                        .font(.system(size: 76, weight: .heavy).monospacedDigit())
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
                     Text(verbatim: BCRFormat.pool(pool.rawValue).uppercased())
                         .font(.system(size: 32, weight: .semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                     if let rating, rating.provisional ?? ((rating.matches ?? 0) < 15) {
                         Text("share.provisional")
                             .font(.system(size: 26, weight: .medium))
                             .foregroundStyle(Color.white.opacity(0.7))
                     }
                 }
-                .padding(32)
+                .padding(28)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Color.black.opacity(0.28), in: RoundedRectangle(cornerRadius: 36, style: .continuous))
             }

@@ -68,7 +68,7 @@ final class EventsStore: ObservableObject {
     }
 
     private func fetch(offset: Int) async throws -> [EventSummary] {
-        // v3 (migration 24) : même ordre que v2 de l'étape 15 (mes tournois, ceux de mes favoris, puis
+        // v3 (migration 25) : même ordre que v2 de l'étape 15 (mes tournois, ceux de mes favoris, puis
         // par date), filtré par circuit.
         let response: ItemsResponse<EventSummary> = try await BCRClient.shared.call("bcr_find_events_v3", [
             "p_query": .optional(query), "p_scope": .string(scope.rawValue),
