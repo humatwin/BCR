@@ -183,3 +183,4 @@ Staging : suite 19 réussie puis annulée avant l'installation (dans la même tr
 
 Non vérifié : aucun vrai match filmé, service média non hébergé, aucun dépôt réel dans Storage depuis le service, copie du fichier OBS vers la machine de traitement à organiser.
 
+Étape 12 validée par le propriétaire le 2026-12-15 à 22 h 22, heure de Montréal (PR 5, pas encore fusionnée dans dev/backend, après la PR 3).
