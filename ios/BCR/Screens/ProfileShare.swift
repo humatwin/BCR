@@ -1,3 +1,4 @@
+import LinkPresentation
 import SwiftUI
 import UIKit
 
@@ -73,7 +74,7 @@ struct ProfileShareButton: View {
         .disabled(preparing)
         .accessibilityLabel(Text("share.profile"))
         .sheet(item: $shared) { item in
-            ActivitySheet(items: [item.image])
+            ActivitySheet(items: [StoryImageSource(image: item.image, title: item.title)])
                 .presentationDetents([.medium, .large])
         }
         .alert(Text("share.failed"), isPresented: $failed) {
@@ -91,7 +92,7 @@ struct ProfileShareButton: View {
             renderer.scale = 1
             guard let image = renderer.uiImage else { failed = true; return }
             BCRHaptics.selection()
-            shared = SharedImage(image: image)
+            shared = SharedImage(image: image, title: card.name)
         } catch {
             failed = true
         }
@@ -101,6 +102,32 @@ struct ProfileShareButton: View {
 private struct SharedImage: Identifiable {
     let id = UUID()
     let image: UIImage
+    let title: String
+}
+
+/// Image à partager, avec son aperçu (vignette et nom) en tête de la feuille de partage.
+private final class StoryImageSource: NSObject, UIActivityItemSource {
+    let image: UIImage
+    let title: String
+
+    init(image: UIImage, title: String) {
+        self.image = image
+        self.title = title
+    }
+
+    func activityViewControllerPlaceholderItem(_ controller: UIActivityViewController) -> Any { image }
+
+    func activityViewController(_ controller: UIActivityViewController,
+                                itemForActivityType activityType: UIActivity.ActivityType?) -> Any? { image }
+
+    func activityViewControllerLinkMetadata(_ controller: UIActivityViewController) -> LPLinkMetadata? {
+        let metadata = LPLinkMetadata()
+        metadata.title = title
+        let provider = NSItemProvider(object: image)
+        metadata.imageProvider = provider
+        metadata.iconProvider = provider
+        return metadata
+    }
 }
 
 /// Feuille de partage d'iOS.
