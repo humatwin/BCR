@@ -1,13 +1,13 @@
 # Divisions et jalons de la cote BCR • 2026-12-16
 
-Migration [22](../db/backend/22_divisions.sql), [retrait protégé](../db/rollback/22_divisions.down.sql), [tests](../db/tests/22_divisions.sql). La migration 21 est réservée aux notifications (étape 14). Étape 3 du plan « Repenser l'app iPhone autour de la cote BCR », choix du propriétaire : divisions calculées dans le backend, versionnées.
+Migration [22](../db/backend/22_divisions.sql), [retrait protégé](../db/rollback/22_divisions.down.sql), [tests](../db/tests/22_divisions.sql). Installée sur staging le 2026-12-16 (`bcr_divisions_v1`), production inchangée. La migration 21 est réservée aux notifications (étape 14). Étape 3 du plan « Repenser l'app iPhone autour de la cote BCR », choix du propriétaire : divisions calculées dans le backend, versionnées.
 
 ## Décisions du propriétaire (2026-12-16)
 
 - **Divisions v1** sur la cote publiée (v2), par discipline (simple, double, mixte) : Bronze < 1400, Argent 1400–1549, Or 1550–1699, Platine 1700–1849, Diamant 1850–1999, Élite ≥ 2000.
 - **Aucune division sous 15 matchs** reconnus dans la discipline (même seuil que le statut provisoire).
 - **Tampon de descente de 25 points** : on monte dès qu'on atteint le seuil, on ne redescend que sous le seuil moins 25 (Or perdu sous 1525). Avec une incertitude moyenne d'environ 100 points, un seuil sec ferait changer de division chaque semaine les joueurs proches d'un seuil.
-- **Noms non définitifs** (les métaux sont recommandés). Ils vivent dans `bcr_stats.division_tiers` (`name_fr`, `name_en`). Renommer = modifier une ligne ; les réponses et les titres de jalons suivent aussitôt. L'app ne doit garder que le **palier** (`tier`, 1 à 6) pour la couleur et l'icône.
+- **Noms confirmés** par le propriétaire le 2026-12-16 (les métaux). Ils vivent dans `bcr_stats.division_tiers` (`name_fr`, `name_en`). Renommer = modifier une ligne ; les réponses et les titres de jalons suivent aussitôt. L'app ne doit garder que le **palier** (`tier`, 1 à 6) pour la couleur et l'icône.
 - **Pas de division sur le Général BCR** (`OM`, `OW`) : c'est une moyenne de disciplines.
 
 ### Contrôle des seuils sur les vraies cotes du staging (2026-12-16)

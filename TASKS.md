@@ -34,7 +34,7 @@
 - [x] Étape 13/20 — [Moments forts](docs/etape-13-moments-forts.md). Migration 20 installée et testée en staging : attribution automatique depuis le match, candidats de l'IA, décisions de l'administrateur, retrait par le titulaire, lectures publiques prêtes mais vides avant le consentement. Validée par le propriétaire (PR 9).
 - [ ] Avant ouverture — remplacer `bcr_app.highlight_consented` à l'étape 17, vérifier le titre sur de vrais noms au premier live, limiter `bcr_highlight_url_v1` par adresse IP à la passerelle.
 - [ ] Publication automatique sur Instagram : après l'étape 17, sur accord du propriétaire.
-- [ ] Divisions et jalons de la cote BCR — [guide](docs/divisions.md), migration 22 testée sur staging, installation en attente. Noms des divisions à confirmer.
+- [ ] Divisions et jalons de la cote BCR — [guide](docs/divisions.md), migration 22 installée et testée sur staging, noms (métaux) confirmés. En attente de validation (PR).
 - [ ] Étape 14 — Notifications.
 - [ ] Étapes 15–17 — Social, photographes, consentement et modération.
 - [ ] Étapes 18–20 — Abonnements, reprise des profils BCR existants, validation et documentation de lancement.
