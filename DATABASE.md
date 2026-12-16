@@ -137,3 +137,7 @@ player_claims accepte linked et withdrawn sans preuve. approved et revoked exige
 ## Classement national 18
 
 [Migration](db/backend/18_national_ranking.sql), [retrait protégé](db/rollback/18_national_ranking.down.sql), [tests](db/tests/18_national_ranking.sql) et [contrats](docs/etape-11-classements.md). Installée sur staging le 2026-12-15 (`bcr_national_ranking_v1`). bcr_sync.runs accepte la source `bc`. Table bcr_sync.national (une ligne par entrée publiée : lot, édition, semaine, liste, position, rang, rang précédent, noms, numéros de membre, points, tournois, clubs) sous RLS sans droit client. Fonctions privées national_rows (lecture d'une page), national_get (seul accès réseau, extension http) et refresh_national (lecture complète, verrou consultatif, états published, unchanged ou rejected comme les autres collecteurs). Fonctions privées bcr_app.national_current, national_players, national_item et national_positions. RPC publique bcr_national_rankings_v1 (anon, authenticated) ; bcr_ranking_position_v1 remplacée à signature constante avec le champ `national`. Aucun cron. Le retrait refuse des lectures présentes et restaure 17.
+
+## Reprise de l'historique tournamentsoftware (non numérotée)
+
+[db/historique.sql](db/historique.sql) : source `ts` dans `bcr_sync.runs`, file privée `bcr_sync.history_queue`, fonctions privées `history_start`, `history_step`, `history_apply`, `history_report`, `history_purge`, `bcr_actif.rapprocher_historique`. Redéfinit `bcr_app.rating_body_rule` (16). Voir [docs/historique-ts.md](docs/historique-ts.md).

@@ -140,7 +140,7 @@ language sql stable set search_path=pg_catalog,bcr_stats as $$
   from cur c join ranking_players_v1 p using(player)
   where c.total>=15 and ranking_active_v1(c.period_start,p_day)
     and exists(select from bcr_app.directory d where d.id_bcr=c.player)
- ), ages as (
+ ), ages as materialized (
   select distinct s.player,l.age from seats_v1 s
   join (select discipline,per_side,bcr_app.discipline_v1(discipline,per_side)->>'age' age
         from (select distinct discipline,jsonb_array_length(roster)/2 per_side from seats_v1
