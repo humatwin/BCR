@@ -536,7 +536,7 @@ struct RankingRow: View {
 private func example(_ rank: Int, _ name: String, _ rating: Double, _ movement: String) -> RankingItem {
     RankingItem(rank: rank, previousRank: movement == "up" ? rank + 2 : movement == "down" ? rank - 1 : rank,
                 movement: movement, idBcr: "BCR-EXEMPLE-\(rank)", name: name, province: "QC",
-                rating: rating, uncertainty: 60, matches: 30, lastWeek: nil)
+                rating: rating, uncertainty: 60, matches: 30, lastWeek: nil, division: nil)
 }
 
 #Preview("Classement (fictif)") {

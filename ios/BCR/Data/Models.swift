@@ -61,12 +61,16 @@ enum RatingPool: String, CaseIterable, Sendable {
     case singles, doubles, mixed
 }
 
-/// Cote BCR Glicko-2 v2 d'une discipline. Provisoire sous 15 matchs.
+/// Cote BCR Glicko-2 v2 d'une discipline. Provisoire sous 15 matchs, sans division.
 struct PlayerRating: Decodable, Sendable, Hashable {
     let pool: String
     let rating: Double
     let uncertainty: Double?
     let matches: Int?
+    /// Division actuelle (migration 22), `nil` sous 15 matchs.
+    let division: Division?
+    /// Matchs qui manquent avant la première division, 0 si elle est atteinte.
+    let matchesToDivision: Int?
 
     var isProvisional: Bool { (matches ?? 0) < 15 }
 }
@@ -116,11 +120,35 @@ struct TimelineMatch: Decodable, Sendable {
     }
 }
 
+extension TimelineEntry {
+    /// Jour du match ou lundi de la période de cote.
+    var day: String? {
+        switch self {
+        case .match(let match): match.day
+        case .rating(let rating): rating.week
+        case .other: nil
+        }
+    }
+}
+
 /// Bilan de l'année : victoires sur matchs validés avec un résultat.
 struct SeasonRecord: Sendable, Hashable {
     let year: Int
     let matches: Int
     let wins: Int
+
+    /// Matchs de l'année civile `year` ayant un résultat, d'après la chronologie lue.
+    static func make(from entries: [TimelineEntry], year: Int) -> SeasonRecord {
+        let start = "\(year)-01-01", end = "\(year + 1)-01-01"
+        var wins = 0, matches = 0
+        for entry in entries {
+            guard case .match(let match) = entry, match.day >= start, match.day < end,
+                  let won = match.won else { continue }
+            matches += 1
+            if won { wins += 1 }
+        }
+        return SeasonRecord(year: year, matches: matches, wins: wins)
+    }
 
     /// Pourcentage arrondi, ou nil sans match.
     var winRate: Int? { matches > 0 ? Int((Double(wins) / Double(matches) * 100).rounded()) : nil }
@@ -272,6 +300,8 @@ struct RankingItem: Decodable, Sendable, Hashable, Identifiable {
     let uncertainty: Double?
     let matches: Int?
     let lastWeek: String?
+    /// Division de la cote classée, `nil` pour le Général BCR (OM, OW).
+    let division: Division?
 
     var id: String { idBcr }
 }
@@ -337,6 +367,8 @@ struct RankingPosition: Decodable, Sendable {
         let state: String
         let matches: Int?
         let lastWeek: String?
+        let division: Division?
+        let matchesToDivision: Int?
     }
 
     /// Rang dans l'édition publiée du classement national de Badminton Canada.

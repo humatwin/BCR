@@ -403,3 +403,26 @@
 "event.timing.ongoing" = "En cours";
 "event.timing.upcoming" = "À venir";
 "event.timing.finished" = "Terminé";
+
+/* Refonte autour de la cote BCR, étape 4 : fiche centrée sur la cote */
+"division.a11y %@" = "Division %@";
+"rating.uncertainty %lld" = "Plus ou moins %lld points";
+"division.next %@ %lld" = "%1$@ dans %2$lld points";
+"division.top" = "Division la plus haute";
+"division.first.one" = "Encore 1 match avant la première division";
+"division.first %lld" = "Encore %lld matchs avant la première division";
+"division.none %@" = "%@ : pas encore de cote";
+"progress.tab" = "Progression";
+"timeline.tab" = "Matchs";
+"progress.curve %@" = "Cote BCR · %@";
+"progress.weekly" = "Une valeur par semaine, du lundi au dimanche.";
+"progress.partial" = "Une valeur par semaine. Seules les 1 000 entrées les plus récentes de la chronologie sont lues.";
+"progress.empty" = "Pas encore assez de semaines pour tracer une courbe.";
+"progress.best %@" = "Record %@";
+"progress.a11y %@ %@" = "Courbe de la cote, de %1$@ à %2$@";
+"milestones.title" = "Jalons";
+"milestones.error" = "Les jalons n'ont pas pu être chargés.";
+"milestones.empty" = "Aucun jalon dans cette discipline pour l'instant.";
+"milestones.week %@" = "Semaine du %@";
+"milestones.rank %lld" = "Rang %lld";
+"week.effect.a11y %@ %@ %@" = "Cote en %1$@ : %2$@ avant la semaine, %3$@ après";

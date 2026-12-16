@@ -19,8 +19,10 @@ Mise à jour le 2026-12-16, d'après les droits d'exécution relevés sur le sta
 | `bcr_event_day_v1` | Tournoi : rencontres de la journée choisie, avec leur statut | Branchée |
 | `bcr_match_v1` | Match : joueurs, manches, gagnant, correction en cours | Branchée |
 | `bcr_find_profiles_v1` | Joueurs : recherche (deux lettres minimum) | Branchée |
-| `bcr_profile_v1` | Fiche joueur : bandeau, lieu déclaré, bio, trois cotes | Branchée |
-| `bcr_profile_timeline_v1` | Fiche joueur : chronologie des matchs et des cotes, paginée | Branchée |
+| `bcr_profile_v1` | Fiche joueur : bandeau, lieu déclaré, bio, trois cotes avec leur division (`division`, `matches_to_division`), prochain palier de la discipline choisie | Branchée |
+| `bcr_profile_timeline_v1` | Fiche joueur : chronologie des matchs et des cotes, paginée ; lue par lots de 50 pour le bilan de l'année, la courbe de l'onglet Progression et l'effet de chaque semaine de tournoi | Branchée |
+| `bcr_player_milestones_v1` | Fiche joueur, onglet Progression : jalons de la discipline choisie (migration 22) | Branchée |
+| `bcr_divisions_v1` | Échelle des divisions et nombre de joueurs par palier | Pas encore utilisée (étape 5) |
 | `bcr_rankings_v1` | Classements, Cote BCR : Général hommes et femmes, puis les cinq disciplines. Podium, rangs, variation, province, nombre de matchs, pagination | Branchée |
 | `bcr_national_rankings_v1` | Classements, Badminton Canada : cinq listes, filtre par province, rang, variation, joueur ou paire (lien vers la fiche si sûr), points, tournois, semaine de la source | Branchée (vide jusqu'à la première collecte) |
 | `bcr_ranking_filters_v1` | Classements, Cote BCR : pastilles Canada / provinces et catégories d'âge (seulement les listes non vides) | Branchée |
