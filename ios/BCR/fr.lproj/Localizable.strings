@@ -428,3 +428,8 @@
 "week.effect.a11y %@ %@ %@" = "Cote en %1$@ : %2$@ avant la semaine, %3$@ après";
 "progress.weekly.established" = "Une valeur par semaine, du lundi au dimanche, à partir de la cote établie (15 matchs).";
 "progress.partial.established" = "Une valeur par semaine, à partir de la cote établie. Seules les 1 000 entrées les plus récentes de la chronologie sont lues.";
+
+/* Refonte autour de la cote BCR, étape 5 : cote contextuelle */
+"rankings.me" = "Toi";
+"home.myrating" = "Ta cote";
+"explore.nearby" = "Joueurs de ton niveau";

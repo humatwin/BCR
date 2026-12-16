@@ -9,6 +9,8 @@ struct HomeView: View {
     /// Moment fort ouvert en plein écran.
     @State private var openedReel: Reel?
     @ObservedObject private var lives = LiveDirectory.shared
+    /// Cote du titulaire connecté, en une ligne sous le carrousel.
+    @ObservedObject private var mine = MyRatingStore.shared
     /// Direct ouvert en spectateur, et directs dont la notification a été masquée.
     @State private var watching: LiveBroadcast?
     @State private var hiddenLives: Set<String> = []
@@ -23,6 +25,13 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: Brand.Space.section) {
                     TopBar()
                     HeroCarousel()
+
+                    if let id = mine.playerID, let pool = mine.pool, let rating = mine.rating {
+                        NavigationLink(value: Route.player(id: id)) {
+                            MyRatingCard(pool: pool, rating: rating)
+                        }
+                        .buttonStyle(.plain)
+                    }
 
                     VStack(alignment: .leading, spacing: Brand.Space.md) {
                         BCRSectionHeader(title: "home.reels", badge: "soon")
@@ -213,5 +222,59 @@ private struct PlayersTeaser: View {
         .padding(Brand.Space.lg)
         .background(Brand.raised, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Brand.hairline))
+    }
+}
+
+/// « Ta cote » : la discipline principale du titulaire, sa division et le prochain palier, en une
+/// ligne qui ouvre sa fiche. Rien pour un invité ou un compte sans fiche associée.
+private struct MyRatingCard: View {
+    let pool: RatingPool
+    let rating: PlayerRating
+
+    var body: some View {
+        HStack(spacing: Brand.Space.md) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("home.myrating")
+                    .font(Brand.TypeStyle.eyebrow)
+                    .tracking(1.2)
+                    .textCase(.uppercase)
+                    .foregroundStyle(Brand.soft)
+                HStack(alignment: .firstTextBaseline, spacing: Brand.Space.sm) {
+                    Text(verbatim: BCRFormat.rating(rating.rating))
+                        .font(.title2.monospacedDigit().weight(.heavy))
+                    if let division = rating.division {
+                        BCRDivisionLabel(tier: division.tier, name: division.name,
+                                         font: .subheadline.weight(.semibold))
+                    } else {
+                        Text("rating.provisional")
+                            .font(.subheadline)
+                            .foregroundStyle(Brand.soft)
+                    }
+                    Text(verbatim: "· " + BCRFormat.pool(pool.rawValue))
+                        .font(.subheadline)
+                        .foregroundStyle(Brand.soft)
+                }
+                Group {
+                    if let next = rating.division?.next {
+                        Text("division.next \(next.name.text()) \(next.pointsToGo)")
+                    } else if rating.division != nil {
+                        Text("division.top")
+                    } else if let missing = rating.matchesToDivision, missing > 0 {
+                        if missing == 1 { Text("division.first.one") } else { Text("division.first \(missing)") }
+                    }
+                }
+                .font(Brand.TypeStyle.caption)
+                .foregroundStyle(Brand.soft)
+            }
+            Spacer(minLength: Brand.Space.sm)
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Brand.soft)
+                .accessibilityHidden(true)
+        }
+        .foregroundStyle(Brand.white)
+        .padding(Brand.Space.lg)
+        .background(Brand.raised, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 }

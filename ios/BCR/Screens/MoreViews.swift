@@ -252,6 +252,10 @@ struct ClaimRouteView: View {
 /// barre du bas ; les réglages sont passés dans Ma fiche.
 struct ExploreView: View {
     @State private var query = ""
+    @ObservedObject private var mine = MyRatingStore.shared
+
+    private var searching: Bool { query.trimmingCharacters(in: .whitespacesAndNewlines).count >= 2 }
+    private var showsNearby: Bool { !searching && !mine.nearby.isEmpty }
 
     var body: some View {
         NavigationStack {
@@ -259,7 +263,8 @@ struct ExploreView: View {
                 VStack(alignment: .leading, spacing: Brand.Space.lg) {
                     BCRScreenHeader(title: "tab.explore")
                     BCRSearchField(hint: "players.search", text: $query)
-                    PlayerSearchResults(query: query)
+                    PlayerSearchResults(query: query, idleHint: !showsNearby)
+                    if showsNearby { nearby }
                 }
                 .padding(.horizontal, Brand.Space.lg)
                 .padding(.bottom, Brand.Space.section)
@@ -267,6 +272,35 @@ struct ExploreView: View {
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.interactively)
             .bcrRootScreen()
+        }
+    }
+
+    /// Joueurs classés juste au-dessus et au-dessous du titulaire, dans la liste de sa discipline
+    /// principale (sa province, sinon le Canada). Sa propre ligne est surlignée.
+    private var nearby: some View {
+        VStack(alignment: .leading, spacing: Brand.Space.xs) {
+            Text("explore.nearby")
+                .font(Brand.TypeStyle.section)
+                .accessibilityAddTraits(.isHeader)
+            if let board = mine.nearbyBoard {
+                Text(verbatim: [RankingBoard.label(board.rawValue),
+                                mine.nearbyProvince.map(Province.name) ?? String(localized: "rankings.scope.canada")]
+                    .joined(separator: " · "))
+                    .font(Brand.TypeStyle.caption)
+                    .foregroundStyle(Brand.soft)
+            }
+            LazyVStack(spacing: 0) {
+                ForEach(mine.nearby) { item in
+                    NavigationLink(value: Route.player(id: item.idBcr)) {
+                        RankingRow(item: item)
+                            .padding(.horizontal, item.idBcr == mine.playerID ? Brand.Space.sm : 0)
+                            .background(item.idBcr == mine.playerID ? Brand.pill : Color.clear,
+                                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                    Divider().overlay(Brand.hairline)
+                }
+            }
         }
     }
 }

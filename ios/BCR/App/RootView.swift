@@ -69,6 +69,8 @@ struct RootView: View {
         .onPreferenceChange(TabBarHeightKey.self) { barHeight = $0 }
         .preferredColorScheme(.dark)
         .tint(Brand.action)
+        // Cote du titulaire (« Ta cote », ligne « Toi », joueurs de son niveau), relue si la fiche change.
+        .task(id: account.ownProfile) { await MyRatingStore.shared.refresh(for: account.ownProfile) }
         // Mesure d'usage : seulement si l'utilisateur l'a activée dans les réglages.
         .task {
             UsageTracker.shared.track(.open)

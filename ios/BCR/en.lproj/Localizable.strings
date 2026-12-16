@@ -428,3 +428,8 @@
 "week.effect.a11y %@ %@ %@" = "%1$@ rating: %2$@ before the week, %3$@ after";
 "progress.weekly.established" = "One value per week, Monday to Sunday, from the established rating (15 matches).";
 "progress.partial.established" = "One value per week, from the established rating. Only the 1,000 most recent timeline entries are read.";
+
+/* BCR rating redesign, step 5: rating in context */
+"rankings.me" = "You";
+"home.myrating" = "Your rating";
+"explore.nearby" = "Players at your level";
