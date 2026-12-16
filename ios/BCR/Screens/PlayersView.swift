@@ -642,12 +642,14 @@ private struct TimelineRow: View {
                     .foregroundStyle(Brand.white)
                     .background(match.won == true ? Brand.action : Brand.pill, in: Circle())
                 VStack(alignment: .leading, spacing: 2) {
+                    // L'âge passe sur la ligne de la date : l'épreuve tient sur une ligne.
                     Text(verbatim: BCRFormat.discipline(kind: match.kind, gender: match.gender,
-                                                        age: match.age, raw: match.discipline))
+                                                        age: nil, raw: match.discipline))
                         .font(.headline)
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(verbatim: BCRFormat.mediumDay(match.day))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                    Text(verbatim: [match.age, BCRFormat.mediumDay(match.day)]
+                        .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
                         .font(Brand.TypeStyle.caption)
                         .foregroundStyle(Brand.soft)
                 }

@@ -101,6 +101,20 @@ struct RankingsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Brand.Space.lg) {
                     RankingsTitleMenu(source: $source, detail: detail)
+                        .overlay(alignment: .topTrailing) {
+                            // Petit « i » : d'où vient le classement choisi.
+                            Button { showNote = true } label: {
+                                Image(systemName: "info.circle")
+                                    .font(.body)
+                                    .foregroundStyle(Brand.soft)
+                                    .frame(width: 44, height: 44)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(Text("rankings.about"))
+                            .padding(.top, Brand.Space.lg)
+                            .padding(.trailing, -Brand.Space.sm)
+                        }
                     filters
                     switch source {
                     case .bcr: bcrList
@@ -147,8 +161,8 @@ struct RankingsView: View {
 
     // MARK: Filtres
 
-    /// Une seule rangée de menus : discipline, province, âge (cote BCR seulement), puis le petit
-    /// « i » qui explique la source. Remplace les rangées de pastilles et la note au-dessus du podium.
+    /// Une seule rangée de menus : discipline, province, âge (cote BCR seulement). Le petit « i »
+    /// du titre remplace la note qui était au-dessus du podium.
     private var filters: some View {
         HStack(spacing: Brand.Space.sm) {
             ScrollView(.horizontal) {
@@ -183,20 +197,9 @@ struct RankingsView: View {
                         ProvinceMenu(codes: Province.codes, province: $province)
                     }
                 }
-                .padding(.leading, Brand.Space.lg)
-                .padding(.trailing, Brand.Space.xs)
+                .padding(.horizontal, Brand.Space.lg)
             }
             .scrollIndicators(.hidden)
-            Button { showNote = true } label: {
-                Image(systemName: "info.circle")
-                    .font(.body)
-                    .foregroundStyle(Brand.soft)
-                    .frame(width: 36, height: 36)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text("rankings.about"))
-            .padding(.trailing, Brand.Space.sm)
         }
         .padding(.horizontal, -Brand.Space.lg)
         .alert(Text(source.title), isPresented: $showNote) {
