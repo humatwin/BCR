@@ -553,12 +553,22 @@ private struct PoolLine: View {
         }
     }
 
+    private func label(_ item: RankingPosition.Position) -> String {
+        let scope = item.scope == "province" ? (item.area ?? "") : String(localized: "rankings.scope.canada")
+        guard let age = item.age else { return scope }
+        let short = item.scope == "province" ? (item.area ?? "") : String(localized: "rankings.scope.canada.short")
+        return "\(age) · \(short)"
+    }
+
     private func place(_ item: RankingPosition.Position) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(verbatim: item.age ?? (item.scope == "province" ? (item.area ?? "") : String(localized: "rankings.scope.canada")))
+            // Une catégorie d'âge dit aussi sa portée (« U15 · QC », « U15 · CAN »).
+            Text(verbatim: label(item))
                 .font(Brand.TypeStyle.caption)
                 .textCase(.uppercase)
                 .foregroundStyle(Brand.soft)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
             HStack(alignment: .firstTextBaseline, spacing: Brand.Space.xs) {
                 Text("rank.ordinal \(item.rank)").font(Brand.TypeStyle.rank)
                     .lineLimit(1)
@@ -642,8 +652,9 @@ private struct TimelineRow: View {
                         .foregroundStyle(Brand.soft)
                 }
                 Spacer(minLength: Brand.Space.sm)
+                // Trois manches : chiffres plus petits pour garder l'épreuve sur une ligne.
                 Text(verbatim: BCRFormat.games(match.ownGames))
-                    .font(Brand.TypeStyle.figures)
+                    .font(match.ownGames.count > 2 ? .footnote.monospacedDigit().weight(.semibold) : Brand.TypeStyle.figures)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .layoutPriority(1)

@@ -390,3 +390,5 @@
 "season.none %@" = "Aucun match en %@";
 "timeline.tournament" = "Tournoi";
 "timeline.record %lld %lld" = "%1$lld V · %2$lld D";
+"rankings.age.short" = "Âge";
+"rankings.scope.canada.short" = "CAN";

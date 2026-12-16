@@ -168,7 +168,7 @@ struct RankingsView: View {
                             ProvinceMenu(codes: filters.provinces.map(\.province), province: $province)
                         }
                         if let filters = store.filters, !filters.ages.isEmpty {
-                            BCRMenuPill(label: age.map { Text(verbatim: $0) } ?? Text("rankings.age.all"),
+                            BCRMenuPill(label: age.map { Text(verbatim: $0) } ?? Text("rankings.age.short"),
                                         active: age != nil) {
                                 Picker(selection: $age) {
                                     Text("rankings.age.all").tag(String?.none)

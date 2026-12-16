@@ -191,7 +191,7 @@ final class ProfileStore: ObservableObject {
     }
 
     /// Victoires et matchs de l'année civile en cours (heure de Montréal). On lit la chronologie
-    /// par lots de 100, du plus récent au plus ancien, jusqu'à passer le 1er janvier.
+    /// par lots de 50, du plus récent au plus ancien, jusqu'à passer le 1er janvier.
     func loadSeason() async {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "America/Toronto") ?? .current
@@ -201,8 +201,9 @@ final class ProfileStore: ObservableObject {
         var offset = 0
         var pageSnapshot: String?
         do {
-            for _ in 0..<10 {
-                let page = try await fetchTimeline(offset: offset, snapshot: pageSnapshot, limit: 100)
+            // Lots de 50 (maximum du contrat), 20 lots au plus.
+            for _ in 0..<20 {
+                let page = try await fetchTimeline(offset: offset, snapshot: pageSnapshot, limit: 50)
                 pageSnapshot = page.snapshot
                 var reachedPast = false
                 for entry in page.items {
