@@ -64,6 +64,9 @@ struct RootView: View {
                         Color.clear.preference(key: TabBarHeightKey.self, value: proxy.size.height)
                     }
                 }
+                // Comme la barre d'iOS : elle reste en bas, sous le clavier, au lieu de remonter
+                // au-dessus et de cacher le contenu pendant une saisie.
+                .ignoresSafeArea(.keyboard, edges: .bottom)
         }
         .onPreferenceChange(TabBarHeightKey.self) { barHeight = $0 }
         .preferredColorScheme(.dark)
