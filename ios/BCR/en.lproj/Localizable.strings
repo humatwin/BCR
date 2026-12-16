@@ -395,7 +395,6 @@
 "position.provisional.one" = "1 more match before being ranked";
 
 /* BCR rating redesign, step 2: navigation */
-"tab.explore" = "Explore";
 "soon.fold.title" = "Coming soon";
 "soon.fold.count %lld" = "%lld features in progress";
 "soon.fold.open" = "Expanded";
@@ -433,3 +432,4 @@
 "rankings.me" = "You";
 "home.myrating" = "Your rating";
 "explore.nearby" = "Players at your level";
+"more.explore" = "Explore";

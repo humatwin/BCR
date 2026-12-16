@@ -395,7 +395,6 @@
 "position.provisional.one" = "Encore 1 match avant d'être classé";
 
 /* Refonte autour de la cote BCR, étape 2 : navigation */
-"tab.explore" = "Explorer";
 "soon.fold.title" = "À venir";
 "soon.fold.count %lld" = "%lld fonctions en préparation";
 "soon.fold.open" = "Ouvert";
@@ -433,3 +432,4 @@
 "rankings.me" = "Toi";
 "home.myrating" = "Ta cote";
 "explore.nearby" = "Joueurs de ton niveau";
+"more.explore" = "Explorer";

@@ -57,7 +57,7 @@ struct HomeView: View {
 
                     VStack(alignment: .leading, spacing: Brand.Space.md) {
                         BCRSectionHeader(title: "home.players")
-                        Button { openTab(.explore) } label: {
+                        NavigationLink(value: Route.players) {
                             PlayersTeaser()
                         }
                         .buttonStyle(.plain)

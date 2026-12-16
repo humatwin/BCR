@@ -1,9 +1,8 @@
 import SwiftUI
 
 /// Les cinq entrées de la barre du bas. « Ma fiche » est le bouton central mis en avant.
-/// « Explorer » remplace « Plus » : la recherche, sans doublon des autres onglets.
 enum AppTab: Hashable, CaseIterable {
-    case home, rankings, me, tournaments, explore
+    case home, rankings, me, tournaments, more
 }
 
 /// Racine de l'app : l'accueil de connexion tant qu'aucun mode n'est choisi, puis une pile de
@@ -22,7 +21,7 @@ struct RootView: View {
         case "rankings": initial = .rankings
         case "me": initial = .me
         case "tournaments": initial = .tournaments
-        case "explore", "more": initial = .explore
+        case "more", "explore": initial = .more
         default: break
         }
         if LiveDirectory.demoMode == "detail" { initial = .tournaments }
@@ -108,7 +107,7 @@ struct RootView: View {
         case .rankings: RankingsView()
         case .me: MyProfileView()
         case .tournaments: TournamentsView()
-        case .explore: ExploreView()
+        case .more: MoreView(openTab: { tab = $0 })
         }
     }
 }
@@ -124,7 +123,7 @@ struct BCRTabBar: View {
             item(.rankings, title: "tab.rankings", icon: "trophy", activeIcon: "trophy.fill")
             center
             item(.tournaments, title: "tab.tournaments", icon: "calendar", activeIcon: "calendar")
-            item(.explore, title: "tab.explore", icon: "magnifyingglass", activeIcon: "magnifyingglass")
+            item(.more, title: "tab.more", icon: "square.grid.2x2", activeIcon: "square.grid.2x2.fill")
         }
         .padding(.horizontal, Brand.Space.xs)
         .padding(.vertical, 6)
