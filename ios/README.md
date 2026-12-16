@@ -14,6 +14,8 @@ Refonte autour de la cote BCR, étape 1 sur 6 (2026-12-16) : fondations visuelle
 
 Face-à-face (2026-12-16) : onglet H2H de la fiche (adversaires et bilan), écran Face-à-face (victoires, cote BCR, taux de victoire en carrière, résultats) avec `bcr_head_to_head_v1` (migration 23). Les chiffres des manches gagnées sont rouges partout où un score est affiché (`Design/ScoreViews.swift`). En Debug, `-BCRProfileTab h2h` ouvre l'onglet.
 
+Photo de profil (2026-12-16) : sur sa propre fiche, toucher l'avatar pour choisir ou retirer sa photo (`Data/Avatars.swift`, migration 24) ; `BCRAvatar(player:)` l'affiche partout, silhouette sinon.
+
 Tests unitaires : cible `BCRTests` (dossier `ios/BCRTests`), lancée avec ⌘U dans Xcode ou `xcodebuild test -project ios/BCR.xcodeproj -scheme BCR -destination 'platform=iOS Simulator,name=iPhone 16'`. Elle couvre la variation de rang, l'état des tournois d'après leurs dates, la mise en forme des cotes et des dates, le contrat des divisions et des jalons, la courbe hebdomadaire, l'effet d'une semaine de tournoi, le bilan de l'année, les manches gagnées et le contrat du face-à-face.
 
 Lancer avec ⌘R : l'app s'ouvre sur l'accueil sombre. Elle lit le staging BCR en invité (clé publiable, aucune session). Sans réseau ou sans données, chaque écran montre un état vide ou une erreur avec « Réessayer ».

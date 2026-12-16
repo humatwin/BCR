@@ -1,5 +1,14 @@
 # BCR handoff • 2026-12-15
 
+## iPhone · Photo de profil des athlètes · 2026-12-16
+
+Demande du propriétaire : chaque athlète peut mettre une photo de profil, visible par tous. Choix du propriétaire (carte de décision) : envoi direct depuis l'iPhone, sans attendre l'hébergement du service photo.
+
+- Sur sa propre fiche (compte athlète associé), toucher l'avatar ouvre un menu : « Choisir une photo » (photothèque, sans autorisation à donner) ou « Retirer la photo ». L'iPhone recadre au centre en 512×512, compresse en JPEG sous 1 Mo, dépose dans Supabase Storage puis publie.
+- La photo remplace la silhouette partout : en-tête de la fiche, classements et podium, classement national quand la fiche est reliée, recherche, fiche de match, onglet H2H et face-à-face, Ma fiche, « Joueurs de ton niveau ». Les liens sont lus par lots de 100 et gardés en mémoire.
+- Backend : migration 24 (`db/backend/24_avatars.sql`). Compartiment public `bcr-avatars` (JPEG, 1 Mio au plus), un seul chemin permis `<id_bcr>/avatar.jpg`, écriture réservée au titulaire athlète de la fiche (politiques Storage), `bcr_set_avatar_v1` pour publier ou retirer, `bcr_avatars_v1` pour tous, invités compris ; une fiche masquée de l'annuaire n'a plus de photo servie. Installée sur staging le 2026-12-16, suite `db/tests/24_avatars.sql` réussie. Les photos de photographes gardent leur circuit privé (étapes 3 et 7).
+- Reste à faire avant ouverture : modération (retrait d'une photo par l'administrateur), essai d'un vrai dépôt avec un compte athlète associé (aucune fiche associée sur le staging aujourd'hui).
+
 ## iPhone · Face-à-face (H2H) et manches gagnées en rouge · 2026-12-16
 
 Demande du propriétaire (captures de référence à l'appui).
