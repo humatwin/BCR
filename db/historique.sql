@@ -189,7 +189,12 @@ declare m record; p record; u text; ids jsonb; e text; created int:=0; n int:=0;
 begin
   if not pg_try_advisory_xact_lock(63982571) then return jsonb_build_object('busy',true); end if;
   drop table if exists pg_temp.bcr_hist_cand, pg_temp.bcr_hist_choices;
-  create temporary table bcr_hist_cand on commit drop as select * from candidats where j>=p_since;
+  -- Les étiquettes de statut ajoutées au nom par le site ([Q] qualifié, [WC], [PFR]…) ne font pas partie du nom :
+  -- elles sont retirées comme les numéros de tête de série, sinon un même numéro paraît porter deux noms.
+  create temporary table bcr_hist_cand on commit drop as
+    select tid,j,ref,version,i,num,btrim(regexp_replace(nom,'( *\[[^]]*\])+$','')) nom,
+           nom_cle(regexp_replace(nom,'( *\[[^]]*\])+$','')) cle
+    from candidats where j>=p_since;
   create index on bcr_hist_cand(tid,j,ref,version);
   analyze bcr_hist_cand;
   -- Estimations faussées par la vue : sans boucles imbriquées, le choix passe de 41 s à quelques secondes.

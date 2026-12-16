@@ -110,17 +110,22 @@ select pg_temp.check_ok((select count(*) from bcr_actif.observations where etat=
   and exists(select from bcr_actif.observations where etat='statut spécial') and exists(select from bcr_actif.observations where etat='à vérifier'),'états des observations');
 select pg_temp.check_ok(exists(select from bcr_actif.journees where tid=pg_temp.ev(1) and j='2025-10-04' and n=6),'journée enregistrée');
 
+-- Étiquette de statut : « Gus Essai [Q] » est le même joueur que « Gus Essai ».
+select bcr_sync.history_apply((select id from bcr_sync.history_queue where kind='day' and day='2025-10-05'),200,
+  pg_temp.day_page(pg_temp.ev(1),date '2025-10-05',pg_temp.match('SM C','Final',array['Gus Essai [Q]'],array['Lou Essai [WC]'],array['QC90008'],array['QC90012'],'B',array[19,21,18,21])));
+
 -- 6. Rapprochement : numéros et noms cohérents ; homonymes (même nom, deux numéros) mis de côté.
-select pg_temp.check_ok((bcr_actif.rapprocher_historique()->>'traites')::int=2,'deux matchs rapprochés');
-select pg_temp.check_ok((select count(*) from bcr_actif.registre)=4 and not exists(select from bcr_actif.registre where nom='Eric Pareil'),'quatre fiches, homonymes écartés');
-select pg_temp.check_ok((select count(*) from bcr_actif.resultats)=2 and (select count(*) from bcr_actif.participations)=6,'résultats et participations');
+select pg_temp.check_ok((bcr_actif.rapprocher_historique()->>'traites')::int=3,'trois matchs rapprochés');
+select pg_temp.check_ok((select count(*) from bcr_actif.registre)=6 and not exists(select from bcr_actif.registre where nom='Eric Pareil'),'six fiches, homonymes écartés');
+select pg_temp.check_ok(exists(select from bcr_actif.registre where nom='Lou Essai') and not exists(select from bcr_actif.registre where nom like '%[%'),'étiquettes retirées du nom');
+select pg_temp.check_ok((select count(*) from bcr_actif.resultats)=3 and (select count(*) from bcr_actif.participations)=8,'résultats et participations');
 select pg_temp.check_ok((select vainqueur from bcr_actif.resultats where discipline='DM A')='B'
   and (select manches from bcr_actif.resultats where discipline='DM A')='[[18,21],[21,19],[15,21]]','côté et score conservés');
 select pg_temp.check_ok((select count(*) from bcr_actif.observations where etat='identités à rapprocher')=2,'homonymes restent en attente');
 -- Relecture identique : rien de nouveau.
 select bcr_sync.history_apply((select id from bcr_sync.history_queue where kind='day' and day='2025-10-04'),200,h) from pg_temp.d1;
-select pg_temp.check_ok((select count(*) from bcr_actif.observations)=6 and (select count(*) from bcr_actif.resultats)=2,'relecture sans doublon');
-select pg_temp.check_ok((bcr_actif.rapprocher_historique()->>'traites')::int=0 and (select count(*) from bcr_actif.registre)=4,'second rapprochement sans effet');
+select pg_temp.check_ok((select count(*) from bcr_actif.observations)=7 and (select count(*) from bcr_actif.resultats)=3,'relecture sans doublon');
+select pg_temp.check_ok((bcr_actif.rapprocher_historique()->>'traites')::int=0 and (select count(*) from bcr_actif.registre)=6,'second rapprochement sans effet');
 
 -- 7. Cote : le tournoi ABC compte, la cote apparaît.
 select bcr_stats.refresh_v1();
@@ -131,7 +136,7 @@ select bcr_sync.history_apply((select id from bcr_sync.history_queue where kind=
 select pg_temp.check_ok((select count(distinct version) from bcr_actif.observations where ref=(select ref from bcr_actif.resultats where discipline='SM A'))=2,'nouvelle version observée');
 
 -- 8. Étape sans réseau impossible ici ; bilan et purge.
-select pg_temp.check_ok((bcr_sync.history_report()->>'profiles')::int=4,'bilan');
+select pg_temp.check_ok((bcr_sync.history_report()->>'profiles')::int=6,'bilan');
 select bcr_sync.history_purge();
 select pg_temp.check_ok(not exists(select from bcr_actif.registre) and not exists(select from bcr_actif.observations)
   and not exists(select from bcr_sync.history_queue) and not exists(select from bcr_sync.runs where src='ts')
