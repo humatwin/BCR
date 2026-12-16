@@ -123,3 +123,23 @@ final class RatingHistoryTests: XCTestCase {
         XCTAssertEqual(season.winRate, 50)
     }
 }
+
+/// Jalons de rang d'une même semaine : un seul, le meilleur seuil.
+final class MilestoneCollapseTests: XCTestCase {
+    private func milestone(_ kind: String, week: String = "2026-12-14", board: String? = "MS", rank: Int? = 40) -> Milestone {
+        Milestone(pool: "singles", kind: kind, version: "rankings-v1", week: week,
+                  title: LocalizedName(fr: kind, en: kind), division: nil, rating: nil, rank: rank, board: board)
+    }
+
+    func testKeepsTheBestThresholdOfTheWeek() {
+        let kept = Milestone.collapsingRanks([milestone("top_50"), milestone("top_100")])
+        XCTAssertEqual(kept.map(\.kind), ["top_50"])
+    }
+
+    func testKeepsOtherWeeksAndOtherKinds() {
+        let items = [milestone("top_50"), milestone("top_100"), milestone("top_100", week: "2026-11-02"),
+                     Milestone(pool: "singles", kind: "division_up", version: "divisions-v1", week: "2026-12-14",
+                               title: LocalizedName(fr: "Promu", en: nil), division: nil, rating: 1700, rank: nil, board: nil)]
+        XCTAssertEqual(Milestone.collapsingRanks(items).map(\.kind), ["top_50", "top_100", "division_up"])
+    }
+}

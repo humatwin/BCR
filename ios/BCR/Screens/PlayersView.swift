@@ -221,7 +221,7 @@ struct PlayerProfileView: View {
                                    points: store.ratingPoints(pool: pool.rawValue),
                                    historyPhase: store.historyPhase,
                                    historyComplete: store.historyComplete,
-                                   milestones: store.milestones.filter { $0.pool == pool.rawValue },
+                                   milestones: Milestone.collapsingRanks(store.milestones.filter { $0.pool == pool.rawValue }),
                                    milestonesPhase: store.milestonesPhase)
                     .task {
                         async let history: Void = store.loadFullHistory()
@@ -502,12 +502,13 @@ private struct ProgressionSection: View {
                 .accessibilityAddTraits(.isHeader)
             if points.count >= 2 {
                 RatingChart(points: points, division: rating?.division)
-                    .frame(height: 200)
+                let established = points.filter { !$0.provisional }.count >= 2
                 Group {
-                    if historyComplete || historyPhase != .loaded {
-                        Text("progress.weekly")
-                    } else {
-                        Text("progress.partial")
+                    switch (historyComplete || historyPhase != .loaded, established) {
+                    case (true, true): Text("progress.weekly.established")
+                    case (true, false): Text("progress.weekly")
+                    case (false, true): Text("progress.partial.established")
+                    case (false, false): Text("progress.partial")
                     }
                 }
                 .font(Brand.TypeStyle.caption)
@@ -550,78 +551,128 @@ private struct ProgressionSection: View {
     }
 }
 
-/// Courbe de la cote : ligne blanche, seuil du palier actuel en trait plein discret, seuil du
-/// suivant en pointillé de sa couleur, record personnel marqué. Pas de dégradé ni d'animation.
+/// Courbe de la cote : ligne blanche à partir de la cote établie, seuil du palier actuel en trait
+/// plein discret, seuil du suivant en pointillé de sa couleur, record marqué d'un point. Les
+/// libellés sont dans une légende sous la courbe, jamais posés dessus. Pas de dégradé ni d'animation.
 private struct RatingChart: View {
     let points: [RatingPoint]
     let division: Division?
 
-    private var best: RatingPoint? { points.filter { !$0.provisional }.max { $0.rating < $1.rating } }
+    /// Les semaines provisoires partent de 1 500 avec une grande incertitude : on les écarte dès
+    /// que deux semaines établies existent, pour ne pas montrer une montée trompeuse.
+    private var shown: [RatingPoint] {
+        let established = points.filter { !$0.provisional }
+        return established.count >= 2 ? established : points
+    }
+
+    private var best: RatingPoint? { shown.max { $0.rating < $1.rating } }
 
     private var domain: ClosedRange<Double> {
-        var values = points.map(\.rating)
+        var values = shown.map(\.rating)
         if let floor = division?.minRating { values.append(Double(floor)) }
         if let next = division?.next { values.append(Double(next.minRating)) }
-        let low = (values.min() ?? 1400) - 30
-        let high = (values.max() ?? 1600) + 30
+        let low = (values.min() ?? 1400) - 25
+        let high = (values.max() ?? 1600) + 25
         return low...high
     }
 
+    /// Trois repères de mois à l'intérieur de la période, loin des bords pour ne jamais être coupés.
+    private var ticks: [Date] {
+        guard let first = shown.first?.date, let last = shown.last?.date, last > first else { return [] }
+        let span = last.timeIntervalSince(first)
+        return [0.15, 0.5, 0.85].map { first.addingTimeInterval(span * $0) }
+    }
+
     var body: some View {
-        Chart {
+        VStack(alignment: .leading, spacing: Brand.Space.sm) {
+            Chart {
+                if let division, let floor = division.minRating {
+                    RuleMark(y: .value("threshold", floor))
+                        .foregroundStyle(Brand.division(division.tier).opacity(0.6))
+                        .lineStyle(StrokeStyle(lineWidth: 1))
+                }
+                if let next = division?.next {
+                    RuleMark(y: .value("threshold", next.minRating))
+                        .foregroundStyle(Brand.division(next.tier).opacity(0.8))
+                        .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                }
+                ForEach(shown) { point in
+                    LineMark(x: .value("week", point.date), y: .value("rating", point.rating))
+                        .foregroundStyle(Brand.white)
+                        .lineStyle(StrokeStyle(lineWidth: 2))
+                        .interpolationMethod(.monotone)
+                }
+                if let best {
+                    PointMark(x: .value("week", best.date), y: .value("rating", best.rating))
+                        .foregroundStyle(Brand.white)
+                        .symbolSize(36)
+                }
+            }
+            .chartYScale(domain: domain)
+            .chartXAxis {
+                AxisMarks(values: ticks) { _ in
+                    AxisGridLine().foregroundStyle(Brand.hairline)
+                    AxisValueLabel(format: .dateTime.month(.abbreviated).year(.twoDigits))
+                        .foregroundStyle(Brand.soft)
+                }
+            }
+            .chartYAxis {
+                AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { _ in
+                    AxisGridLine().foregroundStyle(Brand.hairline)
+                    AxisValueLabel().foregroundStyle(Brand.soft)
+                }
+            }
+            .frame(height: 190)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("progress.a11y \(BCRFormat.rating(shown.first?.rating ?? 0)) \(BCRFormat.rating(shown.last?.rating ?? 0))"))
+
+            legend
+        }
+    }
+
+    /// Légende : seuils et record, chacun avec son trait, son nom et sa valeur.
+    private var legend: some View {
+        HStack(spacing: Brand.Space.md) {
             if let division, let floor = division.minRating {
-                RuleMark(y: .value("threshold", floor))
-                    .foregroundStyle(Brand.division(division.tier).opacity(0.5))
-                    .lineStyle(StrokeStyle(lineWidth: 1))
-                    .annotation(position: .top, alignment: .leading) {
-                        Text(verbatim: "\(division.name.text()) \(floor)")
-                            .font(.caption2)
-                            .foregroundStyle(Brand.division(division.tier))
-                    }
+                LegendItem(color: Brand.division(division.tier), dashed: false,
+                           text: "\(division.name.text()) \(BCRFormat.rating(Double(floor)))")
             }
             if let next = division?.next {
-                RuleMark(y: .value("threshold", next.minRating))
-                    .foregroundStyle(Brand.division(next.tier).opacity(0.7))
-                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
-                    .annotation(position: .top, alignment: .leading) {
-                        Text(verbatim: "\(next.name.text()) \(next.minRating)")
-                            .font(.caption2)
-                            .foregroundStyle(Brand.division(next.tier))
-                    }
-            }
-            ForEach(points) { point in
-                LineMark(x: .value("week", point.date), y: .value("rating", point.rating))
-                    .foregroundStyle(Brand.white)
-                    .lineStyle(StrokeStyle(lineWidth: 2))
-                    .interpolationMethod(.monotone)
+                LegendItem(color: Brand.division(next.tier), dashed: true,
+                           text: "\(next.name.text()) \(BCRFormat.rating(Double(next.minRating)))")
             }
             if let best {
-                PointMark(x: .value("week", best.date), y: .value("rating", best.rating))
-                    .foregroundStyle(Brand.white)
-                    .symbolSize(40)
-                    .annotation(position: .top) {
-                        Text("progress.best \(BCRFormat.rating(best.rating))")
-                            .font(.caption2.weight(.semibold))
-                            .foregroundStyle(Brand.white)
-                    }
+                HStack(spacing: 4) {
+                    Circle().fill(Brand.white).frame(width: 6, height: 6).accessibilityHidden(true)
+                    Text("progress.best \(BCRFormat.rating(best.rating))")
+                }
             }
+            Spacer(minLength: 0)
         }
-        .chartYScale(domain: domain)
-        .chartXAxis {
-            AxisMarks(values: .stride(by: .month, count: 3)) { _ in
-                AxisGridLine().foregroundStyle(Brand.hairline)
-                AxisValueLabel(format: .dateTime.month(.abbreviated).year(.twoDigits))
-                    .foregroundStyle(Brand.soft)
+        .font(.caption2.monospacedDigit())
+        .foregroundStyle(Brand.soft)
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+    }
+}
+
+/// Élément de légende : un court trait (plein ou pointillé) de la couleur du palier, puis le texte.
+private struct LegendItem: View {
+    let color: Color
+    let dashed: Bool
+    let text: String
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Path { path in
+                path.move(to: CGPoint(x: 0, y: 1))
+                path.addLine(to: CGPoint(x: 14, y: 1))
             }
+            .stroke(color, style: StrokeStyle(lineWidth: 1.5, dash: dashed ? [3, 2] : []))
+            .frame(width: 14, height: 2)
+            .accessibilityHidden(true)
+            Text(verbatim: text)
         }
-        .chartYAxis {
-            AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { _ in
-                AxisGridLine().foregroundStyle(Brand.hairline)
-                AxisValueLabel().foregroundStyle(Brand.soft)
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("progress.a11y \(BCRFormat.rating(points.first?.rating ?? 0)) \(BCRFormat.rating(points.last?.rating ?? 0))"))
     }
 }
 
@@ -641,9 +692,18 @@ private struct MilestoneRow: View {
                 Text(verbatim: milestone.title.text())
                     .font(.subheadline.weight(.semibold))
                     .fixedSize(horizontal: false, vertical: true)
-                Text("milestones.week \(BCRFormat.mediumDay(milestone.week))")
-                    .font(Brand.TypeStyle.caption)
-                    .foregroundStyle(Brand.soft)
+                Group {
+                    if let board = milestone.board {
+                        // Jalon de rang : la liste visée (Simple messieurs…), pour ne pas le confondre
+                        // avec le Général affiché par défaut dans l'onglet Classement.
+                        Text(verbatim: RankingBoard.label(board) + " · ")
+                            + Text("milestones.week \(BCRFormat.mediumDay(milestone.week))")
+                    } else {
+                        Text("milestones.week \(BCRFormat.mediumDay(milestone.week))")
+                    }
+                }
+                .font(Brand.TypeStyle.caption)
+                .foregroundStyle(Brand.soft)
             }
             Spacer(minLength: Brand.Space.sm)
             if let rating = milestone.rating {

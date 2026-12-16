@@ -74,6 +74,26 @@ struct Milestone: Decodable, Sendable, Hashable {
 
     var id: String { "\(pool)-\(kind)-\(version ?? "")-\(week)" }
 
+    var isRank: Bool { ["number_1", "top_10", "top_50", "top_100"].contains(kind) }
+
+    /// Une même semaine peut faire entrer d'un coup dans le top 100 et le top 50 (même rang) :
+    /// on ne garde que le meilleur seuil par discipline, liste et semaine. Le serveur range déjà
+    /// les jalons d'une semaine du N° 1 au top 100 ; l'ordre est conservé.
+    static func collapsingRanks(_ items: [Milestone]) -> [Milestone] {
+        let order = ["number_1", "top_10", "top_50", "top_100"]
+        var best: [String: Milestone] = [:]
+        for item in items where item.isRank {
+            let key = "\(item.pool)-\(item.board ?? "")-\(item.week)"
+            if let kept = best[key],
+               (order.firstIndex(of: kept.kind) ?? 9) <= (order.firstIndex(of: item.kind) ?? 9) { continue }
+            best[key] = item
+        }
+        return items.filter { item in
+            guard item.isRank else { return true }
+            return best["\(item.pool)-\(item.board ?? "")-\(item.week)"]?.id == item.id
+        }
+    }
+
     /// Symbole discret par type de jalon : pas de badge ni d'illustration.
     var symbol: String {
         switch kind {
