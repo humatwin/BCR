@@ -392,6 +392,7 @@
 "timeline.record %lld %lld" = "%1$lld V · %2$lld D";
 "rankings.age.short" = "Âge";
 "rankings.scope.canada.short" = "CAN";
+"position.provisional.one" = "Encore 1 match avant d'être classé";
 
 /* Refonte autour de la cote BCR, étape 2 : navigation */
 "tab.explore" = "Explorer";

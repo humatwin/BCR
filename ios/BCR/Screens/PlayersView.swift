@@ -522,6 +522,12 @@ private struct PoolLine: View {
     /// Rang général (Canada ou province), puis catégories d'âge.
     private var main: [RankingPosition.Position] { positions.filter { $0.age == nil } }
     private var ages: [RankingPosition.Position] { positions.filter { $0.age != nil } }
+    /// Portées des rangs par âge, dans l'ordre reçu (Canada d'abord).
+    private var ageScopes: [String] {
+        var seen: [String] = []
+        for item in ages where !seen.contains(item.scope) { seen.append(item.scope) }
+        return seen
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Brand.Space.sm) {
@@ -547,9 +553,13 @@ private struct PoolLine: View {
                 LazyVGrid(columns: Self.grid, alignment: .leading, spacing: Brand.Space.sm) {
                     ForEach(main, id: \.self) { item in place(item) }
                 }
-                if !ages.isEmpty {
-                    LazyVGrid(columns: Self.grid, alignment: .leading, spacing: Brand.Space.sm) {
-                        ForEach(ages, id: \.self) { item in place(item) }
+                // Une rangée par portée (Canada, puis province), quatre cartes au plus par rangée.
+                ForEach(ageScopes, id: \.self) { scope in
+                    let row = ages.filter { $0.scope == scope }
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Brand.Space.sm, alignment: .top),
+                                             count: min(max(row.count, 3), 4)),
+                              alignment: .leading, spacing: Brand.Space.sm) {
+                        ForEach(row, id: \.self) { item in place(item) }
                     }
                 }
             }
@@ -562,7 +572,8 @@ private struct PoolLine: View {
 
     private var reason: LocalizedStringKey {
         switch state {
-        case "provisional": "position.provisional \(max(1, 15 - (matches ?? 0)))"
+        case "provisional":
+            max(1, 15 - (matches ?? 0)) == 1 ? "position.provisional.one" : "position.provisional \(max(1, 15 - (matches ?? 0)))"
         case "inactive": "position.inactive"
         case "gender_unknown": "position.gender_unknown"
         case "pending_refresh": "position.pending"

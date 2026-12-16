@@ -392,6 +392,7 @@
 "timeline.record %lld %lld" = "%1$lld W · %2$lld L";
 "rankings.age.short" = "Age";
 "rankings.scope.canada.short" = "CAN";
+"position.provisional.one" = "1 more match before being ranked";
 
 /* BCR rating redesign, step 2: navigation */
 "tab.explore" = "Explore";
