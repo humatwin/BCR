@@ -579,8 +579,8 @@ private struct TimelineRow: View {
                     Text(verbatim: BCRFormat.discipline(kind: match.kind, gender: match.gender,
                                                         age: match.age, raw: match.discipline))
                         .font(.headline)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                     Text(verbatim: BCRFormat.mediumDay(match.day))
                         .font(Brand.TypeStyle.caption)
                         .foregroundStyle(Brand.soft)
