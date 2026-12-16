@@ -292,10 +292,15 @@ struct ExploreView: View {
             LazyVStack(spacing: 0) {
                 ForEach(mine.nearby) { item in
                     NavigationLink(value: Route.player(id: item.idBcr)) {
+                        // Fond débordant de la ligne : les colonnes restent alignées avec les autres.
                         RankingRow(item: item)
-                            .padding(.horizontal, item.idBcr == mine.playerID ? Brand.Space.sm : 0)
-                            .background(item.idBcr == mine.playerID ? Brand.pill : Color.clear,
-                                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .background {
+                                if item.idBcr == mine.playerID {
+                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                        .fill(Brand.pill)
+                                        .padding(.horizontal, -Brand.Space.sm)
+                                }
+                            }
                     }
                     .buttonStyle(.plain)
                     Divider().overlay(Brand.hairline)
