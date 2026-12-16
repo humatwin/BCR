@@ -103,7 +103,7 @@ struct HomeView: View {
     private var eventsSection: some View {
         switch events.phase {
         case .idle, .loading:
-            BCRLoading()
+            BCRSkeletonList(rows: 3, style: .card)
         case .failed(let message):
             BCRErrorState(message: message) { Task { await events.load(query: nil) } }
         case .loaded where events.items.isEmpty:

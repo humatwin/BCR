@@ -282,14 +282,7 @@ struct BCREmptyState: View {
         .padding(.horizontal, Brand.Space.section)
         .padding(.vertical, 56)
         .frame(maxWidth: .infinity)
-        .background {
-            Brand.emberGradient
-                .overlay(alignment: .bottomTrailing) {
-                    BCRCourtMotif(opacity: 0.1, width: 150).offset(x: 40, y: 90)
-                }
-                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        }
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Brand.hairline))
+        .background(Brand.raised, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 }
 
@@ -450,16 +443,18 @@ struct BCRSoonGroup<Content: View>: View {
 }
 
 /// Variation de rang depuis la semaine précédente : flèche et nombre de places, ou « Nouveau ».
+/// Rang inchangé : rien d'affiché, la couleur n'est jamais le seul indice (flèche et nombre).
 struct BCRMovement: View {
     let movement: String?
     let rank: Int
     let previous: Int?
 
+    private var move: RankMove { RankMove(movement: movement, rank: rank, previous: previous) }
+
     var body: some View {
-        switch movement {
-        case "up", "down":
-            let up = movement == "up"
-            let delta = abs((previous ?? rank) - rank)
+        switch move {
+        case .up(let delta), .down(let delta):
+            let up = move.isUp
             HStack(spacing: 2) {
                 Image(systemName: up ? "arrowtriangle.up.fill" : "arrowtriangle.down.fill")
                     .imageScale(.small)
@@ -469,7 +464,7 @@ struct BCRMovement: View {
             .foregroundStyle(up ? Brand.gain : Brand.action)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(up ? "rankings.move.up \(delta)" : "rankings.move.down \(delta)"))
-        case "new":
+        case .new:
             Text("rankings.move.new")
                 .font(.caption2.weight(.heavy))
                 .textCase(.uppercase)
@@ -477,12 +472,39 @@ struct BCRMovement: View {
                 .padding(.horizontal, 6)
                 .padding(.vertical, 2)
                 .background(Brand.maple, in: Capsule())
-        default:
-            Text(verbatim: "–")
-                .font(.caption.weight(.bold))
-                .foregroundStyle(Brand.soft)
-                .accessibilityLabel(Text("rankings.move.same"))
+        case .none:
+            EmptyView()
         }
+    }
+}
+
+/// Variation de rang lue dans `movement` (up, down, same, new). Un écart nul ou un rang
+/// précédent absent ne s'affiche pas : jamais de « ▲ 0 ».
+enum RankMove: Equatable {
+    case up(Int)
+    case down(Int)
+    case new
+    case none
+
+    init(movement: String?, rank: Int, previous: Int?) {
+        switch movement {
+        case "up", "down":
+            let delta = abs((previous ?? rank) - rank)
+            if delta == 0 {
+                self = .none
+            } else {
+                self = movement == "up" ? .up(delta) : .down(delta)
+            }
+        case "new":
+            self = .new
+        default:
+            self = .none
+        }
+    }
+
+    var isUp: Bool {
+        if case .up = self { return true }
+        return false
     }
 }
 

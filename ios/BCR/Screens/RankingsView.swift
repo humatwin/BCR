@@ -128,6 +128,7 @@ struct RankingsView: View {
             .refreshable { await run(load) }
             .bcrRootScreen()
         }
+        .onChange(of: load) { _ in BCRHaptics.selection() }
         .onChange(of: source) { newSource in
             // Le Général n'existe que pour la cote BCR ; les filtres changent avec la source.
             if !newSource.boards.contains(board) { board = .ms }
@@ -215,7 +216,7 @@ struct RankingsView: View {
     private var bcrList: some View {
         switch store.phase {
         case .idle, .loading:
-            BCRLoading()
+            BCRSkeletonList(rows: 8)
         case .failed(let message):
             BCRErrorState(message: message) { Task { await run(load) } }
         case .loaded where store.items.isEmpty:
@@ -254,7 +255,7 @@ struct RankingsView: View {
     private var nationalList: some View {
         switch national.phase {
         case .idle, .loading:
-            BCRLoading()
+            BCRSkeletonList(rows: 8)
         case .failed(let message):
             BCRErrorState(message: message) { Task { await run(load) } }
         case .loaded where national.header?.edition == nil:

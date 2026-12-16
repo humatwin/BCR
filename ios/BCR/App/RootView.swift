@@ -128,7 +128,10 @@ struct BCRTabBar: View {
 
     private func item(_ tab: AppTab, title: LocalizedStringKey, icon: String, activeIcon: String) -> some View {
         let active = selected == tab
-        return Button { selected = tab } label: {
+        return Button {
+            if selected != tab { BCRHaptics.selection() }
+            selected = tab
+        } label: {
             VStack(spacing: 3) {
                 Image(systemName: active ? activeIcon : icon)
                     .font(.system(size: 19, weight: active ? .semibold : .regular))
@@ -151,7 +154,10 @@ struct BCRTabBar: View {
 
     private var center: some View {
         let active = selected == .me
-        return Button { selected = .me } label: {
+        return Button {
+            if selected != .me { BCRHaptics.selection() }
+            selected = .me
+        } label: {
             ZStack {
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .fill(Brand.white)

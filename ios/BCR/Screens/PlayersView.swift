@@ -33,7 +33,7 @@ struct PlayersView: View {
         case .idle:
             BCREmptyState(icon: "person.2", title: "players.hint.title", message: "players.hint.message")
         case .loading:
-            BCRLoading()
+            BCRSkeletonList(rows: 6)
         case .failed(let message):
             BCRErrorState(message: message) { Task { await store.search(query) } }
         case .loaded where store.items.isEmpty:
@@ -342,6 +342,7 @@ private struct ProfileTabBar: View {
             ForEach(ProfileTab.allCases, id: \.self) { item in
                 let active = item == selected
                 Button {
+                    if selected != item { BCRHaptics.selection() }
                     selected = item
                 } label: {
                     Image(systemName: item.icon)

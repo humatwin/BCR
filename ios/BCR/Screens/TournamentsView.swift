@@ -60,7 +60,7 @@ struct TournamentsView: View {
     private var content: some View {
         switch store.phase {
         case .idle, .loading:
-            BCRLoading()
+            BCRSkeletonList(rows: 6, style: .card)
         case .failed(let message):
             BCRErrorState(message: message) { Task { await store.load(query: query) } }
         case .loaded where store.items.isEmpty:
@@ -113,13 +113,7 @@ struct TournamentCard: View {
         .foregroundStyle(Brand.white)
         .padding(Brand.Space.md)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            Brand.cardGradient
-                .overlay(alignment: .trailing) {
-                    BCRCourtMotif(opacity: 0.05, width: 110).offset(x: 40)
-                }
-                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        }
+        .background(Brand.raised, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
             .strokeBorder(live ? Brand.action.opacity(0.7) : Brand.hairline))
         .accessibilityElement(children: .combine)

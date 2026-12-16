@@ -4,6 +4,10 @@
 
 Titres des écrans principaux centrés. Fiche joueur épurée façon profil Instagram (2026-12-16) : avatar et trois cotes en tête, nom, lieu, bio, un bouton (« Suivre » pour coach ou parent, « C'est ma fiche » sinon), puis trois onglets à icônes : classement, chronologie, photos. Classements : discipline, province et âge dans des menus, et la note sur la source derrière un petit « i ». Fiche : un menu choisit la liste affichée (Général, discipline, Badminton Canada), les matchs sont regroupés par tournoi (nom lu avec `bcr_event_status_v1`) et le % de victoires de l'année est calculé sur la chronologie publique, avec le nombre de matchs. En Debug, `-BCRPlayer <id_bcr>` ouvre une fiche à la place de l'accueil et `-BCRProfileTab timeline` ou `photos` choisit l'onglet.
 
+Refonte autour de la cote BCR, étape 1 sur 6 (2026-12-16) : fondations visuelles. Variation de rang sans tiret quand elle est nulle (flèche et nombre sinon, jamais la couleur seule), squelettes de chargement à la forme du contenu dans les listes (accueil, tournois, classements, joueurs), pulsation coupée par « Réduire les animations », retour haptique léger sur la barre du bas, les onglets de la fiche et les filtres des classements, cartes de tournoi et états vides sans dégradé ni filigrane.
+
+Tests unitaires : cible `BCRTests` (dossier `ios/BCRTests`), lancée avec ⌘U dans Xcode ou `xcodebuild test -project ios/BCR.xcodeproj -scheme BCR -destination 'platform=iOS Simulator,name=iPhone 16'`. Elle couvre la variation de rang et la mise en forme des cotes et des dates.
+
 Lancer avec ⌘R : l'app s'ouvre sur l'accueil sombre. Elle lit le staging BCR en invité (clé publiable, aucune session). Sans réseau ou sans données, chaque écran montre un état vide ou une erreur avec « Réessayer ».
 
 - `BCR/App` : racine, barre du bas, destinations de navigation communes.
