@@ -1,4 +1,71 @@
-# BCR handoff • 2026-12-14
+# BCR handoff • 2026-12-15
+
+## iPhone · Accueil de connexion et modes · 2026-12-16
+
+- Avant l'app, un accueil propose quatre modes (demande du propriétaire) : Joueur, Coach / Parent, Photographe et Invité. Le choix est gardé sur l'appareil ; un invité peut revenir à l'accueil depuis Ma fiche (« Créer un compte ou me connecter ») ; pas de bouton « Chercher ma fiche » (le joueur l'associe à l'inscription), un compte depuis Ma fiche › « Changer de mode ».
+- Inscription dans l'ordre du backend (étape 2) : âge (14 ans ou plus), province et « J'ai compris » d'abord, puis courriel et mot de passe (8 caractères ou plus), courriel de confirmation de Supabase, connexion. À la première connexion : `bcr_onboard_v1` avec le rôle du mode (`athlete`, `parent` ou `coach` ; aucun pour un photographe), puis l'étape du mode.
+- Joueur : association de la fiche par nom complet et numéro de membre Badminton Canada (`bcr_claim_profile_v1`, format vérifié comme le serveur), ou « Plus tard ». Ma fiche montre alors « Voir ma fiche ». Coach / Parent : favoris (étoile sur la fiche d'un joueur, liste dans Ma fiche), gardés sur l'appareil faute de fonction backend. Photographe : contrat (`bcr_contract_v1`, encore « non publié » sur le staging) ; l'espace photographe n'apparaît que dans ce mode.
+- Connexion réelle sur le staging autorisée par le propriétaire le 2026-12-16 (carte de décision). Appels REST `/auth/v1` sans SDK, jetons dans le trousseau de l'appareil, renouvelés une minute avant l'expiration, joints à chaque appel ; « Me déconnecter » ferme la session. Mot de passe oublié : « Bientôt » (le retour par lien n'est pas configuré). Google et Apple restent désactivés.
+- Sur le staging, l'adresse de retour de Supabase est encore `http://localhost:3000` : le lien de confirmation confirme bien l'adresse, mais la page qui s'ouvre ensuite ne charge pas. Revenir dans l'app et toucher « J'ai confirmé, me connecter ».
+
+## iPhone · Les deux classements affichés · 2026-12-15
+
+Demande du propriétaire : afficher dès maintenant les deux classements. Contrats de la PR backend 3 (étape 11), déjà installés sur le staging.
+
+- Choix du classement par le titre : « CLASSEMENTS ⌄ » ouvre un menu Cote BCR / Badminton Canada (demande du propriétaire, capture à l'appui) ; sous le titre, la source et sa date (mise à jour de la cote ou semaine publiée). Dans ce menu et dans la note de source, la Cote BCR est désignée par le mini logo BCR (feuille rouge sur fond blanc), plus par le symbole f(x). Le filtre de portée est une seule pastille « Canada ⌄ » qui ouvre la liste des provinces (noms complets, ordre alphabétique) ; elle devient rouge quand une province est choisie.
+- Cote BCR (`bcr_rankings_v1`) : Général hommes (`OM`) et Général femmes (`OW`), moyenne des cotes classées, puis SH SD DH DD DX. Général hommes par défaut. Provinces et catégories d'âge par `bcr_ranking_filters_v1`.
+- Badminton Canada (`bcr_national_rankings_v1`) : cinq listes, filtre par province (le rang reste national), rang et variation publiés, joueur ou paire relié à sa fiche BCR seulement quand le lien est sûr, points, nombre de tournois, « Source : Badminton Canada, semaine … ». Sans édition publiée (aucune collecte encore) : « Classement national à venir ».
+- Fiche joueur : rang au Général et rang national (`national` de `bcr_ranking_position_v1`).
+- Sur le staging, les deux classements sont vides au 2026-12-15 : aucune cote calculée, aucune collecte nationale.
+
+## iPhone · Diffusion en direct · 2026-12-15
+
+Demande du propriétaire : dans Tournois, le direct vidéo d'un tournoi doit dominer sa fiche ; sur l'accueil, une petite notification en haut permet de rejoindre le direct comme spectateur.
+
+- Fiche du tournoi : image du direct pleine largeur en tête (16:9, lecture muette), étiquette « En direct » et terrain, choix du terrain s'il y a plusieurs directs, bouton « Rejoindre en spectateur ». Un toucher ouvre le plein écran avec le son (image entière, son même en mode silencieux, changement de terrain, couper le son).
+- Accueil : notification compacte en verre dépoli en haut de l'écran (« En direct », tournoi, terrain, « Regarder »), masquable. Tournois : section « En direct » au-dessus du calendrier et étiquette sur la carte.
+- Aucune fonction du backend ne sert encore de direct et le fournisseur vidéo n'est pas choisi : `LiveDirectory` renvoie une liste vide, donc rien n'apparaît. Jamais « En direct » sans diffusion réelle.
+- Vérification : mode démo réservé aux compilations Debug, `-BCRLiveDemo 1` (notification), `detail` (fiche du tournoi), `spectator` (plein écran), avec le flux de test public d'Apple et un tournoi marqué « démo ».
+
+## iPhone · Chaque fonction du backend reliée à l'app · 2026-12-15
+
+Demande du propriétaire : chaque fonction du backend doit avoir une représentation visible dans l'app ; celles qui ne sont pas prêtes s'affichent « Bientôt ». Tableau complet : [ios/FONCTIONS.md](ios/FONCTIONS.md).
+
+- Classements branchés sur l'étape 11 (PR backend 3, installée sur le staging) : `bcr_rankings_v1` (podium, rangs, variation depuis la semaine précédente, pagination par instantané, `conflict` recharge la première page) et `bcr_ranking_filters_v1` (Canada, provinces, catégories d'âge, seulement les listes non vides). Pas de liste « Général » ni de lecture Badminton Canada côté backend : ces deux choix restent « Bientôt ».
+- Fiche joueur : place au classement (`bcr_ranking_position_v1`, avec la raison d'une absence : provisoire, inactif, sexe à vérifier…), nombre de photos publiées (`bcr_player_media_v1`, images à venir avec le service photo), entrée « Associer cette fiche ».
+- Ma fiche : étiquette « Invité » lue par `bcr_me_v1`, puis 11 entrées « Bientôt » pour les fonctions du compte. Match : « Signaler une erreur ». Plus : espace photographe avec 6 entrées « Bientôt ».
+- Réglages : statistiques d'utilisation (`bcr_track_event_v1`), désactivées par défaut. Après accord, identifiant aléatoire local gardé 90 jours, effacé au retrait ; signaux ouverture, classements, tournois, fiche, match, recherche (jamais les termes), une fois par lancement.
+- Les fonctions d'administration (17) restent hors de l'app publique ; les 7 fonctions internes n'ont pas d'écran.
+
+## iPhone · Retours visuels du propriétaire · 2026-12-15
+
+- Bouton central « Ma fiche » : fond blanc et feuille BCR rouge.
+- Accueil : le mot « BCR » seul en haut à gauche, sans logo.
+- Plus de surtitre rouge au-dessus des titres d'écran.
+- Moments forts façon Reels : un toucher sur une carte ouvre un lecteur plein écran ; on glisse vers le haut pour le suivant, vers le bas pour le précédent, un toucher met en pause. Seuls l'écran visible et ses voisins sont créés. Aucune vidéo n'existe encore : chaque écran affiche « Moment fort à venir ». La lecture vidéo (AVPlayer en boucle, plein cadre, sans commandes) est prête pour quand le backend servira les extraits.
+- 232 clés FR et EN identiques.
+
+## iPhone · Design v2 · 2026-12-15
+
+Demande du propriétaire : garder l'esprit, mais se différencier de l'inspiration et améliorer le design. Ajouter les moments forts (reels tirés des lives) à l'accueil et deux classements seulement : la cote BCR et le classement de Badminton Canada.
+
+- Identité propre : grands titres condensés, très gras et italiques, alignés à gauche sous un surtitre rouge. Dégradé érable vers noir au lieu d'aplats rouges. Motif de terrain vu de dessus au lieu des lettres géantes. Coins continus.
+- Barre du bas flottante en verre dépoli, point rouge sous l'entrée active, bouton central carré arrondi en dégradé avec la feuille BCR.
+- Accueil : cartes « à la une » arrondies avec indicateur en points, section « Moments forts » en cartes verticales 9:16 marquée « Bientôt » (aucune vidéo inventée), tournois en bloc calendrier, accès aux joueurs.
+- Classements : sélecteur Cote BCR / Badminton Canada, pastilles de disciplines (Général seulement pour la cote BCR), note sur la source, état vide par source. Podium et lignes prêts pour l'étape 11.
+- Plus : carte du mode invité et grille de tuiles. Ma fiche et fiche joueur en cartes héros arrondies.
+- 160 clés FR et EN identiques.
+
+## iPhone · Navigation et écrans publics · 2026-12-15
+
+Branche `claude/project-thread-rr72hs`, à fusionner dans `dev/frontend` après validation du propriétaire. Direction visuelle demandée le 2026-12-15 : très inspirée des captures fournies (structure et ambiance), simple et professionnelle, identité BCR, aucune photo.
+
+- L'app s'ouvre sur `RootView` : thème sombre forcé, barre du bas à cinq entrées (Accueil, Classements, **Ma fiche** au centre en disque rouge avec la feuille BCR, Tournois, Plus). Une pile de navigation par onglet, conservée au changement d'onglet. Le guide de l'étape 1 reste accessible dans Plus › Réglages.
+- Écrans : accueil en carrousel rouge (messages BCR, aucune actualité inventée) et tournois récents ; tournois avec recherche, journées, état de la collecte et rencontres ; fiche de match ; recherche de joueurs ; fiche joueur avec trois cotes BCR v2 (provisoire sous 15 matchs, jamais 1500 par défaut) et chronologie ; « Ma fiche » invité ; menu Plus ; réglages.
+- Lecture réelle du staging `tfhofsevbgrdeypryuqk` par `URLSession`, clé **publiable** seulement, aucune session : `bcr_find_events_v1`, `bcr_event_status_v1`, `bcr_event_day_v1`, `bcr_match_v1`, `bcr_find_profiles_v1`, `bcr_profile_v1`, `bcr_profile_timeline_v1`. Réponses `ok:false` affichées avec le message FR/EN du serveur. Le staging est vide au 2026-12-15 : les écrans affichent leurs états vides.
+- Non affiché faute de backend ou d'intégration : classements (étape 11), photos (service média non déployé), connexion et association de fiche (prochaine étape frontend). Aucun statut « en direct ».
+- Avatars et visuels génériques (silhouette, feuille BCR, lignes de terrain), décision du propriétaire du 2026-12-15. `BCRMark.png` reprend la feuille blanche du filigrane backend.
+- Vérifié sur le Mac du propriétaire, clone temporaire : `xcodebuild` pour simulateur réussi sans erreur ni avertissement Swift (mode Swift 6), lancement sur simulateur iPhone 17 sans plantage, accueil conforme. Les 149 clés FR et EN correspondent. Restent à vérifier à la main : navigation complète, VoiceOver, texte agrandi, et des données réelles une fois le staging alimenté.
 
 ## iPhone · Étape 1/18 · 2026-12-14
 

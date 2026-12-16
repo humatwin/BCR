@@ -1,0 +1,430 @@
+import Foundation
+
+// Contrats de lecture publics du backend (dev/backend, étapes 2, 4 à 11).
+// Les clés JSON en snake_case sont converties automatiquement (id_bcr → idBcr).
+// Les champs facultatifs restent optionnels pour qu'un ajout côté serveur ne casse rien.
+
+struct ItemsResponse<Item: Decodable & Sendable>: Decodable, Sendable {
+    let items: [Item]
+}
+
+// MARK: Joueurs
+
+/// Résultat de `bcr_find_profiles_v1`.
+struct ProfileHit: Decodable, Sendable, Hashable, Identifiable {
+    let idBcr: String
+    let name: String
+    let kind: String?
+
+    var id: String { idBcr }
+    var isAmateur: Bool { kind == "amateur" }
+}
+
+/// Fiche publique, `bcr_profile_v1`.
+struct PlayerProfile: Decodable, Sendable {
+    let idBcr: String
+    let name: String
+    let kind: String?
+    let fields: ProfileFields?
+    let ratings: [PlayerRating]?
+
+    var isAmateur: Bool { kind == "amateur" }
+
+    func rating(for pool: RatingPool) -> PlayerRating? {
+        ratings?.first { $0.pool == pool.rawValue }
+    }
+}
+
+/// Personnalisation de la fiche. Lecture tolérante : un champ inattendu est ignoré.
+struct ProfileFields: Decodable, Sendable {
+    let bio: String?
+    let city: String?
+    let province: String?
+    let club: String?
+    let hand: String?
+    let disciplines: [String]?
+
+    private enum Keys: String, CodingKey { case bio, city, province, club, hand, disciplines }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: Keys.self)
+        bio = try? container.decodeIfPresent(String.self, forKey: .bio)
+        city = try? container.decodeIfPresent(String.self, forKey: .city)
+        province = try? container.decodeIfPresent(String.self, forKey: .province)
+        club = try? container.decodeIfPresent(String.self, forKey: .club)
+        hand = try? container.decodeIfPresent(String.self, forKey: .hand)
+        disciplines = try? container.decodeIfPresent([String].self, forKey: .disciplines)
+    }
+}
+
+enum RatingPool: String, CaseIterable, Sendable {
+    case singles, doubles, mixed
+}
+
+/// Cote BCR Glicko-2 v2 d'une discipline. Provisoire sous 15 matchs.
+struct PlayerRating: Decodable, Sendable, Hashable {
+    let pool: String
+    let rating: Double
+    let uncertainty: Double?
+    let matches: Int?
+
+    var isProvisional: Bool { (matches ?? 0) < 15 }
+}
+
+/// Page de `bcr_profile_timeline_v1`.
+struct TimelinePage: Decodable, Sendable {
+    let snapshot: String?
+    let items: [TimelineEntry]
+    let nextOffset: Int?
+}
+
+enum TimelineEntry: Decodable, Sendable {
+    case match(TimelineMatch)
+    case rating(TimelineRating)
+    case other
+
+    private enum Keys: String, CodingKey { case type }
+
+    init(from decoder: Decoder) throws {
+        let type = try decoder.container(keyedBy: Keys.self).decode(String.self, forKey: .type)
+        switch type {
+        case "match": self = .match(try TimelineMatch(from: decoder))
+        case "rating": self = .rating(try TimelineRating(from: decoder))
+        default: self = .other
+        }
+    }
+}
+
+struct TimelineMatch: Decodable, Sendable {
+    let day: String
+    let tournament: String?
+    let match: String?
+    let discipline: String?
+    let kind: String?
+    let gender: String?
+    let age: String?
+    let won: Bool?
+    let side: String?
+    let games: [[Int]]?
+
+    /// Manches du point de vue du joueur : [lui, adversaires].
+    var ownGames: [[Int]] {
+        (games ?? []).map { game in
+            guard game.count == 2 else { return game }
+            return side == "B" ? [game[1], game[0]] : game
+        }
+    }
+}
+
+struct TimelineRating: Decodable, Sendable {
+    let week: String
+    let pool: String
+    let rating: Double
+    let uncertainty: Double?
+    let played: Int?
+    let provisional: Bool?
+}
+
+// MARK: Tournois
+
+/// Tournoi du calendrier collecté, `bcr_find_events_v1`.
+struct EventSummary: Decodable, Sendable, Hashable, Identifiable {
+    let id: String
+    let title: String
+    let startsOn: String?
+    let endsOn: String?
+}
+
+struct EventTitle: Decodable, Sendable, Hashable {
+    let id: String
+    let title: String
+}
+
+struct CollectionState: Decodable, Sendable, Hashable {
+    let state: String
+    let checkedAt: String?
+}
+
+struct DayCounts: Decodable, Sendable, Hashable {
+    let validated: Int?
+    let correctionPending: Int?
+    let pending: Int?
+    let noResult: Int?
+    let special: Int?
+
+    var total: Int {
+        [validated, correctionPending, pending, noResult, special].compactMap { $0 }.reduce(0, +)
+    }
+}
+
+/// Vue d'ensemble d'un tournoi, `bcr_event_status_v1`.
+struct EventStatus: Decodable, Sendable {
+    struct Day: Decodable, Sendable, Hashable {
+        let day: String
+        let collection: CollectionState?
+        let counts: DayCounts?
+    }
+
+    let snapshot: String?
+    let event: EventTitle
+    let days: [Day]
+}
+
+/// Rencontres d'une journée, `bcr_event_day_v1`.
+struct EventDay: Decodable, Sendable {
+    struct Item: Decodable, Sendable, Hashable {
+        let match: String
+        let status: String
+        let discipline: String?
+        let round: String?
+        let slot: String?
+        let kind: String?
+        let gender: String?
+        let age: String?
+
+        /// Seuls les matchs validés ou en correction ont une fiche publique.
+        var hasSheet: Bool { status == "validated" || status == "correction_pending" }
+    }
+
+    let snapshot: String?
+    let day: String
+    let collection: CollectionState?
+    let items: [Item]
+    let nextOffset: Int?
+}
+
+/// Fiche d'un match validé, `bcr_match_v1`.
+struct MatchSheet: Decodable, Sendable {
+    struct Player: Decodable, Sendable, Hashable {
+        let idBcr: String?
+        let name: String?
+        let hidden: Bool?
+    }
+
+    struct Sides: Decodable, Sendable {
+        let a: [Player]
+        let b: [Player]
+
+        private enum Keys: String, CodingKey { case a = "A", b = "B" }
+
+        init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: Keys.self)
+            a = try container.decodeIfPresent([Player].self, forKey: .a) ?? []
+            b = try container.decodeIfPresent([Player].self, forKey: .b) ?? []
+        }
+    }
+
+    let event: EventTitle
+    let day: String
+    let match: String
+    let discipline: String?
+    let kind: String?
+    let gender: String?
+    let age: String?
+    let round: String?
+    let winner: String?
+    let games: [[Int]]?
+    let sides: Sides
+    let sourceStatus: String?
+}
+
+// MARK: Classements (étape 11)
+
+/// Listes de la cote BCR : Général messieurs et dames (moyenne des cotes classées), puis les cinq
+/// disciplines. Le double messieurs et le double dames partagent la cote double. Le classement
+/// national de Badminton Canada n'a que les cinq disciplines.
+enum RankingBoard: String, CaseIterable, Sendable, Hashable {
+    case om = "OM", ow = "OW", ms = "MS", ws = "WS", md = "MD", wd = "WD", xd = "XD"
+
+    var isOverall: Bool { self == .om || self == .ow }
+}
+
+/// Règles d'entrée dans une liste : cote établie et match récent.
+struct RankingRules: Decodable, Sendable, Hashable {
+    let minMatches: Int?
+    let inactiveAfterMonths: Int?
+}
+
+/// Une ligne de `bcr_rankings_v1`. `movement` vaut up, down, same ou new.
+struct RankingItem: Decodable, Sendable, Hashable, Identifiable {
+    let rank: Int
+    let previousRank: Int?
+    let movement: String?
+    let idBcr: String
+    let name: String
+    let province: String?
+    let rating: Double
+    let uncertainty: Double?
+    let matches: Int?
+    let lastWeek: String?
+
+    var id: String { idBcr }
+}
+
+/// Page de `bcr_rankings_v1`, paginée par instantané.
+struct RankingsPage: Decodable, Sendable {
+    let snapshot: String?
+    let asOf: String?
+    let comparedTo: String?
+    let board: String?
+    let scope: String?
+    let area: String?
+    let age: String?
+    let rules: RankingRules?
+    let total: Int?
+    let nextOffset: Int?
+    let items: [RankingItem]
+}
+
+/// Pastilles de filtre d'une liste, `bcr_ranking_filters_v1`. Seules les listes non vides y figurent.
+struct RankingFilters: Decodable, Sendable {
+    struct Province: Decodable, Sendable, Hashable {
+        let province: String
+        let players: Int?
+    }
+
+    struct Age: Decodable, Sendable, Hashable {
+        let age: String
+        let players: Int?
+    }
+
+    let board: String?
+    let provinces: [Province]
+    let ages: [Age]
+
+    private enum Keys: String, CodingKey { case board, provinces, ages }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: Keys.self)
+        board = try container.decodeIfPresent(String.self, forKey: .board)
+        provinces = try container.decodeIfPresent([Province].self, forKey: .provinces) ?? []
+        ages = try container.decodeIfPresent([Age].self, forKey: .ages) ?? []
+    }
+}
+
+/// Place d'un joueur dans chaque liste et raison d'une absence, `bcr_ranking_position_v1`.
+struct RankingPosition: Decodable, Sendable {
+    struct Position: Decodable, Sendable, Hashable {
+        let board: String
+        let scope: String
+        let area: String?
+        let age: String?
+        let rank: Int
+        let previousRank: Int?
+        let movement: String?
+        let of: Int?
+    }
+
+    /// `state` : ranked, provisional, inactive, gender_unknown, no_rating ou pending_refresh.
+    struct Pool: Decodable, Sendable, Hashable {
+        let pool: String
+        let board: String?
+        let state: String
+        let matches: Int?
+        let lastWeek: String?
+    }
+
+    /// Rang dans l'édition publiée du classement national de Badminton Canada.
+    struct National: Decodable, Sendable, Hashable {
+        let board: String
+        let rank: Int
+        let previousRank: Int?
+        let movement: String?
+        let points: Double?
+        let week: String?
+    }
+
+    let asOf: String?
+    let province: String?
+    let positions: [Position]
+    let pools: [Pool]
+    let national: [National]
+
+    private enum Keys: String, CodingKey { case asOf, province, positions, pools, national }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: Keys.self)
+        asOf = try container.decodeIfPresent(String.self, forKey: .asOf)
+        province = try container.decodeIfPresent(String.self, forKey: .province)
+        positions = try container.decodeIfPresent([Position].self, forKey: .positions) ?? []
+        pools = try container.decodeIfPresent([Pool].self, forKey: .pools) ?? []
+        national = (try? container.decodeIfPresent([National].self, forKey: .national)) ?? []
+    }
+}
+
+/// Page du classement officiel de Badminton Canada, `bcr_national_rankings_v1`. Rangs, points et
+/// tournois sont ceux publiés, sans calcul de BCR. Un joueur n'est relié à sa fiche (`idBcr`) que
+/// si son numéro et son nom correspondent.
+struct NationalRankingsPage: Decodable, Sendable {
+    struct Player: Decodable, Sendable, Hashable {
+        let name: String
+        let province: String?
+        let idBcr: String?
+    }
+
+    struct Item: Decodable, Sendable, Hashable {
+        let rank: Int
+        let previousRank: Int?
+        let movement: String?
+        let points: Double?
+        let tournaments: Int?
+        let clubs: [String]?
+        let players: [Player]
+    }
+
+    let source: String?
+    let edition: Int?
+    let week: String?
+    let collectedAt: String?
+    let board: String?
+    let province: String?
+    let total: Int?
+    let nextOffset: Int?
+    let items: [Item]
+}
+
+// MARK: Photos, compte et mesure d'usage
+
+/// Photos publiées où le joueur est identifié, `bcr_player_media_v1`. Aucune image ici :
+/// l'image se demande au service photo, qui n'est pas encore en ligne.
+struct PlayerMediaPage: Decodable, Sendable {
+    struct Item: Decodable, Sendable, Hashable {
+        let mediaId: String?
+        let publishedAt: String?
+    }
+
+    let items: [Item]
+}
+
+/// État de la session, `bcr_me_v1`. Sans jeton : toujours « guest ».
+struct SessionState: Decodable, Sendable, Equatable {
+    /// `guest`, `onboarding` (courriel confirmé, inscription BCR à faire) ou `ready`.
+    let state: String
+    let roles: [String]?
+    let activeRole: String?
+    /// Fiche de compétition gérée par le compte, et son état (`linked` ou `approved`).
+    let athleteId: String?
+    let association: String?
+    let amateurId: String?
+    let contractAccepted: Bool?
+}
+
+/// Réponse de `bcr_track_event_v1`.
+struct TrackResult: Decodable, Sendable {
+    let ok: Bool?
+    let tracked: Bool?
+}
+
+// MARK: Navigation
+
+/// Destinations communes aux piles de navigation.
+enum Route: Hashable {
+    case players
+    case player(id: String)
+    case event(EventSummary)
+    case match(event: String, day: String, match: String)
+    case photographer
+    case claim
+    case settings
+    case styleGuide
+}

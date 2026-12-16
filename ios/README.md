@@ -1,4 +1,21 @@
-# BCR sur iPhone · Étape 1/18
+# BCR sur iPhone
+
+## App · navigation et écrans publics (2026-12-15)
+
+Lancer avec ⌘R : l'app s'ouvre sur l'accueil sombre. Elle lit le staging BCR en invité (clé publiable, aucune session). Sans réseau ou sans données, chaque écran montre un état vide ou une erreur avec « Réessayer ».
+
+- `BCR/App` : racine, barre du bas, destinations de navigation communes.
+- `BCR/Screens` : accueil, classements, tournois et match, joueurs et fiche, Ma fiche, Plus et réglages.
+- `BCR/Data` : client des RPC, modèles des contrats publics, mise en forme, états de chargement.
+- `BCR/Design/Theme.swift` et `Components.swift` : jetons sombres et composants (pastilles, en-têtes, avatar générique, cartes, états vides).
+
+Parcours manuel : chaque onglet, le bouton central, Plus › Joueurs, une recherche de deux lettres, Plus › Réglages › Guide de style, puis le même parcours en anglais et avec texte agrandi.
+
+Au premier lancement, l'accueil de connexion s'affiche : Joueur, Coach / Parent, Photographe ou Invité. Les comptes sont réels sur le staging (courriel de confirmation de Supabase). En Debug, `-BCRWelcome` ouvre l'accueil sur une étape (`athlete`, `follower`, `photographer`, `eligibility`, `signup`, `signin`, `email`, `claim`, `contract`) et `-BCRTab …` le saute en invité.
+
+Chaque fonction du backend et son écran : [FONCTIONS.md](FONCTIONS.md). Moments forts : toucher une carte de l'accueil ouvre le lecteur plein écran, glisser vers le haut passe au suivant. Réglages › Statistiques d'utilisation : désactivées par défaut. Directs : aucun tant que le backend n'en sert pas ; en Debug, `-BCRLiveDemo 1`, `detail` ou `spectator` affiche un direct de démonstration (flux de test d'Apple).
+
+# Guide de style · Étape 1/18
 
 Ouvrir `ios/BCR.xcodeproj` dans Xcode 16 ou plus récent, choisir le schéma BCR et un simulateur iPhone sous iOS 16 ou plus récent, puis lancer avec ⌘R. Aucune dépendance externe ni clé requise. L’identifiant de l’aperçu local est provisoire.
 
