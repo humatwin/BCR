@@ -462,7 +462,6 @@
 "share.rank.canada" = "BCR rank in Canada";
 "share.season" = "Last 12 months";
 "share.provisional" = "Provisional";
-"share.footer" = "BCR rating · Badminton in Canada";
 "players.tournaments.one" = "1 tournament in 12 months";
 "players.tournaments %lld" = "%lld tournaments in 12 months";
 "events.scope.main" = "Main";
@@ -470,3 +469,8 @@
 "circuit.abc" = "ABC circuit";
 "circuit.rseq_university" = "RSEQ university";
 "circuit.canada" = "Badminton Canada";
+"share.tagline" = "Canada's badminton rating";
+"share.rank.of %lld" = "of %lld ranked players";
+"share.rating.best" = "Best BCR rating";
+"share.cta.title" = "Join BCR on the App Store";
+"share.cta.message" = "and find out your ranking in Canada.";

@@ -462,7 +462,6 @@
 "share.rank.canada" = "Rang BCR au Canada";
 "share.season" = "Bilan sur 12 mois";
 "share.provisional" = "Provisoire";
-"share.footer" = "Cote BCR · Badminton au Canada";
 "players.tournaments.one" = "1 tournoi en 12 mois";
 "players.tournaments %lld" = "%lld tournois en 12 mois";
 "events.scope.main" = "Principaux";
@@ -470,3 +469,8 @@
 "circuit.abc" = "Circuit ABC";
 "circuit.rseq_university" = "RSEQ universitaire";
 "circuit.canada" = "Badminton Canada";
+"share.tagline" = "La cote du badminton au Canada";
+"share.rank.of %lld" = "sur %lld joueurs classés";
+"share.rating.best" = "Meilleure cote BCR";
+"share.cta.title" = "Rejoins BCR sur l'App Store";
+"share.cta.message" = "et découvre ton classement au Canada.";

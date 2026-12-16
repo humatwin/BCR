@@ -88,7 +88,8 @@ struct ProfileShareButton: View {
         defer { preparing = false }
         do {
             let card: ProfileCard = try await BCRClient.shared.call("bcr_profile_card_v1", ["p_player": .string(playerID)])
-            let renderer = ImageRenderer(content: ProfileStoryCard(card: card))
+            let photo = await Self.photo(for: playerID)
+            let renderer = ImageRenderer(content: ProfileStoryCard(card: card, photo: photo))
             renderer.scale = 1
             guard let image = renderer.uiImage else { failed = true; return }
             BCRHaptics.selection()
@@ -96,6 +97,22 @@ struct ProfileShareButton: View {
         } catch {
             failed = true
         }
+    }
+}
+
+extension ProfileShareButton {
+    private struct AvatarLink: Decodable, Sendable {
+        struct Item: Decodable, Sendable { let avatarUrl: String }
+        let items: [Item]
+    }
+
+    /// Photo de profil publiée (`bcr_avatars_v1`, migration 24), ou nil : l'image garde alors la
+    /// silhouette. Une erreur ici n'empêche jamais le partage.
+    static func photo(for player: String) async -> UIImage? {
+        guard let list: AvatarLink = try? await BCRClient.shared.call("bcr_avatars_v1", ["p_players": .array([.string(player)])]),
+              let path = list.items.first?.avatarUrl, let url = AvatarCache.absolute(path),
+              let (data, _) = try? await URLSession.shared.data(from: url) else { return nil }
+        return UIImage(data: data)
     }
 }
 
@@ -141,96 +158,181 @@ private struct ActivitySheet: UIViewControllerRepresentable {
     func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
 
-/// Image partagée, au format story 9:16 (1080 × 1920 points rendus à l'échelle 1).
-/// Logo BCR, nom, lieu, les trois cotes (mention « provisoire » sous 15 matchs), meilleur rang
-/// au Canada et bilan des 365 derniers jours.
+/// Image partagée, au format story 9:16 (1080 × 1920 points rendus à l'échelle 1). Le meilleur rang
+/// BCR au Canada en très gros au centre (à défaut, la meilleure cote), la photo et le nom au-dessus,
+/// les trois cotes et le bilan sur 12 mois en dessous, puis l'appel « Rejoins BCR sur l'App Store ».
 struct ProfileStoryCard: View {
     let card: ProfileCard
+    var photo: UIImage? = nil
 
     var body: some View {
         let parts = BCRFormat.nameParts(card.name)
-        VStack(alignment: .leading, spacing: 48) {
-            HStack(spacing: 24) {
-                BCRMiniLogo(size: 96)
-                Text(verbatim: "BCR")
-                    .font(.system(size: 72, weight: .black).italic())
+        VStack(spacing: 0) {
+            HStack(spacing: 20) {
+                BCRMiniLogo(size: 76)
+                Text(verbatim: "BCR").font(.system(size: 60, weight: .black).italic())
+                Spacer(minLength: 0)
+                Text("share.tagline")
+                    .font(.system(size: 30, weight: .semibold))
+                    .foregroundStyle(Color.white.opacity(0.75))
             }
-            Spacer(minLength: 0)
-            VStack(alignment: .leading, spacing: 8) {
-                if !parts.given.isEmpty {
-                    Text(verbatim: parts.given.uppercased())
-                        .font(.system(size: 80, weight: .light))
+            .padding(.bottom, 56)
+
+            HStack(spacing: 36) {
+                avatar
+                VStack(alignment: .leading, spacing: 4) {
+                    if !parts.given.isEmpty {
+                        Text(verbatim: parts.given.uppercased())
+                            .font(.system(size: 54, weight: .light))
+                            .lineLimit(1).minimumScaleFactor(0.5)
+                    }
+                    Text(verbatim: parts.family.uppercased())
+                        .font(.system(size: 80, weight: .black))
+                        .lineLimit(2).minimumScaleFactor(0.5)
+                    if let place = card.place {
+                        Text(verbatim: place)
+                            .font(.system(size: 30, weight: .medium))
+                            .foregroundStyle(Color.white.opacity(0.75))
+                            .lineLimit(2).minimumScaleFactor(0.7)
+                    }
                 }
-                Text(verbatim: parts.family.uppercased())
-                    .font(.system(size: 112, weight: .black))
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.5)
-                if let place = card.place {
-                    Text(verbatim: place)
-                        .font(.system(size: 40, weight: .medium))
-                        .foregroundStyle(Color.white.opacity(0.75))
-                        .padding(.top, 12)
-                }
+                Spacer(minLength: 0)
             }
+
+            Spacer(minLength: 24)
+            headline
+            Spacer(minLength: 24)
+
             ratings
-            HStack(spacing: 32) {
-                if let rank = card.bestRank, let value = rank.rank {
-                    StoryStat(value: "#\(value)", label: String(localized: "share.rank.canada"))
+            if let season = card.season, let matches = season.matches, matches > 0 {
+                HStack(spacing: 16) {
+                    Text(verbatim: "\(season.wins ?? 0)-\(season.losses ?? 0)")
+                        .font(.system(size: 52, weight: .heavy).monospacedDigit())
+                    Text("share.season")
+                        .font(.system(size: 30, weight: .semibold))
+                        .textCase(.uppercase)
+                        .foregroundStyle(Color.white.opacity(0.75))
+                    Spacer(minLength: 0)
                 }
-                if let season = card.season, let matches = season.matches, matches > 0 {
-                    StoryStat(value: "\(season.wins ?? 0)-\(season.losses ?? 0)",
-                              label: String(localized: "share.season"))
-                }
+                .padding(.top, 32)
             }
-            Spacer(minLength: 0)
-            Text("share.footer")
-                .font(.system(size: 36, weight: .semibold))
-                .foregroundStyle(Color.white.opacity(0.7))
+
+            Spacer(minLength: 40)
+            callToAction
         }
         .foregroundStyle(Color.white)
-        .padding(96)
-        .frame(width: 1080, height: 1920, alignment: .leading)
+        .padding(.horizontal, 84)
+        .padding(.vertical, 110)
+        .frame(width: 1080, height: 1920)
         .background(Brand.heroGradient)
         .environment(\.colorScheme, .dark)
     }
 
+    private var avatar: some View {
+        Group {
+            if let photo {
+                Image(uiImage: photo).resizable().aspectRatio(contentMode: .fill)
+            } else {
+                ZStack {
+                    Color.black.opacity(0.3)
+                    Image(systemName: "person.fill").resizable().aspectRatio(contentMode: .fit)
+                        .padding(48).foregroundStyle(Color.white.opacity(0.85))
+                }
+            }
+        }
+        .frame(width: 220, height: 220)
+        .clipShape(Circle())
+        .overlay(Circle().strokeBorder(Color.white, lineWidth: 8))
+    }
+
+    /// Le meilleur rang, en très gros ; sans rang, la meilleure cote.
+    @ViewBuilder
+    private var headline: some View {
+        if let rank = card.bestRank, let value = rank.rank {
+            VStack(spacing: 0) {
+                Text("share.rank.canada")
+                    .font(.system(size: 40, weight: .heavy))
+                    .textCase(.uppercase)
+                    .tracking(4)
+                Text(verbatim: "#\(value)")
+                    .font(.system(size: 400, weight: .black).italic().monospacedDigit())
+                    .lineLimit(1).minimumScaleFactor(0.4)
+                    .shadow(color: .black.opacity(0.35), radius: 24, y: 12)
+                if let board = rank.board {
+                    Text(verbatim: RankingBoard.label(board).uppercased())
+                        .font(.system(size: 48, weight: .heavy))
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                }
+                if let of = rank.of {
+                    Text(String(localized: "share.rank.of \(of)"))
+                        .font(.system(size: 34, weight: .medium))
+                        .foregroundStyle(Color.white.opacity(0.8))
+                        .padding(.top, 8)
+                }
+            }
+            .frame(maxWidth: .infinity)
+        } else if let best = card.ratings?.max(by: { $0.rating < $1.rating }) {
+            VStack(spacing: 0) {
+                Text("share.rating.best")
+                    .font(.system(size: 40, weight: .heavy)).textCase(.uppercase).tracking(4)
+                Text(verbatim: BCRFormat.rating(best.rating))
+                    .font(.system(size: 300, weight: .black).italic().monospacedDigit())
+                    .lineLimit(1).minimumScaleFactor(0.4)
+                    .shadow(color: .black.opacity(0.35), radius: 24, y: 12)
+                Text(verbatim: BCRFormat.pool(best.pool).uppercased())
+                    .font(.system(size: 48, weight: .heavy))
+            }
+            .frame(maxWidth: .infinity)
+        }
+    }
+
     private var ratings: some View {
-        HStack(spacing: 24) {
+        HStack(spacing: 20) {
             ForEach(RatingPool.allCases, id: \.self) { pool in
                 let rating = card.ratings?.first { $0.pool == pool.rawValue }
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 6) {
                     // Une seule ligne : « 2 072 » tient dans la case, quitte à réduire la taille.
                     Text(verbatim: rating.map { BCRFormat.rating($0.rating) } ?? "—")
-                        .font(.system(size: 76, weight: .heavy).monospacedDigit())
+                        .font(.system(size: 64, weight: .heavy).monospacedDigit())
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
                     Text(verbatim: BCRFormat.pool(pool.rawValue).uppercased())
-                        .font(.system(size: 32, weight: .semibold))
+                        .font(.system(size: 28, weight: .semibold))
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                     if let rating, rating.provisional ?? ((rating.matches ?? 0) < 15) {
                         Text("share.provisional")
-                            .font(.system(size: 26, weight: .medium))
+                            .font(.system(size: 22, weight: .medium))
                             .foregroundStyle(Color.white.opacity(0.7))
                     }
                 }
-                .padding(28)
+                .padding(24)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color.black.opacity(0.28), in: RoundedRectangle(cornerRadius: 36, style: .continuous))
+                .background(Color.black.opacity(0.28), in: RoundedRectangle(cornerRadius: 30, style: .continuous))
             }
         }
     }
-}
 
-private struct StoryStat: View {
-    let value: String
-    let label: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(verbatim: value).font(.system(size: 72, weight: .heavy).monospacedDigit())
-            Text(verbatim: label.uppercased()).font(.system(size: 28, weight: .semibold))
-                .foregroundStyle(Color.white.opacity(0.75))
+    /// Appel à rejoindre BCR. Aucun badge officiel d'Apple : un texte et le symbole système suffisent
+    /// tant que l'app n'est pas publiée.
+    private var callToAction: some View {
+        HStack(spacing: 28) {
+            Image(systemName: "apple.logo")
+                .font(.system(size: 64, weight: .semibold))
+            VStack(alignment: .leading, spacing: 4) {
+                Text("share.cta.title")
+                    .font(.system(size: 44, weight: .black))
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                Text("share.cta.message")
+                    .font(.system(size: 32, weight: .medium))
+                    .lineLimit(2).minimumScaleFactor(0.7)
+            }
+            Spacer(minLength: 0)
         }
+        .foregroundStyle(Color.black)
+        .padding(.horizontal, 44)
+        .padding(.vertical, 36)
+        .frame(maxWidth: .infinity)
+        .background(Color.white, in: RoundedRectangle(cornerRadius: 40, style: .continuous))
     }
 }
