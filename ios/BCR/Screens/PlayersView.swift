@@ -555,7 +555,8 @@ private struct PoolLine: View {
 
     private var reason: LocalizedStringKey {
         switch state {
-        case "provisional": "position.provisional \(max(1, 15 - (matches ?? 0)))"
+        case "provisional":
+            max(1, 15 - (matches ?? 0)) == 1 ? "position.provisional.one" : "position.provisional \(max(1, 15 - (matches ?? 0)))"
         case "inactive": "position.inactive"
         case "gender_unknown": "position.gender_unknown"
         case "pending_refresh": "position.pending"

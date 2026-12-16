@@ -40,15 +40,17 @@ struct RootView: View {
     }
 
     private var tabs: some View {
-        ZStack {
-            Brand.night.ignoresSafeArea()
+        // TabView système à barre masquée : chaque onglet garde sa pile, et seul l'onglet visible
+        // reçoit les touches. (Une pile d'onglets superposés en opacité 0 laissait passer les
+        // touches de « Plus » vers l'accueil caché dessous.)
+        TabView(selection: $tab) {
             ForEach(AppTab.allCases, id: \.self) { item in
                 screen(item)
-                    .opacity(tab == item ? 1 : 0)
-                    .allowsHitTesting(tab == item)
-                    .accessibilityHidden(tab != item)
+                    .tag(item)
+                    .toolbar(.hidden, for: .tabBar)
             }
         }
+        .background(Brand.night.ignoresSafeArea())
         .safeAreaInset(edge: .bottom, spacing: 0) {
             BCRTabBar(selected: $tab)
         }
