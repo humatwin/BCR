@@ -343,7 +343,7 @@ private struct RankingsTitleMenu: View {
                 Text("rankings.choose")
             }
         } label: {
-            VStack(alignment: .leading, spacing: Brand.Space.xs) {
+            VStack(alignment: .center, spacing: Brand.Space.xs) {
                 HStack(alignment: .center, spacing: Brand.Space.sm) {
                     Text("rankings.title")
                         .font(Brand.TypeStyle.screenDisplay)
@@ -364,7 +364,7 @@ private struct RankingsTitleMenu: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .center)
             .contentShape(Rectangle())
         }
         .padding(.top, Brand.Space.xl)

@@ -70,6 +70,20 @@ struct RootView: View {
 
     @ViewBuilder
     private func screen(_ item: AppTab) -> some View {
+        #if DEBUG
+        // Captures de contrôle : `-BCRPlayer <id_bcr>` ouvre cette fiche joueur à la place de l'accueil.
+        if item == .home, let player = UserDefaults.standard.string(forKey: "BCRPlayer"), !player.isEmpty {
+            NavigationStack { PlayerProfileView(playerID: player).bcrDestinations() }
+        } else {
+            release(item)
+        }
+        #else
+        release(item)
+        #endif
+    }
+
+    @ViewBuilder
+    private func release(_ item: AppTab) -> some View {
         switch item {
         case .home: HomeView(openTab: { tab = $0 })
         case .rankings: RankingsView()

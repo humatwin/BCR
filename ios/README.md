@@ -2,6 +2,8 @@
 
 ## App · navigation et écrans publics (2026-12-15)
 
+Titres des écrans principaux centrés. Fiche joueur épurée façon profil Instagram (2026-12-16) : avatar et trois cotes en tête, nom, lieu, bio, un bouton (« Suivre » pour coach ou parent, « C'est ma fiche » sinon), puis trois onglets à icônes : classement, chronologie, photos. En Debug, `-BCRPlayer <id_bcr>` ouvre une fiche à la place de l'accueil et `-BCRProfileTab timeline` ou `photos` choisit l'onglet.
+
 Lancer avec ⌘R : l'app s'ouvre sur l'accueil sombre. Elle lit le staging BCR en invité (clé publiable, aucune session). Sans réseau ou sans données, chaque écran montre un état vide ou une erreur avec « Réessayer ».
 
 - `BCR/App` : racine, barre du bas, destinations de navigation communes.

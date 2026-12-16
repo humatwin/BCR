@@ -81,15 +81,23 @@ struct PlayerRow: View {
     }
 }
 
-/// Fiche publique d'un joueur : bandeau rouge, cotes BCR, place au classement, photos,
-/// chronologie, puis l'association de la fiche (bientôt, exige un compte).
+/// Fiche publique d'un joueur, épurée à la manière d'un profil Instagram : avatar et trois cotes
+/// BCR en tête, nom, lieu et bio, un bouton d'action, puis trois onglets à icônes
+/// (classement, chronologie, photos) qui n'affichent qu'une section à la fois.
 struct PlayerProfileView: View {
     @StateObject private var store: ProfileStore
     @ObservedObject private var account = AccountStore.shared
     @ObservedObject private var favorites = FavoritesStore.shared
+    @State private var tab: ProfileTab = .position
 
     init(playerID: String) {
         _store = StateObject(wrappedValue: ProfileStore(playerID: playerID))
+        #if DEBUG
+        // Captures de contrôle : `-BCRProfileTab timeline` ou `photos` ouvre cet onglet.
+        if let raw = UserDefaults.standard.string(forKey: "BCRProfileTab"), let initial = ProfileTab(rawValue: raw) {
+            _tab = State(initialValue: initial)
+        }
+        #endif
     }
 
     var body: some View {
@@ -102,37 +110,23 @@ struct PlayerProfileView: View {
                     .padding(Brand.Space.lg)
             case .loaded:
                 if let profile = store.profile {
-                    VStack(alignment: .leading, spacing: 0) {
-                        ProfileBanner(profile: profile)
-                        VStack(alignment: .leading, spacing: Brand.Space.lg) {
-                            RatingStrip(profile: profile)
-                            if let bio = profile.fields?.bio, !bio.isEmpty {
-                                Text(verbatim: bio)
-                                    .font(Brand.TypeStyle.body)
-                                    .foregroundStyle(Brand.white.opacity(0.85))
-                            }
-                            BCRSectionHeader(title: "position.title")
-                                .padding(.top, Brand.Space.sm)
-                            PositionCard(phase: store.positionPhase, position: store.position)
-                            BCRSectionHeader(title: "photos.title", badge: "soon")
-                                .padding(.top, Brand.Space.sm)
-                            PhotosCard(phase: store.photoPhase, count: store.photoCount)
-                            BCRSectionHeader(title: "timeline.title")
-                                .padding(.top, Brand.Space.sm)
-                            timeline
-                            // Un joueur connecté sans fiche peut l'associer d'ici.
-                            if account.isAthlete, account.ownProfile == nil {
-                                NavigationLink(value: Route.claim) { Text("player.claim") }
-                                    .buttonStyle(BCRButtonStyle(.secondary))
-                                    .padding(.top, Brand.Space.sm)
-                            } else if !account.signedIn {
-                                // Invité : la connexion passe par l'accueil, en mode Joueur.
-                                Button { account.showWelcome() } label: { Text("player.claim") }
-                                    .buttonStyle(BCRButtonStyle(.secondary))
-                                    .padding(.top, Brand.Space.sm)
-                            }
+                    LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
+                        ProfileHeader(profile: profile)
+                            .padding(.horizontal, Brand.Space.lg)
+                            .padding(.top, Brand.Space.lg)
+                        actions(profile)
+                            .padding(.horizontal, Brand.Space.lg)
+                            .padding(.top, Brand.Space.lg)
+                        Section {
+                            tabContent
+                                .padding(.horizontal, Brand.Space.lg)
+                                .padding(.top, Brand.Space.lg)
+                                .padding(.bottom, Brand.Space.section)
+                        } header: {
+                            ProfileTabBar(selected: $tab)
+                                .padding(.top, Brand.Space.lg)
+                                .background(Brand.night)
                         }
-                        .padding(Brand.Space.lg)
                     }
                 }
             }
@@ -140,24 +134,46 @@ struct PlayerProfileView: View {
         .scrollIndicators(.hidden)
         .refreshable { await store.load() }
         .bcrPushedScreen("player.screen")
-        .toolbar {
-            // Favoris : réservés aux coachs et aux parents.
-            if account.isFollower, let profile = store.profile {
-                ToolbarItem(placement: .primaryAction) {
-                    let followed = favorites.contains(store.playerID)
-                    Button {
-                        favorites.toggle(id: store.playerID, name: profile.name)
-                    } label: {
-                        Image(systemName: followed ? "star.fill" : "star")
-                            .foregroundStyle(followed ? Brand.action : Brand.white)
-                    }
-                    .accessibilityLabel(Text(followed ? LocalizedStringKey("favorites.remove") : LocalizedStringKey("favorites.add")))
-                }
-            }
-        }
         .task {
             await store.loadIfNeeded()
             if store.profile != nil { UsageTracker.shared.track(.profile, player: store.playerID) }
+        }
+    }
+
+    /// Un seul bouton gris, comme « Suivre » sur Instagram : suivre (coach ou parent) ou
+    /// associer la fiche (joueur connecté sans fiche, ou invité). Rien pour les autres.
+    @ViewBuilder
+    private func actions(_ profile: PlayerProfile) -> some View {
+        if account.isFollower {
+            let followed = favorites.contains(store.playerID)
+            Button {
+                favorites.toggle(id: store.playerID, name: profile.name)
+            } label: {
+                Text(LocalizedStringKey(followed ? "player.following" : "player.follow"))
+            }
+            .buttonStyle(ProfileActionStyle(prominent: !followed))
+            .accessibilityHint(Text(LocalizedStringKey(followed ? "favorites.remove" : "favorites.add")))
+        } else if account.isAthlete, account.ownProfile == nil {
+            NavigationLink(value: Route.claim) { Text("player.claim.short") }
+                .buttonStyle(ProfileActionStyle(prominent: false))
+                .accessibilityHint(Text("player.claim"))
+        } else if !account.signedIn {
+            // Invité : la connexion passe par l'accueil, en mode Joueur.
+            Button { account.showWelcome() } label: { Text("player.claim.short") }
+                .buttonStyle(ProfileActionStyle(prominent: false))
+                .accessibilityHint(Text("player.claim"))
+        }
+    }
+
+    @ViewBuilder
+    private var tabContent: some View {
+        switch tab {
+        case .position:
+            PositionCard(phase: store.positionPhase, position: store.position)
+        case .timeline:
+            timeline
+        case .photos:
+            ProfilePhotos(phase: store.photoPhase, count: store.photoCount)
         }
     }
 
@@ -180,44 +196,67 @@ struct PlayerProfileView: View {
     }
 }
 
-private struct ProfileBanner: View {
+/// Les trois onglets de la fiche.
+enum ProfileTab: String, CaseIterable, Hashable {
+    case position, timeline, photos
+
+    var icon: String {
+        switch self {
+        case .position: "chart.bar.fill"
+        case .timeline: "clock.arrow.circlepath"
+        case .photos: "square.grid.3x3"
+        }
+    }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .position: "position.title"
+        case .timeline: "timeline.title"
+        case .photos: "photos.title"
+        }
+    }
+}
+
+/// En-tête : avatar à gauche, trois cotes à droite (chiffre gras, libellé fin), puis nom,
+/// type de fiche, lieu et bio, alignés à gauche. Aucun bandeau ni dégradé.
+private struct ProfileHeader: View {
     let profile: PlayerProfile
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Brand.Space.lg) {
-            HStack(alignment: .center, spacing: Brand.Space.lg) {
-                BCRAvatar(size: 92, ring: Brand.white)
-                VStack(alignment: .leading, spacing: Brand.Space.xs) {
-                    BCRPlayerName(name: profile.name, large: true)
-                    if let place = place {
-                        Text(verbatim: place)
-                            .font(Brand.TypeStyle.label)
-                            .foregroundStyle(Brand.white.opacity(0.85))
+        VStack(alignment: .leading, spacing: Brand.Space.md) {
+            HStack(alignment: .center, spacing: Brand.Space.xl) {
+                BCRAvatar(size: 84)
+                HStack(spacing: 0) {
+                    ForEach(RatingPool.allCases, id: \.self) { pool in
+                        RatingStat(pool: pool, rating: profile.rating(for: pool))
                     }
                 }
             }
-            if profile.isAmateur {
-                Text("player.amateur")
-                    .font(Brand.TypeStyle.caption)
-                    .textCase(.uppercase)
-                    .padding(.horizontal, Brand.Space.sm)
-                    .padding(.vertical, Brand.Space.xs)
-                    .foregroundStyle(Brand.maple)
-                    .background(Brand.white, in: Capsule())
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: profile.name)
+                    .font(.headline.weight(.bold))
+                    .lineLimit(2)
+                if profile.isAmateur {
+                    Text("player.amateur")
+                        .font(Brand.TypeStyle.caption)
+                        .foregroundStyle(Brand.soft)
+                }
+                if let place {
+                    Text(verbatim: place)
+                        .font(.subheadline)
+                        .foregroundStyle(Brand.soft)
+                }
+                if let bio = profile.fields?.bio, !bio.isEmpty {
+                    Text(verbatim: bio)
+                        .font(.subheadline)
+                        .foregroundStyle(Brand.white.opacity(0.9))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, Brand.Space.xs)
+                }
             }
         }
         .foregroundStyle(Brand.white)
-        .padding(Brand.Space.xl)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            Brand.heroGradient
-                .overlay(alignment: .topTrailing) {
-                    BCRCourtMotif(opacity: 0.12, width: 180).offset(x: 70, y: -30)
-                }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-        .padding(.horizontal, Brand.Space.lg)
-        .padding(.top, Brand.Space.md)
     }
 
     /// Club, ville et province déclarés par le titulaire. Aucun lieu deviné.
@@ -228,44 +267,125 @@ private struct ProfileBanner: View {
     }
 }
 
-/// Trois cotes BCR : simple, double, mixte. Jamais 1500 par défaut.
-private struct RatingStrip: View {
-    let profile: PlayerProfile
+/// Une cote BCR façon compteur Instagram. Jamais 1500 par défaut : sans cote, un tiret.
+/// Une cote provisoire (moins de 15 matchs) est en gris et dite « Provisoire ».
+private struct RatingStat: View {
+    let pool: RatingPool
+    let rating: PlayerRating?
 
     var body: some View {
-        HStack(spacing: Brand.Space.sm) {
-            ForEach(RatingPool.allCases, id: \.self) { pool in
-                let rating = profile.rating(for: pool)
-                VStack(alignment: .leading, spacing: Brand.Space.xs) {
-                    Text(verbatim: BCRFormat.pool(pool.rawValue))
-                        .font(Brand.TypeStyle.caption)
-                        .textCase(.uppercase)
-                        .foregroundStyle(Brand.soft)
-                    if let rating {
-                        Text(verbatim: BCRFormat.rating(rating.rating))
-                            .font(Brand.TypeStyle.rank)
-                        Text(LocalizedStringKey(rating.isProvisional ? "rating.provisional" : "rating.established"))
-                            .font(Brand.TypeStyle.caption)
-                            .foregroundStyle(rating.isProvisional ? Brand.soft : Brand.gain)
-                    } else {
-                        Text(verbatim: "—").font(Brand.TypeStyle.rank)
-                        Text("rating.none")
-                            .font(Brand.TypeStyle.caption)
-                            .foregroundStyle(Brand.soft)
-                    }
+        VStack(spacing: 2) {
+            Text(verbatim: rating.map { BCRFormat.rating($0.rating) } ?? "—")
+                .font(.title3.monospacedDigit().weight(.bold))
+                .foregroundStyle(rating?.isProvisional == false ? Brand.white : Brand.soft)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text(verbatim: BCRFormat.pool(pool.rawValue))
+                .font(.footnote)
+                .foregroundStyle(Brand.white)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: BCRFormat.pool(pool.rawValue)))
+        .accessibilityValue(accessibilityValue)
+    }
+
+    private var accessibilityValue: Text {
+        guard let rating else { return Text("rating.none") }
+        return Text(verbatim: BCRFormat.rating(rating.rating) + ", ")
+            + Text(LocalizedStringKey(rating.isProvisional ? "rating.provisional" : "rating.established"))
+    }
+}
+
+/// Bouton d'action de la fiche : pleine largeur, compact, coins arrondis. Rouge pour « Suivre »,
+/// gris sinon.
+private struct ProfileActionStyle: ButtonStyle {
+    let prominent: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.subheadline.weight(.semibold))
+            .lineLimit(1)
+            .frame(maxWidth: .infinity, minHeight: 36)
+            .foregroundStyle(Brand.white)
+            .background(prominent ? Brand.action : Brand.pill,
+                        in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .opacity(configuration.isPressed ? 0.7 : 1)
+            .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+    }
+}
+
+/// Rangée d'onglets à icônes, soulignée sous l'onglet actif. Reste épinglée en haut au défilement.
+private struct ProfileTabBar: View {
+    @Binding var selected: ProfileTab
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(ProfileTab.allCases, id: \.self) { item in
+                let active = item == selected
+                Button {
+                    selected = item
+                } label: {
+                    Image(systemName: item.icon)
+                        .font(.title3)
+                        .foregroundStyle(active ? Brand.white : Brand.soft)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .overlay(alignment: .bottom) {
+                            Rectangle()
+                                .fill(active ? Brand.white : Color.clear)
+                                .frame(height: 1.5)
+                        }
+                        .contentShape(Rectangle())
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(Brand.Space.md)
-                .background(Brand.raised, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .overlay(alignment: .top) {
-                    // Filet rouge : la discipline a une cote établie.
-                    if let rating, !rating.isProvisional {
-                        Capsule().fill(Brand.action).frame(height: 3).padding(.horizontal, Brand.Space.md)
-                    }
-                }
-                .accessibilityElement(children: .combine)
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(item.title))
+                .accessibilityAddTraits(active ? [.isSelected, .isButton] : .isButton)
             }
         }
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(Brand.hairline).frame(height: 0.5)
+        }
+    }
+}
+
+/// Onglet Photos : le nombre de photos publiées où le joueur est identifié
+/// (`bcr_player_media_v1`). Les images attendent le service photo : aucune vignette inventée.
+private struct ProfilePhotos: View {
+    let phase: LoadPhase
+    let count: Int?
+
+    var body: some View {
+        VStack(spacing: Brand.Space.md) {
+            Image(systemName: "camera")
+                .font(.title)
+                .frame(width: 72, height: 72)
+                .overlay(Circle().strokeBorder(Brand.white, lineWidth: 2))
+                .accessibilityHidden(true)
+            Group {
+                switch (phase, count) {
+                case (.loaded, .some(0)):
+                    Text("photos.none")
+                case (.loaded, .some(let count)):
+                    let key: LocalizedStringKey = count >= ProfileStore.photoPageSize
+                        ? "photos.many \(count)" : "photos.count \(count)"
+                    Text(key)
+                case (.failed, _):
+                    Text("photos.error")
+                default:
+                    Text("state.loading")
+                }
+            }
+            .font(.subheadline)
+            .foregroundStyle(Brand.soft)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .foregroundStyle(Brand.white)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, Brand.Space.section)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -318,7 +438,6 @@ private struct PositionCard: View {
         .padding(.horizontal, Brand.Space.md)
         .padding(.vertical, Brand.Space.xs)
         .background(Brand.raised, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Brand.hairline))
     }
 }
 
@@ -433,46 +552,6 @@ private struct NationalLine: View {
             }
         }
         .padding(.vertical, Brand.Space.md)
-        .accessibilityElement(children: .combine)
-    }
-}
-
-/// Photos publiées où le joueur est identifié (`bcr_player_media_v1`). On affiche le nombre ;
-/// les images attendent le service photo (aucune image inventée).
-private struct PhotosCard: View {
-    let phase: LoadPhase
-    let count: Int?
-
-    var body: some View {
-        HStack(spacing: Brand.Space.md) {
-            Image(systemName: "photo.on.rectangle.angled")
-                .font(.title3)
-                .foregroundStyle(Brand.action)
-                .frame(width: 44, height: 44)
-                .background(Brand.pill, in: Circle())
-                .accessibilityHidden(true)
-            Group {
-                switch (phase, count) {
-                case (.loaded, .some(0)):
-                    Text("photos.none")
-                case (.loaded, .some(let count)):
-                    let key: LocalizedStringKey = count >= ProfileStore.photoPageSize
-                        ? "photos.many \(count)" : "photos.count \(count)"
-                    Text(key)
-                case (.failed, _):
-                    Text("photos.error")
-                default:
-                    Text("state.loading")
-                }
-            }
-            .font(Brand.TypeStyle.caption)
-            .foregroundStyle(Brand.white.opacity(0.85))
-            .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-        }
-        .padding(Brand.Space.md)
-        .background(Brand.raised, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Brand.hairline))
         .accessibilityElement(children: .combine)
     }
 }

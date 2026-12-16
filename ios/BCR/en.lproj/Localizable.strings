@@ -206,6 +206,9 @@
 "photos.many %lld" = "Published photos: %lld or more. Viewing arrives with the photo service.";
 "photos.error" = "Photos are unavailable right now.";
 "player.claim" = "Link this profile to my account";
+"player.claim.short" = "This is me";
+"player.follow" = "Follow";
+"player.following" = "Following";
 "match.mistake" = "Something wrong?";
 "match.report" = "Report a mistake";
 "match.report.detail" = "For the signed-in owner of a profile in this match.";
@@ -368,11 +371,11 @@
 "me.follower.title" = "Your players";
 "me.photographer.title" = "Your photos";
 "me.athlete.body" = "Your profile is linked to your account. Find your rating, ranking and results.";
-"me.follower.body" = "Tap the star on a player's profile to follow them here.";
+"me.follower.body" = "Tap Follow on a player's profile to find them here.";
 "me.photographer.body" = "Only photographers can publish photos on player profiles.";
 "me.guest.body" = "Create an account to find your profile, follow your players or publish your photos.";
 "favorites.title" = "My favourites";
-"favorites.empty" = "No favourites yet. Tap the star at the top of a player's profile to add them.";
+"favorites.empty" = "No favourites yet. Tap Follow on a player's profile to add them.";
 "favorites.add" = "Add to favourites";
 "favorites.remove" = "Remove from favourites";
 "more.account.body" = "Signed in. Switch modes or sign out in My profile.";

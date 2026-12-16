@@ -121,13 +121,13 @@ struct HomeView: View {
     }
 }
 
-/// Le mot BCR en tête de l'accueil, sans logo.
+/// Le mot BCR en tête de l'accueil, centré, sans logo.
 private struct TopBar: View {
     var body: some View {
         Text("brand")
             .font(Brand.TypeStyle.screenDisplay)
             .foregroundStyle(Brand.white)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .center)
             .padding(.top, Brand.Space.sm)
             .accessibilityAddTraits(.isHeader)
     }

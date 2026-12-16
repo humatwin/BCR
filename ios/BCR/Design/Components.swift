@@ -3,7 +3,7 @@ import SwiftUI
 // Composants de l'app sombre. Aucun ne montre de photo : avatars et visuels restent génériques
 // tant que l'affichage des images n'est pas branché (décision du propriétaire, 2026-12-15).
 
-/// En-tête des écrans principaux : grand titre condensé italique, aligné à gauche, sans surtitre.
+/// En-tête des écrans principaux : grand titre condensé italique, centré, sans surtitre.
 struct BCRScreenHeader: View {
     let title: LocalizedStringKey
 
@@ -11,8 +11,9 @@ struct BCRScreenHeader: View {
         Text(title)
             .font(Brand.TypeStyle.screenDisplay)
             .textCase(.uppercase)
+            .multilineTextAlignment(.center)
             .accessibilityAddTraits(.isHeader)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .center)
             .padding(.top, Brand.Space.xl)
             .padding(.bottom, Brand.Space.sm)
     }
