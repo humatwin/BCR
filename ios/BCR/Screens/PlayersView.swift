@@ -100,7 +100,7 @@ struct PlayerRow: View {
 
 /// Fiche publique d'un joueur, centrée sur la cote BCR : avatar et trois cotes en tête (une par
 /// discipline, avec sa division), nom, lieu et bilan de l'année, puis la division de la discipline
-/// choisie et son prochain palier, un bouton d'action, et quatre onglets (progression, matchs,
+/// choisie et son prochain palier, un bouton d'action, et cinq onglets (progression, matchs, H2H,
 /// classement, photos) qui n'affichent qu'une section à la fois.
 struct PlayerProfileView: View {
     @StateObject private var store: ProfileStore
@@ -113,7 +113,7 @@ struct PlayerProfileView: View {
     init(playerID: String) {
         _store = StateObject(wrappedValue: ProfileStore(playerID: playerID))
         #if DEBUG
-        // Captures de contrôle : `-BCRProfileTab timeline`, `position` ou `photos` ouvre cet onglet.
+        // Captures de contrôle : `-BCRProfileTab timeline`, `h2h`, `position` ou `photos` ouvre cet onglet.
         if let raw = UserDefaults.standard.string(forKey: "BCRProfileTab"), let initial = ProfileTab(rawValue: raw) {
             _tab = State(initialValue: initial)
         }
@@ -233,6 +233,8 @@ struct PlayerProfileView: View {
             PositionCard(phase: store.positionPhase, position: store.position)
         case .timeline:
             timeline
+        case .h2h:
+            H2HOpponentsList(playerID: store.playerID)
         case .photos:
             ProfilePhotos(phase: store.photoPhase, count: store.photoCount)
         }
@@ -262,14 +264,15 @@ struct PlayerProfileView: View {
     }
 }
 
-/// Les quatre onglets de la fiche, chacun avec une icône et un libellé court.
+/// Les cinq onglets de la fiche, chacun avec une icône et un libellé court.
 enum ProfileTab: String, CaseIterable, Hashable {
-    case progress, timeline, position, photos
+    case progress, timeline, h2h, position, photos
 
     var icon: String {
         switch self {
         case .progress: "chart.line.uptrend.xyaxis"
         case .timeline: "clock.arrow.circlepath"
+        case .h2h: "person.2.fill"
         case .position: "chart.bar.fill"
         case .photos: "square.grid.3x3"
         }
@@ -279,6 +282,7 @@ enum ProfileTab: String, CaseIterable, Hashable {
         switch self {
         case .progress: "progress.tab"
         case .timeline: "timeline.tab"
+        case .h2h: "h2h.tab"
         case .position: "position.title"
         case .photos: "photos.title"
         }
@@ -1082,8 +1086,9 @@ private struct TimelineRow: View {
                 }
                 Spacer(minLength: Brand.Space.sm)
                 // Trois manches : chiffres plus petits pour garder l'épreuve sur une ligne.
-                Text(verbatim: BCRFormat.games(match.ownGames))
-                    .font(match.ownGames.count > 2 ? .footnote.monospacedDigit().weight(.semibold) : Brand.TypeStyle.figures)
+                // Points du joueur en rouge dans les manches qu'il a gagnées.
+                BCRScoreLine(games: match.ownGames,
+                             font: match.ownGames.count > 2 ? .footnote.monospacedDigit().weight(.semibold) : Brand.TypeStyle.figures)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .layoutPriority(1)

@@ -214,6 +214,7 @@ extension View {
             switch route {
             case .players: PlayersView()
             case .player(let id): PlayerProfileView(playerID: id)
+            case .headToHead(let player, let opponent): HeadToHeadView(player: player, opponent: opponent)
             case .event(let event): TournamentDetailView(event: event)
             case .match(let event, let day, let match): MatchView(event: event, day: day, match: match)
             case .photographer: PhotographerView()

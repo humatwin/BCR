@@ -471,6 +471,8 @@ struct TrackResult: Decodable, Sendable {
 enum Route: Hashable {
     case players
     case player(id: String)
+    /// Face-à-face entre le joueur d'une fiche et un adversaire.
+    case headToHead(player: String, opponent: String)
     case event(EventSummary)
     case match(event: String, day: String, match: String)
     case photographer
