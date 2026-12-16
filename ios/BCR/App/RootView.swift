@@ -223,10 +223,15 @@ extension View {
             .toolbarBackground(.visible, for: .navigationBar)
     }
 
-    /// Écran racine d'un onglet : en-tête maison, sans barre de navigation.
+    /// Écran racine d'un onglet : en-tête maison, sans barre de navigation. Un fond noir couvre
+    /// la barre d'état, pour que le contenu défilé ne se mêle pas à l'heure et à la batterie.
     func bcrRootScreen() -> some View {
         self
             .background(Brand.night.ignoresSafeArea())
+            .safeAreaInset(edge: .top, spacing: 0) {
+                Color.clear.frame(height: 0)
+                    .background(Brand.night.opacity(0.94).ignoresSafeArea(edges: .top))
+            }
             .toolbar(.hidden, for: .navigationBar)
             .bcrTabBarSpace()
             .bcrDestinations()
