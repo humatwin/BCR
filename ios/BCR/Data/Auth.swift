@@ -39,9 +39,11 @@ enum AuthFailure: Error, Sendable, Equatable {
     }
 }
 
-/// Règles du mot de passe, les mêmes que l'adaptateur Auth du backend (étape 2).
+/// Règles du mot de passe : 8 caractères au minimum (choix du propriétaire, 2026-12-16 ; plus
+/// court que les 12 de l'adaptateur Node du backend, qui n'est pas utilisé par l'app) et
+/// 72 octets au maximum (limite de Supabase Auth).
 enum PasswordRule {
-    static let minimum = 12
+    static let minimum = 8
     static let maximumBytes = 72
 
     static func isValid(_ password: String) -> Bool {

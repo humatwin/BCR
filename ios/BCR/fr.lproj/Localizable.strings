@@ -140,7 +140,6 @@
 /* Ma fiche */
 "me.title" = "Ta fiche BCR";
 "me.body" = "Associe ta fiche avec ton nom et ton numéro Badminton Canada pour retrouver tout ton historique.";
-"me.find" = "Chercher ma fiche";
 
 /* Plus et réglages */
 "more.rankings" = "Classements";
@@ -331,7 +330,7 @@
 "auth.password.new" = "Choisis un mot de passe";
 "auth.password.hint" = "Ton mot de passe";
 "auth.password.again" = "Confirme le mot de passe";
-"auth.password.rule" = "12 caractères ou plus.";
+"auth.password.rule" = "8 caractères ou plus.";
 "auth.forgot" = "Mot de passe oublié";
 "auth.signup.action" = "Créer mon compte";
 "auth.signin.action" = "Me connecter";

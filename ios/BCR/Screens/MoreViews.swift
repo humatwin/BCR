@@ -57,8 +57,6 @@ struct MyProfileView: View {
         case nil:
             Button { account.showWelcome() } label: { Text("me.signin") }
                 .buttonStyle(BCRButtonStyle(.important))
-            NavigationLink(value: Route.players) { Text("me.find") }
-                .buttonStyle(BCRButtonStyle(.secondary))
         }
     }
 
