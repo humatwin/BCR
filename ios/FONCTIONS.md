@@ -1,6 +1,6 @@
 # Fonctions du backend et leur place dans l'app iPhone
 
-Mise à jour le 2026-12-15, d'après les droits d'exécution relevés sur le staging `tfhofsevbgrdeypryuqk` : 67 fonctions publiques `bcr_*`, dont 17 ouvertes aux invités, 26 pour les comptes, 17 pour l'administrateur et 7 internes. L'app n'appelle que le staging, avec la clé publiable et sans session.
+Mise à jour le 2026-12-16, d'après les droits d'exécution relevés sur le staging `tfhofsevbgrdeypryuqk` : 67 fonctions publiques `bcr_*`, dont 17 ouvertes aux invités, 26 pour les comptes, 17 pour l'administrateur et 7 internes. L'app n'appelle que le staging, avec la clé publiable, et le jeton de la session une fois connecté (Supabase Auth, courriel et mot de passe).
 
 ## Légende
 
@@ -26,7 +26,7 @@ Mise à jour le 2026-12-15, d'après les droits d'exécution relevés sur le sta
 | `bcr_ranking_filters_v1` | Classements, Cote BCR : pastilles Canada / provinces et catégories d'âge (seulement les listes non vides) | Branchée |
 | `bcr_ranking_position_v1` | Fiche joueur : section « Classement », rang au Général, par discipline (Canada, province, âge) ou raison de l'absence, et rang national Badminton Canada | Branchée |
 | `bcr_player_media_v1` | Fiche joueur : section « Photos », nombre de photos publiées (affichage des images : Bientôt) | Branchée |
-| `bcr_me_v1` | Ma fiche : étiquette « Invité » | Branchée |
+| `bcr_me_v1` | Lancement et Ma fiche : invité ou compte, mode, fiche associée | Branchée |
 | `bcr_track_event_v1` | Réglages : « Statistiques d'utilisation », désactivées par défaut. Signaux : ouverture, classements, tournois, fiche, match, recherche (jamais les termes) | Branchée, avec accord |
 | `bcr_matches_v1` | Fiche joueur : chronologie | Couverte par `bcr_profile_timeline_v1`, qui donne aussi le nom du tournoi |
 | `bcr_event_matches_v1` | Espace photographe : « Identifier les joueurs » (choisir la rencontre) | Bientôt |
@@ -36,10 +36,11 @@ Mise à jour le 2026-12-15, d'après les droits d'exécution relevés sur le sta
 
 | Fonction | Écran et élément | État |
 | --- | --- | --- |
-| `bcr_onboard_v1` | Ma fiche, Compte : « Créer un compte ou me connecter » | Bientôt |
-| `bcr_roles_v1`, `bcr_add_role_v1`, `bcr_switch_role_v1` | Ma fiche, Compte : « Mes rôles » | Bientôt |
+| `bcr_onboard_v1` | Accueil : après la première connexion, avec l'âge, la province et le rôle du mode | Branchée |
+| `bcr_add_role_v1`, `bcr_switch_role_v1` | Accueil : choix du mode d'un compte existant (Ma fiche › « Changer de mode ») | Branchée |
+| `bcr_roles_v1` | Couverte par `bcr_me_v1`, qui donne les rôles et le rôle actif | Couverte |
 | `bcr_account_suspension_v1` | Ma fiche : bandeau de suspension, affiché seulement pour un compte suspendu | Bientôt, sans entrée tant qu'aucun compte n'est connecté |
-| `bcr_claim_profile_v1` | Ma fiche : « Associer ma fiche ». Fiche joueur : « Associer cette fiche à mon compte » | Bientôt |
+| `bcr_claim_profile_v1` | Accueil, mode Joueur : « Associe ta fiche ». Ma fiche et fiche joueur : « Associer ma fiche » | Branchée |
 | `bcr_request_profile_v1` | Ma fiche : « Demander un examen » | Bientôt |
 | `bcr_amateur_create_v1` | Ma fiche : « Créer une fiche amateur » | Bientôt |
 | `bcr_update_profile_v1` | Ma fiche : « Modifier ma fiche » | Bientôt |
@@ -49,7 +50,7 @@ Mise à jour le 2026-12-15, d'après les droits d'exécution relevés sur le sta
 | `bcr_my_match_reports_v1`, `bcr_match_report_withdraw_v1` | Ma fiche, Mes données : « Mes signalements » | Bientôt |
 | `bcr_media_untag_v1` | Ma fiche, Mes données : « Photos où je suis identifié » | Bientôt |
 | `bcr_match_report_v1` | Match : « Signaler une erreur » | Bientôt |
-| `bcr_contract_v1`, `bcr_accept_contract_v1` | Plus, Espace photographe : « Contrat photographe » | Bientôt |
+| `bcr_contract_v1`, `bcr_accept_contract_v1` | Accueil, mode Photographe : lecture et signature du contrat (« non publié » sur le staging) | Branchée |
 | `bcr_photographer_credit_v1` | Espace photographe : « Nom de crédit » | Bientôt |
 | `bcr_media_upload_v1`, `bcr_media_confirm_v1` (photos de match) | Espace photographe : « Téléverser des photos » | Bientôt |
 | `bcr_media_attribute_v1` | Espace photographe : « Identifier les joueurs » | Bientôt |
@@ -74,10 +75,20 @@ Mise à jour le 2026-12-15, d'après les droits d'exécution relevés sur le sta
 
 `bcr_media_claim_v1`, `bcr_media_ready_v1`, `bcr_media_fail_v1`, `bcr_media_reject_v1`, `bcr_media_cleanup_v1`, `bcr_media_purge_v1` (traitement des photos par le service photo) et `bcr_usage_cleanup_v1` (purge de la mesure d'usage). Réservées au rôle serveur.
 
+## Connexion (Supabase Auth, hors fonctions `bcr_*`)
+
+| Appel | Écran | État |
+| --- | --- | --- |
+| `POST /auth/v1/signup` | Accueil : « Créer mon compte », après l'âge, la province et « J'ai compris » | Branchée (staging) |
+| `POST /auth/v1/token` (mot de passe, renouvellement) | Accueil : « Me connecter » ; renouvellement automatique | Branchée (staging) |
+| `POST /auth/v1/logout` | Ma fiche : « Me déconnecter » | Branchée (staging) |
+| `POST /auth/v1/recover` | Connexion : « Mot de passe oublié » | Bientôt (adresse de retour à configurer) |
+
 ## Écrans sans fonction backend
 
 | Écran | Ce qui manque | Affichage actuel |
 | --- | --- | --- |
+| Ma fiche, mode Coach / Parent : « Mes favoris » et étoile sur la fiche d'un joueur | Aucune fonction ne lit ni n'écrit encore `bcr_app.favorites` | Favoris gardés sur l'appareil, effacés à la déconnexion |
 | Accueil : « Moments forts » | Aucune fonction ne sert encore les extraits vidéo des lives | Quatre emplacements vides. Un toucher ouvre le lecteur plein écran (glisser vers le haut pour le suivant), avec « Moment fort à venir » |
 | Accueil : notification « En direct ». Tournois : section « En direct », étiquette sur la carte, direct dominant en tête de la fiche du tournoi, plein écran spectateur | Aucune fonction ne sert encore de diffusion en direct ; le fournisseur vidéo n'est pas choisi | Rien n'apparaît : jamais « En direct » sans diffusion réelle. Les écrans sont prêts et vérifiés avec un mode démo réservé au développement (`-BCRLiveDemo`) |
 

@@ -1,11 +1,11 @@
 import SwiftUI
 import UIKit
 
-/// Bouton central « Ma fiche ». Tant que la connexion n'est pas branchée dans l'app, l'écran
-/// montre l'état de session (`bcr_me_v1`, invité) et une entrée « Bientôt » pour chaque fonction
-/// du compte qui existe déjà dans le backend.
+/// Bouton central « Ma fiche ». Son contenu dépend du mode choisi à l'accueil : invité,
+/// joueur (sa fiche), coach ou parent (ses favoris), photographe (son espace).
 struct MyProfileView: View {
-    @StateObject private var session = SessionStore()
+    @ObservedObject private var account = AccountStore.shared
+    @ObservedObject private var favorites = FavoritesStore.shared
 
     var body: some View {
         NavigationStack {
@@ -15,32 +15,8 @@ struct MyProfileView: View {
                         .padding(.horizontal, Brand.Space.lg)
                     hero
                     VStack(alignment: .leading, spacing: Brand.Space.xl) {
-                        NavigationLink(value: Route.players) {
-                            Text("me.find")
-                                .font(Brand.TypeStyle.label)
-                                .foregroundStyle(Brand.white)
-                                .frame(maxWidth: .infinity, minHeight: Brand.hitSize)
-                                .background(Brand.maple, in: RoundedRectangle(cornerRadius: Brand.controlRadius, style: .continuous))
-                        }
-                        .buttonStyle(.plain)
-
-                        BCRSoonGroup(title: "me.group.account") {
-                            BCRSoonRow(icon: "person.crop.circle.badge.plus", title: "me.signin", detail: "me.signin.detail")
-                            BCRSoonRow(icon: "person.2.fill", title: "me.roles", detail: "me.roles.detail")
-                        }
-                        BCRSoonGroup(title: "me.group.profile") {
-                            BCRSoonRow(icon: "link", title: "me.claim", detail: "me.claim.detail")
-                            BCRSoonRow(icon: "doc.text.magnifyingglass", title: "me.review", detail: "me.review.detail")
-                            BCRSoonRow(icon: "figure.badminton", title: "me.amateur", detail: "me.amateur.detail")
-                            BCRSoonRow(icon: "square.and.pencil", title: "me.edit", detail: "me.edit.detail")
-                            BCRSoonRow(icon: "person.crop.square", title: "me.avatar", detail: "me.avatar.detail")
-                        }
-                        BCRSoonGroup(title: "me.group.data") {
-                            BCRSoonRow(icon: "chart.bar.xaxis", title: "me.stats", detail: "me.stats.detail")
-                            BCRSoonRow(icon: "chart.line.uptrend.xyaxis", title: "me.history", detail: "me.history.detail")
-                            BCRSoonRow(icon: "exclamationmark.bubble", title: "me.reports", detail: "me.reports.detail")
-                            BCRSoonRow(icon: "tag.slash", title: "me.untag", detail: "me.untag.detail")
-                        }
+                        content
+                        if account.signedIn { accountGroup }
                     }
                     .padding(Brand.Space.lg)
                     .padding(.bottom, Brand.Space.section)
@@ -49,7 +25,107 @@ struct MyProfileView: View {
             .scrollIndicators(.hidden)
             .bcrRootScreen()
         }
-        .task { await session.loadIfNeeded() }
+        .task { await account.refreshMe() }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch account.signedIn ? account.mode : nil {
+        case .athlete?:
+            if let id = account.ownProfile {
+                primaryLink("me.open", value: .player(id: id))
+            } else {
+                primaryLink("me.claim", value: .claim)
+            }
+            BCRSoonGroup(title: "me.group.profile") {
+                BCRSoonRow(icon: "square.and.pencil", title: "me.edit", detail: "me.edit.detail")
+                BCRSoonRow(icon: "person.crop.square", title: "me.avatar", detail: "me.avatar.detail")
+                BCRSoonRow(icon: "doc.text.magnifyingglass", title: "me.review", detail: "me.review.detail")
+                BCRSoonRow(icon: "figure.badminton", title: "me.amateur", detail: "me.amateur.detail")
+            }
+            BCRSoonGroup(title: "me.group.data") {
+                BCRSoonRow(icon: "chart.bar.xaxis", title: "me.stats", detail: "me.stats.detail")
+                BCRSoonRow(icon: "chart.line.uptrend.xyaxis", title: "me.history", detail: "me.history.detail")
+                BCRSoonRow(icon: "exclamationmark.bubble", title: "me.reports", detail: "me.reports.detail")
+                BCRSoonRow(icon: "tag.slash", title: "me.untag", detail: "me.untag.detail")
+            }
+        case .follower?:
+            primaryLink("me.find.player", value: .players)
+            FavoritesSection(players: favorites.players)
+        case .photographer?:
+            primaryLink("me.photographer", value: .photographer)
+        case nil:
+            Button { account.showWelcome() } label: { Text("me.signin") }
+                .buttonStyle(BCRButtonStyle(.important))
+            NavigationLink(value: Route.players) { Text("me.find") }
+                .buttonStyle(BCRButtonStyle(.secondary))
+            BCRSoonGroup(title: "me.group.profile") {
+                BCRSoonRow(icon: "link", title: "me.claim", detail: "me.claim.detail")
+                BCRSoonRow(icon: "square.and.pencil", title: "me.edit", detail: "me.edit.detail")
+                BCRSoonRow(icon: "chart.bar.xaxis", title: "me.stats", detail: "me.stats.detail")
+            }
+        }
+    }
+
+    private var accountGroup: some View {
+        VStack(alignment: .leading, spacing: Brand.Space.sm) {
+            Text("me.group.account")
+                .font(Brand.TypeStyle.eyebrow)
+                .tracking(1.2)
+                .textCase(.uppercase)
+                .foregroundStyle(Brand.soft)
+                .accessibilityAddTraits(.isHeader)
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: Brand.Space.md) {
+                    Image(systemName: account.mode?.icon ?? "person")
+                        .foregroundStyle(Brand.action)
+                        .frame(width: 40, height: 40)
+                        .background(Brand.pill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("me.mode").font(Brand.TypeStyle.caption).foregroundStyle(Brand.soft)
+                        modeLabel.font(.subheadline.weight(.semibold))
+                    }
+                    Spacer()
+                }
+                .padding(.vertical, Brand.Space.sm)
+                .accessibilityElement(children: .combine)
+                Divider().overlay(Brand.hairline)
+                Button { account.showWelcome() } label: {
+                    Label("me.switch", systemImage: "arrow.left.arrow.right")
+                        .frame(maxWidth: .infinity, minHeight: Brand.hitSize, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                Divider().overlay(Brand.hairline)
+                Button(role: .destructive) { Task { await account.signOut() } } label: {
+                    Label("me.signout", systemImage: "rectangle.portrait.and.arrow.right")
+                        .frame(maxWidth: .infinity, minHeight: Brand.hitSize, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(Brand.accent)
+            }
+            .padding(.horizontal, Brand.Space.md)
+            .padding(.vertical, Brand.Space.xs)
+            .background(Brand.raised, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Brand.hairline))
+        }
+    }
+
+    /// Libellé du mode : « Joueur », « Parent », « Coach », « Photographe » ou « Invité ».
+    private var modeLabel: Text {
+        guard account.signedIn, let mode = account.mode else { return Text("me.state.guest") }
+        switch mode {
+        case .athlete: return Text("mode.athlete")
+        case .follower: return Text(account.follower == .coach ? LocalizedStringKey("mode.coach") : LocalizedStringKey("mode.parent"))
+        case .photographer: return Text("mode.photographer")
+        }
+    }
+
+    private func primaryLink(_ title: LocalizedStringKey, value: Route) -> some View {
+        NavigationLink(value: value) { Text(title) }
+            .buttonStyle(BCRButtonStyle(.important))
     }
 
     private var hero: some View {
@@ -57,19 +133,17 @@ struct MyProfileView: View {
             HStack(alignment: .top) {
                 BCRAvatar(size: 84, ring: Brand.white)
                 Spacer()
-                // État lu dans le backend : « invité » tant que la connexion n'est pas branchée.
-                Label("me.state.guest", systemImage: "person.crop.circle.badge.questionmark")
+                Label { modeLabel } icon: { Image(systemName: account.signedIn ? (account.mode?.icon ?? "person") : "person.crop.circle.badge.questionmark") }
                     .font(Brand.TypeStyle.caption)
                     .padding(.horizontal, Brand.Space.sm)
                     .padding(.vertical, Brand.Space.xs)
                     .background(Brand.white.opacity(0.16), in: Capsule())
-                    .opacity(session.state?.state == "guest" ? 1 : 0)
             }
-            Text("me.title")
+            Text(heroTitle)
                 .font(Brand.TypeStyle.screenDisplay)
                 .textCase(.uppercase)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("me.body")
+            Text(heroBody)
                 .font(.callout)
                 .foregroundStyle(Brand.white.opacity(0.88))
                 .fixedSize(horizontal: false, vertical: true)
@@ -86,11 +160,89 @@ struct MyProfileView: View {
         .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
         .padding(.horizontal, Brand.Space.lg)
     }
+
+    private var heroTitle: LocalizedStringKey {
+        switch account.signedIn ? account.mode : nil {
+        case .follower?: "me.follower.title"
+        case .photographer?: "me.photographer.title"
+        default: "me.title"
+        }
+    }
+
+    private var heroBody: LocalizedStringKey {
+        switch account.signedIn ? account.mode : nil {
+        case .athlete?: account.ownProfile == nil ? LocalizedStringKey("me.body") : LocalizedStringKey("me.athlete.body")
+        case .follower?: "me.follower.body"
+        case .photographer?: "me.photographer.body"
+        case nil: "me.guest.body"
+        }
+    }
+}
+
+/// Favoris d'un coach ou d'un parent : liste des joueurs suivis, vers leur fiche.
+private struct FavoritesSection: View {
+    let players: [FavoritesStore.Player]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Brand.Space.sm) {
+            Text("favorites.title")
+                .font(Brand.TypeStyle.eyebrow)
+                .tracking(1.2)
+                .textCase(.uppercase)
+                .foregroundStyle(Brand.soft)
+                .accessibilityAddTraits(.isHeader)
+            if players.isEmpty {
+                HStack(alignment: .top, spacing: Brand.Space.md) {
+                    Image(systemName: "star").foregroundStyle(Brand.action).accessibilityHidden(true)
+                    Text("favorites.empty")
+                        .font(Brand.TypeStyle.caption)
+                        .foregroundStyle(Brand.white.opacity(0.85))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(Brand.Space.lg)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Brand.raised, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            } else {
+                VStack(spacing: 0) {
+                    ForEach(players) { player in
+                        NavigationLink(value: Route.player(id: player.id)) {
+                            HStack(spacing: Brand.Space.md) {
+                                BCRAvatar(size: 40)
+                                BCRPlayerName(name: player.name)
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                                    .font(.footnote.weight(.bold))
+                                    .foregroundStyle(Brand.soft)
+                            }
+                            .padding(.vertical, Brand.Space.sm)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        if player.id != players.last?.id { Divider().overlay(Brand.hairline) }
+                    }
+                }
+                .padding(.horizontal, Brand.Space.md)
+                .padding(.vertical, Brand.Space.xs)
+                .background(Brand.raised, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Brand.hairline))
+            }
+        }
+    }
+}
+
+/// Association de la fiche depuis Ma fiche : revient en arrière une fois faite.
+struct ClaimRouteView: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        ClaimProfileView { dismiss() }
+    }
 }
 
 /// Menu « Plus » : carte du compte, puis grille de tuiles vers chaque partie de l'app.
 struct MoreView: View {
     let openTab: (AppTab) -> Void
+    @ObservedObject private var account = AccountStore.shared
 
     private let columns = [GridItem(.flexible(), spacing: Brand.Space.md),
                            GridItem(.flexible(), spacing: Brand.Space.md)]
@@ -100,13 +252,16 @@ struct MoreView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Brand.Space.lg) {
                     BCRScreenHeader(title: "tab.more")
-                    GuestCard()
+                    AccountCard()
                     LazyVGrid(columns: columns, spacing: Brand.Space.md) {
                         tabTile("more.rankings", icon: "trophy.fill", tab: .rankings)
                         tabTile("more.events", icon: "calendar", tab: .tournaments)
                         linkTile("more.players", icon: "person.2.fill", route: .players)
                         tabTile("more.me", icon: "person.crop.square.fill", tab: .me)
-                        linkTile("more.photographer", icon: "camera.fill", route: .photographer)
+                        // Seul un photographe peut déposer des photos : l'espace n'apparaît que pour lui.
+                        if account.isPhotographer {
+                            linkTile("more.photographer", icon: "camera.fill", route: .photographer)
+                        }
                         linkTile("more.settings", icon: "gearshape.fill", route: .settings)
                     }
                 }
@@ -151,14 +306,25 @@ struct MoreView: View {
     }
 }
 
-/// Carte du compte. Mode invité tant que la connexion n'est pas branchée.
-private struct GuestCard: View {
+/// Carte du compte : mode choisi, ou invité.
+private struct AccountCard: View {
+    @ObservedObject private var account = AccountStore.shared
+
+    private var title: LocalizedStringKey {
+        guard account.signedIn, let mode = account.mode else { return "more.guest" }
+        switch mode {
+        case .athlete: return "mode.athlete"
+        case .follower: return account.follower == .coach ? LocalizedStringKey("mode.coach") : LocalizedStringKey("mode.parent")
+        case .photographer: return "mode.photographer"
+        }
+    }
+
     var body: some View {
         HStack(spacing: Brand.Space.lg) {
             BCRAvatar(size: 56)
             VStack(alignment: .leading, spacing: Brand.Space.xs) {
-                Text("more.guest").font(.headline)
-                Text("more.guest.body")
+                Text(title).font(.headline)
+                Text(account.signedIn ? LocalizedStringKey("more.account.body") : LocalizedStringKey("more.guest.body"))
                     .font(Brand.TypeStyle.caption)
                     .foregroundStyle(Brand.soft)
                     .fixedSize(horizontal: false, vertical: true)

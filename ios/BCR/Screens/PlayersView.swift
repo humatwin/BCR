@@ -85,6 +85,8 @@ struct PlayerRow: View {
 /// chronologie, puis l'association de la fiche (bientôt, exige un compte).
 struct PlayerProfileView: View {
     @StateObject private var store: ProfileStore
+    @ObservedObject private var account = AccountStore.shared
+    @ObservedObject private var favorites = FavoritesStore.shared
 
     init(playerID: String) {
         _store = StateObject(wrappedValue: ProfileStore(playerID: playerID))
@@ -118,10 +120,17 @@ struct PlayerProfileView: View {
                             BCRSectionHeader(title: "timeline.title")
                                 .padding(.top, Brand.Space.sm)
                             timeline
-                            BCRSoonGroup(title: "player.yours") {
-                                BCRSoonRow(icon: "link", title: "player.claim", detail: "account.required")
+                            // Un joueur connecté sans fiche peut l'associer d'ici ; sinon « Bientôt ».
+                            if account.isAthlete, account.ownProfile == nil {
+                                NavigationLink(value: Route.claim) { Text("player.claim") }
+                                    .buttonStyle(BCRButtonStyle(.secondary))
+                                    .padding(.top, Brand.Space.sm)
+                            } else if !account.signedIn {
+                                BCRSoonGroup(title: "player.yours") {
+                                    BCRSoonRow(icon: "link", title: "player.claim", detail: "account.required")
+                                }
+                                .padding(.top, Brand.Space.sm)
                             }
-                            .padding(.top, Brand.Space.sm)
                         }
                         .padding(Brand.Space.lg)
                     }
@@ -131,6 +140,21 @@ struct PlayerProfileView: View {
         .scrollIndicators(.hidden)
         .refreshable { await store.load() }
         .bcrPushedScreen("player.screen")
+        .toolbar {
+            // Favoris : réservés aux coachs et aux parents.
+            if account.isFollower, let profile = store.profile {
+                ToolbarItem(placement: .primaryAction) {
+                    let followed = favorites.contains(store.playerID)
+                    Button {
+                        favorites.toggle(id: store.playerID, name: profile.name)
+                    } label: {
+                        Image(systemName: followed ? "star.fill" : "star")
+                            .foregroundStyle(followed ? Brand.action : Brand.white)
+                    }
+                    .accessibilityLabel(Text(followed ? LocalizedStringKey("favorites.remove") : LocalizedStringKey("favorites.add")))
+                }
+            }
+        }
         .task {
             await store.loadIfNeeded()
             if store.profile != nil { UsageTracker.shared.track(.profile, player: store.playerID) }

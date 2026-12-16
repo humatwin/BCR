@@ -34,7 +34,10 @@ P0 remains open. Production project `lzqcugneykyvfzttbjdm` was verified read-onl
 - [x] Establish React + TypeScript + Vite shell, CSS tokens and UI primitives, typed legacy API boundary, mock preview, local live server and passing lint/build. See STATE.md.
 - [x] 1/18 · iOS design system and local component guide (2026-12-14). Pending owner validation.
 - [x] Navigation sombre et écrans publics inspirés des captures du propriétaire, branchés en lecture sur le staging (2026-12-15). En attente de validation. Voir STATE.md.
-- [ ] Connexion, inscription avec contrôle d'âge, onboarding et association de fiche (`bcr_claim_profile_v1`, `bcr_request_profile_v1`).
+- [x] Accueil de connexion avec quatre modes, inscription avec contrôle d'âge, connexion réelle sur le staging, onboarding, association de fiche et contrat photographe (2026-12-16). En attente d'essai avec un vrai courriel. Voir STATE.md.
+- [ ] Favoris des coachs et parents synchronisés entre appareils : fonction backend à créer sur la table `bcr_app.favorites` (aujourd'hui sur l'appareil seulement).
+- [ ] Mot de passe oublié et retour dans l'app après confirmation : configurer l'adresse de retour du staging (tableau de bord Supabase), puis brancher `recover`.
+- [ ] Demande d'examen et fiche amateur (`bcr_request_profile_v1`, `bcr_amateur_create_v1`) pour les joueurs sans numéro ou en conflit.
 - [ ] Affichage des photos publiées quand le service média sera hébergé (`bcr_media_url_v1`, vignette et grande version).
 - [x] Chaque fonction du backend reliée à un élément visible, « Bientôt » sinon (2026-12-15). Voir ios/FONCTIONS.md. Classements de la cote BCR branchés sur l'étape 11.
 - [x] Retours visuels du 2026-12-15 : bouton central blanc, « BCR » en texte, sans surtitre, moments forts en plein écran façon Reels.

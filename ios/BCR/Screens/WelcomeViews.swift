@@ -1,0 +1,748 @@
+import SwiftUI
+
+// Accueil de connexion, avant l'app : quatre modes (invité, joueur, coach ou parent,
+// photographe). Inscription dans l'ordre exigé par le backend (étape 2) : âge et
+// compréhension d'abord, courriel ensuite, puis l'étape propre au mode.
+
+/// Étapes de l'accueil.
+enum WelcomeStep: Hashable {
+    case mode(AccountMode)
+    case eligibility(afterSignIn: Bool)
+    case credentials(signUp: Bool)
+    case checkEmail
+    case claim
+    case contract
+}
+
+/// Choix en cours dans l'accueil, partagé par ses écrans.
+@MainActor
+final class WelcomeFlow: ObservableObject {
+    @Published var path: [WelcomeStep] = []
+    @Published var mode: AccountMode = .athlete
+    @Published var follower: FollowerRole = .parent
+    @Published var eligibility = Eligibility()
+    @Published var email = ""
+
+    /// Après la connexion ou l'inscription BCR : étape propre au mode, ou entrée dans l'app.
+    func go(to next: AccountNextStep) {
+        switch next {
+        case .eligibility: path.append(.eligibility(afterSignIn: true))
+        case .claim: path.append(.claim)
+        case .contract: path.append(.contract)
+        case .done: AccountStore.shared.finish()
+        }
+    }
+}
+
+struct WelcomeView: View {
+    @StateObject private var flow = WelcomeFlow()
+
+    var body: some View {
+        NavigationStack(path: $flow.path) {
+            WelcomeHome()
+                .navigationDestination(for: WelcomeStep.self) { step in
+                    switch step {
+                    case .mode(let mode): ModeView(mode: mode)
+                    case .eligibility(let afterSignIn): EligibilityView(afterSignIn: afterSignIn)
+                    case .credentials(let signUp): CredentialsView(signUp: signUp)
+                    case .checkEmail: CheckEmailView()
+                    case .claim: ClaimProfileView { AccountStore.shared.finish() }
+                    case .contract: ContractView { AccountStore.shared.finish() }
+                    }
+                }
+        }
+        .environmentObject(flow)
+        .preferredColorScheme(.dark)
+        .tint(Brand.action)
+        .onAppear(perform: debugStart)
+    }
+
+    /// Captures de contrôle (Debug) : `-BCRWelcome athlete|follower|photographer|eligibility|signup|signin|email|claim|contract`.
+    private func debugStart() {
+        #if DEBUG
+        guard flow.path.isEmpty, let step = UserDefaults.standard.string(forKey: "BCRWelcome") else { return }
+        switch step {
+        case "athlete": flow.path = [.mode(.athlete)]
+        case "follower": flow.mode = .follower; flow.path = [.mode(.follower)]
+        case "photographer": flow.mode = .photographer; flow.path = [.mode(.photographer)]
+        case "eligibility": flow.path = [.mode(.athlete), .eligibility(afterSignIn: false)]
+        case "signup":
+            flow.eligibility = Eligibility(age: 25, province: "QC", understood: true)
+            flow.path = [.mode(.athlete), .eligibility(afterSignIn: false), .credentials(signUp: true)]
+        case "signin": flow.path = [.mode(.athlete), .credentials(signUp: false)]
+        case "email": flow.email = "joueur@exemple.ca"; flow.path = [.mode(.athlete), .checkEmail]
+        case "claim": flow.path = [.claim]
+        case "contract": flow.mode = .photographer; flow.path = [.contract]
+        default: break
+        }
+        #endif
+    }
+}
+
+// MARK: Choix du mode
+
+private struct WelcomeHome: View {
+    @EnvironmentObject private var flow: WelcomeFlow
+    @ObservedObject private var account = AccountStore.shared
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Brand.Space.lg) {
+                Text("brand")
+                    .font(Brand.TypeStyle.screenDisplay)
+                    .foregroundStyle(Brand.white)
+                    .padding(.top, Brand.Space.sm)
+                    .accessibilityAddTraits(.isHeader)
+                VStack(alignment: .leading, spacing: Brand.Space.sm) {
+                    Text("welcome.title")
+                        .font(Brand.TypeStyle.screenDisplay)
+                        .textCase(.uppercase)
+                        .foregroundStyle(Brand.white)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text("welcome.body")
+                        .font(Brand.TypeStyle.body)
+                        .foregroundStyle(Brand.soft)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.top, Brand.Space.section)
+
+                VStack(spacing: Brand.Space.md) {
+                    ForEach(AccountMode.allCases) { mode in
+                        Button {
+                            flow.mode = mode
+                            flow.path.append(.mode(mode))
+                        } label: {
+                            ModeCard(icon: mode.icon, title: mode.title, detail: mode.summary)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    if account.signedIn {
+                        // Compte déjà connecté qui change de mode : retour sans rien changer.
+                        Button { account.finish() } label: { Text("welcome.back") }
+                            .buttonStyle(BCRButtonStyle(.secondary))
+                    } else {
+                        Button { account.continueAsGuest() } label: {
+                            ModeCard(icon: "eye", title: "welcome.guest", detail: "welcome.guest.detail", quiet: true)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+
+                Text("welcome.footer")
+                    .font(Brand.TypeStyle.caption)
+                    .foregroundStyle(Brand.soft)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.horizontal, Brand.Space.lg)
+            .padding(.bottom, Brand.Space.section)
+        }
+        .scrollIndicators(.hidden)
+        .background {
+            ZStack(alignment: .topTrailing) {
+                Brand.night
+                BCRWatermark(opacity: 0.06, size: 300).offset(x: 110, y: 40)
+            }
+            .ignoresSafeArea()
+        }
+        .toolbar(.hidden, for: .navigationBar)
+    }
+}
+
+private struct ModeCard: View {
+    let icon: String
+    let title: LocalizedStringKey
+    let detail: LocalizedStringKey
+    var quiet = false
+
+    var body: some View {
+        HStack(spacing: Brand.Space.lg) {
+            Image(systemName: icon)
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(quiet ? Brand.white.opacity(0.8) : Brand.action)
+                .frame(width: 48, height: 48)
+                .background(Brand.pill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: Brand.Space.xs) {
+                Text(title)
+                    .font(.headline.weight(.heavy))
+                    .textCase(.uppercase)
+                    .foregroundStyle(Brand.white)
+                Text(detail)
+                    .font(Brand.TypeStyle.caption)
+                    .foregroundStyle(Brand.soft)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: Brand.Space.sm)
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.bold))
+                .foregroundStyle(Brand.soft)
+                .accessibilityHidden(true)
+        }
+        .padding(Brand.Space.lg)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(quiet ? Color.clear : Brand.raised, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Brand.hairline))
+        .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+extension AccountMode {
+    var icon: String {
+        switch self {
+        case .athlete: "figure.badminton"
+        case .follower: "person.2.fill"
+        case .photographer: "camera.fill"
+        }
+    }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .athlete: "mode.athlete"
+        case .follower: "mode.follower"
+        case .photographer: "mode.photographer"
+        }
+    }
+
+    var summary: LocalizedStringKey {
+        switch self {
+        case .athlete: "mode.athlete.summary"
+        case .follower: "mode.follower.summary"
+        case .photographer: "mode.photographer.summary"
+        }
+    }
+
+    /// Ce que le mode permet, dans l'ordre d'importance.
+    var features: [LocalizedStringKey] {
+        switch self {
+        case .athlete: ["mode.athlete.f1", "mode.athlete.f2", "mode.athlete.f3", "mode.athlete.f4"]
+        case .follower: ["mode.follower.f1", "mode.follower.f2", "mode.follower.f3"]
+        case .photographer: ["mode.photographer.f1", "mode.photographer.f2", "mode.photographer.f3"]
+        }
+    }
+}
+
+// MARK: Présentation d'un mode
+
+private struct ModeView: View {
+    let mode: AccountMode
+    @EnvironmentObject private var flow: WelcomeFlow
+    @ObservedObject private var account = AccountStore.shared
+    @State private var working = false
+    @State private var error: String?
+
+    var body: some View {
+        WelcomeScreen(icon: mode.icon, title: mode.title) {
+            VStack(alignment: .leading, spacing: Brand.Space.md) {
+                ForEach(Array(mode.features.enumerated()), id: \.offset) { _, feature in
+                    HStack(alignment: .firstTextBaseline, spacing: Brand.Space.md) {
+                        Image(systemName: "checkmark")
+                            .font(.footnote.weight(.heavy))
+                            .foregroundStyle(Brand.action)
+                            .accessibilityHidden(true)
+                        Text(feature)
+                            .font(Brand.TypeStyle.body)
+                            .foregroundStyle(Brand.white.opacity(0.9))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            if mode == .follower {
+                VStack(alignment: .leading, spacing: Brand.Space.sm) {
+                    WelcomeLabel("mode.follower.which")
+                    HStack(spacing: Brand.Space.sm) {
+                        BCRPill(title: "mode.parent", active: flow.follower == .parent) { flow.follower = .parent }
+                        BCRPill(title: "mode.coach", active: flow.follower == .coach) { flow.follower = .coach }
+                    }
+                }
+            }
+            if let error { WelcomeError(text: error) }
+        } actions: {
+            if account.signedIn {
+                Button(action: useMode) { WelcomeButtonLabel(title: "welcome.use", working: working) }
+                    .buttonStyle(BCRButtonStyle(.important))
+                    .disabled(working)
+            } else {
+                Button { flow.path.append(.eligibility(afterSignIn: false)) } label: { Text("auth.create") }
+                    .buttonStyle(BCRButtonStyle(.important))
+                Button { flow.path.append(.credentials(signUp: false)) } label: { Text("auth.have") }
+                    .buttonStyle(BCRButtonStyle(.secondary))
+            }
+        }
+    }
+
+    private func useMode() {
+        working = true
+        error = nil
+        Task {
+            defer { working = false }
+            do {
+                flow.go(to: try await account.switchMode(mode, follower: flow.follower))
+            } catch {
+                self.error = BCRError.from(error).text
+            }
+        }
+    }
+}
+
+// MARK: Âge, province, compréhension
+
+private struct EligibilityView: View {
+    /// Vrai quand le compte existe déjà mais que l'inscription BCR manque.
+    let afterSignIn: Bool
+    @EnvironmentObject private var flow: WelcomeFlow
+    @State private var ageText = ""
+    @State private var working = false
+    @State private var error: String?
+
+    var body: some View {
+        WelcomeScreen(icon: "person.text.rectangle", title: "eligibility.title", lead: "eligibility.lead") {
+            VStack(alignment: .leading, spacing: Brand.Space.sm) {
+                WelcomeLabel("eligibility.age")
+                WelcomeTextField(hint: "eligibility.age.hint", text: $ageText)
+                    .keyboardType(.numberPad)
+                if flow.eligibility.age != nil, !flow.eligibility.isOldEnough {
+                    WelcomeNote(icon: "hand.raised", text: "eligibility.young")
+                }
+            }
+            VStack(alignment: .leading, spacing: Brand.Space.sm) {
+                WelcomeLabel("eligibility.province")
+                Menu {
+                    Picker(selection: $flow.eligibility.province) {
+                        Text("eligibility.province.none").tag(String?.none)
+                        ForEach(Province.sorted(Province.codes), id: \.self) { code in
+                            Text(verbatim: Province.name(code)).tag(Optional(code))
+                        }
+                    } label: { Text("eligibility.province") }
+                } label: {
+                    HStack {
+                        Text(verbatim: flow.eligibility.province.map(Province.name) ?? String(localized: "eligibility.province.none"))
+                            .foregroundStyle(flow.eligibility.province == nil ? Brand.soft : Brand.white)
+                        Spacer()
+                        Image(systemName: "chevron.up.chevron.down").foregroundStyle(Brand.soft)
+                    }
+                    .padding(.horizontal, Brand.Space.lg)
+                    .frame(minHeight: 52)
+                    .background(Brand.pill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                }
+            }
+            Toggle(isOn: $flow.eligibility.understood) {
+                VStack(alignment: .leading, spacing: Brand.Space.xs) {
+                    Text("eligibility.understood").font(.subheadline.weight(.semibold))
+                    Text("eligibility.understood.detail")
+                        .font(Brand.TypeStyle.caption)
+                        .foregroundStyle(Brand.soft)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .tint(Brand.action)
+            .padding(Brand.Space.lg)
+            .background(Brand.raised, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Brand.hairline))
+            if let error { WelcomeError(text: error) }
+        } actions: {
+            Button(action: next) {
+                WelcomeButtonLabel(title: "auth.continue", working: working)
+            }
+            .buttonStyle(BCRButtonStyle(.important))
+            .disabled(!flow.eligibility.isValid || working)
+        }
+        .onAppear { ageText = flow.eligibility.age.map(String.init) ?? "" }
+        .onChange(of: ageText) { value in
+            let digits = String(value.filter(\.isNumber).prefix(3))
+            if digits != value { ageText = digits }
+            flow.eligibility.age = Int(digits)
+        }
+    }
+
+    private func next() {
+        guard !afterSignIn else {
+            working = true
+            error = nil
+            Task {
+                defer { working = false }
+                do {
+                    flow.go(to: try await AccountStore.shared.onboard(flow.eligibility))
+                } catch {
+                    self.error = BCRError.from(error).text
+                }
+            }
+            return
+        }
+        flow.path.append(.credentials(signUp: true))
+    }
+}
+
+// MARK: Courriel et mot de passe
+
+private struct CredentialsView: View {
+    let signUp: Bool
+    @EnvironmentObject private var flow: WelcomeFlow
+    @State private var password = ""
+    @State private var confirmation = ""
+    @State private var working = false
+    @State private var error: String?
+
+    var body: some View {
+        WelcomeScreen(icon: signUp ? "person.crop.circle.badge.plus" : "person.crop.circle",
+                      title: signUp ? "auth.signup.title" : "auth.signin.title",
+                      lead: signUp ? "auth.signup.lead" : nil) {
+            VStack(alignment: .leading, spacing: Brand.Space.sm) {
+                WelcomeLabel("auth.email")
+                WelcomeTextField(hint: "auth.email.hint", text: $flow.email)
+                    .keyboardType(.emailAddress)
+                    .textContentType(.username)
+            }
+            VStack(alignment: .leading, spacing: Brand.Space.sm) {
+                WelcomeLabel("auth.password")
+                WelcomeTextField(hint: signUp ? "auth.password.new" : "auth.password.hint",
+                                 text: $password, secure: true)
+                    .textContentType(signUp ? .newPassword : .password)
+                if signUp {
+                    WelcomeTextField(hint: "auth.password.again", text: $confirmation, secure: true)
+                        .textContentType(.newPassword)
+                    Text("auth.password.rule")
+                        .font(Brand.TypeStyle.caption)
+                        .foregroundStyle(Brand.soft)
+                }
+            }
+            if !signUp {
+                HStack(spacing: Brand.Space.sm) {
+                    Text("auth.forgot")
+                        .font(Brand.TypeStyle.caption)
+                        .foregroundStyle(Brand.soft)
+                    BCRSoonBadge()
+                }
+                .accessibilityElement(children: .combine)
+            }
+            if let error { WelcomeError(text: error) }
+        } actions: {
+            Button(action: submit) {
+                WelcomeButtonLabel(title: signUp ? "auth.signup.action" : "auth.signin.action", working: working)
+            }
+            .buttonStyle(BCRButtonStyle(.important))
+            .disabled(!canSubmit || working)
+        }
+    }
+
+    private var trimmedEmail: String { flow.email.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    private var canSubmit: Bool {
+        guard trimmedEmail.contains("@"), trimmedEmail.count >= 5 else { return false }
+        if signUp { return PasswordRule.isValid(password) && password == confirmation }
+        return !password.isEmpty
+    }
+
+    private func submit() {
+        working = true
+        error = nil
+        let email = trimmedEmail
+        Task {
+            defer { working = false }
+            do {
+                if signUp {
+                    try await AccountStore.shared.signUp(email: email, password: password, mode: flow.mode,
+                                                         follower: flow.follower, eligibility: flow.eligibility)
+                    flow.path.append(.checkEmail)
+                } else {
+                    let next = try await AccountStore.shared.signIn(email: email, password: password,
+                                                                     mode: flow.mode, follower: flow.follower)
+                    flow.go(to: next)
+                }
+            } catch let failure as AuthFailure {
+                error = failure.text
+            } catch {
+                self.error = BCRError.from(error).text
+            }
+        }
+    }
+}
+
+private struct CheckEmailView: View {
+    @EnvironmentObject private var flow: WelcomeFlow
+
+    var body: some View {
+        WelcomeScreen(icon: "envelope.badge", title: "auth.check.title") {
+            Text("auth.check.body \(flow.email)")
+                .font(Brand.TypeStyle.body)
+                .foregroundStyle(Brand.white.opacity(0.9))
+                .fixedSize(horizontal: false, vertical: true)
+            WelcomeNote(icon: "clock", text: "auth.check.note")
+        } actions: {
+            Button { flow.path.append(.credentials(signUp: false)) } label: { Text("auth.check.done") }
+                .buttonStyle(BCRButtonStyle(.important))
+        }
+        .navigationBarBackButtonHidden()
+    }
+}
+
+// MARK: Fiche du joueur
+
+/// Association de la fiche de compétition : nom complet et numéro de membre Badminton Canada.
+/// Sert à l'accueil et depuis Ma fiche.
+struct ClaimProfileView: View {
+    let done: () -> Void
+    @State private var name = ""
+    @State private var member = ""
+    @State private var working = false
+    @State private var error: String?
+
+    var body: some View {
+        WelcomeScreen(icon: "link", title: "claim.title", lead: "claim.lead") {
+            VStack(alignment: .leading, spacing: Brand.Space.sm) {
+                WelcomeLabel("claim.name")
+                WelcomeTextField(hint: "claim.name.hint", text: $name)
+                    .textContentType(.name)
+                    .textInputAutocapitalization(.words)
+            }
+            VStack(alignment: .leading, spacing: Brand.Space.sm) {
+                WelcomeLabel("claim.member")
+                WelcomeTextField(hint: "claim.member.hint", text: $member)
+                    .textInputAutocapitalization(.characters)
+                Text("claim.member.detail")
+                    .font(Brand.TypeStyle.caption)
+                    .foregroundStyle(Brand.soft)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let error { WelcomeError(text: error) }
+        } actions: {
+            Button(action: submit) {
+                WelcomeButtonLabel(title: "claim.action", working: working)
+            }
+            .buttonStyle(BCRButtonStyle(.important))
+            .disabled(!canSubmit || working)
+            Button(action: done) { Text("claim.later") }
+                .buttonStyle(BCRButtonStyle(.secondary))
+        }
+    }
+
+    private var memberCode: String {
+        member.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+    }
+
+    /// Même format que le serveur : 2 ou 3 lettres puis 1 à 12 chiffres (zéros conservés).
+    private var canSubmit: Bool {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return (2...150).contains(trimmed.count)
+            && memberCode.range(of: "^[A-Z]{2,3}[0-9]{1,12}$", options: .regularExpression) != nil
+    }
+
+    private func submit() {
+        working = true
+        error = nil
+        let fullName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let code = memberCode
+        Task {
+            defer { working = false }
+            do {
+                try await AccountStore.shared.claim(name: fullName, member: code)
+                done()
+            } catch {
+                let failure = BCRError.from(error)
+                // Refus volontairement vague côté serveur : on explique quoi vérifier.
+                self.error = failure.code == "unavailable" ? String(localized: "claim.error") : failure.text
+            }
+        }
+    }
+}
+
+// MARK: Contrat photographe
+
+private struct ContractView: View {
+    let done: () -> Void
+    @State private var contract: ContractText?
+    @State private var unavailable = false
+    @State private var accepted = false
+    @State private var working = false
+    @State private var error: String?
+
+    var body: some View {
+        WelcomeScreen(icon: "signature", title: "contract.title") {
+            if let contract {
+                ScrollView {
+                    Text(verbatim: contract.body ?? "")
+                        .font(Brand.TypeStyle.caption)
+                        .foregroundStyle(Brand.white.opacity(0.85))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .frame(maxHeight: 280)
+                .padding(Brand.Space.md)
+                .background(Brand.raised, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                Toggle(isOn: $accepted) { Text("contract.accept").font(.subheadline.weight(.semibold)) }
+                    .tint(Brand.action)
+            } else if unavailable {
+                WelcomeNote(icon: "clock", text: "contract.unavailable")
+            } else if error == nil {
+                BCRLoading()
+            }
+            if let error { WelcomeError(text: error) }
+        } actions: {
+            if contract != nil {
+                Button(action: sign) { WelcomeButtonLabel(title: "contract.sign", working: working) }
+                    .buttonStyle(BCRButtonStyle(.important))
+                    .disabled(!accepted || working)
+            }
+            Button(action: done) { Text(contract == nil ? LocalizedStringKey("auth.continue") : LocalizedStringKey("claim.later")) }
+                .buttonStyle(BCRButtonStyle(contract == nil ? .important : .secondary))
+        }
+        .task { await load() }
+    }
+
+    private func load() async {
+        do {
+            contract = try await AccountStore.shared.contract()
+        } catch {
+            let failure = BCRError.from(error)
+            if failure.code == "contract_unavailable" { unavailable = true } else { self.error = failure.text }
+        }
+    }
+
+    private func sign() {
+        guard let version = contract?.version else { return }
+        working = true
+        error = nil
+        Task {
+            defer { working = false }
+            do {
+                try await AccountStore.shared.acceptContract(version)
+                done()
+            } catch {
+                self.error = BCRError.from(error).text
+            }
+        }
+    }
+}
+
+// MARK: Éléments communs
+
+/// Gabarit des écrans de l'accueil : icône, titre condensé, texte, champs, boutons en bas.
+private struct WelcomeScreen<Content: View, Actions: View>: View {
+    let icon: String
+    let title: LocalizedStringKey
+    var lead: LocalizedStringKey? = nil
+    @ViewBuilder let content: Content
+    @ViewBuilder let actions: Actions
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Brand.Space.xl) {
+                VStack(alignment: .leading, spacing: Brand.Space.md) {
+                    Image(systemName: icon)
+                        .font(.title2.weight(.semibold))
+                        .foregroundStyle(Brand.action)
+                        .frame(width: 56, height: 56)
+                        .background(Brand.pill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .accessibilityHidden(true)
+                    Text(title)
+                        .font(Brand.TypeStyle.screenDisplay)
+                        .textCase(.uppercase)
+                        .foregroundStyle(Brand.white)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                    if let lead {
+                        Text(lead)
+                            .font(Brand.TypeStyle.body)
+                            .foregroundStyle(Brand.soft)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                content
+            }
+            .foregroundStyle(Brand.white)
+            .padding(Brand.Space.lg)
+        }
+        .scrollIndicators(.hidden)
+        .scrollDismissesKeyboard(.interactively)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(spacing: Brand.Space.sm) { actions }
+                .padding(.horizontal, Brand.Space.lg)
+                .padding(.top, Brand.Space.md)
+                .padding(.bottom, Brand.Space.sm)
+                .background(Brand.night)
+        }
+        .background(Brand.night.ignoresSafeArea())
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(Brand.night, for: .navigationBar)
+    }
+}
+
+private struct WelcomeLabel: View {
+    let title: LocalizedStringKey
+    init(_ title: LocalizedStringKey) { self.title = title }
+
+    var body: some View {
+        Text(title)
+            .font(Brand.TypeStyle.eyebrow)
+            .tracking(1.2)
+            .textCase(.uppercase)
+            .foregroundStyle(Brand.soft)
+    }
+}
+
+private struct WelcomeTextField: View {
+    let hint: LocalizedStringKey
+    @Binding var text: String
+    var secure = false
+
+    var body: some View {
+        Group {
+            if secure {
+                SecureField(hint, text: $text)
+            } else {
+                TextField(hint, text: $text)
+            }
+        }
+        .textInputAutocapitalization(.never)
+        .autocorrectionDisabled()
+        .padding(.horizontal, Brand.Space.lg)
+        .frame(minHeight: 52)
+        .background(Brand.pill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+}
+
+private struct WelcomeNote: View {
+    let icon: String
+    let text: LocalizedStringKey
+
+    var body: some View {
+        HStack(alignment: .top, spacing: Brand.Space.md) {
+            Image(systemName: icon).foregroundStyle(Brand.action).accessibilityHidden(true)
+            Text(text)
+                .font(Brand.TypeStyle.caption)
+                .foregroundStyle(Brand.white.opacity(0.85))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(Brand.Space.md)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Brand.raised, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+}
+
+private struct WelcomeError: View {
+    let text: String
+
+    var body: some View {
+        Label { Text(verbatim: text) } icon: { Image(systemName: "exclamationmark.circle.fill") }
+            .font(Brand.TypeStyle.caption)
+            .foregroundStyle(Brand.accent)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+private struct WelcomeButtonLabel: View {
+    let title: LocalizedStringKey
+    let working: Bool
+
+    var body: some View {
+        if working {
+            ProgressView().tint(Brand.white)
+        } else {
+            Text(title)
+        }
+    }
+}
+
+#if DEBUG
+#Preview("Accueil") { WelcomeView() }
+#endif

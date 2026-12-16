@@ -1,5 +1,13 @@
 # BCR handoff • 2026-12-15
 
+## iPhone · Accueil de connexion et modes · 2026-12-16
+
+- Avant l'app, un accueil propose quatre modes (demande du propriétaire) : Joueur, Coach / Parent, Photographe et Invité. Le choix est gardé sur l'appareil ; un invité peut revenir à l'accueil depuis Ma fiche (« Créer un compte ou me connecter »), un compte depuis Ma fiche › « Changer de mode ».
+- Inscription dans l'ordre du backend (étape 2) : âge (14 ans ou plus), province et « J'ai compris » d'abord, puis courriel et mot de passe (12 caractères ou plus), courriel de confirmation de Supabase, connexion. À la première connexion : `bcr_onboard_v1` avec le rôle du mode (`athlete`, `parent` ou `coach` ; aucun pour un photographe), puis l'étape du mode.
+- Joueur : association de la fiche par nom complet et numéro de membre Badminton Canada (`bcr_claim_profile_v1`, format vérifié comme le serveur), ou « Plus tard ». Ma fiche montre alors « Voir ma fiche ». Coach / Parent : favoris (étoile sur la fiche d'un joueur, liste dans Ma fiche), gardés sur l'appareil faute de fonction backend. Photographe : contrat (`bcr_contract_v1`, encore « non publié » sur le staging) ; l'espace photographe n'apparaît que dans ce mode.
+- Connexion réelle sur le staging autorisée par le propriétaire le 2026-12-16 (carte de décision). Appels REST `/auth/v1` sans SDK, jetons dans le trousseau de l'appareil, renouvelés une minute avant l'expiration, joints à chaque appel ; « Me déconnecter » ferme la session. Mot de passe oublié : « Bientôt » (le retour par lien n'est pas configuré). Google et Apple restent désactivés.
+- Sur le staging, l'adresse de retour de Supabase est encore `http://localhost:3000` : le lien de confirmation confirme bien l'adresse, mais la page qui s'ouvre ensuite ne charge pas. Revenir dans l'app et toucher « J'ai confirmé, me connecter ».
+
 ## iPhone · Les deux classements affichés · 2026-12-15
 
 Demande du propriétaire : afficher dès maintenant les deux classements. Contrats de la PR backend 3 (étape 11), déjà installés sur le staging.

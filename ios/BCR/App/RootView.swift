@@ -5,8 +5,10 @@ enum AppTab: Hashable, CaseIterable {
     case home, rankings, me, tournaments, more
 }
 
-/// Racine de l'app : une pile de navigation par onglet, conservée quand on change d'onglet.
+/// Racine de l'app : l'accueil de connexion tant qu'aucun mode n'est choisi, puis une pile de
+/// navigation par onglet, conservée quand on change d'onglet.
 struct RootView: View {
+    @ObservedObject private var account = AccountStore.shared
     @State private var tab: AppTab
 
     init() {
@@ -26,6 +28,18 @@ struct RootView: View {
     }
 
     var body: some View {
+        Group {
+            if account.entry == nil {
+                WelcomeView()
+            } else {
+                tabs
+            }
+        }
+        .animation(.easeInOut(duration: 0.25), value: account.entry)
+        .task { await account.start() }
+    }
+
+    private var tabs: some View {
         ZStack {
             Brand.night.ignoresSafeArea()
             ForEach(AppTab.allCases, id: \.self) { item in
@@ -153,6 +167,7 @@ extension View {
             case .event(let event): TournamentDetailView(event: event)
             case .match(let event, let day, let match): MatchView(event: event, day: day, match: match)
             case .photographer: PhotographerView()
+            case .claim: ClaimRouteView()
             case .settings: SettingsView()
             case .styleGuide: StyleGuide().navigationTitle(Text("guide"))
             }

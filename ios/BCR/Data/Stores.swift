@@ -432,22 +432,6 @@ final class RankingsStore: ObservableObject {
     }
 }
 
-/// État de la session (`bcr_me_v1`). Sans connexion dans l'app, la réponse est « guest ».
-@MainActor
-final class SessionStore: ObservableObject {
-    @Published private(set) var state: SessionState?
-
-    func loadIfNeeded() async {
-        guard state == nil else { return }
-        do {
-            let loaded: SessionState = try await BCRClient.shared.call("bcr_me_v1")
-            state = loaded
-        } catch {
-            // Sans réponse, l'écran reste en mode invité par défaut.
-        }
-    }
-}
-
 /// Classement officiel de Badminton Canada (`bcr_national_rankings_v1`) : une liste et une
 /// province facultative. Pagination par édition ; une nouvelle édition repart de la page 1.
 @MainActor

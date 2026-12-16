@@ -397,9 +397,16 @@ struct PlayerMediaPage: Decodable, Sendable {
 }
 
 /// État de la session, `bcr_me_v1`. Sans jeton : toujours « guest ».
-struct SessionState: Decodable, Sendable {
+struct SessionState: Decodable, Sendable, Equatable {
+    /// `guest`, `onboarding` (courriel confirmé, inscription BCR à faire) ou `ready`.
     let state: String
     let roles: [String]?
+    let activeRole: String?
+    /// Fiche de compétition gérée par le compte, et son état (`linked` ou `approved`).
+    let athleteId: String?
+    let association: String?
+    let amateurId: String?
+    let contractAccepted: Bool?
 }
 
 /// Réponse de `bcr_track_event_v1`.
@@ -417,6 +424,7 @@ enum Route: Hashable {
     case event(EventSummary)
     case match(event: String, day: String, match: String)
     case photographer
+    case claim
     case settings
     case styleGuide
 }

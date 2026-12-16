@@ -11,6 +11,8 @@ Lancer avec ⌘R : l'app s'ouvre sur l'accueil sombre. Elle lit le staging BCR e
 
 Parcours manuel : chaque onglet, le bouton central, Plus › Joueurs, une recherche de deux lettres, Plus › Réglages › Guide de style, puis le même parcours en anglais et avec texte agrandi.
 
+Au premier lancement, l'accueil de connexion s'affiche : Joueur, Coach / Parent, Photographe ou Invité. Les comptes sont réels sur le staging (courriel de confirmation de Supabase). En Debug, `-BCRWelcome` ouvre l'accueil sur une étape (`athlete`, `follower`, `photographer`, `eligibility`, `signup`, `signin`, `email`, `claim`, `contract`) et `-BCRTab …` le saute en invité.
+
 Chaque fonction du backend et son écran : [FONCTIONS.md](FONCTIONS.md). Moments forts : toucher une carte de l'accueil ouvre le lecteur plein écran, glisser vers le haut passe au suivant. Réglages › Statistiques d'utilisation : désactivées par défaut. Directs : aucun tant que le backend n'en sert pas ; en Debug, `-BCRLiveDemo 1`, `detail` ou `spectator` affiche un direct de démonstration (flux de test d'Apple).
 
 # Guide de style · Étape 1/18

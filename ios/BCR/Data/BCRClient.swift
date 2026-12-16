@@ -1,8 +1,8 @@
 import Foundation
 
-// Accès en lecture aux fonctions publiques du backend BCR (Supabase de préproduction).
-// Seules des fonctions ouvertes aux invités sont appelées à cette étape : aucune session,
-// aucun jeton utilisateur, aucune écriture.
+// Accès aux fonctions du backend BCR (Supabase de préproduction). En invité, aucun jeton.
+// Une fois connecté, le jeton de la session (trousseau) accompagne chaque appel : le serveur
+// revérifie lui-même le compte et le rôle à chaque fonction.
 enum BCRConfig {
     /// Projet de préproduction (staging). Jamais la production depuis l'app.
     static let baseURL = URL(string: "https://tfhofsevbgrdeypryuqk.supabase.co")!
@@ -16,6 +16,7 @@ enum JSONValue: Encodable, Sendable, ExpressibleByStringLiteral, ExpressibleByIn
     case string(String)
     case int(Int)
     case bool(Bool)
+    case array([JSONValue])
     case null
 
     init(stringLiteral value: String) { self = .string(value) }
@@ -29,6 +30,7 @@ enum JSONValue: Encodable, Sendable, ExpressibleByStringLiteral, ExpressibleByIn
         case .string(let value): try container.encode(value)
         case .int(let value): try container.encode(value)
         case .bool(let value): try container.encode(value)
+        case .array(let values): try container.encode(values)
         case .null: try container.encodeNil()
         }
     }
@@ -90,7 +92,8 @@ private struct Envelope: Decodable {
 struct BCRClient: Sendable {
     static let shared = BCRClient()
 
-    /// Appelle `POST /rest/v1/rpc/<fonction>` avec la clé publiable, sans session.
+    /// Appelle `POST /rest/v1/rpc/<fonction>` avec la clé publiable, et le jeton de la session
+    /// si l'utilisateur est connecté.
     func call<T: Decodable & Sendable>(_ function: String,
                                        _ params: [String: JSONValue] = [:]) async throws -> T {
         var request = URLRequest(url: BCRConfig.baseURL.appendingPathComponent("rest/v1/rpc/\(function)"))
@@ -100,6 +103,9 @@ struct BCRClient: Sendable {
         request.setValue(BCRConfig.publishableKey, forHTTPHeaderField: "apikey")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
+        if let token = try await AuthVault.shared.accessToken() {
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
         request.httpBody = try JSONEncoder().encode(params)
 
         let data: Data

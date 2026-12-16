@@ -57,8 +57,6 @@ extension RankingBoard {
     }
 }
 
-/// Provinces et territoires proposés pour filtrer le classement national (le rang reste national).
-private let nationalProvinces = ["QC", "ON", "BC", "AB", "MB", "SK", "NS", "NB", "NL", "PE", "YT", "NT", "NU"]
 
 /// Classements : choix de la source, de la liste, puis de la province (et de la catégorie d'âge
 /// pour la cote BCR).
@@ -167,7 +165,7 @@ struct RankingsView: View {
                 }
             }
         case .canada:
-            ProvinceMenu(codes: nationalProvinces, province: $province)
+            ProvinceMenu(codes: Province.codes, province: $province)
         }
     }
 
@@ -416,18 +414,9 @@ private struct ProvinceMenu: View {
         province.map { Text(verbatim: name($0)) } ?? Text("rankings.scope.canada")
     }
 
-    /// Ordre alphabétique des noms dans la langue de l'app.
-    private var sortedCodes: [String] {
-        codes.sorted {
-            name($0).localizedStandardCompare(name($1)) == .orderedAscending
-        }
-    }
+    private var sortedCodes: [String] { Province.sorted(codes) }
 
-    /// Nom complet traduit. La clé est construite en `String` : une interpolation dans un
-    /// `LocalizedStringKey` chercherait la clé de format « province.%@ », qui n'existe pas.
-    private func name(_ code: String) -> String {
-        Bundle.main.localizedString(forKey: "province.\(code)", value: code, table: nil)
-    }
+    private func name(_ code: String) -> String { Province.name(code) }
 }
 
 /// Explique d'où vient le classement choisi. La cote BCR n'est pas un classement officiel.
