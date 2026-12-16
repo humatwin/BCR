@@ -73,7 +73,7 @@ struct RootView: View {
         #if DEBUG
         // Captures de contrôle : `-BCRPlayer <id_bcr>` ouvre cette fiche joueur à la place de l'accueil.
         if item == .home, let player = UserDefaults.standard.string(forKey: "BCRPlayer"), !player.isEmpty {
-            NavigationStack { PlayerProfileView(playerID: player).bcrDestinations() }
+            DebugPushedPlayer(playerID: player)
         } else {
             release(item)
         }
@@ -194,6 +194,9 @@ extension View {
             .background(Brand.night.ignoresSafeArea())
             .navigationTitle(Text(title))
             .navigationBarTitleDisplayMode(.inline)
+            // La racine d'un onglet masque sa barre : on la réaffiche ici pour garder la flèche
+            // de retour en haut à gauche (et le glissement depuis le bord).
+            .toolbar(.visible, for: .navigationBar)
             .toolbarBackground(Brand.night, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
     }
@@ -206,3 +209,26 @@ extension View {
             .bcrDestinations()
     }
 }
+
+#if DEBUG
+/// Captures de contrôle : la fiche est poussée sur la pile de l'accueil, comme après un toucher,
+/// pour vérifier la flèche de retour.
+private struct DebugPushedPlayer: View {
+    let playerID: String
+    @State private var path: [Route]
+
+    init(playerID: String) {
+        self.playerID = playerID
+        _path = State(initialValue: [.player(id: playerID)])
+    }
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            Text("brand")
+                .font(Brand.TypeStyle.screenDisplay)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .bcrRootScreen()
+        }
+    }
+}
+#endif
