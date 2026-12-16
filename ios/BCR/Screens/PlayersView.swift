@@ -467,11 +467,12 @@ private struct PoolLine: View {
                 }
             }
             if state == "ranked" {
-                HStack(spacing: Brand.Space.sm) {
+                // Grille de trois colonnes au plus : six catégories d'âge passent sur deux rangées.
+                LazyVGrid(columns: Self.grid, alignment: .leading, spacing: Brand.Space.sm) {
                     ForEach(main, id: \.self) { item in place(item) }
                 }
                 if !ages.isEmpty {
-                    HStack(spacing: Brand.Space.sm) {
+                    LazyVGrid(columns: Self.grid, alignment: .leading, spacing: Brand.Space.sm) {
                         ForEach(ages, id: \.self) { item in place(item) }
                     }
                 }
@@ -480,6 +481,8 @@ private struct PoolLine: View {
         .padding(.vertical, Brand.Space.md)
         .accessibilityElement(children: .combine)
     }
+
+    private static let grid = [GridItem(.adaptive(minimum: 96), spacing: Brand.Space.sm, alignment: .top)]
 
     private var reason: LocalizedStringKey {
         switch state {
@@ -499,12 +502,15 @@ private struct PoolLine: View {
                 .foregroundStyle(Brand.soft)
             HStack(alignment: .firstTextBaseline, spacing: Brand.Space.xs) {
                 Text("rank.ordinal \(item.rank)").font(Brand.TypeStyle.rank)
+                    .lineLimit(1)
+                    .fixedSize()
                 BCRMovement(movement: item.movement, rank: item.rank, previous: item.previousRank)
             }
             if let total = item.of {
                 Text("rank.of \(total)")
                     .font(Brand.TypeStyle.caption)
                     .foregroundStyle(Brand.soft)
+                    .lineLimit(1)
             }
         }
         .padding(Brand.Space.sm)
@@ -573,6 +579,8 @@ private struct TimelineRow: View {
                     Text(verbatim: BCRFormat.discipline(kind: match.kind, gender: match.gender,
                                                         age: match.age, raw: match.discipline))
                         .font(.headline)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
                     Text(verbatim: BCRFormat.mediumDay(match.day))
                         .font(Brand.TypeStyle.caption)
                         .foregroundStyle(Brand.soft)
@@ -580,6 +588,9 @@ private struct TimelineRow: View {
                 Spacer(minLength: Brand.Space.sm)
                 Text(verbatim: BCRFormat.games(match.ownGames))
                     .font(Brand.TypeStyle.figures)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .layoutPriority(1)
             }
             .padding(.vertical, Brand.Space.md)
             .accessibilityElement(children: .combine)

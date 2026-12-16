@@ -345,6 +345,10 @@ private struct RankingsTitleMenu: View {
         } label: {
             VStack(alignment: .center, spacing: Brand.Space.xs) {
                 HStack(alignment: .center, spacing: Brand.Space.sm) {
+                    // Chevron invisible à gauche : le mot reste au centre exact de l'écran.
+                    Image(systemName: "chevron.down")
+                        .font(.title3.weight(.heavy))
+                        .hidden()
                     Text("rankings.title")
                         .font(Brand.TypeStyle.screenDisplay)
                         .textCase(.uppercase)

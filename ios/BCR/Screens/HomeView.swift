@@ -128,7 +128,7 @@ private struct TopBar: View {
             .font(Brand.TypeStyle.screenDisplay)
             .foregroundStyle(Brand.white)
             .frame(maxWidth: .infinity, alignment: .center)
-            .padding(.top, Brand.Space.sm)
+            .padding(.top, Brand.Space.xl)
             .accessibilityAddTraits(.isHeader)
     }
 }
