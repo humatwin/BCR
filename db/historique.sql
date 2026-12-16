@@ -203,12 +203,21 @@ begin
   with c as materialized (select * from bcr_hist_cand), r as materialized (select cle_interne,id_bcr,nom_cle(nom) cle from registre),
   ab as materialized (select member_no,nom_cle(split_part(full_name,',',2)||' '||split_part(full_name,',',1)) cle from bcr_sync.current_abc where full_name like '%,%'),
   -- Mêmes conditions que rapprocher(), écrites en anti-jointures (une condition par égalité) pour le volume d'une saison.
-  bad_num as (select num from c group by num having count(distinct cle)>1),
-  bad_cle as (select cle from c group by cle having count(distinct num)>1)
-  select x.num,x.cle,min(x.nom) nom from c x
+  -- Numéro de membre provincial (QC12081, ON41828…) ou autre identifiant (club, école, international). Un même nom
+  -- porté par un numéro provincial et par un identifiant local (SHA1, BDB10…) n'est pas un homonyme : le numéro
+  -- provincial est retenu, l'identifiant local est mis de côté. Deux numéros provinciaux pour un même nom restent
+  -- des homonymes, jamais rapprochés.
+  k as materialized (select distinct num,cle,num ~ '^(AB|BC|MB|NB|NL|NS|NT|NU|ON|PE|QC|SK|YT)[0-9]{3,10}$' off from c),
+  bad_num as (select num from k group by num having count(distinct cle)>1),
+  bad_cle as (select cle,off from k group by cle,off having count(distinct num)>1),
+  official as materialized (select cle from k where off union select cle from r where cle_interne ~ '^member[|](AB|BC|MB|NB|NL|NS|NT|NU|ON|PE|QC|SK|YT)[0-9]{3,10}$'
+    union select cle from ab)
+  select x.num,x.cle,min(x.nom) nom from c x join k on k.num=x.num and k.cle=x.cle
   where x.num ~ '^[A-Z]{2,3}[0-9]{1,12}$' and length(x.cle)>=4 and x.nom like '% %' and x.nom !~ '[<>#]'
-    and not exists(select from bad_num z where z.num=x.num) and not exists(select from bad_cle z where z.cle=x.cle)
-    and not exists(select from r where r.cle=x.cle and r.cle_interne<>'member|'||x.num)
+    and not exists(select from bad_num z where z.num=x.num) and not exists(select from bad_cle z where z.cle=x.cle and z.off=k.off)
+    and (k.off or not exists(select from official o where o.cle=x.cle))
+    and not exists(select from r where r.cle=x.cle and r.cle_interne<>'member|'||x.num
+                   and (not k.off or r.cle_interne ~ '^member[|](AB|BC|MB|NB|NL|NS|NT|NU|ON|PE|QC|SK|YT)[0-9]{3,10}$'))
     and not exists(select from r where r.cle_interne='member|'||x.num and r.cle<>x.cle)
     and not exists(select from ab where ab.member_no=x.num and ab.cle<>x.cle)
     and not exists(select from ab where ab.cle=x.cle and ab.member_no<>x.num)
