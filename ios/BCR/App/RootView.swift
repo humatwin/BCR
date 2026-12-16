@@ -11,9 +11,8 @@ enum AppTab: Hashable, CaseIterable {
 struct RootView: View {
     @ObservedObject private var account = AccountStore.shared
     @State private var tab: AppTab
-    /// Hauteur mesurée de la barre du bas : chaque onglet garde cette marge en bas pour que la
-    /// fin d'une liste ou d'une fiche ne reste jamais cachée dessous.
-    @State private var barHeight: CGFloat = 88
+    /// Hauteur mesurée de la barre du bas (hors zone de l'indicateur d'accueil).
+    @State private var barHeight: CGFloat = 90
 
     init() {
         var initial = AppTab.home
@@ -47,27 +46,27 @@ struct RootView: View {
         // TabView système à barre masquée : chaque onglet garde sa pile, et seul l'onglet visible
         // reçoit les touches. (Une pile d'onglets superposés en opacité 0 laissait passer les
         // touches de « Plus » vers l'accueil caché dessous.)
+        // Le TabView ne transmet pas un safeAreaInset posé autour de lui : la hauteur mesurée de la
+        // barre descend par l'environnement, et chaque écran (racine ou poussé) la réserve sur son
+        // propre défilement (`bcrTabBarSpace`), pour que rien ne passe dessous.
         TabView(selection: $tab) {
             ForEach(AppTab.allCases, id: \.self) { item in
                 screen(item)
-                    .safeAreaInset(edge: .bottom, spacing: 0) {
-                        Color.clear.frame(height: barHeight).allowsHitTesting(false)
-                    }
+                    .environment(\.bcrTabBarHeight, barHeight)
                     .tag(item)
                     .toolbar(.hidden, for: .tabBar)
             }
         }
         .background(Brand.night.ignoresSafeArea())
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+        .overlay(alignment: .bottom) {
             BCRTabBar(selected: $tab)
                 .background {
                     GeometryReader { proxy in
-                        Color.clear
-                            .onAppear { barHeight = proxy.size.height }
-                            .onChange(of: proxy.size.height) { barHeight = $0 }
+                        Color.clear.preference(key: TabBarHeightKey.self, value: proxy.size.height)
                     }
                 }
         }
+        .onPreferenceChange(TabBarHeightKey.self) { barHeight = $0 }
         .preferredColorScheme(.dark)
         .tint(Brand.action)
         // Mesure d'usage : seulement si l'utilisateur l'a activée dans les réglages.
@@ -219,6 +218,7 @@ extension View {
             // La racine d'un onglet masque sa barre : on la réaffiche ici pour garder la flèche
             // de retour en haut à gauche (et le glissement depuis le bord).
             .toolbar(.visible, for: .navigationBar)
+            .bcrTabBarSpace()
             .toolbarBackground(Brand.night, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
     }
@@ -228,6 +228,7 @@ extension View {
         self
             .background(Brand.night.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
+            .bcrTabBarSpace()
             .bcrDestinations()
     }
 }
@@ -254,3 +255,37 @@ private struct DebugPushedPlayer: View {
     }
 }
 #endif
+
+/// Hauteur de la barre du bas, remontée à la racine pour réserver la place dans chaque onglet.
+private struct TabBarHeightKey: PreferenceKey {
+    static let defaultValue: CGFloat = 90
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
+}
+
+private struct TabBarHeightEnvironment: EnvironmentKey {
+    static let defaultValue: CGFloat = 0
+}
+
+extension EnvironmentValues {
+    /// Hauteur de la barre du bas flottante ; 0 hors des onglets (accueil de connexion, plein écran).
+    var bcrTabBarHeight: CGFloat {
+        get { self[TabBarHeightEnvironment.self] }
+        set { self[TabBarHeightEnvironment.self] = newValue }
+    }
+}
+
+/// Réserve en bas de l'écran la hauteur de la barre d'onglets.
+private struct TabBarSpace: ViewModifier {
+    @Environment(\.bcrTabBarHeight) private var height
+
+    func body(content: Content) -> some View {
+        content.safeAreaInset(edge: .bottom, spacing: 0) {
+            Color.clear.frame(height: height).allowsHitTesting(false)
+        }
+    }
+}
+
+extension View {
+    /// À poser sur le défilement d'un écran affiché sous la barre d'onglets.
+    func bcrTabBarSpace() -> some View { modifier(TabBarSpace()) }
+}
