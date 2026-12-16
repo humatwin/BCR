@@ -218,3 +218,13 @@ Installée ensuite sur staging le 2026-12-16 à 14 h, heure de Montréal (`bcr_n
 Non vérifié : aucun push réel (compte Apple Developer et clé .p8 absents), aucun courriel réel, aucun test HTTP avec un vrai compte.
 
 Étape 14 validée par le propriétaire le 2026-12-16 à 14 h 12, heure de Montréal (PR 12, fusionnée dans dev/backend à sa demande).
+
+## Étape 15/20 • Joueurs favoris et partage • 2026-12-16
+
+[Guide](docs/etape-15-favoris.md). Le propriétaire a écarté le fil d'actualité, les J'aime et les commentaires. Retenu : tout compte (joueur, parent, entraîneur, photographe) met des fiches en favori ; les favoris s'affichent dans « Trouve un joueur » ; les tournois du joueur puis ceux de ses favoris passent en tête s'ils sont en cours ou terminés depuis 14 jours au plus (fenêtre validée) ; une carte publique sert au partage Instagram, dessiné par l'app.
+
+Migration 23 (`bcr_favorites_v1`) installée sur staging le 2026-12-16 : table privée `favorite_requests` sous RLS (53 tables bcr_app, toutes sous RLS), cinq RPC (`bcr_favorite_set_v1`, `bcr_favorites_v1`, `bcr_favorite_state_v1` pour les sessions ; `bcr_find_events_v2` et `bcr_profile_card_v1` ouvertes aux invités). Correctif de `bcr_app.can_follow` (étape 1), qui refusait toute fiche sans réglage public explicite : il suit maintenant le répertoire public de l'étape 5. Suite 06 adaptée (non rejouée : elle exige un staging vide). `bcr_find_events_v1`, `bcr_profile_v1` et `bcr_ranking_position_v1` ne sont pas modifiées ; la migration 22 (PR 11) n'est pas touchée.
+
+Staging : suite 23 réussie dans la même transaction que la migration puis après l'installation, chaque fois annulée ; retrait protégé vérifié (refus avec un favori, retrait à vide, règle de 06 restaurée), annulé. Mesure avec 500 favoris sur les données réelles de staging : tournois 72 ms, liste 16 ms, carte 17 à 21 ms à chaud. Après coup : 0 favori, aucun compte de test. Production inchangée, aucun cron, aucun coût.
+
+Limite : sans collecte des inscriptions, un tournoi n'est reconnu qu'à partir d'un match publié du joueur. Non vérifié : appel HTTP avec un vrai JWT, rendu et envoi réel vers Instagram (côté app).
