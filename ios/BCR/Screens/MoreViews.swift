@@ -229,6 +229,8 @@ struct ClaimRouteView: View {
 
     var body: some View {
         ClaimProfileView { dismiss() }
+            // Poussée depuis un onglet à barre masquée : flèche de retour visible.
+            .toolbar(.visible, for: .navigationBar)
     }
 }
 
