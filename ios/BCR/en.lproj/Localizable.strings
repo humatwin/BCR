@@ -448,3 +448,18 @@
 "h2h.career" = "Career";
 "h2h.winrate" = "Win rate";
 "h2h.results" = "Results";
+
+// Fiche, recherche et tournois par circuit (2026-12-16)
+"share.profile" = "Share profile";
+"share.failed" = "Couldn't prepare the image. Try again in a moment.";
+"share.rank.canada" = "BCR rank in Canada";
+"share.season" = "Last 12 months";
+"share.provisional" = "Provisional";
+"share.footer" = "BCR rating · Badminton in Canada";
+"players.tournaments.one" = "1 tournament in 12 months";
+"players.tournaments %lld" = "%lld tournaments in 12 months";
+"events.scope.main" = "Main";
+"events.scope.other" = "Others";
+"circuit.abc" = "ABC circuit";
+"circuit.rseq_university" = "RSEQ university";
+"circuit.canada" = "Badminton Canada";

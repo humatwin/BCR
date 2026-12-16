@@ -1,10 +1,24 @@
 import SwiftUI
 
+/// Liste des tournois : les circuits principaux (ABC, RSEQ universitaire, tournois canadiens) ou
+/// tous les autres. Valeurs de `p_scope` de `bcr_find_events_v3`.
+enum EventScope: String, CaseIterable, Hashable, Sendable {
+    case main, other
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .main: "events.scope.main"
+        case .other: "events.scope.other"
+        }
+    }
+}
+
 /// Calendrier collecté : recherche et cartes de tournois génériques, sans image.
 struct TournamentsView: View {
     @StateObject private var store = EventsStore()
     @ObservedObject private var lives = LiveDirectory.shared
     @State private var query = ""
+    @State private var scope = EventScope.main
     @State private var path = NavigationPath()
 
     var body: some View {
@@ -13,6 +27,8 @@ struct TournamentsView: View {
                 VStack(alignment: .leading, spacing: Brand.Space.lg) {
                     BCRScreenHeader(title: "events.title")
                     BCRSearchField(hint: "events.search", text: $query)
+                    // Principal : ABC, RSEQ universitaire et tournois canadiens. Autres : tout le reste.
+                    BCRSegmented(items: EventScope.allCases, selected: $scope) { $0.title }
                     if !lives.liveEvents.isEmpty { liveSection }
                     content
                 }
@@ -23,7 +39,7 @@ struct TournamentsView: View {
             .scrollDismissesKeyboard(.interactively)
             .refreshable {
                 await lives.refresh()
-                await store.load(query: query)
+                await store.load(query: query, scope: scope)
             }
             .bcrRootScreen()
         }
@@ -35,12 +51,18 @@ struct TournamentsView: View {
             if path.isEmpty, let event = lives.liveEvents.first { path.append(Route.event(event)) }
         }
         #endif
-        .task(id: query) {
+        .task(id: Reload(query: query, scope: scope)) {
             // Petite pause pour ne pas interroger le serveur à chaque lettre.
             if !query.isEmpty { try? await Task.sleep(nanoseconds: 350_000_000) }
             guard !Task.isCancelled else { return }
-            await store.load(query: query)
+            await store.load(query: query, scope: scope)
         }
+    }
+
+    /// Recherche et liste choisie : un changement de l'un ou l'autre recharge le calendrier.
+    private struct Reload: Hashable {
+        let query: String
+        let scope: EventScope
     }
 
     /// Tournois qui ont un direct en cours, au-dessus du calendrier.
@@ -62,7 +84,7 @@ struct TournamentsView: View {
         case .idle, .loading:
             BCRSkeletonList(rows: 6, style: .card)
         case .failed(let message):
-            BCRErrorState(message: message) { Task { await store.load(query: query) } }
+            BCRErrorState(message: message) { Task { await store.load(query: query, scope: scope) } }
         case .loaded where store.items.isEmpty:
             if query.trimmingCharacters(in: .whitespaces).count >= 2 {
                 BCREmptyState(icon: "magnifyingglass", title: "events.none.title", message: "events.none.message")
@@ -96,6 +118,7 @@ struct TournamentCard: View {
             BCRDateBlock(start: event.startsOn, end: event.endsOn)
             VStack(alignment: .leading, spacing: Brand.Space.xs) {
                 if live { LiveBadge(compact: true) }
+                if let circuit = event.circuit { CircuitLabel(circuit: circuit) }
                 Text(verbatim: event.title)
                     .font(.headline)
                     .lineLimit(2)
@@ -139,6 +162,27 @@ struct TournamentCard: View {
             Text(verbatim: BCRFormat.range(event.startsOn, event.endsOn))
                 .font(Brand.TypeStyle.caption)
                 .foregroundStyle(Brand.soft)
+        }
+    }
+}
+
+/// Étiquette du circuit principal d'un tournoi (ABC, RSEQ universitaire, Canada).
+struct CircuitLabel: View {
+    let circuit: String
+
+    var body: some View {
+        Text(title)
+            .font(.caption2.weight(.heavy))
+            .textCase(.uppercase)
+            .foregroundStyle(Brand.action)
+    }
+
+    private var title: LocalizedStringKey {
+        switch circuit {
+        case "abc": "circuit.abc"
+        case "rseq_university": "circuit.rseq_university"
+        case "canada": "circuit.canada"
+        default: LocalizedStringKey(circuit)
         }
     }
 }

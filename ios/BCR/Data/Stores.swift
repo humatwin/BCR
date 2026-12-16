@@ -20,6 +20,8 @@ final class EventsStore: ObservableObject {
 
     private let pageSize: Int
     private var query: String?
+    /// Circuits principaux (ABC, RSEQ universitaire, canadiens) ou autres tournois.
+    private var scope = EventScope.main
     private var generation = 0
 
     init(pageSize: Int = 20) { self.pageSize = pageSize }
@@ -28,10 +30,11 @@ final class EventsStore: ObservableObject {
         if phase == .idle { await load(query: nil) }
     }
 
-    func load(query raw: String?) async {
+    func load(query raw: String?, scope: EventScope? = nil) async {
         let trimmed = raw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let query = trimmed.count >= 2 ? trimmed : nil
         self.query = query
+        if let scope { self.scope = scope }
         generation += 1
         let current = generation
         phase = .loading
@@ -65,8 +68,11 @@ final class EventsStore: ObservableObject {
     }
 
     private func fetch(offset: Int) async throws -> [EventSummary] {
-        let response: ItemsResponse<EventSummary> = try await BCRClient.shared.call("bcr_find_events_v1", [
-            "p_query": .optional(query), "p_limit": .int(pageSize), "p_offset": .int(offset),
+        // v3 (migration 24) : même ordre que v2 de l'étape 15 (mes tournois, ceux de mes favoris, puis
+        // par date), filtré par circuit.
+        let response: ItemsResponse<EventSummary> = try await BCRClient.shared.call("bcr_find_events_v3", [
+            "p_query": .optional(query), "p_scope": .string(scope.rawValue),
+            "p_limit": .int(pageSize), "p_offset": .int(offset),
         ])
         return response.items
     }
