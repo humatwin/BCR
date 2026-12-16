@@ -115,7 +115,7 @@ Une liste de 1 à 100 identifiants, ou rien pour tout marquer. Les identifiants 
 
 | Fonction | Rôle |
 | --- | --- |
-| `bcr_notify_claim_v1(p_channels, p_limit)` | Réserve jusqu'à 200 envois dus des canaux demandés et clôt ceux qui n'ont plus d'objet. Chaque envoi : `id`, `channel`, `notification_id`, `category`, `locale`, `attempt`, `title`, `body` (dans la langue du compte), `badge` (non lus), puis `devices` (`token`, `environment`) ou `email` et `unsubscribe_token`. |
+| `bcr_notify_claim_v1(p_channels, p_limit)` | Réserve jusqu'à 200 envois dus des canaux demandés et clôt ceux qui n'ont plus d'objet. Chaque envoi : `id`, `channel`, `notification_id`, `category`, `locale`, `attempt`, `title`, `body` (dans la langue du compte), `badge` (non lus), puis `devices` (`token`, `environment`) ou `email` et `unsubscribe_token`, dans le même objet : un élément du tableau par envoi. |
 | `bcr_notify_result_v1(p_delivery, p_outcome, p_code, p_invalid_tokens)` | `sent`, `retry`, `failed` ou `skipped`, code court (`apns_unavailable`, `apns_auth`, `apns_rejected`, `invalid_token`, `log_only`), jetons à désactiver. |
 | `bcr_notify_ratings_v1()` | Également pour l'administrateur. `{ ok, seeded, changed, notifications }`. |
 | `bcr_notifications_cleanup_v1()` | Purge. `{ ok, notifications, keys, devices }`. |
