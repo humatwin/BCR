@@ -67,6 +67,8 @@ struct RankingsView: View {
     @State private var board: RankingBoard
     @State private var province: String?
     @State private var age: String?
+    /// Explication de la source, ouverte par le petit « i ».
+    @State private var showNote = false
 
     init() {
         var initial = RankingSource.bcr
@@ -99,10 +101,21 @@ struct RankingsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Brand.Space.lg) {
                     RankingsTitleMenu(source: $source, detail: detail)
-                    BCRPillBar(items: source.boards, selected: $board) { $0.short }
-                        .padding(.horizontal, -Brand.Space.lg)
+                        .overlay(alignment: .topTrailing) {
+                            // Petit « i » : d'où vient le classement choisi.
+                            Button { showNote = true } label: {
+                                Image(systemName: "info.circle")
+                                    .font(.body)
+                                    .foregroundStyle(Brand.soft)
+                                    .frame(width: 44, height: 44)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(Text("rankings.about"))
+                            .padding(.top, Brand.Space.lg)
+                            .padding(.trailing, -Brand.Space.sm)
+                        }
                     filters
-                    SourceNote(source: source)
                     switch source {
                     case .bcr: bcrList
                     case .canada: nationalList
@@ -148,34 +161,52 @@ struct RankingsView: View {
 
     // MARK: Filtres
 
-    @ViewBuilder
+    /// Une seule rangée de menus : discipline, province, âge (cote BCR seulement). Le petit « i »
+    /// du titre remplace la note qui était au-dessus du podium.
     private var filters: some View {
-        switch source {
-        case .bcr:
-            // Seulement les listes non vides (`bcr_ranking_filters_v1`).
-            if let filters = store.filters, !filters.provinces.isEmpty {
-                ProvinceMenu(codes: filters.provinces.map(\.province), province: $province)
-            }
-            if let filters = store.filters, !filters.ages.isEmpty {
-                pillRow {
-                    BCRPill(title: "rankings.age.all", active: age == nil) { age = nil }
-                    ForEach(filters.ages, id: \.self) { item in
-                        BCRPill(label: Text(verbatim: item.age), active: age == item.age) { age = item.age }
+        HStack(spacing: Brand.Space.sm) {
+            ScrollView(.horizontal) {
+                HStack(spacing: Brand.Space.sm) {
+                    BCRMenuPill(label: Text(verbatim: RankingBoard.label(board.rawValue))) {
+                        Picker(selection: $board) {
+                            ForEach(source.boards, id: \.self) { item in
+                                Text(verbatim: RankingBoard.label(item.rawValue)).tag(item)
+                            }
+                        } label: { Text("rankings.board.choose") }
+                    }
+                    .accessibilityLabel(Text("rankings.board.choose"))
+                    switch source {
+                    case .bcr:
+                        // Seulement les listes non vides (`bcr_ranking_filters_v1`).
+                        if let filters = store.filters, !filters.provinces.isEmpty {
+                            ProvinceMenu(codes: filters.provinces.map(\.province), province: $province)
+                        }
+                        if let filters = store.filters, !filters.ages.isEmpty {
+                            BCRMenuPill(label: age.map { Text(verbatim: $0) } ?? Text("rankings.age.short"),
+                                        active: age != nil) {
+                                Picker(selection: $age) {
+                                    Text("rankings.age.all").tag(String?.none)
+                                    ForEach(filters.ages, id: \.self) { item in
+                                        Text(verbatim: item.age).tag(Optional(item.age))
+                                    }
+                                } label: { Text("rankings.age.choose") }
+                            }
+                            .accessibilityLabel(Text("rankings.age.choose"))
+                        }
+                    case .canada:
+                        ProvinceMenu(codes: Province.codes, province: $province)
                     }
                 }
-            }
-        case .canada:
-            ProvinceMenu(codes: Province.codes, province: $province)
-        }
-    }
-
-    private func pillRow<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: Brand.Space.sm) { content() }
                 .padding(.horizontal, Brand.Space.lg)
+            }
+            .scrollIndicators(.hidden)
         }
-        .scrollIndicators(.hidden)
         .padding(.horizontal, -Brand.Space.lg)
+        .alert(Text(source.title), isPresented: $showNote) {
+            Button("ok", role: .cancel) {}
+        } message: {
+            Text(source == .bcr ? LocalizedStringKey("rankings.note.bcr") : LocalizedStringKey("rankings.note.canada"))
+        }
     }
 
     // MARK: Cote BCR
@@ -343,8 +374,12 @@ private struct RankingsTitleMenu: View {
                 Text("rankings.choose")
             }
         } label: {
-            VStack(alignment: .leading, spacing: Brand.Space.xs) {
+            VStack(alignment: .center, spacing: Brand.Space.xs) {
                 HStack(alignment: .center, spacing: Brand.Space.sm) {
+                    // Chevron invisible à gauche : le mot reste au centre exact de l'écran.
+                    Image(systemName: "chevron.down")
+                        .font(.title3.weight(.heavy))
+                        .hidden()
                     Text("rankings.title")
                         .font(Brand.TypeStyle.screenDisplay)
                         .textCase(.uppercase)
@@ -364,7 +399,7 @@ private struct RankingsTitleMenu: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .center)
             .contentShape(Rectangle())
         }
         .padding(.top, Brand.Space.xl)
@@ -382,7 +417,7 @@ private struct ProvinceMenu: View {
     @Binding var province: String?
 
     var body: some View {
-        Menu {
+        BCRMenuPill(label: current, active: province != nil) {
             Picker(selection: $province) {
                 Text("rankings.scope.canada").tag(String?.none)
                 ForEach(sortedCodes, id: \.self) { code in
@@ -391,23 +426,8 @@ private struct ProvinceMenu: View {
             } label: {
                 Text("rankings.province.choose")
             }
-        } label: {
-            HStack(spacing: Brand.Space.sm) {
-                current
-                Image(systemName: "chevron.down").font(.caption.weight(.heavy))
-            }
-            .font(Brand.TypeStyle.label)
-            .textCase(.uppercase)
-            .lineLimit(1)
-            .padding(.horizontal, Brand.Space.lg)
-            .frame(minHeight: 40)
-            .foregroundStyle(Brand.white)
-            .background(province == nil ? Color.clear : Brand.action, in: Capsule())
-            .overlay(Capsule().strokeBorder(province == nil ? Brand.hairline : Color.clear, lineWidth: 1))
-            .contentShape(Capsule())
         }
         .accessibilityLabel(Text("rankings.province.choose"))
-        .accessibilityValue(current)
     }
 
     private var current: Text {
@@ -417,34 +437,6 @@ private struct ProvinceMenu: View {
     private var sortedCodes: [String] { Province.sorted(codes) }
 
     private func name(_ code: String) -> String { Province.name(code) }
-}
-
-/// Explique d'où vient le classement choisi. La cote BCR n'est pas un classement officiel.
-private struct SourceNote: View {
-    let source: RankingSource
-
-    var body: some View {
-        HStack(alignment: .top, spacing: Brand.Space.md) {
-            Group {
-                if source == .bcr {
-                    BCRMiniLogo(size: 28)
-                } else {
-                    Image(systemName: "building.columns")
-                        .font(.headline)
-                        .foregroundStyle(Brand.action)
-                        .accessibilityHidden(true)
-                }
-            }
-            .frame(width: 32)
-            Text(source == .bcr ? LocalizedStringKey("rankings.note.bcr") : LocalizedStringKey("rankings.note.canada"))
-                .font(Brand.TypeStyle.caption)
-                .foregroundStyle(Brand.soft)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(Brand.Space.md)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Brand.raised, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-    }
 }
 
 /// Podium des trois premiers. Avatars génériques, chaque marche mène à la fiche.

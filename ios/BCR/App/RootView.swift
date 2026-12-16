@@ -10,6 +10,8 @@ enum AppTab: Hashable, CaseIterable {
 struct RootView: View {
     @ObservedObject private var account = AccountStore.shared
     @State private var tab: AppTab
+    /// Hauteur mesurée de la barre du bas (hors zone de l'indicateur d'accueil).
+    @State private var barHeight: CGFloat = 90
 
     init() {
         var initial = AppTab.home
@@ -40,18 +42,30 @@ struct RootView: View {
     }
 
     private var tabs: some View {
-        ZStack {
-            Brand.night.ignoresSafeArea()
+        // TabView système à barre masquée : chaque onglet garde sa pile, et seul l'onglet visible
+        // reçoit les touches. (Une pile d'onglets superposés en opacité 0 laissait passer les
+        // touches de « Plus » vers l'accueil caché dessous.)
+        // Le TabView ne transmet pas un safeAreaInset posé autour de lui : la hauteur mesurée de la
+        // barre descend par l'environnement, et chaque écran (racine ou poussé) la réserve sur son
+        // propre défilement (`bcrTabBarSpace`), pour que rien ne passe dessous.
+        TabView(selection: $tab) {
             ForEach(AppTab.allCases, id: \.self) { item in
                 screen(item)
-                    .opacity(tab == item ? 1 : 0)
-                    .allowsHitTesting(tab == item)
-                    .accessibilityHidden(tab != item)
+                    .environment(\.bcrTabBarHeight, barHeight)
+                    .tag(item)
+                    .toolbar(.hidden, for: .tabBar)
             }
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+        .background(Brand.night.ignoresSafeArea())
+        .overlay(alignment: .bottom) {
             BCRTabBar(selected: $tab)
+                .background {
+                    GeometryReader { proxy in
+                        Color.clear.preference(key: TabBarHeightKey.self, value: proxy.size.height)
+                    }
+                }
         }
+        .onPreferenceChange(TabBarHeightKey.self) { barHeight = $0 }
         .preferredColorScheme(.dark)
         .tint(Brand.action)
         // Mesure d'usage : seulement si l'utilisateur l'a activée dans les réglages.
@@ -70,6 +84,20 @@ struct RootView: View {
 
     @ViewBuilder
     private func screen(_ item: AppTab) -> some View {
+        #if DEBUG
+        // Captures de contrôle : `-BCRPlayer <id_bcr>` ouvre cette fiche joueur à la place de l'accueil.
+        if item == .home, let player = UserDefaults.standard.string(forKey: "BCRPlayer"), !player.isEmpty {
+            DebugPushedPlayer(playerID: player)
+        } else {
+            release(item)
+        }
+        #else
+        release(item)
+        #endif
+    }
+
+    @ViewBuilder
+    private func release(_ item: AppTab) -> some View {
         switch item {
         case .home: HomeView(openTab: { tab = $0 })
         case .rankings: RankingsView()
@@ -180,6 +208,10 @@ extension View {
             .background(Brand.night.ignoresSafeArea())
             .navigationTitle(Text(title))
             .navigationBarTitleDisplayMode(.inline)
+            // La racine d'un onglet masque sa barre : on la réaffiche ici pour garder la flèche
+            // de retour en haut à gauche (et le glissement depuis le bord).
+            .toolbar(.visible, for: .navigationBar)
+            .bcrTabBarSpace()
             .toolbarBackground(Brand.night, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
     }
@@ -189,6 +221,64 @@ extension View {
         self
             .background(Brand.night.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
+            .bcrTabBarSpace()
             .bcrDestinations()
     }
+}
+
+#if DEBUG
+/// Captures de contrôle : la fiche est poussée sur la pile de l'accueil, comme après un toucher,
+/// pour vérifier la flèche de retour.
+private struct DebugPushedPlayer: View {
+    let playerID: String
+    @State private var path: [Route]
+
+    init(playerID: String) {
+        self.playerID = playerID
+        _path = State(initialValue: [.player(id: playerID)])
+    }
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            Text("brand")
+                .font(Brand.TypeStyle.screenDisplay)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .bcrRootScreen()
+        }
+    }
+}
+#endif
+
+/// Hauteur de la barre du bas, remontée à la racine pour réserver la place dans chaque onglet.
+private struct TabBarHeightKey: PreferenceKey {
+    static let defaultValue: CGFloat = 90
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
+}
+
+private struct TabBarHeightEnvironment: EnvironmentKey {
+    static let defaultValue: CGFloat = 0
+}
+
+extension EnvironmentValues {
+    /// Hauteur de la barre du bas flottante ; 0 hors des onglets (accueil de connexion, plein écran).
+    var bcrTabBarHeight: CGFloat {
+        get { self[TabBarHeightEnvironment.self] }
+        set { self[TabBarHeightEnvironment.self] = newValue }
+    }
+}
+
+/// Réserve en bas de l'écran la hauteur de la barre d'onglets.
+private struct TabBarSpace: ViewModifier {
+    @Environment(\.bcrTabBarHeight) private var height
+
+    func body(content: Content) -> some View {
+        content.safeAreaInset(edge: .bottom, spacing: 0) {
+            Color.clear.frame(height: height).allowsHitTesting(false)
+        }
+    }
+}
+
+extension View {
+    /// À poser sur le défilement d'un écran affiché sous la barre d'onglets.
+    func bcrTabBarSpace() -> some View { modifier(TabBarSpace()) }
 }

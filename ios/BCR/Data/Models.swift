@@ -116,6 +116,21 @@ struct TimelineMatch: Decodable, Sendable {
     }
 }
 
+/// Bilan de l'année : victoires sur matchs validés avec un résultat.
+struct SeasonRecord: Sendable, Hashable {
+    let year: Int
+    let matches: Int
+    let wins: Int
+
+    /// Pourcentage arrondi, ou nil sans match.
+    var winRate: Int? { matches > 0 ? Int((Double(wins) / Double(matches) * 100).rounded()) : nil }
+}
+
+/// Seul le nom du tournoi est lu dans `bcr_event_status_v1`.
+struct EventTitleOnly: Decodable, Sendable {
+    let event: EventTitle
+}
+
 struct TimelineRating: Decodable, Sendable {
     let week: String
     let pool: String

@@ -3,7 +3,7 @@ import SwiftUI
 // Composants de l'app sombre. Aucun ne montre de photo : avatars et visuels restent génériques
 // tant que l'affichage des images n'est pas branché (décision du propriétaire, 2026-12-15).
 
-/// En-tête des écrans principaux : grand titre condensé italique, aligné à gauche, sans surtitre.
+/// En-tête des écrans principaux : grand titre condensé italique, centré, sans surtitre.
 struct BCRScreenHeader: View {
     let title: LocalizedStringKey
 
@@ -11,8 +11,9 @@ struct BCRScreenHeader: View {
         Text(title)
             .font(Brand.TypeStyle.screenDisplay)
             .textCase(.uppercase)
+            .multilineTextAlignment(.center)
             .accessibilityAddTraits(.isHeader)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .center)
             .padding(.top, Brand.Space.xl)
             .padding(.bottom, Brand.Space.sm)
     }
@@ -482,5 +483,32 @@ struct BCRMovement: View {
                 .foregroundStyle(Brand.soft)
                 .accessibilityLabel(Text("rankings.move.same"))
         }
+    }
+}
+
+/// Pastille qui ouvre un menu (discipline, province, âge…) : libellé et chevron, rouge quand un
+/// filtre autre que celui par défaut est choisi. Remplace les rangées de pastilles pour désencombrer.
+struct BCRMenuPill<Content: View>: View {
+    let label: Text
+    var active = false
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        Menu {
+            content()
+        } label: {
+            HStack(spacing: Brand.Space.sm) {
+                label
+                Image(systemName: "chevron.down").font(.caption.weight(.heavy))
+            }
+            .font(Brand.TypeStyle.label)
+            .lineLimit(1)
+            .padding(.horizontal, Brand.Space.md)
+            .frame(minHeight: 36)
+            .foregroundStyle(Brand.white)
+            .background(active ? Brand.action : Brand.pill, in: Capsule())
+            .contentShape(Capsule())
+        }
+        .accessibilityValue(label)
     }
 }

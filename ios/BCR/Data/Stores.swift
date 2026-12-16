@@ -147,6 +147,11 @@ final class ProfileStore: ObservableObject {
     @Published private(set) var positionPhase = LoadPhase.idle
     @Published private(set) var photoCount: Int?
     @Published private(set) var photoPhase = LoadPhase.idle
+    /// Bilan de l'année en cours, calculé sur la chronologie publique (`bcr_player_stats_v1`
+    /// exige une session : les invités n'y ont pas accès).
+    @Published private(set) var season: SeasonRecord?
+    /// Nom des tournois de la chronologie, par UUID (`bcr_event_status_v1`).
+    @Published private(set) var eventTitles: [String: String] = [:]
 
     let playerID: String
     private var snapshot: String?
@@ -180,7 +185,71 @@ final class ProfileStore: ObservableObject {
         }
         async let rankingRead: Void = loadPosition()
         async let photoRead: Void = loadPhotos()
-        _ = await (rankingRead, photoRead)
+        async let seasonRead: Void = loadSeason()
+        async let titlesRead: Void = loadEventTitles()
+        _ = await (rankingRead, photoRead, seasonRead, titlesRead)
+    }
+
+    /// Victoires et matchs de l'année civile en cours (heure de Montréal). On lit la chronologie
+    /// par lots de 50, du plus récent au plus ancien, jusqu'à passer le 1er janvier.
+    func loadSeason() async {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "America/Toronto") ?? .current
+        let year = calendar.component(.year, from: Date())
+        let start = "\(year)-01-01"
+        var wins = 0, matches = 0
+        var offset = 0
+        var pageSnapshot: String?
+        do {
+            // Lots de 50 (maximum du contrat), 20 lots au plus.
+            for _ in 0..<20 {
+                let page = try await fetchTimeline(offset: offset, snapshot: pageSnapshot, limit: 50)
+                pageSnapshot = page.snapshot
+                var reachedPast = false
+                for entry in page.items {
+                    switch entry {
+                    case .match(let match):
+                        if match.day < start { reachedPast = true; continue }
+                        guard let won = match.won else { continue }
+                        matches += 1
+                        if won { wins += 1 }
+                    case .rating(let rating):
+                        if rating.week < start { reachedPast = true }
+                    case .other:
+                        break
+                    }
+                }
+                guard !reachedPast, let next = page.nextOffset else { break }
+                offset = next
+            }
+            season = SeasonRecord(year: year, matches: matches, wins: wins)
+        } catch {
+            // Bilan facultatif : en cas d'échec, la fiche s'affiche sans lui.
+            season = nil
+        }
+    }
+
+    /// Lit le nom des tournois encore inconnus de la chronologie chargée, en parallèle.
+    func loadEventTitles() async {
+        var ids: [String] = []
+        for entry in timeline {
+            if case .match(let match) = entry, let id = match.tournament,
+               eventTitles[id] == nil, !ids.contains(id) { ids.append(id) }
+        }
+        guard !ids.isEmpty else { return }
+        let found = await withTaskGroup(of: (String, String?).self) { group in
+            for id in ids {
+                group.addTask {
+                    let status: EventTitleOnly? = try? await BCRClient.shared.call(
+                        "bcr_event_status_v1", ["p_event": .string(id)])
+                    return (id, status?.event.title)
+                }
+            }
+            var result: [String: String] = [:]
+            for await (id, title) in group { if let title { result[id] = title } }
+            return result
+        }
+        eventTitles.merge(found) { current, _ in current }
     }
 
     /// Place dans les cinq listes de la cote BCR (`bcr_ranking_position_v1`).
@@ -227,6 +296,7 @@ final class ProfileStore: ObservableObject {
             let page = try await fetchTimeline(offset: offset, snapshot: snapshot)
             timeline += page.items
             nextOffset = page.nextOffset
+            await loadEventTitles()
         } catch BCRError.http(409) {
             // L'instantané a changé : on repart de la première page.
             await load()
@@ -235,9 +305,9 @@ final class ProfileStore: ObservableObject {
         }
     }
 
-    private func fetchTimeline(offset: Int, snapshot: String?) async throws -> TimelinePage {
+    private func fetchTimeline(offset: Int, snapshot: String?, limit: Int? = nil) async throws -> TimelinePage {
         try await BCRClient.shared.call("bcr_profile_timeline_v1", [
-            "p_player": .string(playerID), "p_limit": .int(pageSize),
+            "p_player": .string(playerID), "p_limit": .int(limit ?? pageSize),
             "p_offset": .int(offset), "p_snapshot": .optional(snapshot),
         ])
     }

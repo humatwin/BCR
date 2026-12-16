@@ -206,6 +206,9 @@
 "photos.many %lld" = "Photos publiées : %lld et plus. Leur affichage arrive avec le service photo.";
 "photos.error" = "Photos indisponibles pour l'instant.";
 "player.claim" = "Associer cette fiche à mon compte";
+"player.claim.short" = "C'est ma fiche";
+"player.follow" = "Suivre";
+"player.following" = "Suivi";
 "match.mistake" = "Une erreur ?";
 "match.report" = "Signaler une erreur";
 "match.report.detail" = "Réservé au titulaire connecté d'une fiche de ce match.";
@@ -368,13 +371,25 @@
 "me.follower.title" = "Tes joueurs";
 "me.photographer.title" = "Tes photos";
 "me.athlete.body" = "Ta fiche est associée à ton compte. Retrouve ta cote, ton classement et tes résultats.";
-"me.follower.body" = "Touche l'étoile sur la fiche d'un joueur pour le suivre ici.";
+"me.follower.body" = "Touche « Suivre » sur la fiche d'un joueur pour le retrouver ici.";
 "me.photographer.body" = "Seuls les photographes peuvent publier des photos sur les fiches des joueurs.";
 "me.guest.body" = "Crée un compte pour retrouver ta fiche, suivre tes joueurs ou publier tes photos.";
 "favorites.title" = "Mes favoris";
-"favorites.empty" = "Aucun favori pour l'instant. Touche l'étoile en haut de la fiche d'un joueur pour l'ajouter.";
+"favorites.empty" = "Aucun favori pour l'instant. Touche « Suivre » sur la fiche d'un joueur pour l'ajouter.";
 "favorites.add" = "Ajouter aux favoris";
 "favorites.remove" = "Retirer des favoris";
 "more.account.body" = "Compte connecté. Change de mode ou déconnecte-toi dans Ma fiche.";
 "welcome.back" = "Retour";
 "welcome.use" = "Utiliser ce mode";
+
+"ok" = "OK";
+"rankings.board.choose" = "Choisir la liste";
+"rankings.age.choose" = "Choisir la catégorie d'âge";
+"rankings.about" = "À propos de ce classement";
+"season.wins %@ %lld %lld" = "de victoires en %1$@ (%2$lld sur %3$lld matchs)";
+"season.none %@" = "Aucun match en %@";
+"timeline.tournament" = "Tournoi";
+"timeline.record %lld %lld" = "%1$lld V · %2$lld D";
+"rankings.age.short" = "Âge";
+"rankings.scope.canada.short" = "CAN";
+"position.provisional.one" = "Encore 1 match avant d'être classé";
