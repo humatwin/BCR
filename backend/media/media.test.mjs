@@ -256,3 +256,39 @@ test('invité : plafond global par minute',async()=>{
     headers:{ 'content-type':'application/json' },body:JSON.stringify({ p_media:id }) }))
   assert.deepEqual([(await guest()).status,(await guest()).status,(await guest()).status],[200,200,429])
 })
+
+// Étape 12 : aperçu d'un extrait vidéo, administrateur seul, lien court sur bcr-clips.
+test('aperçu d’un extrait vidéo signé pour l’administrateur seulement',async()=>{
+  const clip='00000000-0000-4000-a000-000000000012'
+  const incoherent='00000000-0000-4000-a000-000000000099'
+  const handle=async (params,session=true)=>{
+    const { service,calls }=fixture({
+      bcr_video_clip_access_v1:body=>Response.json(body.p_clip===clip ?
+        { ok:true,bucket:'bcr-clips',path:clip+(body.p_part==='poster' ? '/poster.webp' : '/clip.mp4'),ttl:60 } :
+        body.p_clip===incoherent ? { ok:true,bucket:'bcr-clips',path:clip+'/clip.mp4',ttl:60 } :
+        { ok:false,code:'role_denied' })
+    })
+    const response=await service.handle(new Request('http://localhost/bcr_video_url_v1',{ method:'POST',
+      headers:{ 'content-type':'application/json',...(session ? { authorization:'Bearer example-admin' } : {}) },
+      body:JSON.stringify(params) }))
+    return { response,calls }
+  }
+  let { response,calls }=await handle({ p_clip:clip })
+  assert.equal(response.status,200)
+  assert.equal(calls[0].path,'/rest/v1/rpc/bcr_video_clip_access_v1')
+  assert.equal(calls[0].bearer,'Bearer example-admin')
+  assert.equal(calls[0].key,env.BCR_PUBLISHABLE_KEY)
+  assert.equal(calls[1].path,'/storage/v1/object/sign/bcr-clips/'+clip+'/clip.mp4')
+  assert.equal(calls[1].body.expiresIn,60)
+  ;({ response,calls }=await handle({ p_clip:clip,p_part:'poster' }))
+  assert.equal(response.status,200)
+  assert.equal(calls[1].path,'/storage/v1/object/sign/bcr-clips/'+clip+'/poster.webp')
+  // Refus de la base, chemin incohérent, invité, partie ou identifiant invalide : aucune signature.
+  for (const [params,session,status] of [[{ p_clip:'00000000-0000-4000-a000-000000000013' },true,403],
+    [{ p_clip:incoherent },true,503],[{ p_clip:clip },false,401],
+    [{ p_clip:clip,p_part:'source' },true,400],[{ p_clip:'pas-un-uuid' },true,400]]) {
+    ;({ response,calls }=await handle(params,session))
+    assert.equal(response.status,status,JSON.stringify(params))
+    assert.ok(!calls.some(x=>x.path.includes('/object/sign/')),'aucune signature '+JSON.stringify(params))
+  }
+})

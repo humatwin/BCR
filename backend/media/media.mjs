@@ -19,7 +19,9 @@ const fields = {
   bcr_media_upload_v1: ['p_use','p_mime','p_bytes','p_player','p_sha256'],
   bcr_media_confirm_v1: ['p_media'],
   bcr_media_url_v1: ['p_media','p_download','p_size'],
-  bcr_media_delete_v1: ['p_media','p_confirm']
+  bcr_media_delete_v1: ['p_media','p_confirm'],
+  // Étape 12 : aperçu d'un extrait vidéo par l'administrateur seul.
+  bcr_video_url_v1: ['p_clip','p_part']
 }
 const messages = {
   invalid_input: ['Demande invalide.', 'Invalid request.'],
@@ -36,6 +38,9 @@ function error(code) {
 function valid(action, input) {
   if (!input || typeof input !== 'object' || Array.isArray(input) ||
       Object.keys(input).some(k => !fields[action].includes(k))) return false
+  if (action === 'bcr_video_url_v1')
+    return typeof input.p_clip === 'string' && uuid.test(input.p_clip) &&
+      (!('p_part' in input) || ['clip','poster'].includes(input.p_part))
   if (action === 'bcr_media_upload_v1') {
     return ['avatar','cover','portfolio','player'].includes(input.p_use) &&
       ['image/jpeg','image/webp','image/png'].includes(input.p_mime) &&
@@ -189,7 +194,8 @@ export function createMediaService({ env = process.env, transport = fetch, log =
   async function execute(action, input, token) {
     const guest = token === null
     const user = createClient(url,key,guest ? options : { ...options, accessToken:async () => token })
-    const rpc = action === 'bcr_media_url_v1' ? (guest ? 'bcr_media_public_v1' : 'bcr_media_access_v1') : action
+    const rpc = action === 'bcr_media_url_v1' ? (guest ? 'bcr_media_public_v1' : 'bcr_media_access_v1')
+      : action === 'bcr_video_url_v1' ? 'bcr_video_clip_access_v1' : action
     if (guest) input = { p_media:input.p_media, p_size:input.p_size ?? 'large' }
     const { data, error: failure, status } = await user.rpc(rpc,input)
     if (failure || typeof data?.ok !== 'boolean') {
@@ -217,6 +223,16 @@ export function createMediaService({ env = process.env, transport = fetch, log =
             path === input.p_media+'/watermarked' || (!download && [input.p_media+'/avatar',input.p_media+'/cover'].includes(path))))
         return error('media_unavailable')
       const signed = await admin.storage.from('bcr-previews').createSignedUrl(path,ttl,{ download })
+      if (signed.error || !signed.data?.signedUrl || new URL(signed.data.signedUrl).origin !== url)
+        return error('media_unavailable')
+      return { ok:true, url:signed.data.signedUrl, expires_in:ttl }
+    }
+    if (action === 'bcr_video_url_v1') {
+      const part = input.p_part ?? 'clip'
+      const { bucket, path, ttl } = data
+      if (bucket !== 'bcr-clips' || path !== input.p_clip+(part === 'clip' ? '/clip.mp4' : '/poster.webp') ||
+          !Number.isSafeInteger(ttl) || ttl < 1 || ttl > 300) return error('media_unavailable')
+      const signed = await admin.storage.from('bcr-clips').createSignedUrl(path,ttl)
       if (signed.error || !signed.data?.signedUrl || new URL(signed.data.signedUrl).origin !== url)
         return error('media_unavailable')
       return { ok:true, url:signed.data.signedUrl, expires_in:ttl }
