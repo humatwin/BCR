@@ -428,7 +428,7 @@ private struct SideCard: View {
                     if let id = player.idBcr, let name = player.name, player.hidden != true {
                         NavigationLink(value: Route.player(id: id)) {
                             HStack(spacing: Brand.Space.md) {
-                                BCRAvatar(size: 40)
+                                BCRAvatar(size: 40, player: id)
                                 BCRPlayerName(name: name)
                             }
                         }
