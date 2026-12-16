@@ -213,4 +213,6 @@ Migration 21 (`bcr_notifications_v1`) : neuf tables privées sous RLS sans droit
 
 Staging : suite 21 complète réussie dans la même transaction que la migration, puis annulée ; elle a révélé et fait corriger un lot d'envois mal formé (appareils ajoutés comme élément séparé). Fixtures fictives seulement, compte réel et données sportives non touchés. Node : 46 tests réussis, dont 9 pour les notifications avec un faux serveur Apple local. Production inchangée, aucun cron, aucun fournisseur activé, aucun coût.
 
+Installée ensuite sur staging le 2026-12-16 à 14 h, heure de Montréal (`bcr_notifications_v1`) : 9 tables sous RLS, 52 tables bcr_app sous RLS et aucune sans, 7 déclencheurs, 11 RPC, aucun droit sur le schéma privé pour anon ou authenticated, file d'envoi refusée aux clients, zéro notification, appareil ou envoi.
+
 Non vérifié : aucun push réel (compte Apple Developer et clé .p8 absents), aucun courriel réel, aucun test HTTP avec un vrai compte.
