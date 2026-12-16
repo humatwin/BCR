@@ -11,9 +11,13 @@ do $$ begin
     or exists(select from bcr_actif.registre where cle_interne like 'member|ZZ9921%')
  then raise exception 'Aucune notification, aucun appareil ni compte de test 21 requis'; end if;
 end $$;
+-- Les échecs sont relevés puis signalés tous ensemble à la fin.
+create temporary table failures(n serial,label text);
+grant select,insert on failures to authenticated,service_role,anon;
+grant usage on sequence failures_n_seq to authenticated,service_role,anon;
 create function pg_temp.check_ok(ok boolean, label text) returns void language plpgsql as $$
 begin
-  if ok is not true then raise exception 'Échec %',label; end if;
+  if ok is not true then insert into pg_temp.failures(label) values(label); end if;
 end $$;
 create function pg_temp.u(i int) returns uuid language sql immutable as $$ select md5('bcr-21-'||i)::uuid $$;
 create function pg_temp.pid(i int) returns text language sql immutable as $$ select 'BCR-'||md5('p21-'||i)::uuid $$;
@@ -402,5 +406,10 @@ select pg_temp.check_ok(not exists(select from pg_class c join pg_namespace s on
   where s.nspname='bcr_app' and c.relkind='r' and c.relname like 'notification%' and not c.relrowsecurity),'RLS');
 select pg_temp.check_ok(not has_table_privilege(r,'bcr_app.notifications','select'),'table fermée '||r)
   from unnest(array['anon','authenticated','service_role']) r;
+do $$ begin
+ if exists(select from pg_temp.failures) then
+  raise exception 'Échecs : %',(select string_agg(label,' | ' order by n) from pg_temp.failures);
+ end if;
+end $$;
 select 'Suite 21 réussie' as resultat;
 rollback;

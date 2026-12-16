@@ -629,14 +629,15 @@ begin
     if d.channel='email' then
       insert into bcr_app.notification_settings(user_id) values(n.user_id) on conflict do nothing;
     end if;
-    items:=items||jsonb_build_object('id',d.delivery_id,'channel',d.channel,'notification_id',n.notification_id,
+    -- Un seul élément par envoi : l'objet est fusionné avant d'être ajouté au tableau.
+    items:=items||jsonb_build_array(jsonb_build_object('id',d.delivery_id,'channel',d.channel,'notification_id',n.notification_id,
       'category',n.category,'locale',account_locale,'attempt',d.attempts+1,
       'title',bcr_app.notification_text(n.category,payload)->'title'->>account_locale,
       'body',bcr_app.notification_text(n.category,payload)->'body'->>account_locale,
       'badge',(select count(*) from bcr_app.notifications where user_id=n.user_id and read_at is null))
       ||case when d.channel='push' then jsonb_build_object('devices',targets)
         else jsonb_build_object('email',targets,'unsubscribe_token',
-          (select email_token from bcr_app.notification_settings where user_id=n.user_id)) end;
+          (select email_token from bcr_app.notification_settings where user_id=n.user_id)) end);
   end loop;
   return jsonb_build_object('ok',true,'items',items,'skipped',skipped);
 end $$;
