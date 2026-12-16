@@ -14,13 +14,25 @@ struct HomeView: View {
     /// Direct ouvert en spectateur, et directs dont la notification a été masquée.
     @State private var watching: LiveBroadcast?
     @State private var hiddenLives: Set<String> = []
+    /// Pile de navigation de l'accueil. En Debug, `-BCRPlayer <id_bcr>` y pousse une fiche joueur
+    /// pour les captures : le retour ramène au vrai accueil, jamais à un écran de remplacement.
+    @State private var path: [Route]
+
+    init(openTab: @escaping (AppTab) -> Void) {
+        self.openTab = openTab
+        var initial: [Route] = []
+        #if DEBUG
+        if let player = DebugLaunch.value("BCRPlayer") { initial = [.player(id: player)] }
+        #endif
+        _path = State(initialValue: initial)
+    }
 
     private var bannerLives: [LiveBroadcast] {
         lives.broadcasts.filter { !hiddenLives.contains($0.id) }
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: Brand.Space.section) {
                     TopBar()
@@ -88,7 +100,7 @@ struct HomeView: View {
         #if DEBUG
         .task {
             // Captures de contrôle : `-BCRReels 2` au lancement ouvre le lecteur sur le 2e moment fort.
-            let start = UserDefaults.standard.integer(forKey: "BCRReels")
+            let start = DebugLaunch.integer("BCRReels")
             if start > 0, openedReel == nil { openedReel = Reel.placeholders[min(start, Reel.placeholders.count) - 1] }
             // `-BCRLiveDemo spectator` ouvre directement le direct de démonstration.
             if LiveDirectory.demoMode == "spectator" {

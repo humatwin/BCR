@@ -60,7 +60,7 @@ struct WelcomeView: View {
     /// Captures de contrôle (Debug) : `-BCRWelcome athlete|follower|photographer|eligibility|signup|signin|email|claim|contract`.
     private func debugStart() {
         #if DEBUG
-        guard flow.path.isEmpty, let step = UserDefaults.standard.string(forKey: "BCRWelcome") else { return }
+        guard flow.path.isEmpty, let step = DebugLaunch.value("BCRWelcome") else { return }
         switch step {
         case "athlete": flow.path = [.mode(.athlete)]
         case "follower": flow.mode = .follower; flow.path = [.mode(.follower)]

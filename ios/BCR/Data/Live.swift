@@ -50,8 +50,7 @@ final class LiveDirectory: ObservableObject {
     /// `spectator` (plein écran). Flux de test public d'Apple, tournoi marqué « démo ». Jamais en
     /// production.
     nonisolated static var demoMode: String? {
-        guard let mode = UserDefaults.standard.string(forKey: "BCRLiveDemo"), !mode.isEmpty else { return nil }
-        return mode
+        DebugLaunch.value("BCRLiveDemo")
     }
 
     private static var demo: [LiveBroadcast]? {

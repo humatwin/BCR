@@ -137,7 +137,7 @@ struct PlayerProfileView: View {
         _store = StateObject(wrappedValue: ProfileStore(playerID: playerID))
         #if DEBUG
         // Captures de contrôle : `-BCRProfileTab timeline`, `h2h`, `position` ou `photos` ouvre cet onglet.
-        if let raw = UserDefaults.standard.string(forKey: "BCRProfileTab"), let initial = ProfileTab(rawValue: raw) {
+        if let raw = DebugLaunch.value("BCRProfileTab"), let initial = ProfileTab(rawValue: raw) {
             _tab = State(initialValue: initial)
         }
         #endif

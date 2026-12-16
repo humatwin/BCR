@@ -21,7 +21,7 @@ final class MyRatingStore: ObservableObject {
     /// une pour les captures de contrôle (données publiques seulement, aucun accès au compte).
     nonisolated static func profileID(own: String?) -> String? {
         #if DEBUG
-        if let id = UserDefaults.standard.string(forKey: "BCRMe"), !id.isEmpty { return id }
+        if let id = DebugLaunch.value("BCRMe") { return id }
         #endif
         return own
     }

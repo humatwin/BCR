@@ -87,8 +87,8 @@ struct RankingsView: View {
         #if DEBUG
         // Captures de contrôle : `-BCRRankingSource canada` ouvre le classement de Badminton Canada,
         // `-BCRRankingBoard MD` une liste précise.
-        if UserDefaults.standard.string(forKey: "BCRRankingSource") == "canada" { initial = .canada }
-        initialBoard = UserDefaults.standard.string(forKey: "BCRRankingBoard").flatMap(RankingBoard.init(rawValue:))
+        if DebugLaunch.value("BCRRankingSource") == "canada" { initial = .canada }
+        initialBoard = DebugLaunch.value("BCRRankingBoard").flatMap(RankingBoard.init(rawValue:))
         #endif
         _source = State(initialValue: initial)
         let fallback: RankingBoard = initial == .bcr ? .om : .ms

@@ -21,7 +21,7 @@ struct RootView: View {
         var initial = AppTab.home
         #if DEBUG
         // Captures de contrôle : `-BCRTab rankings` au lancement ouvre directement un onglet.
-        switch UserDefaults.standard.string(forKey: "BCRTab") {
+        switch DebugLaunch.value("BCRTab") {
         case "rankings": initial = .rankings
         case "me": initial = .me
         case "tournaments": initial = .tournaments
@@ -100,16 +100,9 @@ struct RootView: View {
 
     @ViewBuilder
     private func screen(_ item: AppTab) -> some View {
-        #if DEBUG
-        // Captures de contrôle : `-BCRPlayer <id_bcr>` ouvre cette fiche joueur à la place de l'accueil.
-        if item == .home, let player = UserDefaults.standard.string(forKey: "BCRPlayer"), !player.isEmpty {
-            DebugPushedPlayer(playerID: player)
-        } else {
-            release(item)
-        }
-        #else
+        // Chaque onglet montre toujours son vrai écran : les captures Debug (`-BCRPlayer`…) poussent
+        // leurs écrans sur la pile de l'onglet au lieu de le remplacer.
         release(item)
-        #endif
     }
 
     @ViewBuilder
@@ -253,29 +246,6 @@ extension View {
             .bcrDestinations()
     }
 }
-
-#if DEBUG
-/// Captures de contrôle : la fiche est poussée sur la pile de l'accueil, comme après un toucher,
-/// pour vérifier la flèche de retour.
-private struct DebugPushedPlayer: View {
-    let playerID: String
-    @State private var path: [Route]
-
-    init(playerID: String) {
-        self.playerID = playerID
-        _path = State(initialValue: [.player(id: playerID)])
-    }
-
-    var body: some View {
-        NavigationStack(path: $path) {
-            Text("brand")
-                .font(Brand.TypeStyle.screenDisplay)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .bcrRootScreen()
-        }
-    }
-}
-#endif
 
 /// Hauteur de la barre du bas, remontée à la racine pour réserver la place dans chaque onglet.
 private struct TabBarHeightKey: PreferenceKey {
