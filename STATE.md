@@ -191,6 +191,10 @@ Non vérifié : aucun vrai match filmé, service média non hébergé, aucun dé
 
 Étape 12 validée par le propriétaire le 2026-12-15 à 22 h 22, heure de Montréal (PR 5, fusionnée dans dev/backend le même soir après les PR 3 et 6, à sa demande).
 
+## Recherche des fiches par mots • 2026-12-16
+
+À la demande du propriétaire, `bcr_find_profiles_v1` cherche chaque mot au début d'un mot du nom, dans n'importe quel ordre, accents et traits d'union ignorés (avant : début du nom complet seulement, « normandin » ne trouvait rien). Fichier 10 mis à jour, installé sur staging (`bcr_profiles_v1_search_words`). Suite `db/tests/recherche.sql` réussie sur staging puis annulée ; suite 10 complète non rejouée (staging rempli, un compte existe). Même correctif dans la reprise : un identifiant local (club, école) ne bloque plus le numéro provincial du même joueur (`bcr_historique_ts_rapprocher_local_ids`) : 2 756 fiches, 612 joueurs classés.
+
 ## Étape 13/20 • Moments forts • 2026-12-16
 
 [Guide](docs/etape-13-moments-forts.md). Plan validé par le propriétaire avec les recommandations A à E : attribution automatique depuis le match tournamentsoftware lié à l'enregistrement (1 à 4 joueurs, côtés conservés), correction par l'administrateur, retrait de son nom par le titulaire sans réattribution possible ; candidats déposés par la future IA (clé de service) à approuver ou écarter, moments de l'administrateur approuvés directement ; lecture publique vide tant que le consentement à l'image (étape 17) n'existe pas ; six types bilingues, titre généré, légende facultative ; aucune publication Instagram.

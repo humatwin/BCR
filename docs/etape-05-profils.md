@@ -35,6 +35,8 @@ La création amateur renvoie la fiche existante en cas de répétition. Un titul
 | RPC | Demande | Extrait de réponse |
 | --- | --- | --- |
 | `bcr_find_profiles_v1` | `{"p_query":"Élo","p_limit":20,"p_offset":0}` | `{"ok":true,"items":[{"id_bcr":"BCR-00000000-0000-4000-8000-000000000001","name":"Éloïse Jean-Pierre","kind":"competition"}]}` |
+
+Recherche (correctif du 2026-12-16, `bcr_profiles_v1_search_words`) : chaque mot cherché doit commencer un mot du nom, dans n'importe quel ordre ; accents, majuscules et traits d'union ignorés. « normandin », « normandin jean » et « Jean-Nicolas » trouvent « Jean-Nicolas Normandin ». Les noms qui commencent par la recherche passent en premier. Au plus 6 mots, une recherche sans lettre ni chiffre est refusée (`invalid_input`). Aucun numéro de membre n'est cherché ni renvoyé. Tests : `db/tests/recherche.sql` (tourne aussi sur un staging rempli). Environ 20 ms sur 2 756 fiches.
 | `bcr_profile_v1` | `{"p_player":"BCR-00000000-0000-4000-8000-000000000001"}` | `{"ok":true,"name":"Éloïse Jean-Pierre","kind":"competition","fields":{},"ratings":[],"can_edit":true,"revision":0}` |
 | `bcr_profile_timeline_v1` | `{"p_player":"BCR-00000000-0000-4000-8000-000000000001","p_limit":20,"p_offset":0}` | `{"ok":true,"snapshot":null,"items":[],"next_offset":null}` |
 
