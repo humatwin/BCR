@@ -9,6 +9,15 @@ Demande du propriétaire : chaque athlète peut mettre une photo de profil, visi
 - Backend : migration 24 (`db/backend/24_avatars.sql`). Compartiment public `bcr-avatars` (JPEG, 1 Mio au plus), un seul chemin permis `<id_bcr>/avatar.jpg`, écriture réservée au titulaire athlète de la fiche (politiques Storage), `bcr_set_avatar_v1` pour publier ou retirer, `bcr_avatars_v1` pour tous, invités compris ; une fiche masquée de l'annuaire n'a plus de photo servie. Installée sur staging le 2026-12-16, suite `db/tests/24_avatars.sql` réussie. Les photos de photographes gardent leur circuit privé (étapes 3 et 7).
 - Reste à faire avant ouverture : modération (retrait d'une photo par l'administrateur), essai d'un vrai dépôt avec un compte athlète associé (aucune fiche associée sur le staging aujourd'hui).
 
+## iPhone · Fiche (photos d'abord, partage), recherche mise en avant, tournois par circuit · 2026-12-16
+
+Demande du propriétaire.
+
+- Fiche joueur : l'onglet Photos est tout à gauche de la barre d'onglets et s'ouvre par défaut. Bouton de partage en haut à droite, sur la ligne de la flèche de retour (choix confirmé par JN) : il lit `bcr_profile_card_v1` (étape 15), dessine une image story 1080 × 1920 (logo, nom, lieu, trois cotes avec « Provisoire », rang BCR au Canada, bilan sur 12 mois) et ouvre la feuille de partage d'iOS (Instagram, Messages, Enregistrer l'image). Pas d'envoi direct vers Instagram Stories : il faudrait un identifiant d'app Facebook.
+- Recherche de joueurs : à recherche égale, les mieux cotés et les plus actifs passent en premier. Un nom identique à la recherche reste en tête. Chaque ligne montre la meilleure cote et le nombre de tournois des 12 derniers mois.
+- Tournois : deux listes, « Principaux » (circuit ABC de Badminton Québec, RSEQ universitaire, tournois de Badminton Canada, Canadian International Challenge, nationaux CCAA) et « Autres » (tout le reste, dont RSEQ collégial et scolaire, séries provinciales, circuit junior québécois, internationaux à l'étranger). Étiquette du circuit sur chaque carte. Staging : 42 tournois principaux sur 848 (13 ABC, 1 RSEQ universitaire, 28 canadiens).
+- Backend : migration 25 (`db/backend/25_search_circuits.sql`, numérotée 25 car la photo de profil a pris le 24), installée sur le staging le 2026-12-16. `bcr_find_profiles_v1` remplacée (même signature, champs `best_rating`, `best_pool`, `tournaments` ajoutés) ; indice = meilleure cote prudente (cote − incertitude) + 10 points par tournoi des 365 derniers jours, plafonné à 10. `bcr_app.event_circuit` et `bcr_find_events_v3` (`p_scope` main, other ou all ; ordre de v2). Dépend de la migration 23 des favoris (PR 13). Suites `db/tests/25_search_circuits.sql` et `recherche.sql` réussies, retrait `db/rollback/25_search_circuits.down.sql` vérifié en transaction annulée. Temps mesurés : recherche « ma » 41 ms, « jean » 51 ms, tournois 21 ms.
+
 ## iPhone · Face-à-face (H2H) et manches gagnées en rouge · 2026-12-16
 
 Demande du propriétaire (captures de référence à l'appui).

@@ -73,9 +73,24 @@ struct PlayerSearchResults: View {
     }
 }
 
-/// Ligne de joueur : avatar générique, nom sur deux poids, type de fiche.
+/// Ligne de joueur : avatar générique, nom sur deux poids, type de fiche, puis meilleure cote et
+/// tournois de l'année. Le serveur classe déjà les mieux cotés et les plus actifs en premier.
 struct PlayerRow: View {
     let hit: ProfileHit
+
+    /// « Simple 1 820 · 3 tournois en 12 mois », ou nil sans cote ni tournoi.
+    static func detail(_ hit: ProfileHit) -> String? {
+        var parts: [String] = []
+        if let rating = hit.bestRating {
+            let pool = hit.bestPool.map { BCRFormat.pool($0) + " " } ?? ""
+            parts.append(pool + BCRFormat.rating(rating))
+        }
+        if let count = hit.tournaments, count > 0 {
+            parts.append(count == 1 ? String(localized: "players.tournaments.one")
+                                    : String(localized: "players.tournaments \(count)"))
+        }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
 
     var body: some View {
         HStack(spacing: Brand.Space.lg) {
@@ -84,6 +99,11 @@ struct PlayerRow: View {
                 BCRPlayerName(name: hit.name)
                 if hit.isAmateur {
                     Text("player.amateur")
+                        .font(Brand.TypeStyle.caption)
+                        .foregroundStyle(Brand.soft)
+                }
+                if let detail = Self.detail(hit) {
+                    Text(verbatim: detail)
                         .font(Brand.TypeStyle.caption)
                         .foregroundStyle(Brand.soft)
                 }
@@ -101,13 +121,15 @@ struct PlayerRow: View {
 
 /// Fiche publique d'un joueur, centrée sur la cote BCR : avatar et trois cotes en tête (une par
 /// discipline, avec sa division), nom, lieu et bilan de l'année, puis la division de la discipline
-/// choisie et son prochain palier, un bouton d'action, et cinq onglets (progression, matchs, H2H,
-/// classement, photos) qui n'affichent qu'une section à la fois.
+/// choisie et son prochain palier, un bouton d'action, et cinq onglets (photos, progression, matchs,
+/// H2H, classement) qui n'affichent qu'une section à la fois. Les photos sont à gauche et ouvertes
+/// par défaut. Le bouton de partage est en haut à droite, sur la ligne de la flèche de retour.
 struct PlayerProfileView: View {
     @StateObject private var store: ProfileStore
     @ObservedObject private var account = AccountStore.shared
     @ObservedObject private var favorites = FavoritesStore.shared
-    @State private var tab: ProfileTab = .progress
+    /// Les photos s'ouvrent d'abord : c'est ce qu'on regarde en premier sur une fiche.
+    @State private var tab: ProfileTab = .photos
     /// Discipline choisie en touchant une cote ; par défaut, celle qui a le plus de matchs.
     @State private var chosenPool: RatingPool?
 
@@ -160,6 +182,12 @@ struct PlayerProfileView: View {
         .scrollIndicators(.hidden)
         .refreshable { await store.load() }
         .bcrPushedScreen("player.screen")
+        .toolbar {
+            // En haut à droite, sur la ligne de la flèche de retour (demande de JN, 2026-12-16).
+            ToolbarItem(placement: .topBarTrailing) {
+                ProfileShareButton(playerID: store.playerID)
+            }
+        }
         .task {
             await store.loadIfNeeded()
             if store.profile != nil { UsageTracker.shared.track(.profile, player: store.playerID) }
@@ -266,9 +294,10 @@ struct PlayerProfileView: View {
     }
 }
 
-/// Les cinq onglets de la fiche, chacun avec une icône et un libellé court.
+/// Les cinq onglets de la fiche, chacun avec une icône et un libellé court. L'ordre des cas est
+/// celui de la barre : les photos tout à gauche.
 enum ProfileTab: String, CaseIterable, Hashable {
-    case progress, timeline, h2h, position, photos
+    case photos, progress, timeline, h2h, position
 
     var icon: String {
         switch self {

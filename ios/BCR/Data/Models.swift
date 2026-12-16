@@ -15,6 +15,11 @@ struct ProfileHit: Decodable, Sendable, Hashable, Identifiable {
     let idBcr: String
     let name: String
     let kind: String?
+    /// Meilleure cote BCR et sa discipline (migration 25), `nil` sans cote.
+    var bestRating: Double? = nil
+    var bestPool: String? = nil
+    /// Tournois joués dans les 365 derniers jours (migration 25).
+    var tournaments: Int? = nil
 
     var id: String { idBcr }
     var isAmateur: Bool { kind == "amateur" }
@@ -170,13 +175,17 @@ struct TimelineRating: Decodable, Sendable {
 
 // MARK: Tournois
 
-/// Tournoi du calendrier collecté, `bcr_find_events_v1`.
+/// Tournoi du calendrier collecté, `bcr_find_events_v3` (lecture tolérante : les champs ajoutés
+/// sont facultatifs, le direct et les favoris construisent aussi ce modèle).
 struct EventSummary: Decodable, Sendable, Hashable, Identifiable {
     let id: String
     let title: String
     let startsOn: String?
     let endsOn: String?
+    /// Circuit principal : `abc`, `rseq_university` ou `canada` ; `nil` pour les autres tournois.
+    var circuit: String? = nil
 }
+
 
 struct EventTitle: Decodable, Sendable, Hashable {
     let id: String

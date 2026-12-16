@@ -456,3 +456,21 @@
 "avatar.error" = "Photo non enregistrée";
 "avatar.unreadable" = "Cette image ne peut pas être lue. Choisis une autre photo.";
 "avatar.toolarge" = "Cette image est trop lourde. Choisis une autre photo.";
+// Fiche, recherche et tournois par circuit (2026-12-16)
+"share.profile" = "Partager la fiche";
+"share.failed" = "Impossible de préparer l'image. Réessaie dans un instant.";
+"share.rank.canada" = "Rang BCR au Canada";
+"share.season" = "Bilan sur 12 mois";
+"share.provisional" = "Provisoire";
+"players.tournaments.one" = "1 tournoi en 12 mois";
+"players.tournaments %lld" = "%lld tournois en 12 mois";
+"events.scope.main" = "Principaux";
+"events.scope.other" = "Autres";
+"circuit.abc" = "Circuit ABC";
+"circuit.rseq_university" = "RSEQ universitaire";
+"circuit.canada" = "Badminton Canada";
+"share.tagline" = "La cote du badminton au Canada";
+"share.rank.of %lld" = "sur %lld joueurs classés";
+"share.rating.best" = "Meilleure cote BCR";
+"share.cta.title" = "Rejoins BCR sur l'App Store";
+"share.cta.message" = "et découvre ton classement au Canada.";

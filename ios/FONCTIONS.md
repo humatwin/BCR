@@ -14,11 +14,13 @@ Mise à jour le 2026-12-16, d'après les droits d'exécution relevés sur le sta
 
 | Fonction | Écran et élément | État |
 | --- | --- | --- |
-| `bcr_find_events_v1` | Tournois : liste et recherche. Accueil : « Tournois récents » | Branchée |
+| `bcr_find_events_v3` | Tournois : listes « Principaux » (ABC, RSEQ universitaire, canadiens) et « Autres », recherche, étiquette du circuit (migration 25) | Branchée |
+| `bcr_find_events_v1` | Remplacée par v3 dans l'app | Plus utilisée |
+| `bcr_profile_card_v1` | Fiche joueur : bouton de partage en haut à droite, image story (étape 15) | Branchée |
 | `bcr_event_status_v1` | Tournoi : journées, état de la collecte | Branchée |
 | `bcr_event_day_v1` | Tournoi : rencontres de la journée choisie, avec leur statut | Branchée |
 | `bcr_match_v1` | Match : joueurs, manches, gagnant, correction en cours | Branchée |
-| `bcr_find_profiles_v1` | Joueurs : recherche (deux lettres minimum) | Branchée |
+| `bcr_find_profiles_v1` | Joueurs : recherche (deux lettres minimum), les mieux cotés et les plus actifs d'abord, meilleure cote et tournois de l'année sur chaque ligne (migration 25) | Branchée |
 | `bcr_profile_v1` | Fiche joueur : bandeau, lieu déclaré, bio, trois cotes avec leur division (`division`, `matches_to_division`), prochain palier de la discipline choisie. Aussi « Ta cote » sur l'accueil pour le titulaire connecté | Branchée |
 | `bcr_profile_timeline_v1` | Fiche joueur : chronologie des matchs et des cotes, paginée ; lue par lots de 50 pour le bilan de l'année, la courbe de l'onglet Progression et l'effet de chaque semaine de tournoi | Branchée |
 | `bcr_head_to_head_v1` | Fiche joueur, onglet H2H : adversaires rencontrés et bilan ; écran Face-à-face : victoires, taux de victoire en carrière, matchs l'un contre l'autre (migration 23) | Branchée |
