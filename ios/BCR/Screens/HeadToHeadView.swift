@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Onglet H2H de la fiche : tous les adversaires rencontrés, du plus fréquent au moins fréquent,
+/// Onglet H2H de la fiche : tous les adversaires rencontrés en simple, du plus fréquent au moins fréquent,
 /// avec le bilan du joueur contre chacun. Toucher un adversaire ouvre le face-à-face.
 struct H2HOpponentsList: View {
     @StateObject private var store: H2HListStore
@@ -119,7 +119,7 @@ struct HeadToHeadView: View {
             H2HStatRow(title: Text("h2h.wins"),
                        left: Double(detail.summary.wins), right: Double(detail.summary.losses),
                        leftText: "\(detail.summary.wins)", rightText: "\(detail.summary.losses)")
-            // « Points » : la cote BCR (Elo) de chacun, dans la discipline la plus jouée entre eux.
+            // « Points » : la cote BCR (Elo) de chacun en simple (le H2H ne compte que le simple).
             let leftRating = player.rating(for: pool)?.rating
             let rightRating = opponent.rating(for: pool)?.rating
             H2HStatRow(title: Text("h2h.rating \(BCRFormat.pool(pool.rawValue))"),
