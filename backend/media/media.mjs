@@ -21,7 +21,9 @@ const fields = {
   bcr_media_url_v1: ['p_media','p_download','p_size'],
   bcr_media_delete_v1: ['p_media','p_confirm'],
   // Étape 12 : aperçu d'un extrait vidéo par l'administrateur seul.
-  bcr_video_url_v1: ['p_clip','p_part']
+  bcr_video_url_v1: ['p_clip','p_part'],
+  // Étape 13 : lecture d'un moment fort diffusable, ouverte aux invités.
+  bcr_highlight_url_v1: ['p_clip','p_part']
 }
 const messages = {
   invalid_input: ['Demande invalide.', 'Invalid request.'],
@@ -38,7 +40,7 @@ function error(code) {
 function valid(action, input) {
   if (!input || typeof input !== 'object' || Array.isArray(input) ||
       Object.keys(input).some(k => !fields[action].includes(k))) return false
-  if (action === 'bcr_video_url_v1')
+  if (action === 'bcr_video_url_v1' || action === 'bcr_highlight_url_v1')
     return typeof input.p_clip === 'string' && uuid.test(input.p_clip) &&
       (!('p_part' in input) || ['clip','poster'].includes(input.p_part))
   if (action === 'bcr_media_upload_v1') {
@@ -195,8 +197,9 @@ export function createMediaService({ env = process.env, transport = fetch, log =
     const guest = token === null
     const user = createClient(url,key,guest ? options : { ...options, accessToken:async () => token })
     const rpc = action === 'bcr_media_url_v1' ? (guest ? 'bcr_media_public_v1' : 'bcr_media_access_v1')
-      : action === 'bcr_video_url_v1' ? 'bcr_video_clip_access_v1' : action
-    if (guest) input = { p_media:input.p_media, p_size:input.p_size ?? 'large' }
+      : action === 'bcr_video_url_v1' ? 'bcr_video_clip_access_v1'
+      : action === 'bcr_highlight_url_v1' ? 'bcr_highlight_access_v1' : action
+    if (guest && action === 'bcr_media_url_v1') input = { p_media:input.p_media, p_size:input.p_size ?? 'large' }
     const { data, error: failure, status } = await user.rpc(rpc,input)
     if (failure || typeof data?.ok !== 'boolean') {
       if (status === 401 || status === 403) return error('session_required')
@@ -227,7 +230,7 @@ export function createMediaService({ env = process.env, transport = fetch, log =
         return error('media_unavailable')
       return { ok:true, url:signed.data.signedUrl, expires_in:ttl }
     }
-    if (action === 'bcr_video_url_v1') {
+    if (action === 'bcr_video_url_v1' || action === 'bcr_highlight_url_v1') {
       const part = input.p_part ?? 'clip'
       const { bucket, path, ttl } = data
       if (bucket !== 'bcr-clips' || path !== input.p_clip+(part === 'clip' ? '/clip.mp4' : '/poster.webp') ||
@@ -262,8 +265,9 @@ export function createMediaService({ env = process.env, transport = fetch, log =
       return send(error('invalid_input'),400)
     const header = request.headers.get('authorization')
     const token = /^Bearer ([^\s]+)$/i.exec(header ?? '')?.[1] ?? null
-    // Sans session : seule la consultation d'une image publiée est permise.
-    if (!token && (header || action !== 'bcr_media_url_v1')) return send(error('session_required'),401)
+    // Sans session : seule la consultation d'une image publiée ou d'un moment fort diffusable est permise.
+    if (!token && (header || !['bcr_media_url_v1','bcr_highlight_url_v1'].includes(action)))
+      return send(error('session_required'),401)
     // Les fichiers passent directement par Storage. Limiter même les corps sans Content-Length.
     let raw = ''
     try {
@@ -282,7 +286,8 @@ export function createMediaService({ env = process.env, transport = fetch, log =
     try {
       const body = await execute(action,input,token)
       const status = { session_required:401, role_denied:403, storage_quota:409, confirm_deletion:409,
-        cleanup_pending:202, rate_limited:429, media_unavailable:503, duplicate_photo:409 }
+        cleanup_pending:202, rate_limited:429, media_unavailable:503, duplicate_photo:409,
+        highlight_unavailable:404 }
       return send(body,body.ok ? 200 : (status[body.code] ?? 400))
     } catch { return send(error('media_unavailable'),503) }
   }

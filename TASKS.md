@@ -31,7 +31,10 @@
 - [ ] Avant ouverture — essai sur un vrai enregistrement OBS, hébergement du service média, copie des enregistrements vers la machine de traitement, planification de `clips` et `sources`.
 - [ ] Étape dédiée — IA qui choisit les meilleurs moments (projets libres repérés : TrackNetV3, badminton-pipeline-repro, BadmintonStudio, sous licence MIT ; éviter les modèles YOLO sous AGPL). Nécessite une vraie vidéo de match autorisée.
 - [ ] Étape dédiée — lives : diffusion YouTube intégrée à l'app (direct dominant dans la fiche du tournoi, bandeau à l'accueil), habillage OBS avec noms tirés de tournamentsoftware et score saisi à la main, puis lives amateurs des abonnés.
-- [ ] Étapes 13–14 — Ingestion des moments forts (avec publication Instagram après consentement), notifications.
+- [x] Étape 13/20 — [Moments forts](docs/etape-13-moments-forts.md). Migration 20 installée et testée en staging : attribution automatique depuis le match, candidats de l'IA, décisions de l'administrateur, retrait par le titulaire, lectures publiques prêtes mais vides avant le consentement. En attente de validation du propriétaire.
+- [ ] Avant ouverture — remplacer `bcr_app.highlight_consented` à l'étape 17, vérifier le titre sur de vrais noms au premier live, limiter `bcr_highlight_url_v1` par adresse IP à la passerelle.
+- [ ] Publication automatique sur Instagram : après l'étape 17, sur accord du propriétaire.
+- [ ] Étape 14 — Notifications.
 - [ ] Étapes 15–17 — Social, photographes, consentement et modération.
 - [ ] Étapes 18–20 — Abonnements, reprise des profils BCR existants, validation et documentation de lancement.
 
