@@ -2,6 +2,7 @@ import { createServer } from 'node:http'
 import { Readable } from 'node:stream'
 import { pathToFileURL } from 'node:url'
 import { createMediaService } from './media.mjs'
+import { createVideoWorker } from './video.mjs'
 import { measureHandler } from '../analytics/performance.mjs'
 
 // Écoute locale uniquement. Une passerelle HTTPS est nécessaire pour l'accès externe.
@@ -23,7 +24,17 @@ export function createLocalServer(service, metrics = { env:{} }) {
     }
   })
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href &&
+    ['clips','sources','clips-cleanup'].includes(process.argv[2])) {
+  // Étape 12. À lancer sur la machine qui reçoit les enregistrements (BCR_RECORDINGS_DIR).
+  // Aucune planification activée : chaque commande traite un lot puis s'arrête.
+  const worker = createVideoWorker({ log:entry => console.log(JSON.stringify(entry)) })
+  const command = process.argv[2]
+  const result = command === 'clips' ? await worker.process(2)
+    : command === 'sources' ? await worker.purgeSources() : await worker.cleanup()
+  console.log(JSON.stringify({ event:'bcr.video.'+command+'.batch', ...result }))
+  if (result.failed > 0 || (result.attempted ?? 0) !== (result.purged ?? result.deleted ?? result.attempted)) process.exitCode = 1
+} else if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const service = createMediaService({ log:entry => console.log(JSON.stringify(entry)) })
   if (process.argv[2] === 'cleanup') {
     const result = await service.cleanup()

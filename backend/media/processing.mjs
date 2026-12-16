@@ -92,6 +92,14 @@ async function renderMark(imageWidth, imageHeight) {
   ]
 }
 
+// Étape 12. Calque transparent de la taille d'une image vidéo, logo déjà placé en bas à droite :
+// même rendu que sur les photos. ffmpeg le superpose à chaque image de l'extrait.
+export async function markLayer(width, height) {
+  const marks = await renderMark(width, height)
+  return sharp({ create:{ width, height, channels:4, background:{ r:0, g:0, b:0, alpha:0 } } })
+    .composite(marks).png().toBuffer()
+}
+
 // WebP sous le plafond du conteneur, en baissant la qualité si nécessaire.
 async function encode(pipeline, quality) {
   for (let q = quality; q >= 40; q -= 10) {

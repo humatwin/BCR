@@ -1,4 +1,4 @@
-# Backend work queue • 2026-12-15
+# Backend work queue • 2026-12-16
 
 ## Parcours commercial BCR APP
 
@@ -27,7 +27,11 @@
 - [ ] Avant classements publics — mesurer après la première collecte la part de sexes inconnus ou en conflit et les trancher, vérifier les catégories d'âge réelles, calibrer la cote (étape 10).
 - [x] Étape 11 (suite) — Général BCR (`OM`/`OW`) et classement national Badminton Canada (migration 18, collecte et RPC `bcr_national_rankings_v1`) installés et testés en staging. Validée par le propriétaire le 2026-12-15.
 - [ ] Classement national — première collecte réelle réussie depuis staging (annulée). Reste : mesurer les liens vers les fiches avec de vraies fiches, puis programmer la collecte hebdomadaire (proposition : mercredi 10 h UTC) avec l'accord du propriétaire.
-- [ ] Étapes 12–14 — Vidéo asynchrone, ingestion des moments forts, notifications.
+- [x] Étape 12/20 — [Chaîne de montage des shorts](docs/etape-12-video.md). Migration 19 installée et testée en staging : file d'extraits, découpage vertical 9:16 avec fond flouté et logo, aperçu, reprises, effacement des sources sous 72 h. Validée par le propriétaire le 2026-12-15 (PR 5).
+- [ ] Avant ouverture — essai sur un vrai enregistrement OBS, hébergement du service média, copie des enregistrements vers la machine de traitement, planification de `clips` et `sources`.
+- [ ] Étape dédiée — IA qui choisit les meilleurs moments (projets libres repérés : TrackNetV3, badminton-pipeline-repro, BadmintonStudio, sous licence MIT ; éviter les modèles YOLO sous AGPL). Nécessite une vraie vidéo de match autorisée.
+- [ ] Étape dédiée — lives : diffusion YouTube intégrée à l'app (direct dominant dans la fiche du tournoi, bandeau à l'accueil), habillage OBS avec noms tirés de tournamentsoftware et score saisi à la main, puis lives amateurs des abonnés.
+- [ ] Étapes 13–14 — Ingestion des moments forts (avec publication Instagram après consentement), notifications.
 - [ ] Étapes 15–17 — Social, photographes, consentement et modération.
 - [ ] Étapes 18–20 — Abonnements, reprise des profils BCR existants, validation et documentation de lancement.
 
