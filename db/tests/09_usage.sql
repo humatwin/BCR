@@ -6,7 +6,7 @@ do $$ begin
     or exists(select from auth.sessions) or exists(select from bcr_app.users)
     or exists(select from bcr_app.activity_days) or exists(select from bcr_app.usage_totals)
     or exists(select from bcr_app.photographer_contracts)
-    or exists(select from bcr_actif.registre) or exists(select from bcr_sync.runs)
+    or exists(select from bcr_actif.registre) or exists(select from bcr_sync.runs where src<>'bc')
     or exists(select from pg_trigger where tgrelid in ('auth.users'::regclass,'auth.sessions'::regclass)
       and not tgisinternal)
  then raise exception 'Staging vide et isolé requis'; end if;

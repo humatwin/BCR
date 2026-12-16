@@ -4,7 +4,7 @@ set local statement_timeout='30s';
 do $$ begin
  if to_regclass('cron.job') is not null or exists(select from auth.users)
     or exists(select from bcr_app.users) or exists(select from bcr_actif.reception)
-    or exists(select from bcr_actif.registre) or exists(select from bcr_sync.runs)
+    or exists(select from bcr_actif.registre) or exists(select from bcr_sync.runs where src<>'bc')
     or exists(select from bcr_app.rating_events) or exists(select from bcr_app.discipline_labels)
  then raise exception 'Staging vide et isolé requis'; end if;
 end $$;

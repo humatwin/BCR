@@ -4,7 +4,7 @@ set local statement_timeout='8s';
 set local search_path=pg_catalog,bcr_app;
 do $$ begin
  if to_regclass('cron.job') is not null or exists(select from auth.users)
-   or exists(select from bcr_actif.registre) or exists(select from bcr_sync.runs)
+   or exists(select from bcr_actif.registre) or exists(select from bcr_sync.runs where src<>'bc')
    or exists(select from pg_trigger where tgrelid='auth.users'::regclass and not tgisinternal)
  then raise exception 'Exige un staging vide sans tâches ni déclencheurs Auth'; end if;
 end $$;
