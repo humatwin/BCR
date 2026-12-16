@@ -194,11 +194,16 @@ begin
   create temporary table bcr_hist_choices on commit drop as
   with c as materialized (select * from bcr_hist_cand), r as materialized (select cle_interne,id_bcr,nom_cle(nom) cle from registre),
   ab as materialized (select member_no,nom_cle(split_part(full_name,',',2)||' '||split_part(full_name,',',1)) cle from bcr_sync.current_abc where full_name like '%,%')
-  select distinct x.num,x.cle,min(x.nom) nom from c x
+  -- Mêmes conditions que rapprocher(), écrites en anti-jointures (une condition par égalité) pour le volume d'une saison.
+  bad_num as (select num from c group by num having count(distinct cle)>1),
+  bad_cle as (select cle from c group by cle having count(distinct num)>1)
+  select x.num,x.cle,min(x.nom) nom from c x
   where x.num ~ '^[A-Z]{2,3}[0-9]{1,12}$' and length(x.cle)>=4 and x.nom like '% %' and x.nom !~ '[<>#]'
-    and not exists(select from c b where (b.num=x.num and b.cle<>x.cle) or (b.cle=x.cle and b.num<>x.num))
-    and not exists(select from r where (r.cle=x.cle and r.cle_interne<>'member|'||x.num) or (r.cle_interne='member|'||x.num and r.cle<>x.cle))
-    and not exists(select from ab where (ab.member_no=x.num and ab.cle<>x.cle) or (ab.cle=x.cle and ab.member_no<>x.num))
+    and not exists(select from bad_num z where z.num=x.num) and not exists(select from bad_cle z where z.cle=x.cle)
+    and not exists(select from r where r.cle=x.cle and r.cle_interne<>'member|'||x.num)
+    and not exists(select from r where r.cle_interne='member|'||x.num and r.cle<>x.cle)
+    and not exists(select from ab where ab.member_no=x.num and ab.cle<>x.cle)
+    and not exists(select from ab where ab.cle=x.cle and ab.member_no<>x.num)
   group by x.num,x.cle;
   create index on bcr_hist_choices(num,cle);
   for m in select o.* from observations o where o.etat='identités à rapprocher' and o.j>=p_since
