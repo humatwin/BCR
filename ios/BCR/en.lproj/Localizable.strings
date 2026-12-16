@@ -433,3 +433,26 @@
 "home.myrating" = "Your rating";
 "explore.nearby" = "Players at your level";
 "more.explore" = "Explore";
+
+/* Head to head (H2H) */
+"h2h.tab" = "H2H";
+"h2h.screen" = "Head to head";
+"h2h.empty.title" = "No opponents yet";
+"h2h.empty.message" = "Singles opponents appear here as soon as a validated match is published.";
+"h2h.count %lld" = "%lld singles opponents faced";
+"h2h.matches %lld" = "%lld matches against each other";
+"h2h.record.a11y %lld %lld" = "%1$lld wins, %2$lld losses";
+"h2h.vs" = "VS";
+"h2h.wins" = "Wins";
+"h2h.rating %@" = "BCR rating · %@";
+"h2h.career" = "Singles career";
+"h2h.winrate" = "Win rate";
+"h2h.results" = "Results";
+
+/* Profile photo */
+"avatar.edit" = "Change my profile photo";
+"avatar.choose" = "Choose a photo";
+"avatar.remove" = "Remove photo";
+"avatar.error" = "Photo not saved";
+"avatar.unreadable" = "This image can't be read. Choose another photo.";
+"avatar.toolarge" = "This image is too large. Choose another photo.";

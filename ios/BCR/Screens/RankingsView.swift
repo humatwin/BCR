@@ -399,7 +399,7 @@ struct NationalRow: View {
 
     private func name(_ player: NationalRankingsPage.Player, linked: Bool) -> some View {
         HStack(spacing: Brand.Space.sm) {
-            BCRAvatar(size: 34)
+            BCRAvatar(size: 34, player: player.idBcr)
             VStack(alignment: .leading, spacing: 1) {
                 BCRPlayerName(name: player.name)
                 if let province = player.province {
@@ -513,7 +513,7 @@ struct RankingPodium: View {
     private func step(_ entry: RankingItem, height: CGFloat) -> some View {
         NavigationLink(value: Route.player(id: entry.idBcr)) {
             VStack(spacing: Brand.Space.sm) {
-                BCRAvatar(size: entry.rank == 1 ? 64 : 52)
+                BCRAvatar(size: entry.rank == 1 ? 64 : 52, player: entry.idBcr)
                 Text(verbatim: BCRFormat.nameParts(entry.name).family)
                     .font(.footnote.weight(.heavy))
                     .textCase(.uppercase)
@@ -575,7 +575,7 @@ struct RankingRow: View {
                 BCRMovement(movement: item.movement, rank: item.rank, previous: item.previousRank)
             }
             .frame(width: 44)
-            BCRAvatar(size: 46)
+            BCRAvatar(size: 46, player: item.idBcr)
             VStack(alignment: .leading, spacing: 2) {
                 BCRPlayerName(name: item.name)
                 Text(verbatim: [item.province, item.matches.map { String(localized: "rankings.matches \($0)") }]

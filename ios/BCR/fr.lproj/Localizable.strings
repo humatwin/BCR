@@ -433,3 +433,26 @@
 "home.myrating" = "Ta cote";
 "explore.nearby" = "Joueurs de ton niveau";
 "more.explore" = "Explorer";
+
+/* Face-à-face (H2H) */
+"h2h.tab" = "H2H";
+"h2h.screen" = "Face-à-face";
+"h2h.empty.title" = "Aucun adversaire";
+"h2h.empty.message" = "Les adversaires de simple apparaissent ici dès qu'un match validé est publié.";
+"h2h.count %lld" = "%lld adversaires rencontrés en simple";
+"h2h.matches %lld" = "%lld matchs ensemble";
+"h2h.record.a11y %lld %lld" = "%1$lld victoires, %2$lld défaites";
+"h2h.vs" = "VS";
+"h2h.wins" = "Victoires";
+"h2h.rating %@" = "Cote BCR · %@";
+"h2h.career" = "Carrière en simple";
+"h2h.winrate" = "Taux de victoire";
+"h2h.results" = "Résultats";
+
+/* Photo de profil */
+"avatar.edit" = "Changer ma photo de profil";
+"avatar.choose" = "Choisir une photo";
+"avatar.remove" = "Retirer la photo";
+"avatar.error" = "Photo non enregistrée";
+"avatar.unreadable" = "Cette image ne peut pas être lue. Choisis une autre photo.";
+"avatar.toolarge" = "Cette image est trop lourde. Choisis une autre photo.";

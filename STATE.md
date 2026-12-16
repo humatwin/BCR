@@ -1,5 +1,22 @@
 # BCR handoff • 2026-12-15
 
+## iPhone · Photo de profil des athlètes · 2026-12-16
+
+Demande du propriétaire : chaque athlète peut mettre une photo de profil, visible par tous. Choix du propriétaire (carte de décision) : envoi direct depuis l'iPhone, sans attendre l'hébergement du service photo.
+
+- Sur sa propre fiche (compte athlète associé), toucher l'avatar ouvre un menu : « Choisir une photo » (photothèque, sans autorisation à donner) ou « Retirer la photo ». L'iPhone recadre au centre en 512×512, compresse en JPEG sous 1 Mo, dépose dans Supabase Storage puis publie.
+- La photo remplace la silhouette partout : en-tête de la fiche, classements et podium, classement national quand la fiche est reliée, recherche, fiche de match, onglet H2H et face-à-face, Ma fiche, « Joueurs de ton niveau ». Les liens sont lus par lots de 100 et gardés en mémoire.
+- Backend : migration 24 (`db/backend/24_avatars.sql`). Compartiment public `bcr-avatars` (JPEG, 1 Mio au plus), un seul chemin permis `<id_bcr>/avatar.jpg`, écriture réservée au titulaire athlète de la fiche (politiques Storage), `bcr_set_avatar_v1` pour publier ou retirer, `bcr_avatars_v1` pour tous, invités compris ; une fiche masquée de l'annuaire n'a plus de photo servie. Installée sur staging le 2026-12-16, suite `db/tests/24_avatars.sql` réussie. Les photos de photographes gardent leur circuit privé (étapes 3 et 7).
+- Reste à faire avant ouverture : modération (retrait d'une photo par l'administrateur), essai d'un vrai dépôt avec un compte athlète associé (aucune fiche associée sur le staging aujourd'hui).
+
+## iPhone · Face-à-face (H2H) et manches gagnées en rouge · 2026-12-16
+
+Demande du propriétaire (captures de référence à l'appui).
+
+- Fiche joueur : cinquième onglet « H2H », la liste de tous les adversaires rencontrés **en simple seulement** (décision du propriétaire, 2026-12-16), du plus fréquent au moins fréquent, avec le bilan « victoires – défaites ». Toucher un adversaire ouvre l'écran Face-à-face : les deux joueurs, leurs victoires l'un contre l'autre, leur cote BCR de simple (les « points » de la référence), puis « Carrière en simple » réduite au taux de victoire de chacun, et tous leurs matchs, du plus récent au plus ancien.
+- Partout où un score de match est affiché (matchs de la fiche, fiche de match, face-à-face), les chiffres des manches gagnées sont en rouge. Sur une ligne du point de vue d'un joueur (« 21-15 · 18-21 »), seuls ses points des manches qu'il a gagnées sont rouges. Sur la fiche de match, le côté gagnant perd son fond dégradé rouge (le rouge y serait illisible) au profit d'un liseré et d'une étiquette « Gagnant » rouges.
+- Backend : migration 23, `bcr_head_to_head_v1`, lecture seule ouverte aux invités comme les matchs eux-mêmes (rien de plus que ce que `bcr_matches_v1` et `bcr_match_v1` publient déjà, regroupé). Installée sur le staging le 2026-12-16, suite `db/tests/23_head_to_head.sql` réussie. Une fiche masquée n'apparaît jamais comme adversaire et reste « masquée » dans les matchs.
+
 ## iPhone · Accueil de connexion et modes · 2026-12-16
 
 - Avant l'app, un accueil propose quatre modes (demande du propriétaire) : Joueur, Coach / Parent, Photographe et Invité. Le choix est gardé sur l'appareil ; un invité peut revenir à l'accueil depuis Ma fiche (« Créer un compte ou me connecter ») ; pas de bouton « Chercher ma fiche » (le joueur l'associe à l'inscription), un compte depuis Ma fiche › « Changer de mode ».

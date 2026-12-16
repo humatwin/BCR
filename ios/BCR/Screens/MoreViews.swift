@@ -137,7 +137,7 @@ struct MyProfileView: View {
     private var hero: some View {
         VStack(alignment: .leading, spacing: Brand.Space.lg) {
             HStack(alignment: .top) {
-                BCRAvatar(size: 84, ring: Brand.white)
+                BCRAvatar(size: 84, ring: Brand.white, player: account.ownProfile)
                 Spacer()
                 Label { modeLabel } icon: { Image(systemName: account.signedIn ? (account.mode?.icon ?? "person") : "person.crop.circle.badge.questionmark") }
                     .font(Brand.TypeStyle.caption)
@@ -213,7 +213,7 @@ private struct FavoritesSection: View {
                     ForEach(players) { player in
                         NavigationLink(value: Route.player(id: player.id)) {
                             HStack(spacing: Brand.Space.md) {
-                                BCRAvatar(size: 40)
+                                BCRAvatar(size: 40, player: player.id)
                                 BCRPlayerName(name: player.name)
                                 Spacer()
                                 Image(systemName: "chevron.right")
@@ -390,7 +390,7 @@ private struct AccountCard: View {
 
     var body: some View {
         HStack(spacing: Brand.Space.lg) {
-            BCRAvatar(size: 56)
+            BCRAvatar(size: 56, player: account.ownProfile)
             VStack(alignment: .leading, spacing: Brand.Space.xs) {
                 Text(title).font(.headline)
                 Text(account.signedIn ? LocalizedStringKey("more.account.body") : LocalizedStringKey("more.guest.body"))

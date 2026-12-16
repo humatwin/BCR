@@ -401,10 +401,8 @@ struct MatchView: View {
                 .font(Brand.TypeStyle.caption)
                 .foregroundStyle(Brand.soft)
         }
-        SideCard(players: sheet.sides.a, games: (sheet.games ?? []).map { $0.first ?? 0 },
-                 won: sheet.winner == "A")
-        SideCard(players: sheet.sides.b, games: (sheet.games ?? []).map { $0.count > 1 ? $0[1] : 0 },
-                 won: sheet.winner == "B")
+        SideCard(players: sheet.sides.a, games: sheet.games ?? [], side: 0, won: sheet.winner == "A")
+        SideCard(players: sheet.sides.b, games: sheet.games ?? [], side: 1, won: sheet.winner == "B")
         // Signalement d'erreur par le titulaire d'une fiche (`bcr_match_report_v1`) : exige un compte.
         BCRSoonGroup(title: "match.mistake") {
             BCRSoonRow(icon: "exclamationmark.bubble", title: "match.report", detail: "match.report.detail")
@@ -413,10 +411,14 @@ struct MatchView: View {
     }
 }
 
-/// Un côté du match : joueurs (liens vers leur fiche) et points par manche.
+/// Un côté du match : joueurs (liens vers leur fiche) et points par manche, en rouge dans les
+/// manches que ce côté a gagnées. Le gagnant garde le fond sombre (le rouge resterait illisible
+/// sur le dégradé) avec un liseré rouge et l'étiquette « Gagnant ».
 private struct SideCard: View {
     let players: [MatchSheet.Player]
-    let games: [Int]
+    /// Manches complètes `[A, B]` ; `side` dit lequel des deux chiffres est à ce côté.
+    let games: [[Int]]
+    let side: Int
     let won: Bool
 
     var body: some View {
@@ -426,7 +428,7 @@ private struct SideCard: View {
                     if let id = player.idBcr, let name = player.name, player.hidden != true {
                         NavigationLink(value: Route.player(id: id)) {
                             HStack(spacing: Brand.Space.md) {
-                                BCRAvatar(size: 40)
+                                BCRAvatar(size: 40, player: id)
                                 BCRPlayerName(name: name)
                             }
                         }
@@ -440,18 +442,17 @@ private struct SideCard: View {
                 }
             }
             Spacer(minLength: Brand.Space.sm)
-            HStack(spacing: Brand.Space.md) {
-                ForEach(Array(games.enumerated()), id: \.offset) { _, points in
-                    Text(verbatim: "\(points)")
-                        .font(Brand.TypeStyle.bigFigure)
-                        .frame(minWidth: 32)
-                }
-            }
+            BCRSideGames(games: games, side: side)
         }
         .padding(Brand.Space.lg)
         .foregroundStyle(Brand.white)
-        .background(won ? AnyShapeStyle(Brand.heroGradient) : AnyShapeStyle(Brand.raised),
-                    in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(Brand.raised, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .overlay {
+            if won {
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .strokeBorder(Brand.action.opacity(0.8), lineWidth: 1.5)
+            }
+        }
         .overlay(alignment: .topTrailing) {
             if won {
                 Text("match.winner")
@@ -459,7 +460,7 @@ private struct SideCard: View {
                     .textCase(.uppercase)
                     .padding(.horizontal, Brand.Space.sm)
                     .padding(.vertical, 2)
-                    .background(Brand.white.opacity(0.2), in: Capsule())
+                    .background(Brand.action, in: Capsule())
                     .padding(Brand.Space.sm)
             }
         }
