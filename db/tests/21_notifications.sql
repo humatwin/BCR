@@ -190,7 +190,7 @@ reset role;
 select pg_temp.check_ok(current_setting('bcr.claim')::jsonb @> jsonb_build_object('ok',true,'items',jsonb_build_array(
   jsonb_build_object('channel','push','category','photo','locale','fr','attempt',1,'badge',1,
     'title','Nouvelles photos','body','2 nouvelles photos de toi ont été publiées.',
-    'devices',jsonb_build_array(jsonb_build_object('token',pg_temp.tok(1),'environment','sandbox'))))),'lot push');
+    'devices',jsonb_build_array(jsonb_build_object('token',pg_temp.tok(1),'environment','sandbox'))))),'lot push '||current_setting('bcr.claim'));
 select pg_temp.check_ok(jsonb_array_length(current_setting('bcr.claim')::jsonb->'items')=1
   and current_setting('bcr.claim')::jsonb::text !~ 'Joueur|Tournoi|example','un envoi, aucun nom ni courriel');
 select pg_temp.check_ok((select state='sending' from bcr_app.notification_deliveries
