@@ -117,3 +117,8 @@ Les conditions de YouTube interdisent de télécharger une vidéo pour la réuti
 
 Recommandations acceptées : fond flouté plutôt qu'un recadrage au centre, qui couperait les côtés du terrain, ou qu'un suivi du volant, qui demande de l'IA ; extraits de 5 à 60 secondes ; logo BCR comme sur les photos ; demandes réservées au système et à l'administrateur ; aucun extrait visible avant le consentement à l'image. L'IA qui choisira les meilleurs moments viendra dans une étape dédiée et passera par la même file. La publication automatique sur Instagram (Reels, compte professionnel, gratuite) viendra après le consentement à l'image ; elle exige que la vidéo soit accessible par un lien public au moment de l'envoi. Voir [étape 12](docs/etape-12-video.md).
 
+## Moments forts • 2026-12-16
+
+Un moment fort est un extrait de l'étape 12 enrichi, pas un nouveau fichier : une seule source de vérité pour la vidéo, effacée avec l'extrait. Les joueurs sont repris des places validées du match déclaré avec l'enregistrement, jamais d'une reconnaissance des visages ni du nom seul ; l'administrateur corrige par identifiant BCR. Comme pour les photos, le retrait d'un nom par le titulaire est définitif sur ce moment. La future IA ne publie rien elle-même : elle dépose des candidats que l'administrateur approuve.
+
+La diffusion dépend d'une seule fonction, `bcr_app.highlight_consented`, fermée tant que le consentement à l'image n'existe pas : l'étape 17 n'aura qu'à la remplacer. Le titre est calculé à la lecture pour suivre les corrections de noms. La publication sur Instagram est reportée après l'étape 17 et soumise à l'accord du propriétaire, conformément au document de reprise. Voir [étape 13](docs/etape-13-moments-forts.md).

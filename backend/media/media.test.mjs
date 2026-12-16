@@ -292,3 +292,60 @@ test('aperçu d’un extrait vidéo signé pour l’administrateur seulement',as
     assert.ok(!calls.some(x=>x.path.includes('/object/sign/')),'aucune signature '+JSON.stringify(params))
   }
 })
+
+// Étape 13 : lien d'un moment fort diffusable, invités compris, même conteneur bcr-clips.
+test('moment fort : lien signé pour un invité ou une session, refusé sinon',async()=>{
+  const clip='00000000-0000-4000-a000-000000000013'
+  const hidden='00000000-0000-4000-a000-000000000014'
+  const incoherent='00000000-0000-4000-a000-000000000099'
+  const handle=async (params,session=false)=>{
+    const { service,calls }=fixture({
+      bcr_highlight_access_v1:body=>Response.json(body.p_clip===clip ?
+        { ok:true,bucket:'bcr-clips',path:clip+(body.p_part==='poster' ? '/poster.webp' : '/clip.mp4'),ttl:60 } :
+        body.p_clip===incoherent ? { ok:true,bucket:'bcr-originals',path:incoherent+'/clip.mp4',ttl:60 } :
+        { ok:false,code:'highlight_unavailable',message:{ fr:'Moment fort introuvable.',en:'Highlight not found.' } })
+    })
+    const response=await service.handle(new Request('http://localhost/bcr_highlight_url_v1',{ method:'POST',
+      headers:{ 'content-type':'application/json',...(session ? { authorization:'Bearer example-user' } : {}) },
+      body:JSON.stringify(params) }))
+    return { response,calls }
+  }
+  let { response,calls }=await handle({ p_clip:clip })
+  assert.equal(response.status,200)
+  const body=await response.json()
+  assert.equal(body.ok,true)
+  assert.equal(body.expires_in,60)
+  assert.equal(calls[0].path,'/rest/v1/rpc/bcr_highlight_access_v1')
+  assert.equal(calls[0].bearer,'Bearer '+env.BCR_PUBLISHABLE_KEY)
+  assert.deepEqual(calls[0].body,{ p_clip:clip })
+  assert.equal(calls[1].path,'/storage/v1/object/sign/bcr-clips/'+clip+'/clip.mp4')
+  ;({ response,calls }=await handle({ p_clip:clip,p_part:'poster' },true))
+  assert.equal(response.status,200)
+  assert.equal(calls[0].bearer,'Bearer example-user')
+  assert.equal(calls[1].path,'/storage/v1/object/sign/bcr-clips/'+clip+'/poster.webp')
+  for (const [params,status] of [[{ p_clip:hidden },404],[{ p_clip:incoherent },503],
+    [{ p_clip:clip,p_part:'source' },400],[{ p_clip:'pas-un-uuid' },400],[{ p_clip:clip,p_download:true },400]]) {
+    ;({ response,calls }=await handle(params))
+    assert.equal(response.status,status,JSON.stringify(params))
+    assert.ok(!calls.some(x=>x.path.includes('/object/sign/')),'aucune signature '+JSON.stringify(params))
+  }
+  // L'aperçu administrateur de l'étape 12 reste fermé aux invités.
+  const { service }=fixture()
+  const admin=await service.handle(new Request('http://localhost/bcr_video_url_v1',{ method:'POST',
+    headers:{ 'content-type':'application/json' },body:JSON.stringify({ p_clip:clip }) }))
+  assert.equal(admin.status,401)
+})
+test('moment fort : plafond invité partagé avec les photos',async()=>{
+  const clip='00000000-0000-4000-a000-000000000013'
+  const service=createMediaService({ env:{ ...env,BCR_GUEST_URLS_PER_MINUTE:'2' },transport:async (input,init)=>{
+    const path=new URL(new Request(input,init).url).pathname
+    return path.includes('/object/sign/') ? Response.json({ signedURL:'/object/sign/bcr-clips/'+clip+'/clip.mp4?token=x' })
+      : path.endsWith('bcr_highlight_access_v1') ? Response.json({ ok:true,bucket:'bcr-clips',path:clip+'/clip.mp4',ttl:60 })
+      : Response.json({ ok:true,path:preview,ttl:60,download:false })
+  } })
+  const call=(route,params)=>service.handle(new Request('http://localhost/'+route,{ method:'POST',
+    headers:{ 'content-type':'application/json' },body:JSON.stringify(params) }))
+  assert.deepEqual([(await call('bcr_highlight_url_v1',{ p_clip:clip })).status,
+    (await call('bcr_media_url_v1',{ p_media:id })).status,
+    (await call('bcr_highlight_url_v1',{ p_clip:clip })).status],[200,200,429])
+})

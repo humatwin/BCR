@@ -191,7 +191,16 @@ Non vérifié : aucun vrai match filmé, service média non hébergé, aucun dé
 
 Étape 12 validée par le propriétaire le 2026-12-15 à 22 h 22, heure de Montréal (PR 5, fusionnée dans dev/backend le même soir après les PR 3 et 6, à sa demande).
 
-
 ## Recherche des fiches par mots • 2026-12-16
 
 À la demande du propriétaire, `bcr_find_profiles_v1` cherche chaque mot au début d'un mot du nom, dans n'importe quel ordre, accents et traits d'union ignorés (avant : début du nom complet seulement, « normandin » ne trouvait rien). Fichier 10 mis à jour, installé sur staging (`bcr_profiles_v1_search_words`). Suite `db/tests/recherche.sql` réussie sur staging puis annulée ; suite 10 complète non rejouée (staging rempli, un compte existe). Même correctif dans la reprise : un identifiant local (club, école) ne bloque plus le numéro provincial du même joueur (`bcr_historique_ts_rapprocher_local_ids`) : 2 756 fiches, 612 joueurs classés.
+
+## Étape 13/20 • Moments forts • 2026-12-16
+
+[Guide](docs/etape-13-moments-forts.md). Plan validé par le propriétaire avec les recommandations A à E : attribution automatique depuis le match tournamentsoftware lié à l'enregistrement (1 à 4 joueurs, côtés conservés), correction par l'administrateur, retrait de son nom par le titulaire sans réattribution possible ; candidats déposés par la future IA (clé de service) à approuver ou écarter, moments de l'administrateur approuvés directement ; lecture publique vide tant que le consentement à l'image (étape 17) n'existe pas ; six types bilingues, titre généré, légende facultative ; aucune publication Instagram.
+
+Migration 20 installée sur staging (`bcr_highlights_v1`), production inchangée. Quatre tables privées sous RLS (`highlights`, `highlight_players`, `highlight_tag_blocks`, `highlight_log` ; 43 tables bcr_app sous RLS), huit RPC : trois lectures ouvertes aux invités (`bcr_highlights_v1` avec curseur pour l'accueil, la fiche joueur, le tournoi et le match, `bcr_highlight_v1`, `bcr_highlight_access_v1`), le dépôt (administrateur ou service), quatre fonctions d'administration et de retrait. Porte unique `bcr_app.highlight_consented`, qui renvoie toujours `false` et sera remplacée à l'étape 17. Service média : route `bcr_highlight_url_v1` (invités compris, lien signé de 60 s sur `bcr-clips`, plafond invité partagé avec les photos).
+
+Staging : suite 20 réussie dans la même transaction que la migration puis annulée, installation, version abrégée de la suite et retrait vérifiés sur l'état installé puis annulés. Fixtures fictives seulement, compte réel et données sportives non touchés. Après coup : zéro moment fort, extrait, fixture ou compte de test, lecture Storage réelle, aucun cron. 37 tests Node réussis. Suite 19 complète non rejouée (20 n'ajoute qu'une clé étrangère en cascade, purge rejouée par la suite 20). Aucun vrai extrait ni test HTTP.
+
+Étape 13 validée par le propriétaire le 2026-12-15 à 22 h 49, heure de Montréal (PR 9, fusionnée dans dev/backend à sa demande).
