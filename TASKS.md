@@ -34,7 +34,7 @@
 - [x] Étape 13/20 — [Moments forts](docs/etape-13-moments-forts.md). Migration 20 installée et testée en staging : attribution automatique depuis le match, candidats de l'IA, décisions de l'administrateur, retrait par le titulaire, lectures publiques prêtes mais vides avant le consentement. Validée par le propriétaire (PR 9).
 - [ ] Avant ouverture — remplacer `bcr_app.highlight_consented` à l'étape 17, vérifier le titre sur de vrais noms au premier live, limiter `bcr_highlight_url_v1` par adresse IP à la passerelle.
 - [ ] Publication automatique sur Instagram : après l'étape 17, sur accord du propriétaire.
-- [x] Étape 14/20 — [Notifications](docs/etape-14-notifications.md). Migration 21 installée et testée en staging : boîte de réception, préférences par catégorie, appareils iPhone, file d'envoi avec heures de silence, service APNs et courriel en journal. En attente de validation du propriétaire.
+- [x] Étape 14/20 — [Notifications](docs/etape-14-notifications.md). Migration 21 installée et testée en staging : boîte de réception, préférences par catégorie, appareils iPhone, file d'envoi avec heures de silence, service APNs et courriel en journal. Validée par le propriétaire (PR 12).
 - [ ] Avant ouverture — compte Apple Developer et clé .p8 APNs, essai sur un vrai iPhone ; fournisseur de courriel (Resend envisagé, sur accord) avec domaine authentifié et page de désabonnement ; planifier `notify` chaque minute, `notify-cleanup` chaque jour et `bcr_notify_ratings_v1` après chaque `bcr_stats.refresh_v1`.
 - [ ] Étape 17 — appeler `bcr_app.notify_highlight` quand le consentement rend un moment fort visible.
 - [ ] Plus tard — notifier les jalons de la migration 22 (`bcr_stats.milestones_v1`), sur accord du propriétaire.

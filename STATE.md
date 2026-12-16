@@ -216,3 +216,5 @@ Staging : suite 21 complète réussie dans la même transaction que la migration
 Installée ensuite sur staging le 2026-12-16 à 14 h, heure de Montréal (`bcr_notifications_v1`) : 9 tables sous RLS, 52 tables bcr_app sous RLS et aucune sans, 7 déclencheurs, 11 RPC, aucun droit sur le schéma privé pour anon ou authenticated, file d'envoi refusée aux clients, zéro notification, appareil ou envoi.
 
 Non vérifié : aucun push réel (compte Apple Developer et clé .p8 absents), aucun courriel réel, aucun test HTTP avec un vrai compte.
+
+Étape 14 validée par le propriétaire le 2026-12-16 à 14 h 12, heure de Montréal (PR 12, fusionnée dans dev/backend à sa demande).
