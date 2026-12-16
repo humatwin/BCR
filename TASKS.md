@@ -54,6 +54,8 @@
 
 ## Done
 
+- [x] Classement BCR rempli sur staging avec les vrais matchs depuis septembre 2025 (docs/historique-ts.md). Reste : revue des 6 258 matchs aux identités incertaines, collecte continue, province par préfixe du numéro (décision), calibration.
+
 - [x] Data inventory, isolated pilot, two baseline feeds and local read-only console.
 - [x] Rolling identity registry, historical participation seed, match polling and reconciliation.
 - [x] Historical scores uploaded and linked in private views. See P0 for remaining verification.
