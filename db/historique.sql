@@ -139,7 +139,7 @@ language plpgsql set search_path=pg_catalog,bcr_sync,extensions as $$
 declare q history_queue; r extensions.http_response; url text; body text; read int:=0; done int:=0; failed int:=0; e text; stop text;
 begin
   if p_max not between 1 and 60 then raise exception 'p_max entre 1 et 60'; end if;
-  if not pg_try_advisory_xact_lock(63982572) then return jsonb_build_object('busy',true); end if;
+  if not pg_try_advisory_xact_lock(63982573) then return jsonb_build_object('busy',true); end if;
   perform extensions.http_set_curlopt('CURLOPT_TIMEOUT','45');
   while read<p_max loop
     select * into q from history_queue where state='todo' and tries<3 order by case kind when 'search' then 0 when 'index' then 1 else 2 end,id limit 1;
