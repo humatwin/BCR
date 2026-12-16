@@ -10,6 +10,8 @@ enum AppTab: Hashable, CaseIterable {
 struct RootView: View {
     @ObservedObject private var account = AccountStore.shared
     @State private var tab: AppTab
+    /// Hauteur mesurée de la barre du bas (hors zone de l'indicateur d'accueil).
+    @State private var barHeight: CGFloat = 90
 
     init() {
         var initial = AppTab.home
@@ -43,17 +45,28 @@ struct RootView: View {
         // TabView système à barre masquée : chaque onglet garde sa pile, et seul l'onglet visible
         // reçoit les touches. (Une pile d'onglets superposés en opacité 0 laissait passer les
         // touches de « Plus » vers l'accueil caché dessous.)
+        // Le TabView ne transmet pas un safeAreaInset posé autour de lui : chaque onglet réserve
+        // donc lui-même la hauteur de la barre du bas, mesurée, pour que rien ne passe dessous.
         TabView(selection: $tab) {
             ForEach(AppTab.allCases, id: \.self) { item in
                 screen(item)
+                    .safeAreaInset(edge: .bottom, spacing: 0) {
+                        Color.clear.frame(height: barHeight).allowsHitTesting(false)
+                    }
                     .tag(item)
                     .toolbar(.hidden, for: .tabBar)
             }
         }
         .background(Brand.night.ignoresSafeArea())
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+        .overlay(alignment: .bottom) {
             BCRTabBar(selected: $tab)
+                .background {
+                    GeometryReader { proxy in
+                        Color.clear.preference(key: TabBarHeightKey.self, value: proxy.size.height)
+                    }
+                }
         }
+        .onPreferenceChange(TabBarHeightKey.self) { barHeight = $0 }
         .preferredColorScheme(.dark)
         .tint(Brand.action)
         // Mesure d'usage : seulement si l'utilisateur l'a activée dans les réglages.
@@ -234,3 +247,9 @@ private struct DebugPushedPlayer: View {
     }
 }
 #endif
+
+/// Hauteur de la barre du bas, remontée à la racine pour réserver la place dans chaque onglet.
+private struct TabBarHeightKey: PreferenceKey {
+    static let defaultValue: CGFloat = 90
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
+}
