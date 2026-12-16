@@ -609,6 +609,8 @@ private struct RatingChart: View {
                 }
             }
             .chartYScale(domain: domain)
+            // Marge à droite : le dernier point (souvent le record) ne touche pas l'axe des cotes.
+            .chartXScale(range: .plotDimension(startPadding: 4, endPadding: 12))
             .chartXAxis {
                 AxisMarks(values: ticks) { _ in
                     AxisGridLine().foregroundStyle(Brand.hairline)

@@ -11,6 +11,9 @@ enum AppTab: Hashable, CaseIterable {
 struct RootView: View {
     @ObservedObject private var account = AccountStore.shared
     @State private var tab: AppTab
+    /// Hauteur mesurée de la barre du bas : chaque onglet garde cette marge en bas pour que la
+    /// fin d'une liste ou d'une fiche ne reste jamais cachée dessous.
+    @State private var barHeight: CGFloat = 88
 
     init() {
         var initial = AppTab.home
@@ -47,6 +50,9 @@ struct RootView: View {
         TabView(selection: $tab) {
             ForEach(AppTab.allCases, id: \.self) { item in
                 screen(item)
+                    .safeAreaInset(edge: .bottom, spacing: 0) {
+                        Color.clear.frame(height: barHeight).allowsHitTesting(false)
+                    }
                     .tag(item)
                     .toolbar(.hidden, for: .tabBar)
             }
@@ -54,6 +60,13 @@ struct RootView: View {
         .background(Brand.night.ignoresSafeArea())
         .safeAreaInset(edge: .bottom, spacing: 0) {
             BCRTabBar(selected: $tab)
+                .background {
+                    GeometryReader { proxy in
+                        Color.clear
+                            .onAppear { barHeight = proxy.size.height }
+                            .onChange(of: proxy.size.height) { barHeight = $0 }
+                    }
+                }
         }
         .preferredColorScheme(.dark)
         .tint(Brand.action)
