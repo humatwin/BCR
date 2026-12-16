@@ -17,6 +17,15 @@ final class MyRatingStore: ObservableObject {
 
     private var loadedAt: Date?
 
+    /// Fiche à mettre en contexte : celle du compte connecté. En Debug, `-BCRMe <id_bcr>` en simule
+    /// une pour les captures de contrôle (données publiques seulement, aucun accès au compte).
+    nonisolated static func profileID(own: String?) -> String? {
+        #if DEBUG
+        if let id = UserDefaults.standard.string(forKey: "BCRMe"), !id.isEmpty { return id }
+        #endif
+        return own
+    }
+
     /// Recharge si la fiche associée change, ou après cinq minutes.
     func refresh(for id: String?) async {
         guard let id else {
