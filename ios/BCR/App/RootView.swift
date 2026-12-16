@@ -230,7 +230,7 @@ extension View {
             .background(Brand.night.ignoresSafeArea())
             .safeAreaInset(edge: .top, spacing: 0) {
                 Color.clear.frame(height: 0)
-                    .background(Brand.night.opacity(0.94).ignoresSafeArea(edges: .top))
+                    .background(Brand.night.ignoresSafeArea(edges: .top))
             }
             .toolbar(.hidden, for: .navigationBar)
             .bcrTabBarSpace()
