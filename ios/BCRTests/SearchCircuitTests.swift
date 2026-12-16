@@ -55,5 +55,7 @@ final class SearchCircuitTests: XCTestCase {
         let image = try XCTUnwrap(renderer.uiImage)
         XCTAssertEqual(image.size.width, 1080)
         XCTAssertEqual(image.size.height, 1920)
+        // Contrôle visuel : copie de l'image dans /tmp du Mac (simulateur seulement, sans échec si refusé).
+        try? image.pngData()?.write(to: URL(fileURLWithPath: "/tmp/bcr-story-test.png"))
     }
 }
