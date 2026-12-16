@@ -85,8 +85,8 @@ struct TournamentsView: View {
     }
 }
 
-/// Carte de tournoi : bloc calendrier, titre, durée, étiquette « En direct » s'il y a une
-/// diffusion. Sans image ni logo d'événement.
+/// Carte de tournoi : bloc calendrier, titre, état (à venir, en cours, terminé), étiquette
+/// « En direct » s'il y a une diffusion. Les dates sont dans le bloc : pas de répétition.
 struct TournamentCard: View {
     let event: EventSummary
     var live = false
@@ -100,9 +100,7 @@ struct TournamentCard: View {
                     .font(.headline)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
-                Text(verbatim: BCRFormat.range(event.startsOn, event.endsOn))
-                    .font(Brand.TypeStyle.caption)
-                    .foregroundStyle(Brand.soft)
+                timingLabel
             }
             Spacer(minLength: 0)
             Image(systemName: "chevron.right")
@@ -117,6 +115,31 @@ struct TournamentCard: View {
         .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
             .strokeBorder(live ? Brand.action.opacity(0.7) : Brand.hairline))
         .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private var timingLabel: some View {
+        switch EventTiming(start: event.startsOn, end: event.endsOn, today: EventTiming.montrealToday()) {
+        case .ongoing:
+            HStack(spacing: 6) {
+                Circle().fill(Brand.action).frame(width: 6, height: 6).accessibilityHidden(true)
+                Text("event.timing.ongoing")
+            }
+            .font(Brand.TypeStyle.caption.weight(.semibold))
+            .foregroundStyle(Brand.white)
+        case .upcoming:
+            Text("event.timing.upcoming")
+                .font(Brand.TypeStyle.caption)
+                .foregroundStyle(Brand.soft)
+        case .finished:
+            Text("event.timing.finished")
+                .font(Brand.TypeStyle.caption)
+                .foregroundStyle(Brand.soft)
+        case .unknown:
+            Text(verbatim: BCRFormat.range(event.startsOn, event.endsOn))
+                .font(Brand.TypeStyle.caption)
+                .foregroundStyle(Brand.soft)
+        }
     }
 }
 

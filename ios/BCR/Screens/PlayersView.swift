@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Recherche dans le répertoire public des joueurs (fiches de compétition et amateurs).
+/// Recherche dans le répertoire public des joueurs (fiches de compétition et amateurs),
+/// en page poussée depuis un classement vide ou Ma fiche.
 struct PlayersView: View {
-    @StateObject private var store = PlayersStore()
     @State private var query = ""
 
     var body: some View {
@@ -10,7 +10,7 @@ struct PlayersView: View {
             VStack(alignment: .leading, spacing: Brand.Space.lg) {
                 BCRSearchField(hint: "players.search", text: $query)
                     .padding(.top, Brand.Space.md)
-                content
+                PlayerSearchResults(query: query)
             }
             .padding(.horizontal, Brand.Space.lg)
             .padding(.bottom, Brand.Space.section)
@@ -18,20 +18,36 @@ struct PlayersView: View {
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
         .bcrPushedScreen("players.title")
-        .task(id: query) {
-            try? await Task.sleep(nanoseconds: 300_000_000)
-            guard !Task.isCancelled else { return }
-            await store.search(query)
-            // Signal « recherche » seulement : jamais les termes saisis.
-            if store.phase == .loaded { UsageTracker.shared.track(.search) }
-        }
+    }
+}
+
+/// Résultats de la recherche de joueurs pour un texte saisi ailleurs. Sans texte, `idle`
+/// affiche l'invitation à chercher, sauf si `idleHint` est faux (l'écran montre autre chose).
+struct PlayerSearchResults: View {
+    let query: String
+    var idleHint = true
+    @StateObject private var store = PlayersStore()
+
+    var body: some View {
+        // Le conteneur existe toujours, même vide : la recherche part bien à chaque saisie.
+        VStack(spacing: 0) { content }
+            .frame(maxWidth: .infinity)
+            .task(id: query) {
+                try? await Task.sleep(nanoseconds: 300_000_000)
+                guard !Task.isCancelled else { return }
+                await store.search(query)
+                // Signal « recherche » seulement : jamais les termes saisis.
+                if store.phase == .loaded { UsageTracker.shared.track(.search) }
+            }
     }
 
     @ViewBuilder
     private var content: some View {
         switch store.phase {
         case .idle:
-            BCREmptyState(icon: "person.2", title: "players.hint.title", message: "players.hint.message")
+            if idleHint {
+                BCREmptyState(icon: "person.2", title: "players.hint.title", message: "players.hint.message")
+            }
         case .loading:
             BCRSkeletonList(rows: 6)
         case .failed(let message):

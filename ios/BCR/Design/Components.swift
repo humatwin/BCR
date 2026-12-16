@@ -442,6 +442,56 @@ struct BCRSoonGroup<Content: View>: View {
     }
 }
 
+/// Fonctions en préparation regroupées sous une seule ligne « À venir », fermée par défaut,
+/// pour qu'une liste de « Bientôt » ne fasse pas paraître l'app inachevée.
+struct BCRSoonFold<Content: View>: View {
+    let count: Int
+    @ViewBuilder let content: Content
+    @State private var open = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button {
+                BCRHaptics.selection()
+                withAnimation(.easeInOut(duration: 0.25)) { open.toggle() }
+            } label: {
+                HStack(spacing: Brand.Space.md) {
+                    Image(systemName: "sparkles")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(Brand.white.opacity(0.7))
+                        .frame(width: 40, height: 40)
+                        .background(Brand.pill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("soon.fold.title").font(.subheadline.weight(.semibold))
+                        Text("soon.fold.count \(count)")
+                            .font(Brand.TypeStyle.caption)
+                            .foregroundStyle(Brand.soft)
+                    }
+                    Spacer(minLength: Brand.Space.sm)
+                    Image(systemName: "chevron.down")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Brand.soft)
+                        .rotationEffect(.degrees(open ? 180 : 0))
+                        .accessibilityHidden(true)
+                }
+                .foregroundStyle(Brand.white)
+                .frame(minHeight: Brand.hitSize)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(Text(open ? "soon.fold.open" : "soon.fold.closed"))
+            if open {
+                Divider().overlay(Brand.hairline)
+                content
+            }
+        }
+        .padding(.horizontal, Brand.Space.md)
+        .padding(.vertical, Brand.Space.xs)
+        .background(Brand.raised, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+}
+
 /// Variation de rang depuis la semaine précédente : flèche et nombre de places, ou « Nouveau ».
 /// Rang inchangé : rien d'affiché, la couleur n'est jamais le seul indice (flèche et nombre).
 struct BCRMovement: View {

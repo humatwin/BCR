@@ -392,3 +392,13 @@
 "timeline.record %lld %lld" = "%1$lld W · %2$lld L";
 "rankings.age.short" = "Age";
 "rankings.scope.canada.short" = "CAN";
+
+/* BCR rating redesign, step 2: navigation */
+"tab.explore" = "Explore";
+"soon.fold.title" = "Coming soon";
+"soon.fold.count %lld" = "%lld features in progress";
+"soon.fold.open" = "Expanded";
+"soon.fold.closed" = "Collapsed";
+"event.timing.ongoing" = "In progress";
+"event.timing.upcoming" = "Upcoming";
+"event.timing.finished" = "Finished";

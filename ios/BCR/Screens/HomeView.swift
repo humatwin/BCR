@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Accueil : notification d'un direct en cours (seulement s'il existe), carte « à la une » en
-/// carrousel, moments forts des lives (lecteur plein écran façon Reels), derniers tournois, joueurs.
+/// carrousel, derniers tournois, moments forts des lives (lecteur plein écran façon Reels), joueurs.
 /// Aucune actualité ni vidéo inventée : les cartes présentent BCR, les listes viennent du backend.
 struct HomeView: View {
     let openTab: (AppTab) -> Void
@@ -23,6 +23,13 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: Brand.Space.section) {
                     TopBar()
                     HeroCarousel()
+
+                    VStack(alignment: .leading, spacing: Brand.Space.md) {
+                        BCRSectionHeader(title: "home.events", actionTitle: "list.all") {
+                            openTab(.tournaments)
+                        }
+                        eventsSection
+                    }
 
                     VStack(alignment: .leading, spacing: Brand.Space.md) {
                         BCRSectionHeader(title: "home.reels", badge: "soon")
@@ -47,15 +54,8 @@ struct HomeView: View {
                     }
 
                     VStack(alignment: .leading, spacing: Brand.Space.md) {
-                        BCRSectionHeader(title: "home.events", actionTitle: "list.all") {
-                            openTab(.tournaments)
-                        }
-                        eventsSection
-                    }
-
-                    VStack(alignment: .leading, spacing: Brand.Space.md) {
                         BCRSectionHeader(title: "home.players")
-                        NavigationLink(value: Route.players) {
+                        Button { openTab(.explore) } label: {
                             PlayersTeaser()
                         }
                         .buttonStyle(.plain)
@@ -160,7 +160,7 @@ private struct HeroCarousel: View {
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
-            .frame(height: 290)
+            .frame(height: 250)
 
             HStack(spacing: 6) {
                 ForEach(slides) { slide in

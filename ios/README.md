@@ -6,7 +6,9 @@ Titres des écrans principaux centrés. Fiche joueur épurée façon profil Inst
 
 Refonte autour de la cote BCR, étape 1 sur 6 (2026-12-16) : fondations visuelles. Variation de rang sans tiret quand elle est nulle (flèche et nombre sinon, jamais la couleur seule), squelettes de chargement à la forme du contenu dans les listes (accueil, tournois, classements, joueurs), pulsation coupée par « Réduire les animations », retour haptique léger sur la barre du bas, les onglets de la fiche et les filtres des classements, cartes de tournoi et états vides sans dégradé ni filigrane.
 
-Tests unitaires : cible `BCRTests` (dossier `ios/BCRTests`), lancée avec ⌘U dans Xcode ou `xcodebuild test -project ios/BCR.xcodeproj -scheme BCR -destination 'platform=iOS Simulator,name=iPhone 16'`. Elle couvre la variation de rang et la mise en forme des cotes et des dates.
+Étape 2 sur 6 (2026-12-16) : navigation. « Plus » devient « Explorer » (loupe), un écran de recherche de joueurs sans doublon des autres onglets ; `-BCRTab explore` l'ouvre en Debug (`more` reste accepté). Les réglages passent dans Ma fiche, derrière une roue dentée en haut à droite. Les huit fonctions « Bientôt » de Ma fiche sont repliées sous une seule ligne « À venir ». Les cartes de tournoi disent « En cours », « À venir » ou « Terminé » (jour de Montréal) au lieu de répéter la date du bloc calendrier. Accueil : carrousel d'actualités un peu moins haut, tournois récents juste dessous, puis les moments forts en vidéo et l'accès aux joueurs (vers Explorer).
+
+Tests unitaires : cible `BCRTests` (dossier `ios/BCRTests`), lancée avec ⌘U dans Xcode ou `xcodebuild test -project ios/BCR.xcodeproj -scheme BCR -destination 'platform=iOS Simulator,name=iPhone 16'`. Elle couvre la variation de rang, l'état des tournois d'après leurs dates et la mise en forme des cotes et des dates.
 
 Lancer avec ⌘R : l'app s'ouvre sur l'accueil sombre. Elle lit le staging BCR en invité (clé publiable, aucune session). Sans réseau ou sans données, chaque écran montre un état vide ou une erreur avec « Réessayer ».
 
@@ -15,7 +17,7 @@ Lancer avec ⌘R : l'app s'ouvre sur l'accueil sombre. Elle lit le staging BCR e
 - `BCR/Data` : client des RPC, modèles des contrats publics, mise en forme, états de chargement.
 - `BCR/Design/Theme.swift` et `Components.swift` : jetons sombres et composants (pastilles, en-têtes, avatar générique, cartes, états vides).
 
-Parcours manuel : chaque onglet, le bouton central, Plus › Joueurs, une recherche de deux lettres, Plus › Réglages › Guide de style, puis le même parcours en anglais et avec texte agrandi.
+Parcours manuel : chaque onglet, le bouton central, Explorer et une recherche de deux lettres, Ma fiche › roue dentée › Guide de style, puis le même parcours en anglais et avec texte agrandi.
 
 Au premier lancement, l'accueil de connexion s'affiche : Joueur, Coach / Parent, Photographe ou Invité. Les comptes sont réels sur le staging (courriel de confirmation de Supabase). En Debug, `-BCRWelcome` ouvre l'accueil sur une étape (`athlete`, `follower`, `photographer`, `eligibility`, `signup`, `signin`, `email`, `claim`, `contract`) et `-BCRTab …` le saute en invité.
 
