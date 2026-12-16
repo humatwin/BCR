@@ -393,3 +393,43 @@
 "rankings.age.short" = "Age";
 "rankings.scope.canada.short" = "CAN";
 "position.provisional.one" = "1 more match before being ranked";
+
+/* BCR rating redesign, step 2: navigation */
+"soon.fold.title" = "Coming soon";
+"soon.fold.count %lld" = "%lld features in progress";
+"soon.fold.open" = "Expanded";
+"soon.fold.closed" = "Collapsed";
+"event.timing.ongoing" = "In progress";
+"event.timing.upcoming" = "Upcoming";
+"event.timing.finished" = "Finished";
+
+/* BCR rating redesign, step 4: rating-centred profile */
+"division.a11y %@" = "%@ division";
+"rating.uncertainty %lld" = "Plus or minus %lld points";
+"division.next %@ %lld" = "%1$@ in %2$lld points";
+"division.top" = "Highest division";
+"division.first.one" = "1 more match before the first division";
+"division.first %lld" = "%lld more matches before the first division";
+"division.none %@" = "%@: no rating yet";
+"progress.tab" = "Progress";
+"timeline.tab" = "Matches";
+"progress.curve %@" = "BCR rating · %@";
+"progress.weekly" = "One value per week, Monday to Sunday.";
+"progress.partial" = "One value per week. Only the 1,000 most recent timeline entries are read.";
+"progress.empty" = "Not enough weeks yet to draw a curve.";
+"progress.best %@" = "Best %@";
+"progress.a11y %@ %@" = "Rating curve, from %1$@ to %2$@";
+"milestones.title" = "Milestones";
+"milestones.error" = "Milestones could not be loaded.";
+"milestones.empty" = "No milestones in this discipline yet.";
+"milestones.week %@" = "Week of %@";
+"milestones.rank %lld" = "Rank %lld";
+"week.effect.a11y %@ %@ %@" = "%1$@ rating: %2$@ before the week, %3$@ after";
+"progress.weekly.established" = "One value per week, Monday to Sunday, from the established rating (15 matches).";
+"progress.partial.established" = "One value per week, from the established rating. Only the 1,000 most recent timeline entries are read.";
+
+/* BCR rating redesign, step 5: rating in context */
+"rankings.me" = "You";
+"home.myrating" = "Your rating";
+"explore.nearby" = "Players at your level";
+"more.explore" = "Explore";

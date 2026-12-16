@@ -152,6 +152,18 @@ final class ProfileStore: ObservableObject {
     @Published private(set) var season: SeasonRecord?
     /// Nom des tournois de la chronologie, par UUID (`bcr_event_status_v1`).
     @Published private(set) var eventTitles: [String: String] = [:]
+    /// Chronologie lue par lots de 50 pour le bilan de l'année et la courbe de la cote.
+    @Published private(set) var history: [TimelineEntry] = []
+    @Published private(set) var historyPhase = LoadPhase.idle
+    /// Vrai quand toute la chronologie a été lue (20 lots de 50 au plus).
+    @Published private(set) var historyComplete = false
+    /// Jalons sportifs (`bcr_player_milestones_v1`), du plus récent au plus ancien.
+    @Published private(set) var milestones: [Milestone] = []
+    @Published private(set) var milestonesPhase = LoadPhase.idle
+    private var historyOffset: Int? = 0
+    private var historySnapshot: String?
+    /// Les lectures de l'historique passent l'une après l'autre, jamais en parallèle.
+    private var historyChain: Task<Void, Never>?
 
     let playerID: String
     private var snapshot: String?
@@ -165,6 +177,13 @@ final class ProfileStore: ObservableObject {
 
     func load() async {
         phase = .loading
+        history = []
+        historyOffset = 0
+        historySnapshot = nil
+        historyComplete = false
+        historyPhase = .idle
+        milestones = []
+        milestonesPhase = .idle
         do {
             let player = playerID
             async let profile: PlayerProfile = BCRClient.shared.call("bcr_profile_v1", ["p_player": .string(player)])
@@ -196,37 +215,82 @@ final class ProfileStore: ObservableObject {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "America/Toronto") ?? .current
         let year = calendar.component(.year, from: Date())
-        let start = "\(year)-01-01"
-        var wins = 0, matches = 0
-        var offset = 0
-        var pageSnapshot: String?
         do {
-            // Lots de 50 (maximum du contrat), 20 lots au plus.
-            for _ in 0..<20 {
-                let page = try await fetchTimeline(offset: offset, snapshot: pageSnapshot, limit: 50)
-                pageSnapshot = page.snapshot
-                var reachedPast = false
-                for entry in page.items {
-                    switch entry {
-                    case .match(let match):
-                        if match.day < start { reachedPast = true; continue }
-                        guard let won = match.won else { continue }
-                        matches += 1
-                        if won { wins += 1 }
-                    case .rating(let rating):
-                        if rating.week < start { reachedPast = true }
-                    case .other:
-                        break
-                    }
-                }
-                guard !reachedPast, let next = page.nextOffset else { break }
-                offset = next
-            }
-            season = SeasonRecord(year: year, matches: matches, wins: wins)
+            try await readHistory(until: "\(year)-01-01")
+            season = SeasonRecord.make(from: history, year: year)
         } catch {
             // Bilan facultatif : en cas d'échec, la fiche s'affiche sans lui.
             season = nil
         }
+    }
+
+    /// Toute la chronologie, pour la courbe de la cote (onglet Progression).
+    func loadFullHistory() async {
+        guard !historyComplete, historyPhase != .loading else { return }
+        historyPhase = .loading
+        do {
+            try await readHistory(until: nil)
+            historyPhase = .loaded
+        } catch is CancellationError {
+            historyPhase = .idle
+        } catch {
+            historyPhase = .failed(BCRError.from(error).text)
+        }
+    }
+
+    /// Jalons de toutes les disciplines, 50 au plus (`bcr_player_milestones_v1`).
+    func loadMilestones() async {
+        guard milestonesPhase != .loading, milestonesPhase != .loaded else { return }
+        milestonesPhase = .loading
+        do {
+            let page: MilestonesPage = try await BCRClient.shared.call("bcr_player_milestones_v1", [
+                "p_player": .string(playerID), "p_limit": .int(50), "p_offset": .int(0),
+            ])
+            milestones = page.items
+            milestonesPhase = .loaded
+        } catch is CancellationError {
+            milestonesPhase = .idle
+        } catch {
+            milestonesPhase = .failed(BCRError.from(error).text)
+        }
+    }
+
+    /// Cote hebdomadaire d'une discipline, d'après tout ce qui a été lu de la chronologie.
+    func ratingPoints(pool: String) -> [RatingPoint] {
+        RatingHistory.points(timeline + history, pool: pool)
+    }
+
+    /// Lit la suite de la chronologie, à la file derrière une lecture déjà en cours.
+    private func readHistory(until day: String?) async throws {
+        let previous = historyChain
+        let read = Task { @MainActor in
+            _ = await previous?.value
+            try await self.scanHistory(until: day)
+        }
+        historyChain = Task { _ = try? await read.value }
+        try await read.value
+    }
+
+    /// Lots de 50 (maximum du contrat), 20 lots au plus, à partir de là où la lecture précédente
+    /// s'est arrêtée. `until` : on s'arrête après le lot qui passe ce jour ; nil, jusqu'au bout.
+    /// Si l'instantané change, on repart de zéro, comme le demande le contrat.
+    private func scanHistory(until day: String?) async throws {
+        if let day, history.contains(where: { ($0.day ?? "9999") < day }) { return }
+        for _ in 0..<20 {
+            guard let offset = historyOffset else { break }
+            let page = try await fetchTimeline(offset: offset, snapshot: historySnapshot, limit: 50)
+            if let known = historySnapshot, let fresh = page.snapshot, known != fresh {
+                history = []
+                historySnapshot = nil
+                historyOffset = 0
+                continue
+            }
+            historySnapshot = page.snapshot
+            history.append(contentsOf: page.items)
+            historyOffset = page.nextOffset
+            if let day, page.items.contains(where: { ($0.day ?? "9999") < day }) { break }
+        }
+        historyComplete = historyOffset == nil
     }
 
     /// Lit le nom des tournois encore inconnus de la chronologie chargée, en parallèle.

@@ -282,14 +282,7 @@ struct BCREmptyState: View {
         .padding(.horizontal, Brand.Space.section)
         .padding(.vertical, 56)
         .frame(maxWidth: .infinity)
-        .background {
-            Brand.emberGradient
-                .overlay(alignment: .bottomTrailing) {
-                    BCRCourtMotif(opacity: 0.1, width: 150).offset(x: 40, y: 90)
-                }
-                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        }
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Brand.hairline))
+        .background(Brand.raised, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 }
 
@@ -449,17 +442,69 @@ struct BCRSoonGroup<Content: View>: View {
     }
 }
 
+/// Fonctions en préparation regroupées sous une seule ligne « À venir », fermée par défaut,
+/// pour qu'une liste de « Bientôt » ne fasse pas paraître l'app inachevée.
+struct BCRSoonFold<Content: View>: View {
+    let count: Int
+    @ViewBuilder let content: Content
+    @State private var open = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button {
+                BCRHaptics.selection()
+                withAnimation(.easeInOut(duration: 0.25)) { open.toggle() }
+            } label: {
+                HStack(spacing: Brand.Space.md) {
+                    Image(systemName: "sparkles")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(Brand.white.opacity(0.7))
+                        .frame(width: 40, height: 40)
+                        .background(Brand.pill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("soon.fold.title").font(.subheadline.weight(.semibold))
+                        Text("soon.fold.count \(count)")
+                            .font(Brand.TypeStyle.caption)
+                            .foregroundStyle(Brand.soft)
+                    }
+                    Spacer(minLength: Brand.Space.sm)
+                    Image(systemName: "chevron.down")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Brand.soft)
+                        .rotationEffect(.degrees(open ? 180 : 0))
+                        .accessibilityHidden(true)
+                }
+                .foregroundStyle(Brand.white)
+                .frame(minHeight: Brand.hitSize)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(Text(open ? "soon.fold.open" : "soon.fold.closed"))
+            if open {
+                Divider().overlay(Brand.hairline)
+                content
+            }
+        }
+        .padding(.horizontal, Brand.Space.md)
+        .padding(.vertical, Brand.Space.xs)
+        .background(Brand.raised, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+}
+
 /// Variation de rang depuis la semaine précédente : flèche et nombre de places, ou « Nouveau ».
+/// Rang inchangé : rien d'affiché, la couleur n'est jamais le seul indice (flèche et nombre).
 struct BCRMovement: View {
     let movement: String?
     let rank: Int
     let previous: Int?
 
+    private var move: RankMove { RankMove(movement: movement, rank: rank, previous: previous) }
+
     var body: some View {
-        switch movement {
-        case "up", "down":
-            let up = movement == "up"
-            let delta = abs((previous ?? rank) - rank)
+        switch move {
+        case .up(let delta), .down(let delta):
+            let up = move.isUp
             HStack(spacing: 2) {
                 Image(systemName: up ? "arrowtriangle.up.fill" : "arrowtriangle.down.fill")
                     .imageScale(.small)
@@ -469,7 +514,7 @@ struct BCRMovement: View {
             .foregroundStyle(up ? Brand.gain : Brand.action)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(up ? "rankings.move.up \(delta)" : "rankings.move.down \(delta)"))
-        case "new":
+        case .new:
             Text("rankings.move.new")
                 .font(.caption2.weight(.heavy))
                 .textCase(.uppercase)
@@ -477,12 +522,39 @@ struct BCRMovement: View {
                 .padding(.horizontal, 6)
                 .padding(.vertical, 2)
                 .background(Brand.maple, in: Capsule())
-        default:
-            Text(verbatim: "–")
-                .font(.caption.weight(.bold))
-                .foregroundStyle(Brand.soft)
-                .accessibilityLabel(Text("rankings.move.same"))
+        case .none:
+            EmptyView()
         }
+    }
+}
+
+/// Variation de rang lue dans `movement` (up, down, same, new). Un écart nul ou un rang
+/// précédent absent ne s'affiche pas : jamais de « ▲ 0 ».
+enum RankMove: Equatable {
+    case up(Int)
+    case down(Int)
+    case new
+    case none
+
+    init(movement: String?, rank: Int, previous: Int?) {
+        switch movement {
+        case "up", "down":
+            let delta = abs((previous ?? rank) - rank)
+            if delta == 0 {
+                self = .none
+            } else {
+                self = movement == "up" ? .up(delta) : .down(delta)
+            }
+        case "new":
+            self = .new
+        default:
+            self = .none
+        }
+    }
+
+    var isUp: Bool {
+        if case .up = self { return true }
+        return false
     }
 }
 

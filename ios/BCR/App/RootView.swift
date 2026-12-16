@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Les cinq entrées de la barre du bas. « Ma fiche » est le bouton central mis en avant.
 enum AppTab: Hashable, CaseIterable {
@@ -12,6 +13,9 @@ struct RootView: View {
     @State private var tab: AppTab
     /// Hauteur mesurée de la barre du bas (hors zone de l'indicateur d'accueil).
     @State private var barHeight: CGFloat = 90
+    /// Clavier ouvert : la barre du bas se retire, comme dans les recherches d'iOS, au lieu de
+    /// remonter au-dessus du clavier et de cacher le contenu.
+    @State private var keyboardShown = false
 
     init() {
         var initial = AppTab.home
@@ -21,7 +25,7 @@ struct RootView: View {
         case "rankings": initial = .rankings
         case "me": initial = .me
         case "tournaments": initial = .tournaments
-        case "more": initial = .more
+        case "more", "explore": initial = .more
         default: break
         }
         if LiveDirectory.demoMode == "detail" { initial = .tournaments }
@@ -51,23 +55,35 @@ struct RootView: View {
         TabView(selection: $tab) {
             ForEach(AppTab.allCases, id: \.self) { item in
                 screen(item)
-                    .environment(\.bcrTabBarHeight, barHeight)
+                    .environment(\.bcrTabBarHeight, keyboardShown ? 0 : barHeight)
                     .tag(item)
                     .toolbar(.hidden, for: .tabBar)
             }
         }
         .background(Brand.night.ignoresSafeArea())
         .overlay(alignment: .bottom) {
-            BCRTabBar(selected: $tab)
-                .background {
-                    GeometryReader { proxy in
-                        Color.clear.preference(key: TabBarHeightKey.self, value: proxy.size.height)
+            if !keyboardShown {
+                BCRTabBar(selected: $tab)
+                    .background {
+                        GeometryReader { proxy in
+                            Color.clear.preference(key: TabBarHeightKey.self, value: proxy.size.height)
+                        }
                     }
-                }
+            }
         }
-        .onPreferenceChange(TabBarHeightKey.self) { barHeight = $0 }
+        .onPreferenceChange(TabBarHeightKey.self) { if !keyboardShown { barHeight = $0 } }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+            keyboardShown = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            keyboardShown = false
+        }
         .preferredColorScheme(.dark)
         .tint(Brand.action)
+        // Cote du titulaire (« Ta cote », ligne « Toi », joueurs de son niveau), relue si la fiche change.
+        .task(id: account.ownProfile) {
+            await MyRatingStore.shared.refresh(for: MyRatingStore.profileID(own: account.ownProfile))
+        }
         // Mesure d'usage : seulement si l'utilisateur l'a activée dans les réglages.
         .task {
             UsageTracker.shared.track(.open)
@@ -142,7 +158,10 @@ struct BCRTabBar: View {
 
     private func item(_ tab: AppTab, title: LocalizedStringKey, icon: String, activeIcon: String) -> some View {
         let active = selected == tab
-        return Button { selected = tab } label: {
+        return Button {
+            if selected != tab { BCRHaptics.selection() }
+            selected = tab
+        } label: {
             VStack(spacing: 3) {
                 Image(systemName: active ? activeIcon : icon)
                     .font(.system(size: 19, weight: active ? .semibold : .regular))
@@ -165,7 +184,10 @@ struct BCRTabBar: View {
 
     private var center: some View {
         let active = selected == .me
-        return Button { selected = .me } label: {
+        return Button {
+            if selected != .me { BCRHaptics.selection() }
+            selected = .me
+        } label: {
             ZStack {
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .fill(Brand.white)
@@ -216,10 +238,15 @@ extension View {
             .toolbarBackground(.visible, for: .navigationBar)
     }
 
-    /// Écran racine d'un onglet : en-tête maison, sans barre de navigation.
+    /// Écran racine d'un onglet : en-tête maison, sans barre de navigation. Un fond noir couvre
+    /// la barre d'état, pour que le contenu défilé ne se mêle pas à l'heure et à la batterie.
     func bcrRootScreen() -> some View {
         self
             .background(Brand.night.ignoresSafeArea())
+            .safeAreaInset(edge: .top, spacing: 0) {
+                Color.clear.frame(height: 0)
+                    .background(Brand.night.ignoresSafeArea(edges: .top))
+            }
             .toolbar(.hidden, for: .navigationBar)
             .bcrTabBarSpace()
             .bcrDestinations()

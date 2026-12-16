@@ -30,6 +30,16 @@ enum RankingSource: CaseIterable, Hashable {
 }
 
 extension RankingBoard {
+    /// Discipline de la cote d'une liste ; nil pour le Général BCR (moyenne des disciplines).
+    var pool: RatingPool? {
+        switch self {
+        case .ms, .ws: .singles
+        case .md, .wd: .doubles
+        case .xd: .mixed
+        case .om, .ow: nil
+        }
+    }
+
     var short: LocalizedStringKey {
         switch self {
         case .om: "discipline.om.short"
@@ -62,6 +72,7 @@ extension RankingBoard {
 /// pour la cote BCR).
 struct RankingsView: View {
     @StateObject private var store = RankingsStore()
+    @ObservedObject private var mine = MyRatingStore.shared
     @StateObject private var national = NationalRankingsStore()
     @State private var source: RankingSource
     @State private var board: RankingBoard
@@ -126,8 +137,11 @@ struct RankingsView: View {
             }
             .scrollIndicators(.hidden)
             .refreshable { await run(load) }
+            // Ligne « Toi » épinglée au-dessus de la barre du bas, pour le titulaire classé ici.
+            .safeAreaInset(edge: .bottom, spacing: 0) { meBar }
             .bcrRootScreen()
         }
+        .onChange(of: load) { _ in BCRHaptics.selection() }
         .onChange(of: source) { newSource in
             // Le Général n'existe que pour la cote BCR ; les filtres changent avec la source.
             if !newSource.boards.contains(board) { board = .ms }
@@ -142,6 +156,51 @@ struct RankingsView: View {
             }
         }
         .task(id: load) { await run(load) }
+    }
+
+    /// Place du titulaire connecté dans la liste affichée (cote BCR seulement), vers sa fiche.
+    @ViewBuilder
+    private var meBar: some View {
+        if source == .bcr, let id = mine.playerID,
+           let spot = mine.position?.position(board: board, province: province, age: age) {
+            let rating = board.pool.flatMap { mine.profile?.rating(for: $0) }
+            NavigationLink(value: Route.player(id: id)) {
+                HStack(spacing: Brand.Space.md) {
+                    Text("rankings.me")
+                        .font(Brand.TypeStyle.eyebrow)
+                        .textCase(.uppercase)
+                        .foregroundStyle(Brand.action)
+                    Text("rank.ordinal \(spot.rank)")
+                        .font(Brand.TypeStyle.rank)
+                    if let total = spot.of {
+                        Text("rank.of \(total)")
+                            .font(Brand.TypeStyle.caption)
+                            .foregroundStyle(Brand.soft)
+                    }
+                    Spacer(minLength: Brand.Space.sm)
+                    if let rating {
+                        if let division = rating.division {
+                            BCRDivisionMark(tier: division.tier, size: 12)
+                        }
+                        Text(verbatim: BCRFormat.rating(rating.rating))
+                            .font(.headline.monospacedDigit().weight(.heavy))
+                    }
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Brand.soft)
+                        .accessibilityHidden(true)
+                }
+                .foregroundStyle(Brand.white)
+                .padding(.horizontal, Brand.Space.lg)
+                .padding(.vertical, Brand.Space.sm)
+                .background(Brand.chrome, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Brand.hairline))
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+            .padding(.horizontal, Brand.Space.lg)
+            .padding(.bottom, Brand.Space.sm)
+        }
     }
 
     /// Date de la liste affichée, sous le titre : actualisation de la cote ou semaine publiée.
@@ -215,7 +274,7 @@ struct RankingsView: View {
     private var bcrList: some View {
         switch store.phase {
         case .idle, .loading:
-            BCRLoading()
+            BCRSkeletonList(rows: 8)
         case .failed(let message):
             BCRErrorState(message: message) { Task { await run(load) } }
         case .loaded where store.items.isEmpty:
@@ -254,7 +313,7 @@ struct RankingsView: View {
     private var nationalList: some View {
         switch national.phase {
         case .idle, .loading:
-            BCRLoading()
+            BCRSkeletonList(rows: 8)
         case .failed(let message):
             BCRErrorState(message: message) { Task { await run(load) } }
         case .loaded where national.header?.edition == nil:
@@ -463,9 +522,14 @@ struct RankingPodium: View {
                 BCRMovement(movement: entry.movement, rank: entry.rank, previous: entry.previousRank)
                 VStack(spacing: 2) {
                     Text(verbatim: "\(entry.rank)").font(Brand.TypeStyle.rank)
-                    Text(verbatim: BCRFormat.rating(entry.rating))
-                        .font(Brand.TypeStyle.caption.monospacedDigit())
-                        .opacity(0.85)
+                    HStack(spacing: 3) {
+                        if let division = entry.division {
+                            BCRDivisionMark(tier: division.tier, size: 9)
+                        }
+                        Text(verbatim: BCRFormat.rating(entry.rating))
+                            .font(Brand.TypeStyle.caption.monospacedDigit())
+                            .opacity(0.85)
+                    }
                 }
                 .frame(maxWidth: .infinity, minHeight: height)
                 .background(entry.rank == 1 ? AnyShapeStyle(Brand.heroGradient) : AnyShapeStyle(Brand.pill),
@@ -520,8 +584,14 @@ struct RankingRow: View {
                     .foregroundStyle(Brand.soft)
             }
             Spacer(minLength: Brand.Space.sm)
-            Text(verbatim: BCRFormat.rating(item.rating))
-                .font(.headline.monospacedDigit().weight(.heavy))
+            HStack(spacing: 5) {
+                // Écusson de la division (pas sur le Général, qui n'en a pas).
+                if let division = item.division {
+                    BCRDivisionMark(tier: division.tier, size: 11)
+                }
+                Text(verbatim: BCRFormat.rating(item.rating))
+                    .font(.headline.monospacedDigit().weight(.heavy))
+            }
         }
         .foregroundStyle(Brand.white)
         .padding(.vertical, Brand.Space.md)
@@ -535,7 +605,7 @@ struct RankingRow: View {
 private func example(_ rank: Int, _ name: String, _ rating: Double, _ movement: String) -> RankingItem {
     RankingItem(rank: rank, previousRank: movement == "up" ? rank + 2 : movement == "down" ? rank - 1 : rank,
                 movement: movement, idBcr: "BCR-EXEMPLE-\(rank)", name: name, province: "QC",
-                rating: rating, uncertainty: 60, matches: 30, lastWeek: nil)
+                rating: rating, uncertainty: 60, matches: 30, lastWeek: nil, division: nil)
 }
 
 #Preview("Classement (fictif)") {

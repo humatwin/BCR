@@ -1,8 +1,9 @@
+import Charts
 import SwiftUI
 
-/// Recherche dans le répertoire public des joueurs (fiches de compétition et amateurs).
+/// Recherche dans le répertoire public des joueurs (fiches de compétition et amateurs),
+/// en page poussée depuis un classement vide ou Ma fiche.
 struct PlayersView: View {
-    @StateObject private var store = PlayersStore()
     @State private var query = ""
 
     var body: some View {
@@ -10,7 +11,7 @@ struct PlayersView: View {
             VStack(alignment: .leading, spacing: Brand.Space.lg) {
                 BCRSearchField(hint: "players.search", text: $query)
                     .padding(.top, Brand.Space.md)
-                content
+                PlayerSearchResults(query: query)
             }
             .padding(.horizontal, Brand.Space.lg)
             .padding(.bottom, Brand.Space.section)
@@ -18,22 +19,38 @@ struct PlayersView: View {
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
         .bcrPushedScreen("players.title")
-        .task(id: query) {
-            try? await Task.sleep(nanoseconds: 300_000_000)
-            guard !Task.isCancelled else { return }
-            await store.search(query)
-            // Signal « recherche » seulement : jamais les termes saisis.
-            if store.phase == .loaded { UsageTracker.shared.track(.search) }
-        }
+    }
+}
+
+/// Résultats de la recherche de joueurs pour un texte saisi ailleurs. Sans texte, `idle`
+/// affiche l'invitation à chercher, sauf si `idleHint` est faux (l'écran montre autre chose).
+struct PlayerSearchResults: View {
+    let query: String
+    var idleHint = true
+    @StateObject private var store = PlayersStore()
+
+    var body: some View {
+        // Le conteneur existe toujours, même vide : la recherche part bien à chaque saisie.
+        VStack(spacing: 0) { content }
+            .frame(maxWidth: .infinity)
+            .task(id: query) {
+                try? await Task.sleep(nanoseconds: 300_000_000)
+                guard !Task.isCancelled else { return }
+                await store.search(query)
+                // Signal « recherche » seulement : jamais les termes saisis.
+                if store.phase == .loaded { UsageTracker.shared.track(.search) }
+            }
     }
 
     @ViewBuilder
     private var content: some View {
         switch store.phase {
         case .idle:
-            BCREmptyState(icon: "person.2", title: "players.hint.title", message: "players.hint.message")
+            if idleHint {
+                BCREmptyState(icon: "person.2", title: "players.hint.title", message: "players.hint.message")
+            }
         case .loading:
-            BCRLoading()
+            BCRSkeletonList(rows: 6)
         case .failed(let message):
             BCRErrorState(message: message) { Task { await store.search(query) } }
         case .loaded where store.items.isEmpty:
@@ -81,19 +98,22 @@ struct PlayerRow: View {
     }
 }
 
-/// Fiche publique d'un joueur, épurée à la manière d'un profil Instagram : avatar et trois cotes
-/// BCR en tête, nom, lieu et bio, un bouton d'action, puis trois onglets à icônes
-/// (classement, chronologie, photos) qui n'affichent qu'une section à la fois.
+/// Fiche publique d'un joueur, centrée sur la cote BCR : avatar et trois cotes en tête (une par
+/// discipline, avec sa division), nom, lieu et bilan de l'année, puis la division de la discipline
+/// choisie et son prochain palier, un bouton d'action, et quatre onglets (progression, matchs,
+/// classement, photos) qui n'affichent qu'une section à la fois.
 struct PlayerProfileView: View {
     @StateObject private var store: ProfileStore
     @ObservedObject private var account = AccountStore.shared
     @ObservedObject private var favorites = FavoritesStore.shared
-    @State private var tab: ProfileTab = .position
+    @State private var tab: ProfileTab = .progress
+    /// Discipline choisie en touchant une cote ; par défaut, celle qui a le plus de matchs.
+    @State private var chosenPool: RatingPool?
 
     init(playerID: String) {
         _store = StateObject(wrappedValue: ProfileStore(playerID: playerID))
         #if DEBUG
-        // Captures de contrôle : `-BCRProfileTab timeline` ou `photos` ouvre cet onglet.
+        // Captures de contrôle : `-BCRProfileTab timeline`, `position` ou `photos` ouvre cet onglet.
         if let raw = UserDefaults.standard.string(forKey: "BCRProfileTab"), let initial = ProfileTab(rawValue: raw) {
             _tab = State(initialValue: initial)
         }
@@ -111,7 +131,11 @@ struct PlayerProfileView: View {
             case .loaded:
                 if let profile = store.profile {
                     LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
-                        ProfileHeader(profile: profile, season: store.season)
+                        ProfileHeader(profile: profile, season: store.season,
+                                      pool: pool(profile), choose: choose)
+                            .padding(.horizontal, Brand.Space.lg)
+                            .padding(.top, Brand.Space.lg)
+                        DivisionSummary(pool: pool(profile), rating: profile.rating(for: pool(profile)))
                             .padding(.horizontal, Brand.Space.lg)
                             .padding(.top, Brand.Space.lg)
                         actions(profile)
@@ -138,6 +162,27 @@ struct PlayerProfileView: View {
             await store.loadIfNeeded()
             if store.profile != nil { UsageTracker.shared.track(.profile, player: store.playerID) }
         }
+    }
+
+    private func pool(_ profile: PlayerProfile) -> RatingPool {
+        chosenPool ?? Self.defaultPool(profile)
+    }
+
+    private func choose(_ pool: RatingPool) {
+        guard pool != chosenPool else { return }
+        BCRHaptics.selection()
+        withAnimation(.easeInOut(duration: 0.25)) { chosenPool = pool }
+    }
+
+    /// Discipline montrée d'abord : celle qui a le plus de matchs (une division d'abord), simple sinon.
+    static func defaultPool(_ profile: PlayerProfile) -> RatingPool {
+        let rated = RatingPool.allCases.compactMap { pool in profile.rating(for: pool).map { (pool, $0) } }
+        let best = rated.max { left, right in
+            let l = (left.1.division != nil ? 1 : 0, left.1.matches ?? 0)
+            let r = (right.1.division != nil ? 1 : 0, right.1.matches ?? 0)
+            return l < r
+        }
+        return best?.0 ?? .singles
     }
 
     /// Un seul bouton gris, comme « Suivre » sur Instagram : suivre (coach ou parent) ou
@@ -168,6 +213,22 @@ struct PlayerProfileView: View {
     @ViewBuilder
     private var tabContent: some View {
         switch tab {
+        case .progress:
+            if let profile = store.profile {
+                let pool = pool(profile)
+                ProgressionSection(pool: pool,
+                                   rating: profile.rating(for: pool),
+                                   points: store.ratingPoints(pool: pool.rawValue),
+                                   historyPhase: store.historyPhase,
+                                   historyComplete: store.historyComplete,
+                                   milestones: Milestone.collapsingRanks(store.milestones.filter { $0.pool == pool.rawValue }),
+                                   milestonesPhase: store.milestonesPhase)
+                    .task {
+                        async let history: Void = store.loadFullHistory()
+                        async let milestones: Void = store.loadMilestones()
+                        _ = await (history, milestones)
+                    }
+            }
         case .position:
             PositionCard(phase: store.positionPhase, position: store.position)
         case .timeline:
@@ -186,8 +247,12 @@ struct PlayerProfileView: View {
             LazyVStack(alignment: .leading, spacing: 0) {
                 // Matchs regroupés par tournoi, du plus récent au plus ancien. Les périodes de cote
                 // restent dans l'onglet Classement.
+                let points = Dictionary(uniqueKeysWithValues: RatingPool.allCases.map {
+                    ($0.rawValue, store.ratingPoints(pool: $0.rawValue))
+                })
                 ForEach(TournamentGroup.make(from: store.timeline), id: \.key) { group in
-                    TournamentGroupView(group: group, title: group.id.flatMap { store.eventTitles[$0] })
+                    TournamentGroupView(group: group, title: group.id.flatMap { store.eventTitles[$0] },
+                                        effects: group.effects(points: points))
                 }
                 if store.nextOffset != nil {
                     BCRLoadMore(loading: store.loadingMore) { Task { await store.loadMore() } }
@@ -197,22 +262,24 @@ struct PlayerProfileView: View {
     }
 }
 
-/// Les trois onglets de la fiche.
+/// Les quatre onglets de la fiche, chacun avec une icône et un libellé court.
 enum ProfileTab: String, CaseIterable, Hashable {
-    case position, timeline, photos
+    case progress, timeline, position, photos
 
     var icon: String {
         switch self {
-        case .position: "chart.bar.fill"
+        case .progress: "chart.line.uptrend.xyaxis"
         case .timeline: "clock.arrow.circlepath"
+        case .position: "chart.bar.fill"
         case .photos: "square.grid.3x3"
         }
     }
 
     var title: LocalizedStringKey {
         switch self {
+        case .progress: "progress.tab"
+        case .timeline: "timeline.tab"
         case .position: "position.title"
-        case .timeline: "timeline.title"
         case .photos: "photos.title"
         }
     }
@@ -223,14 +290,19 @@ enum ProfileTab: String, CaseIterable, Hashable {
 private struct ProfileHeader: View {
     let profile: PlayerProfile
     let season: SeasonRecord?
+    let pool: RatingPool
+    let choose: (RatingPool) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: Brand.Space.md) {
             HStack(alignment: .center, spacing: Brand.Space.xl) {
                 BCRAvatar(size: 84)
                 HStack(spacing: 0) {
-                    ForEach(RatingPool.allCases, id: \.self) { pool in
-                        RatingStat(pool: pool, rating: profile.rating(for: pool))
+                    ForEach(RatingPool.allCases, id: \.self) { item in
+                        Button { choose(item) } label: {
+                            RatingStat(pool: item, rating: profile.rating(for: item), selected: item == pool)
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
             }
@@ -283,35 +355,370 @@ private struct ProfileHeader: View {
     }
 }
 
-/// Une cote BCR façon compteur Instagram. Jamais 1500 par défaut : sans cote, un tiret.
-/// Une cote provisoire (moins de 15 matchs) est en gris et dite « Provisoire ».
+/// Une cote BCR façon compteur Instagram, qu'un toucher choisit. Jamais 1500 par défaut : sans
+/// cote, un tiret. Une cote provisoire (moins de 15 matchs) est en gris, sans division ; une cote
+/// établie porte l'écusson de sa division devant la discipline. Trait blanc sous la cote choisie.
 private struct RatingStat: View {
     let pool: RatingPool
     let rating: PlayerRating?
+    let selected: Bool
 
     var body: some View {
-        VStack(spacing: 2) {
+        VStack(spacing: 3) {
             Text(verbatim: rating.map { BCRFormat.rating($0.rating) } ?? "—")
                 .font(.title3.monospacedDigit().weight(.bold))
                 .foregroundStyle(rating?.isProvisional == false ? Brand.white : Brand.soft)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-            Text(verbatim: BCRFormat.pool(pool.rawValue))
-                .font(.footnote)
-                .foregroundStyle(Brand.white)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+            HStack(spacing: 3) {
+                if let division = rating?.division {
+                    BCRDivisionMark(tier: division.tier, size: 9)
+                }
+                Text(verbatim: BCRFormat.pool(pool.rawValue))
+                    .font(.footnote)
+                    .foregroundStyle(Brand.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            Capsule()
+                .fill(selected ? Brand.white : Color.clear)
+                .frame(width: 18, height: 2)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, minHeight: Brand.hitSize)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: BCRFormat.pool(pool.rawValue)))
         .accessibilityValue(accessibilityValue)
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
 
     private var accessibilityValue: Text {
         guard let rating else { return Text("rating.none") }
-        return Text(verbatim: BCRFormat.rating(rating.rating) + ", ")
-            + Text(LocalizedStringKey(rating.isProvisional ? "rating.provisional" : "rating.established"))
+        var value = Text(verbatim: BCRFormat.rating(rating.rating) + ", ")
+        if let division = rating.division {
+            value = value + Text("division.a11y \(division.name.text())")
+        } else {
+            value = value + Text(LocalizedStringKey(rating.isProvisional ? "rating.provisional" : "rating.established"))
+        }
+        return value
+    }
+}
+
+/// Division de la discipline choisie et prochain palier, sous le nom. Une cote provisoire montre
+/// les matchs qui manquent avant la première division. Chiffres du serveur, rien de deviné.
+private struct DivisionSummary: View {
+    let pool: RatingPool
+    let rating: PlayerRating?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Brand.Space.sm) {
+            if let rating, let division = rating.division {
+                HStack(alignment: .firstTextBaseline, spacing: Brand.Space.sm) {
+                    BCRDivisionLabel(tier: division.tier, name: division.name,
+                                     font: .subheadline.weight(.bold))
+                    Text(verbatim: BCRFormat.pool(pool.rawValue))
+                        .font(.subheadline)
+                        .foregroundStyle(Brand.soft)
+                    Spacer(minLength: Brand.Space.sm)
+                    if let uncertainty = rating.uncertainty {
+                        Text(verbatim: "± \(Int(uncertainty.rounded()))")
+                            .font(Brand.TypeStyle.caption.monospacedDigit())
+                            .foregroundStyle(Brand.soft)
+                            .accessibilityLabel(Text("rating.uncertainty \(Int(uncertainty.rounded()))"))
+                    }
+                }
+                BCRProgressBar(value: division.progress, tint: Brand.division(division.next?.tier ?? division.tier))
+                Group {
+                    if let next = division.next {
+                        Text("division.next \(next.name.text()) \(next.pointsToGo)")
+                    } else {
+                        Text("division.top")
+                    }
+                }
+                .font(Brand.TypeStyle.caption)
+                .foregroundStyle(Brand.soft)
+            } else if let rating {
+                let missing = max(rating.matchesToDivision ?? (15 - (rating.matches ?? 0)), 0)
+                let played = rating.matches ?? 0
+                HStack(alignment: .firstTextBaseline, spacing: Brand.Space.sm) {
+                    Text("rating.provisional")
+                        .font(.subheadline.weight(.bold))
+                    Text(verbatim: BCRFormat.pool(pool.rawValue))
+                        .font(.subheadline)
+                        .foregroundStyle(Brand.soft)
+                    Spacer(minLength: 0)
+                }
+                BCRProgressBar(value: Double(played) / Double(max(played + missing, 1)), tint: Brand.soft)
+                Group {
+                    if missing == 1 {
+                        Text("division.first.one")
+                    } else {
+                        Text("division.first \(missing)")
+                    }
+                }
+                .font(Brand.TypeStyle.caption)
+                .foregroundStyle(Brand.soft)
+            } else {
+                Text("division.none \(BCRFormat.pool(pool.rawValue))")
+                    .font(.subheadline)
+                    .foregroundStyle(Brand.soft)
+            }
+        }
+        .foregroundStyle(Brand.white)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Onglet Progression : une seule courbe, la cote de la discipline choisie semaine par semaine, avec
+/// le seuil du palier actuel et celui du suivant ; puis les jalons de cette discipline.
+private struct ProgressionSection: View {
+    let pool: RatingPool
+    let rating: PlayerRating?
+    let points: [RatingPoint]
+    let historyPhase: LoadPhase
+    let historyComplete: Bool
+    let milestones: [Milestone]
+    let milestonesPhase: LoadPhase
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Brand.Space.section) {
+            curve
+            VStack(alignment: .leading, spacing: Brand.Space.sm) {
+                Text("milestones.title")
+                    .font(Brand.TypeStyle.section)
+                    .accessibilityAddTraits(.isHeader)
+                milestoneList
+            }
+        }
+        .foregroundStyle(Brand.white)
+    }
+
+    @ViewBuilder
+    private var curve: some View {
+        VStack(alignment: .leading, spacing: Brand.Space.sm) {
+            Text("progress.curve \(BCRFormat.pool(pool.rawValue))")
+                .font(Brand.TypeStyle.section)
+                .accessibilityAddTraits(.isHeader)
+            if points.count >= 2 {
+                RatingChart(points: points, division: rating?.division)
+                let established = points.filter { !$0.provisional }.count >= 2
+                Group {
+                    switch (historyComplete || historyPhase != .loaded, established) {
+                    case (true, true): Text("progress.weekly.established")
+                    case (true, false): Text("progress.weekly")
+                    case (false, true): Text("progress.partial.established")
+                    case (false, false): Text("progress.partial")
+                    }
+                }
+                .font(Brand.TypeStyle.caption)
+                .foregroundStyle(Brand.soft)
+            } else if historyPhase == .loading || historyPhase == .idle {
+                BCRSkeletonList(rows: 1, style: .card)
+            } else if case .failed(let message) = historyPhase {
+                Text(verbatim: message)
+                    .font(Brand.TypeStyle.caption)
+                    .foregroundStyle(Brand.soft)
+            } else {
+                Text("progress.empty")
+                    .font(.subheadline)
+                    .foregroundStyle(Brand.soft)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var milestoneList: some View {
+        switch milestonesPhase {
+        case .idle, .loading:
+            BCRSkeletonList(rows: 2)
+        case .failed:
+            Text("milestones.error")
+                .font(.subheadline)
+                .foregroundStyle(Brand.soft)
+        case .loaded where milestones.isEmpty:
+            Text("milestones.empty")
+                .font(.subheadline)
+                .foregroundStyle(Brand.soft)
+        case .loaded:
+            LazyVStack(alignment: .leading, spacing: 0) {
+                ForEach(milestones, id: \.id) { milestone in
+                    MilestoneRow(milestone: milestone)
+                    Divider().overlay(Brand.hairline)
+                }
+            }
+        }
+    }
+}
+
+/// Courbe de la cote : ligne blanche à partir de la cote établie, seuil du palier actuel en trait
+/// plein discret, seuil du suivant en pointillé de sa couleur, record marqué d'un point. Les
+/// libellés sont dans une légende sous la courbe, jamais posés dessus. Pas de dégradé ni d'animation.
+private struct RatingChart: View {
+    let points: [RatingPoint]
+    let division: Division?
+
+    /// Les semaines provisoires partent de 1 500 avec une grande incertitude : on les écarte dès
+    /// que deux semaines établies existent, pour ne pas montrer une montée trompeuse.
+    private var shown: [RatingPoint] {
+        let established = points.filter { !$0.provisional }
+        return established.count >= 2 ? established : points
+    }
+
+    private var best: RatingPoint? { shown.max { $0.rating < $1.rating } }
+
+    private var domain: ClosedRange<Double> {
+        var values = shown.map(\.rating)
+        if let floor = division?.minRating { values.append(Double(floor)) }
+        if let next = division?.next { values.append(Double(next.minRating)) }
+        let low = (values.min() ?? 1400) - 25
+        let high = (values.max() ?? 1600) + 25
+        return low...high
+    }
+
+    /// Trois repères de mois à l'intérieur de la période, loin des bords pour ne jamais être coupés.
+    private var ticks: [Date] {
+        guard let first = shown.first?.date, let last = shown.last?.date, last > first else { return [] }
+        let span = last.timeIntervalSince(first)
+        return [0.15, 0.5, 0.85].map { first.addingTimeInterval(span * $0) }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Brand.Space.sm) {
+            Chart {
+                if let division, let floor = division.minRating {
+                    RuleMark(y: .value("threshold", floor))
+                        .foregroundStyle(Brand.division(division.tier).opacity(0.6))
+                        .lineStyle(StrokeStyle(lineWidth: 1))
+                }
+                if let next = division?.next {
+                    RuleMark(y: .value("threshold", next.minRating))
+                        .foregroundStyle(Brand.division(next.tier).opacity(0.8))
+                        .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                }
+                ForEach(shown) { point in
+                    LineMark(x: .value("week", point.date), y: .value("rating", point.rating))
+                        .foregroundStyle(Brand.white)
+                        .lineStyle(StrokeStyle(lineWidth: 2))
+                        .interpolationMethod(.monotone)
+                }
+                if let best {
+                    PointMark(x: .value("week", best.date), y: .value("rating", best.rating))
+                        .foregroundStyle(Brand.white)
+                        .symbolSize(36)
+                }
+            }
+            .chartYScale(domain: domain)
+            // Marge à droite : le dernier point (souvent le record) ne touche pas l'axe des cotes.
+            .chartXScale(range: .plotDimension(startPadding: 4, endPadding: 12))
+            .chartXAxis {
+                AxisMarks(values: ticks) { _ in
+                    AxisGridLine().foregroundStyle(Brand.hairline)
+                    AxisValueLabel(format: .dateTime.month(.abbreviated).year(.twoDigits))
+                        .foregroundStyle(Brand.soft)
+                }
+            }
+            .chartYAxis {
+                AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { _ in
+                    AxisGridLine().foregroundStyle(Brand.hairline)
+                    AxisValueLabel().foregroundStyle(Brand.soft)
+                }
+            }
+            .frame(height: 190)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("progress.a11y \(BCRFormat.rating(shown.first?.rating ?? 0)) \(BCRFormat.rating(shown.last?.rating ?? 0))"))
+
+            legend
+        }
+    }
+
+    /// Légende : seuils et record, chacun avec son trait, son nom et sa valeur.
+    private var legend: some View {
+        HStack(spacing: Brand.Space.md) {
+            if let division, let floor = division.minRating {
+                LegendItem(color: Brand.division(division.tier), dashed: false,
+                           text: "\(division.name.text()) \(BCRFormat.rating(Double(floor)))")
+            }
+            if let next = division?.next {
+                LegendItem(color: Brand.division(next.tier), dashed: true,
+                           text: "\(next.name.text()) \(BCRFormat.rating(Double(next.minRating)))")
+            }
+            if let best {
+                HStack(spacing: 4) {
+                    Circle().fill(Brand.white).frame(width: 6, height: 6).accessibilityHidden(true)
+                    Text("progress.best \(BCRFormat.rating(best.rating))")
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .font(.caption2.monospacedDigit())
+        .foregroundStyle(Brand.soft)
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+    }
+}
+
+/// Élément de légende : un court trait (plein ou pointillé) de la couleur du palier, puis le texte.
+private struct LegendItem: View {
+    let color: Color
+    let dashed: Bool
+    let text: String
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Path { path in
+                path.move(to: CGPoint(x: 0, y: 1))
+                path.addLine(to: CGPoint(x: 14, y: 1))
+            }
+            .stroke(color, style: StrokeStyle(lineWidth: 1.5, dash: dashed ? [3, 2] : []))
+            .frame(width: 14, height: 2)
+            .accessibilityHidden(true)
+            Text(verbatim: text)
+        }
+    }
+}
+
+/// Un jalon : symbole discret, titre du serveur, semaine et valeur.
+private struct MilestoneRow: View {
+    let milestone: Milestone
+
+    var body: some View {
+        HStack(spacing: Brand.Space.md) {
+            Image(systemName: milestone.symbol)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(milestone.division.map { Brand.division($0.tier) } ?? Brand.white)
+                .frame(width: 36, height: 36)
+                .background(Brand.pill, in: Circle())
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: milestone.title.text())
+                    .font(.subheadline.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                Group {
+                    if let board = milestone.board {
+                        // Jalon de rang : la liste visée (Simple messieurs…), pour ne pas le confondre
+                        // avec le Général affiché par défaut dans l'onglet Classement.
+                        Text(verbatim: RankingBoard.label(board) + " · ")
+                            + Text("milestones.week \(BCRFormat.mediumDay(milestone.week))")
+                    } else {
+                        Text("milestones.week \(BCRFormat.mediumDay(milestone.week))")
+                    }
+                }
+                .font(Brand.TypeStyle.caption)
+                .foregroundStyle(Brand.soft)
+            }
+            Spacer(minLength: Brand.Space.sm)
+            if let rating = milestone.rating {
+                Text(verbatim: BCRFormat.rating(rating))
+                    .font(Brand.TypeStyle.figures)
+            } else if let rank = milestone.rank {
+                Text(verbatim: "\(rank)")
+                    .font(Brand.TypeStyle.figures)
+                    .accessibilityLabel(Text("milestones.rank \(rank)"))
+            }
+        }
+        .padding(.vertical, Brand.Space.md)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -342,20 +749,29 @@ private struct ProfileTabBar: View {
             ForEach(ProfileTab.allCases, id: \.self) { item in
                 let active = item == selected
                 Button {
+                    if selected != item { BCRHaptics.selection() }
                     selected = item
                 } label: {
-                    Image(systemName: item.icon)
-                        .font(.title3)
-                        .foregroundStyle(active ? Brand.white : Brand.soft)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .overlay(alignment: .bottom) {
-                            Rectangle()
-                                .fill(active ? Brand.white : Color.clear)
-                                .frame(height: 1.5)
-                        }
-                        .contentShape(Rectangle())
+                    // Icône familière et libellé court : aucune icône seule à deviner.
+                    VStack(spacing: 3) {
+                        Image(systemName: item.icon)
+                            .font(.body)
+                        Text(item.title)
+                            .font(.caption2.weight(active ? .semibold : .regular))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                    .foregroundStyle(active ? Brand.white : Brand.soft)
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .overlay(alignment: .bottom) {
+                        Rectangle()
+                            .fill(active ? Brand.white : Color.clear)
+                            .frame(height: 1.5)
+                    }
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(item.title))
                 .accessibilityAddTraits(active ? [.isSelected, .isButton] : .isButton)
             }
@@ -719,6 +1135,22 @@ struct TournamentGroup {
     var firstDay: String? { matches.map(\.day).min() }
     var lastDay: String? { matches.map(\.day).max() }
 
+    /// Disciplines jouées dans ce tournoi, dans l'ordre simple, double, mixte.
+    var pools: [RatingPool] {
+        let kinds = Set(matches.compactMap(\.kind))
+        return RatingPool.allCases.filter { kinds.contains($0.rawValue) }
+    }
+
+    /// Cote avant et après la semaine du tournoi, par discipline, quand les deux sont connues.
+    func effects(points: [String: [RatingPoint]]) -> [WeekEffect] {
+        guard let first = firstDay, let last = lastDay else { return [] }
+        return pools.compactMap { pool in
+            guard let effect = RatingHistory.effect(points: points[pool.rawValue] ?? [], firstDay: first, lastDay: last)
+            else { return nil }
+            return WeekEffect(pool: pool, before: effect.before, after: effect.after)
+        }
+    }
+
     /// Regroupe les matchs qui se suivent avec le même tournoi ; les périodes de cote sont ignorées.
     static func make(from timeline: [TimelineEntry]) -> [TournamentGroup] {
         var groups: [TournamentGroup] = []
@@ -739,10 +1171,21 @@ struct TournamentGroup {
     }
 }
 
-/// Un tournoi de la chronologie : nom, dates et bilan, puis ses matchs.
+/// Effet d'une semaine de tournoi sur la cote d'une discipline.
+struct WeekEffect: Hashable {
+    let pool: RatingPool
+    let before: Double
+    let after: Double
+
+    /// Écart en points entiers, comme les cotes affichées.
+    var delta: Int { Int(after.rounded()) - Int(before.rounded()) }
+}
+
+/// Un tournoi de la chronologie : nom, dates et bilan, l'effet de sa semaine sur la cote, puis ses matchs.
 private struct TournamentGroupView: View {
     let group: TournamentGroup
     let title: String?
+    var effects: [WeekEffect] = []
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -768,10 +1211,40 @@ private struct TournamentGroupView: View {
             .padding(.bottom, Brand.Space.xs)
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
+            ForEach(effects, id: \.self) { effect in
+                WeekEffectLine(effect: effect)
+            }
             ForEach(Array(group.matches.enumerated()), id: \.offset) { _, match in
                 TimelineRow(entry: .match(match))
                 Divider().overlay(Brand.hairline)
             }
         }
+    }
+}
+
+/// « Simple · 1 742 → 1 768 ▲ 26 » : la cote avant et après la semaine. Glicko-2 calcule par
+/// semaine, donc l'écart couvre toute la semaine, jamais un match seul.
+private struct WeekEffectLine: View {
+    let effect: WeekEffect
+
+    var body: some View {
+        HStack(spacing: Brand.Space.xs) {
+            Text(verbatim: "\(BCRFormat.pool(effect.pool.rawValue)) · \(BCRFormat.rating(effect.before)) → \(BCRFormat.rating(effect.after))")
+                .font(Brand.TypeStyle.caption.monospacedDigit())
+                .foregroundStyle(Brand.soft)
+            if effect.delta != 0 {
+                let up = effect.delta > 0
+                HStack(spacing: 2) {
+                    Image(systemName: up ? "arrowtriangle.up.fill" : "arrowtriangle.down.fill")
+                        .imageScale(.small)
+                    Text(verbatim: "\(abs(effect.delta))")
+                }
+                .font(.caption.monospacedDigit().weight(.bold))
+                .foregroundStyle(up ? Brand.gain : Brand.action)
+            }
+        }
+        .padding(.bottom, Brand.Space.xs)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("week.effect.a11y \(BCRFormat.pool(effect.pool.rawValue)) \(BCRFormat.rating(effect.before)) \(BCRFormat.rating(effect.after))"))
     }
 }

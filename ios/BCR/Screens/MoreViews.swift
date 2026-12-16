@@ -12,6 +12,20 @@ struct MyProfileView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     BCRScreenHeader(title: "tab.me")
+                        .overlay(alignment: .topTrailing) {
+                            // Réglages : une roue dentée, comme sur un profil Instagram.
+                            NavigationLink(value: Route.settings) {
+                                Image(systemName: "gearshape")
+                                    .font(.title3)
+                                    .foregroundStyle(Brand.white)
+                                    .frame(width: 44, height: 44)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(Text("more.settings"))
+                            .padding(.top, Brand.Space.lg)
+                            .padding(.trailing, -Brand.Space.sm)
+                        }
                         .padding(.horizontal, Brand.Space.lg)
                     hero
                     VStack(alignment: .leading, spacing: Brand.Space.xl) {
@@ -37,13 +51,12 @@ struct MyProfileView: View {
             } else {
                 primaryLink("me.claim", value: .claim)
             }
-            BCRSoonGroup(title: "me.group.profile") {
+            // Huit fonctions encore en préparation, repliées sur une seule ligne.
+            BCRSoonFold(count: 8) {
                 BCRSoonRow(icon: "square.and.pencil", title: "me.edit", detail: "me.edit.detail")
                 BCRSoonRow(icon: "person.crop.square", title: "me.avatar", detail: "me.avatar.detail")
                 BCRSoonRow(icon: "doc.text.magnifyingglass", title: "me.review", detail: "me.review.detail")
                 BCRSoonRow(icon: "figure.badminton", title: "me.amateur", detail: "me.amateur.detail")
-            }
-            BCRSoonGroup(title: "me.group.data") {
                 BCRSoonRow(icon: "chart.bar.xaxis", title: "me.stats", detail: "me.stats.detail")
                 BCRSoonRow(icon: "chart.line.uptrend.xyaxis", title: "me.history", detail: "me.history.detail")
                 BCRSoonRow(icon: "exclamationmark.bubble", title: "me.reports", detail: "me.reports.detail")
@@ -235,42 +248,68 @@ struct ClaimRouteView: View {
     }
 }
 
-/// Menu « Plus » : carte du compte, puis grille de tuiles vers chaque partie de l'app.
+/// Onglet « Plus » : carte du compte, Explorer (recherche de joueurs) en section, puis les tuiles
+/// d'avant (classements, tournois, joueurs, ma fiche, espace photographe, réglages). Pour un
+/// titulaire avec fiche associée, « Joueurs de ton niveau » en bas. Pendant une recherche, seuls
+/// les résultats restent.
 struct MoreView: View {
     let openTab: (AppTab) -> Void
+    @State private var query = ""
     @ObservedObject private var account = AccountStore.shared
+    @ObservedObject private var mine = MyRatingStore.shared
 
     private let columns = [GridItem(.flexible(), spacing: Brand.Space.md),
                            GridItem(.flexible(), spacing: Brand.Space.md)]
+
+    private var searching: Bool { query.trimmingCharacters(in: .whitespacesAndNewlines).count >= 2 }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Brand.Space.lg) {
                     BCRScreenHeader(title: "tab.more")
-                    AccountCard()
-                    LazyVGrid(columns: columns, spacing: Brand.Space.md) {
-                        tabTile("more.rankings", icon: "trophy.fill", tab: .rankings)
-                        tabTile("more.events", icon: "calendar", tab: .tournaments)
-                        linkTile("more.players", icon: "person.2.fill", route: .players)
-                        tabTile("more.me", icon: "person.crop.square.fill", tab: .me)
-                        // Seul un photographe peut déposer des photos : l'espace n'apparaît que pour lui.
-                        if account.isPhotographer {
-                            linkTile("more.photographer", icon: "camera.fill", route: .photographer)
-                        }
-                        linkTile("more.settings", icon: "gearshape.fill", route: .settings)
+                    if !searching { AccountCard() }
+                    VStack(alignment: .leading, spacing: Brand.Space.sm) {
+                        Text("more.explore")
+                            .font(Brand.TypeStyle.section)
+                            .accessibilityAddTraits(.isHeader)
+                        BCRSearchField(hint: "players.search", text: $query)
+                    }
+                    // Toujours présent, même vide : la recherche part bien à chaque saisie.
+                    PlayerSearchResults(query: query, idleHint: false)
+                    if !searching {
+                        tiles
+                        if !mine.nearby.isEmpty { nearby }
                     }
                 }
                 .padding(.horizontal, Brand.Space.lg)
                 .padding(.bottom, Brand.Space.section)
             }
             .scrollIndicators(.hidden)
+            .scrollDismissesKeyboard(.interactively)
             .bcrRootScreen()
         }
     }
 
+    private var tiles: some View {
+        LazyVGrid(columns: columns, spacing: Brand.Space.md) {
+            tabTile("more.rankings", icon: "trophy.fill", tab: .rankings)
+            tabTile("more.events", icon: "calendar", tab: .tournaments)
+            linkTile("more.players", icon: "person.2.fill", route: .players)
+            tabTile("more.me", icon: "person.crop.square.fill", tab: .me)
+            // Seul un photographe peut déposer des photos : l'espace n'apparaît que pour lui.
+            if account.isPhotographer {
+                linkTile("more.photographer", icon: "camera.fill", route: .photographer)
+            }
+            linkTile("more.settings", icon: "gearshape.fill", route: .settings)
+        }
+    }
+
     private func tabTile(_ title: LocalizedStringKey, icon: String, tab: AppTab) -> some View {
-        Button { openTab(tab) } label: { tile(title, icon: icon) }
+        Button {
+            BCRHaptics.selection()
+            openTab(tab)
+        } label: { tile(title, icon: icon) }
             .buttonStyle(.plain)
     }
 
@@ -300,9 +339,43 @@ struct MoreView: View {
         .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Brand.hairline))
         .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
+
+    /// Joueurs classés juste au-dessus et au-dessous du titulaire, dans la liste de sa discipline
+    /// principale (sa province, sinon le Canada). Sa propre ligne est surlignée.
+    private var nearby: some View {
+        VStack(alignment: .leading, spacing: Brand.Space.xs) {
+            Text("explore.nearby")
+                .font(Brand.TypeStyle.section)
+                .accessibilityAddTraits(.isHeader)
+            if let board = mine.nearbyBoard {
+                Text(verbatim: [RankingBoard.label(board.rawValue),
+                                mine.nearbyProvince.map(Province.name) ?? String(localized: "rankings.scope.canada")]
+                    .joined(separator: " · "))
+                    .font(Brand.TypeStyle.caption)
+                    .foregroundStyle(Brand.soft)
+            }
+            LazyVStack(spacing: 0) {
+                ForEach(mine.nearby) { item in
+                    NavigationLink(value: Route.player(id: item.idBcr)) {
+                        // Fond débordant de la ligne : les colonnes restent alignées avec les autres.
+                        RankingRow(item: item)
+                            .background {
+                                if item.idBcr == mine.playerID {
+                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                        .fill(Brand.pill)
+                                        .padding(.horizontal, -Brand.Space.sm)
+                                }
+                            }
+                    }
+                    .buttonStyle(.plain)
+                    Divider().overlay(Brand.hairline)
+                }
+            }
+        }
+    }
 }
 
-/// Carte du compte : mode choisi, ou invité.
+/// Carte du compte : mode choisi, ou invité. Surface unie (étape 1 : plus de dégradé ni de filigrane).
 private struct AccountCard: View {
     @ObservedObject private var account = AccountStore.shared
 
@@ -328,14 +401,9 @@ private struct AccountCard: View {
             Spacer(minLength: 0)
         }
         .padding(Brand.Space.lg)
-        .background {
-            Brand.cardGradient
-                .overlay(alignment: .trailing) {
-                    BCRCourtMotif(opacity: 0.06, width: 120).offset(x: 50)
-                }
-                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        }
+        .background(Brand.raised, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Brand.hairline))
+        .accessibilityElement(children: .combine)
     }
 }
 
