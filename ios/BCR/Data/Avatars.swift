@@ -63,7 +63,7 @@ final class AvatarCache: ObservableObject {
         urls[player] = path.flatMap(Self.absolute)
     }
 
-    static func absolute(_ path: String) -> URL? {
+    nonisolated static func absolute(_ path: String) -> URL? {
         URL(string: path, relativeTo: BCRConfig.baseURL)?.absoluteURL
     }
 }
