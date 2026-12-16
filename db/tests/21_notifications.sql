@@ -35,7 +35,7 @@ create function pg_temp.inbox(i int) returns setof bcr_app.notifications languag
   select * from bcr_app.notifications where user_id=pg_temp.u(i) order by created_at,notification_id
 $$;
 
--- Comptes : 1 administrateur, 2 titulaire de la fiche 1, 3 photographe, 4 athlète sans fiche,
+-- Comptes : 1 administrateur, 2 titulaire de la fiche 1, 3 photographe (rôle donné par la signature du contrat), 4 athlète sans fiche,
 -- 5 titulaire de la fiche 3 (dissociée plus loin), 6 titulaire suspendu de la fiche 4, 7 sans inscription BCR.
 insert into auth.users(id,email,email_confirmed_at,is_anonymous)
   select pg_temp.u(i),'bcr21-'||i||'@example.invalid',now(),false from generate_series(1,7) i;
@@ -45,7 +45,7 @@ insert into bcr_app.users(user_id) select pg_temp.u(i) from generate_series(1,7)
 insert into bcr_app.account_settings(user_id,locale,age_band)
   select pg_temp.u(i),case when i=4 then 'en' else 'fr' end,'adult' from generate_series(1,6) i;
 insert into bcr_app.user_roles(user_id,role) values(pg_temp.u(1),'admin'),(pg_temp.u(2),'athlete'),
-  (pg_temp.u(3),'photographer'),(pg_temp.u(4),'athlete'),(pg_temp.u(5),'athlete'),(pg_temp.u(6),'athlete');
+  (pg_temp.u(4),'athlete'),(pg_temp.u(5),'athlete'),(pg_temp.u(6),'athlete');
 insert into bcr_app.events(event_id,title,starts_on) values(pg_temp.u(50),'Tournoi test 21','2026-12-12');
 insert into bcr_actif.registre(id_bcr,nom,cle_interne)
   select pg_temp.pid(i),'Joueur Vingtun '||i,'member|ZZ9921'||i from generate_series(1,5) i;
@@ -190,7 +190,7 @@ reset role;
 select pg_temp.check_ok(current_setting('bcr.claim')::jsonb @> jsonb_build_object('ok',true,'items',jsonb_build_array(
   jsonb_build_object('channel','push','category','photo','locale','fr','attempt',1,'badge',1,
     'title','Nouvelles photos','body','2 nouvelles photos de toi ont été publiées.',
-    'devices',jsonb_build_array(jsonb_build_object('token',pg_temp.tok(1),'environment','sandbox')))))),'lot push');
+    'devices',jsonb_build_array(jsonb_build_object('token',pg_temp.tok(1),'environment','sandbox'))))),'lot push');
 select pg_temp.check_ok(jsonb_array_length(current_setting('bcr.claim')::jsonb->'items')=1
   and current_setting('bcr.claim')::jsonb::text !~ 'Joueur|Tournoi|example','un envoi, aucun nom ni courriel');
 select pg_temp.check_ok((select state='sending' from bcr_app.notification_deliveries
