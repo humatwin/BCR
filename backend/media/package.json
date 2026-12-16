@@ -7,7 +7,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test media.test.mjs processing.test.mjs video.test.mjs"
+    "test": "node --test media.test.mjs processing.test.mjs video.test.mjs notify.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0",

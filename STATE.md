@@ -204,3 +204,17 @@ Migration 20 installée sur staging (`bcr_highlights_v1`), production inchangée
 Staging : suite 20 réussie dans la même transaction que la migration puis annulée, installation, version abrégée de la suite et retrait vérifiés sur l'état installé puis annulés. Fixtures fictives seulement, compte réel et données sportives non touchés. Après coup : zéro moment fort, extrait, fixture ou compte de test, lecture Storage réelle, aucun cron. 37 tests Node réussis. Suite 19 complète non rejouée (20 n'ajoute qu'une clé étrangère en cascade, purge rejouée par la suite 20). Aucun vrai extrait ni test HTTP.
 
 Étape 13 validée par le propriétaire le 2026-12-15 à 22 h 49, heure de Montréal (PR 9, fusionnée dans dev/backend à sa demande).
+
+## Étape 14/20 • Notifications • 2026-12-16
+
+[Guide](docs/etape-14-notifications.md). Plan validé par le propriétaire avec toutes les recommandations : seul le titulaire de la fiche est prévenu ; événements retenus : photo publiée où il est identifié (regroupées par heure), moment fort diffusé (muet jusqu'à l'étape 17), changement de cote après une actualisation (une seule notification), décision sur un signalement de match ou un dossier d'association ; push direct par APNs sans Firebase ; courriel par un pilote journal, coupé par défaut, choisi par catégorie, avec lien de désabonnement (LCAP) ; aucun push entre 22 h et 8 h, heure de Montréal ; aucun nom d'une autre personne ni lieu dans les textes.
+
+Migration 21 (`bcr_notifications_v1`) : neuf tables privées sous RLS sans droit client (52 tables bcr_app sous RLS), sept déclencheurs dont les erreurs sont journalisées sans bloquer l'action d'origine, onze RPC (six pour le compte, désabonnement ouvert aux invités, trois pour le service, `bcr_notify_ratings_v1` pour l'administrateur ou le service). Service média : module `notify.mjs` (APNs HTTP/2, jeton ES256, pilote courriel journal) et commandes `notify` et `notify-cleanup`, jamais planifiées. Aucune fonction des migrations précédentes ni de la migration 22 modifiée.
+
+Staging : suite 21 complète réussie dans la même transaction que la migration, puis annulée ; elle a révélé et fait corriger un lot d'envois mal formé (appareils ajoutés comme élément séparé). Fixtures fictives seulement, compte réel et données sportives non touchés. Node : 46 tests réussis, dont 9 pour les notifications avec un faux serveur Apple local. Production inchangée, aucun cron, aucun fournisseur activé, aucun coût.
+
+Installée ensuite sur staging le 2026-12-16 à 14 h, heure de Montréal (`bcr_notifications_v1`) : 9 tables sous RLS, 52 tables bcr_app sous RLS et aucune sans, 7 déclencheurs, 11 RPC, aucun droit sur le schéma privé pour anon ou authenticated, file d'envoi refusée aux clients, zéro notification, appareil ou envoi.
+
+Non vérifié : aucun push réel (compte Apple Developer et clé .p8 absents), aucun courriel réel, aucun test HTTP avec un vrai compte.
+
+Étape 14 validée par le propriétaire le 2026-12-16 à 14 h 12, heure de Montréal (PR 12, fusionnée dans dev/backend à sa demande).
