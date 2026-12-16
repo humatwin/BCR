@@ -191,6 +191,9 @@ begin
   drop table if exists pg_temp.bcr_hist_cand, pg_temp.bcr_hist_choices;
   create temporary table bcr_hist_cand on commit drop as select * from candidats where j>=p_since;
   create index on bcr_hist_cand(tid,j,ref,version);
+  analyze bcr_hist_cand;
+  -- Estimations faussées par la vue : sans boucles imbriquées, le choix passe de 41 s à quelques secondes.
+  set local enable_nestloop=off;
   create temporary table bcr_hist_choices on commit drop as
   with c as materialized (select * from bcr_hist_cand), r as materialized (select cle_interne,id_bcr,nom_cle(nom) cle from registre),
   ab as materialized (select member_no,nom_cle(split_part(full_name,',',2)||' '||split_part(full_name,',',1)) cle from bcr_sync.current_abc where full_name like '%,%'),
@@ -206,6 +209,8 @@ begin
     and not exists(select from ab where ab.cle=x.cle and ab.member_no<>x.num)
   group by x.num,x.cle;
   create index on bcr_hist_choices(num,cle);
+  analyze bcr_hist_choices;
+  set local enable_nestloop=on;
   for m in select o.* from observations o where o.etat='identités à rapprocher' and o.j>=p_since
       and not exists(select from observations b where b.tid=o.tid and b.j=o.j and b.ref=o.ref and b.version<>o.version)
       and not exists(select from participations a where a.tournoi=o.tid and a.jour=o.j and a.rencontre like 'lot1-%')
