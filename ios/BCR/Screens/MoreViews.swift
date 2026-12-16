@@ -59,11 +59,6 @@ struct MyProfileView: View {
                 .buttonStyle(BCRButtonStyle(.important))
             NavigationLink(value: Route.players) { Text("me.find") }
                 .buttonStyle(BCRButtonStyle(.secondary))
-            BCRSoonGroup(title: "me.group.profile") {
-                BCRSoonRow(icon: "link", title: "me.claim", detail: "me.claim.detail")
-                BCRSoonRow(icon: "square.and.pencil", title: "me.edit", detail: "me.edit.detail")
-                BCRSoonRow(icon: "chart.bar.xaxis", title: "me.stats", detail: "me.stats.detail")
-            }
         }
     }
 

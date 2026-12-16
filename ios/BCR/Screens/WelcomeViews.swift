@@ -584,7 +584,7 @@ private struct ContractView: View {
                     .disabled(!accepted || working)
             }
             Button(action: done) { Text(contract == nil ? LocalizedStringKey("auth.continue") : LocalizedStringKey("claim.later")) }
-                .buttonStyle(BCRButtonStyle(contract == nil ? .important : .secondary))
+                .buttonStyle(BCRButtonStyle(unavailable ? .important : .secondary))
         }
         .task { await load() }
     }
@@ -594,7 +594,15 @@ private struct ContractView: View {
             contract = try await AccountStore.shared.contract()
         } catch {
             let failure = BCRError.from(error)
-            if failure.code == "contract_unavailable" { unavailable = true } else { self.error = failure.text }
+            switch failure {
+            case .refused("contract_unavailable", _):
+                unavailable = true
+            case .refused("session_required", _), .http(401), .http(403):
+                // Le contrat ne se lit qu'avec une session (fonction réservée aux comptes).
+                self.error = AuthFailure.sessionEnded.text
+            default:
+                self.error = failure.text
+            }
         }
     }
 
@@ -650,6 +658,7 @@ private struct WelcomeScreen<Content: View, Actions: View>: View {
                 content
             }
             .foregroundStyle(Brand.white)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(Brand.Space.lg)
         }
         .scrollIndicators(.hidden)
@@ -681,16 +690,18 @@ private struct WelcomeLabel: View {
 }
 
 private struct WelcomeTextField: View {
-    let hint: LocalizedStringKey
+    /// Indice en texte simple : une clé localisée lirait « nom@exemple.ca » comme un lien.
+    let hint: String.LocalizationValue
     @Binding var text: String
     var secure = false
 
     var body: some View {
+        let prompt = Text(verbatim: String(localized: hint))
         Group {
             if secure {
-                SecureField(hint, text: $text)
+                SecureField(text: $text, prompt: prompt) { prompt }
             } else {
-                TextField(hint, text: $text)
+                TextField(text: $text, prompt: prompt) { prompt }
             }
         }
         .textInputAutocapitalization(.never)

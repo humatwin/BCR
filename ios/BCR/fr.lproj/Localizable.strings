@@ -168,7 +168,6 @@
 /* Fonctions du backend reliées à l'app */
 "soon" = "Bientôt";
 "soon.hint" = "Pas encore disponible dans l'app.";
-"account.required" = "Exige un compte BCR.";
 "rankings.scope.canada" = "Canada";
 "rankings.age.all" = "Tous les âges";
 "rankings.province.choose" = "Choisir une province";
@@ -207,7 +206,6 @@
 "photos.count %lld" = "Photos publiées : %lld. Leur affichage arrive avec le service photo.";
 "photos.many %lld" = "Photos publiées : %lld et plus. Leur affichage arrive avec le service photo.";
 "photos.error" = "Photos indisponibles pour l'instant.";
-"player.yours" = "C'est ta fiche ?";
 "player.claim" = "Associer cette fiche à mon compte";
 "match.mistake" = "Une erreur ?";
 "match.report" = "Signaler une erreur";
@@ -217,7 +215,6 @@
 "me.signin" = "Créer un compte ou me connecter";
 "me.group.profile" = "Ma fiche";
 "me.claim" = "Associer ma fiche";
-"me.claim.detail" = "Avec ton nom complet et ton numéro Badminton Canada.";
 "me.review" = "Demander un examen";
 "me.review.detail" = "Si l'association automatique ne fonctionne pas.";
 "me.amateur" = "Créer une fiche amateur";

@@ -120,16 +120,16 @@ struct PlayerProfileView: View {
                             BCRSectionHeader(title: "timeline.title")
                                 .padding(.top, Brand.Space.sm)
                             timeline
-                            // Un joueur connecté sans fiche peut l'associer d'ici ; sinon « Bientôt ».
+                            // Un joueur connecté sans fiche peut l'associer d'ici.
                             if account.isAthlete, account.ownProfile == nil {
                                 NavigationLink(value: Route.claim) { Text("player.claim") }
                                     .buttonStyle(BCRButtonStyle(.secondary))
                                     .padding(.top, Brand.Space.sm)
                             } else if !account.signedIn {
-                                BCRSoonGroup(title: "player.yours") {
-                                    BCRSoonRow(icon: "link", title: "player.claim", detail: "account.required")
-                                }
-                                .padding(.top, Brand.Space.sm)
+                                // Invité : la connexion passe par l'accueil, en mode Joueur.
+                                Button { account.showWelcome() } label: { Text("player.claim") }
+                                    .buttonStyle(BCRButtonStyle(.secondary))
+                                    .padding(.top, Brand.Space.sm)
                             }
                         }
                         .padding(Brand.Space.lg)
