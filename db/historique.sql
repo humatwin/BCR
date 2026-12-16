@@ -193,7 +193,7 @@ begin
   create index on bcr_hist_cand(tid,j,ref,version);
   create temporary table bcr_hist_choices on commit drop as
   with c as materialized (select * from bcr_hist_cand), r as materialized (select cle_interne,id_bcr,nom_cle(nom) cle from registre),
-  ab as materialized (select member_no,nom_cle(split_part(full_name,',',2)||' '||split_part(full_name,',',1)) cle from bcr_sync.current_abc where full_name like '%,%')
+  ab as materialized (select member_no,nom_cle(split_part(full_name,',',2)||' '||split_part(full_name,',',1)) cle from bcr_sync.current_abc where full_name like '%,%'),
   -- Mêmes conditions que rapprocher(), écrites en anti-jointures (une condition par égalité) pour le volume d'une saison.
   bad_num as (select num from c group by num having count(distinct cle)>1),
   bad_cle as (select cle from c group by cle having count(distinct num)>1)
