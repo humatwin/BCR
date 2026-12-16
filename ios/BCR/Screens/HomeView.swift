@@ -1,11 +1,11 @@
 import SwiftUI
 
 /// Accueil : notification d'un direct en cours (seulement s'il existe), carte « à la une » en
-/// carrousel, moments forts des lives (lecteur plein écran façon Reels), derniers tournois, joueurs.
+/// carrousel, moments forts des lives (lecteur plein écran façon Reels), joueurs. Pas de tournois récents :
+/// ils sont dans l'onglet Tournois (demande du propriétaire, 2026-12-16).
 /// Aucune actualité ni vidéo inventée : les cartes présentent BCR, les listes viennent du backend.
 struct HomeView: View {
     let openTab: (AppTab) -> Void
-    @StateObject private var events = EventsStore(pageSize: 4)
     /// Moment fort ouvert en plein écran.
     @State private var openedReel: Reel?
     @ObservedObject private var lives = LiveDirectory.shared
@@ -47,13 +47,6 @@ struct HomeView: View {
                     }
 
                     VStack(alignment: .leading, spacing: Brand.Space.md) {
-                        BCRSectionHeader(title: "home.events", actionTitle: "list.all") {
-                            openTab(.tournaments)
-                        }
-                        eventsSection
-                    }
-
-                    VStack(alignment: .leading, spacing: Brand.Space.md) {
                         BCRSectionHeader(title: "home.players")
                         NavigationLink(value: Route.players) {
                             PlayersTeaser()
@@ -67,7 +60,6 @@ struct HomeView: View {
             .scrollIndicators(.hidden)
             .refreshable {
                 await lives.refresh()
-                await events.load(query: nil)
             }
             // Notification d'un direct en cours, seulement s'il y en a un.
             .safeAreaInset(edge: .top, spacing: 0) {
@@ -81,7 +73,6 @@ struct HomeView: View {
             }
             .bcrRootScreen()
         }
-        .task { await events.loadIfNeeded() }
         .fullScreenCover(item: $openedReel) { reel in
             ReelsViewer(reels: Reel.placeholders, start: reel.id)
         }
@@ -97,27 +88,6 @@ struct HomeView: View {
             }
         }
         #endif
-    }
-
-    @ViewBuilder
-    private var eventsSection: some View {
-        switch events.phase {
-        case .idle, .loading:
-            BCRLoading()
-        case .failed(let message):
-            BCRErrorState(message: message) { Task { await events.load(query: nil) } }
-        case .loaded where events.items.isEmpty:
-            BCREmptyState(icon: "calendar", title: "events.empty.title", message: "events.empty.message")
-        case .loaded:
-            VStack(spacing: Brand.Space.sm) {
-                ForEach(events.items) { event in
-                    NavigationLink(value: Route.event(event)) {
-                        TournamentCard(event: event)
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-        }
     }
 }
 
