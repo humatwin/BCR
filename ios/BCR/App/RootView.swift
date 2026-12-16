@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Les cinq entrées de la barre du bas. « Ma fiche » est le bouton central mis en avant.
 enum AppTab: Hashable, CaseIterable {
@@ -12,6 +13,9 @@ struct RootView: View {
     @State private var tab: AppTab
     /// Hauteur mesurée de la barre du bas (hors zone de l'indicateur d'accueil).
     @State private var barHeight: CGFloat = 90
+    /// Clavier ouvert : la barre du bas se retire, comme dans les recherches d'iOS, au lieu de
+    /// remonter au-dessus du clavier et de cacher le contenu.
+    @State private var keyboardShown = false
 
     init() {
         var initial = AppTab.home
@@ -51,24 +55,29 @@ struct RootView: View {
         TabView(selection: $tab) {
             ForEach(AppTab.allCases, id: \.self) { item in
                 screen(item)
-                    .environment(\.bcrTabBarHeight, barHeight)
+                    .environment(\.bcrTabBarHeight, keyboardShown ? 0 : barHeight)
                     .tag(item)
                     .toolbar(.hidden, for: .tabBar)
             }
         }
         .background(Brand.night.ignoresSafeArea())
         .overlay(alignment: .bottom) {
-            BCRTabBar(selected: $tab)
-                .background {
-                    GeometryReader { proxy in
-                        Color.clear.preference(key: TabBarHeightKey.self, value: proxy.size.height)
+            if !keyboardShown {
+                BCRTabBar(selected: $tab)
+                    .background {
+                        GeometryReader { proxy in
+                            Color.clear.preference(key: TabBarHeightKey.self, value: proxy.size.height)
+                        }
                     }
-                }
-                // Comme la barre d'iOS : elle reste en bas, sous le clavier, au lieu de remonter
-                // au-dessus et de cacher le contenu pendant une saisie.
-                .ignoresSafeArea(.keyboard, edges: .bottom)
+            }
         }
-        .onPreferenceChange(TabBarHeightKey.self) { barHeight = $0 }
+        .onPreferenceChange(TabBarHeightKey.self) { if !keyboardShown { barHeight = $0 } }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+            keyboardShown = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            keyboardShown = false
+        }
         .preferredColorScheme(.dark)
         .tint(Brand.action)
         // Cote du titulaire (« Ta cote », ligne « Toi », joueurs de son niveau), relue si la fiche change.
