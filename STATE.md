@@ -190,3 +190,8 @@ Staging : suite 19 réussie puis annulée avant l'installation (dans la même tr
 Non vérifié : aucun vrai match filmé, service média non hébergé, aucun dépôt réel dans Storage depuis le service, copie du fichier OBS vers la machine de traitement à organiser.
 
 Étape 12 validée par le propriétaire le 2026-12-15 à 22 h 22, heure de Montréal (PR 5, fusionnée dans dev/backend le même soir après les PR 3 et 6, à sa demande).
+
+
+## Recherche des fiches par mots • 2026-12-16
+
+À la demande du propriétaire, `bcr_find_profiles_v1` cherche chaque mot au début d'un mot du nom, dans n'importe quel ordre, accents et traits d'union ignorés (avant : début du nom complet seulement, « normandin » ne trouvait rien). Fichier 10 mis à jour, installé sur staging (`bcr_profiles_v1_search_words`). Suite `db/tests/recherche.sql` réussie sur staging puis annulée ; suite 10 complète non rejouée (staging rempli, un compte existe). Même correctif dans la reprise : un identifiant local (club, école) ne bloque plus le numéro provincial du même joueur (`bcr_historique_ts_rapprocher_local_ids`) : 2 756 fiches, 612 joueurs classés.
