@@ -137,6 +137,16 @@ La priorité des tournois est calculée à la lecture, sans table de copie, et l
 
 Le partage Instagram est dessiné par l'app, à partir d'une carte publique qui reprend les fonctions de fiche et de classement pour hériter de leurs protections (mineurs, suspensions) ; aucun rendu d'image côté serveur, aucun hébergement ni coût. La règle de suivi de l'étape 1 est alignée sur le répertoire public de l'étape 5 : une suspension explicite reste prioritaire, et la tutelle vérifiée permet toujours de suivre une fiche suspendue. Voir [étape 15](docs/etape-15-favoris.md).
 
+## Annonces de l'accueil • 2026-12-17
+
+Le propriétaire a choisi des annonces gérées dans BCR plutôt qu'une feuille Google (ancienne route `/news`) : contrôle d'accès en base, programmation et expiration, historique, aucune dépendance à l'ancienne API. Seul l'administrateur publie, ce qui reste cohérent avec le refus du fil d'actualité à l'étape 15 : aucune modération de contenus d'utilisateurs. Pas de push à la publication pour l'instant ; l'étape 14 permettra de l'ajouter sans refonte.
+
+Une annonce est en ligne entre `starts_at` et `ends_at` (exclu), sans tâche planifiée : la lecture filtre sur l'heure de la demande. L'accueil est plafonné à 10 annonces (épinglées, puis récentes). Les liens se limitent à `https://`, une fiche publique ou un tournoi collecté ; un lien devenu invalide est retiré à la lecture sans masquer l'annonce. La révision obligatoire évite qu'un administrateur écrase la modification d'un autre. Voir [annonces](docs/annonces-accueil.md).
+
+## Libellé du meilleur classement sur la carte • 2026-12-17
+
+La carte de partage affiche un seul classement, le meilleur, avec sa portée en toutes lettres, calculé par le backend pour que l'app, le web et le futur Journal BCR disent la même chose. Plus petit rang d'abord ; à égalité, la portée la plus large (Canada, puis province ; toutes catégories, puis âge), le classement officiel de Badminton Canada avant celui de BCR, puis simple, double, mixte et général. Ni club ni ville : les classements BCR n'en ont pas (décision de l'étape 11). La source est toujours nommée pour ne pas confondre le classement BCR et celui de Badminton Canada.
+
 ## Outils des photographes • 2026-12-17
 
 Le propriétaire a retenu les séances de dépôt par tournoi, la réservation et l'attribution en lot, la recherche de rencontre par nom de joueur et la demande de retrait d'une photo par le titulaire d'une fiche ; les droits des parents attendent les autorisations parentales de l'étape 17. Un lot ne compte qu'un appel dans le quota par minute, mais chaque photo garde ses propres contrôles (doublon, plafond de stockage, contrat, quatre joueurs) et réussit ou échoue seule : un lot partiellement refusé ne bloque pas le reste. Les fonctions de 11 et 13 sont découpées en fonctions internes partagées plutôt que dupliquées, pour que la règle reste à un seul endroit.

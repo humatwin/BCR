@@ -231,6 +231,26 @@ Limite : sans collecte des inscriptions, un tournoi n'est reconnu qu'à partir d
 
 Étape validée par le propriétaire le 2026-12-17 (PR 13).
 
+## Annonces « à la une » de l'accueil • 2026-12-17
+
+[Guide](docs/annonces-accueil.md). Demande du propriétaire, hors numérotation des étapes : publier des actualités sur l'accueil après le lancement. Choix du propriétaire : annonces gérées dans BCR par l'administrateur, sans publication par les utilisateurs ni notification push. L'ancienne route `/news` de `api/main.py` n'est pas reprise.
+
+Migration 27 (`bcr_announcements_v1`, puis `bcr_announcements_v1_now` : « maintenant » pris à l'heure de la demande) installée sur staging le 2026-12-17. Numéro 27 convenu avec le fil de l'étape 16 (22 à 26 pris, 16 prendra 28). Deux tables privées sous RLS (`announcements`, `announcement_log` ; 56 tables bcr_app sur staging, toutes sous RLS). RPC `bcr_home_announcements_v1` (invités et sessions) ; `bcr_admin_announcements_v1`, `bcr_admin_announcement_save_v1`, `bcr_admin_announcement_state_v1`, `bcr_admin_announcement_log_v1` (administrateur). Fonctions internes `bcr_app.announcement_save` et `bcr_app.announcement_state` fermées aux clients, utilisables depuis l'éditeur SQL. Aucune fonction ni table existante modifiée.
+
+Staging : suite 27 réussie après installation, annulée ; retrait protégé vérifié à vide, annulé ; lecture de l'accueil 4,9 ms avec 2 000 annonces (annulé). Après coup : 0 annonce, aucun compte de test, aucun administrateur. Avertissements Supabase identiques aux autres RPC (SECURITY DEFINER voulu, RLS sans politique voulue). Production inchangée, aucun cron, aucun coût.
+
+Non vérifié : appel HTTP avec un vrai JWT administrateur (aucun administrateur sur staging) ; affichage dans l'app (carrousel et écran d'administration à faire côté frontend).
+
+## Carte de partage : libellé du meilleur classement • 2026-12-17
+
+Groupe C de TASKS.md, demandé par le propriétaire : le texte de la carte doit décrire le vrai meilleur classement (exemple signalé : « #1 aux Cabanes » au lieu de « #1 au Québec »). Le texte « aux Cabanes » ne vient pas du backend : aucune donnée « Cabanes » sur staging, et la carte de 23 ne renvoyait que des rangs du Canada sans libellé. L'app iPhone en cours (PR 15 et 18) affiche « Rang BCR au Canada » au-dessus du plus petit rang canadien.
+
+Migration 29 (`bcr_profile_card_headline_v1`) installée sur staging : `bcr_profile_card_v1` renvoie `headline` avec le meilleur rang (BCR Canada ou province, toutes catégories ou âge, et Badminton Canada), sa portée et des libellés français et anglais prêts à afficher. Exemple réel : Yanqing Wang obtient « #1 au Canada · Simple messieurs · Classement BCR » (il est aussi #1 au Québec ; à rang égal, le Canada l'emporte).
+
+Staging : suite 29 réussie dans la même transaction que la migration (après correction de deux attentes du test lui-même), puis après l'installation ; retrait vérifié (carte de 23 rétablie à l'identique, empreinte du corps égale) puis annulé. Sur 300 fiches réelles : 109 ont un libellé, dont 25 provinciaux, 41 par catégorie d'âge et 55 Badminton Canada. Production inchangée, aucun cron, aucun coût.
+
+Reste côté app : afficher `headline.label` et `headline.detail` sur la story au lieu de « Rang BCR au Canada ». Non vérifié : appel HTTP réel.
+
 ## Étape 16/20 • Outils des photographes • 2026-12-17
 
 [Guide](docs/etape-16-photographes.md). Plan validé par le propriétaire sans les parents (étape 17). Migration 28 (`bcr_photo_tools_v1`) installée sur staging le 2026-12-17, puis deux correctifs de `bcr_event_matches_v2` (`bcr_photo_tools_v1_matches_fast`, `bcr_photo_tools_v1_matches_discipline`) ; le fichier contient l'état final. Numéro 28 choisi car 22 à 27 sont pris ou réservés par d'autres travaux (divisions, favoris, face-à-face, avatars, circuits, tournois à venir, annonces). Quatre tables privées sous RLS (60 tables bcr_app, toutes sous RLS), douze RPC pour les sessions, service média étendu (`POST /bcr_photo_session_reserve_v1`).
