@@ -229,6 +229,8 @@ Staging : suite 23 réussie dans la même transaction que la migration puis apr�
 
 Limite : sans collecte des inscriptions, un tournoi n'est reconnu qu'à partir d'un match publié du joueur. Non vérifié : appel HTTP avec un vrai JWT, rendu et envoi réel vers Instagram (côté app).
 
+Étape validée par le propriétaire le 2026-12-17 (PR 13).
+
 ## Annonces « à la une » de l'accueil • 2026-12-17
 
 [Guide](docs/annonces-accueil.md). Demande du propriétaire, hors numérotation des étapes : publier des actualités sur l'accueil après le lancement. Choix du propriétaire : annonces gérées dans BCR par l'administrateur, sans publication par les utilisateurs ni notification push. L'ancienne route `/news` de `api/main.py` n'est pas reprise.
@@ -248,3 +250,11 @@ Migration 29 (`bcr_profile_card_headline_v1`) installée sur staging : `bcr_prof
 Staging : suite 29 réussie dans la même transaction que la migration (après correction de deux attentes du test lui-même), puis après l'installation ; retrait vérifié (carte de 23 rétablie à l'identique, empreinte du corps égale) puis annulé. Sur 300 fiches réelles : 109 ont un libellé, dont 25 provinciaux, 41 par catégorie d'âge et 55 Badminton Canada. Production inchangée, aucun cron, aucun coût.
 
 Reste côté app : afficher `headline.label` et `headline.detail` sur la story au lieu de « Rang BCR au Canada ». Non vérifié : appel HTTP réel.
+
+## Étape 16/20 • Outils des photographes • 2026-12-17
+
+[Guide](docs/etape-16-photographes.md). Plan validé par le propriétaire sans les parents (étape 17). Migration 28 (`bcr_photo_tools_v1`) installée sur staging le 2026-12-17, puis deux correctifs de `bcr_event_matches_v2` (`bcr_photo_tools_v1_matches_fast`, `bcr_photo_tools_v1_matches_discipline`) ; le fichier contient l'état final. Numéro 28 choisi car 22 à 27 sont pris ou réservés par d'autres travaux (divisions, favoris, face-à-face, avatars, circuits, tournois à venir, annonces). Quatre tables privées sous RLS (60 tables bcr_app, toutes sous RLS), douze RPC pour les sessions, service média étendu (`POST /bcr_photo_session_reserve_v1`).
+
+Staging : suite 28 réussie dans une transaction annulée (droits, séances, lot avec doublon et lots invalides, recherche, lots d'attribution et de publication, retrait avec masquage d'un mineur, annulation, refus, acceptation, notifications, plafond quotidien, purge en cascade). La vérification d'égalité avec v1, ajoutée ensuite à la suite, a été jouée à part. `bcr_event_matches_v2` sans recherche identique à v1 sur les cinq plus gros tournois (deux pages) et avec filtre de jour ; recherche sur le plus gros tournoi (2 432 places) en 10 ms environ, contre 200 ms avant correctif. Retrait protégé vérifié : refus avec une séance ; retrait à vide rendant `notification_text`, `bcr_media_upload_v1`, `bcr_media_publish_v1` et `bcr_media_ready_v1` identiques (md5) à l'état d'avant 28, annulé. Après coup : un administrateur, aucune séance, demande, photo ni compte de test. Node : `media.test.mjs` 24/24, `npm test` 49/49. Production inchangée, aucun cron, aucun coût.
+
+Non vérifié : suites 11 à 13 (elles exigent un staging vide), appel HTTP avec un vrai JWT, transfert TUS réel d'un lot vers Storage.
