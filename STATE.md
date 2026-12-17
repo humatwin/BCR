@@ -228,3 +228,13 @@ Migration 23 (`bcr_favorites_v1`) installée sur staging le 2026-12-16 : table p
 Staging : suite 23 réussie dans la même transaction que la migration puis après l'installation, chaque fois annulée ; retrait protégé vérifié (refus avec un favori, retrait à vide, règle de 06 restaurée), annulé. Mesure avec 500 favoris sur les données réelles de staging : tournois 72 ms, liste 16 ms, carte 17 à 21 ms à chaud. Après coup : 0 favori, aucun compte de test. Production inchangée, aucun cron, aucun coût.
 
 Limite : sans collecte des inscriptions, un tournoi n'est reconnu qu'à partir d'un match publié du joueur. Non vérifié : appel HTTP avec un vrai JWT, rendu et envoi réel vers Instagram (côté app).
+
+## Annonces « à la une » de l'accueil • 2026-12-17
+
+[Guide](docs/annonces-accueil.md). Demande du propriétaire, hors numérotation des étapes : publier des actualités sur l'accueil après le lancement. Choix du propriétaire : annonces gérées dans BCR par l'administrateur, sans publication par les utilisateurs ni notification push. L'ancienne route `/news` de `api/main.py` n'est pas reprise.
+
+Migration 27 (`bcr_announcements_v1`, puis `bcr_announcements_v1_now` : « maintenant » pris à l'heure de la demande) installée sur staging le 2026-12-17. Numéro 27 convenu avec le fil de l'étape 16 (22 à 26 pris, 16 prendra 28). Deux tables privées sous RLS (`announcements`, `announcement_log` ; 56 tables bcr_app sur staging, toutes sous RLS). RPC `bcr_home_announcements_v1` (invités et sessions) ; `bcr_admin_announcements_v1`, `bcr_admin_announcement_save_v1`, `bcr_admin_announcement_state_v1`, `bcr_admin_announcement_log_v1` (administrateur). Fonctions internes `bcr_app.announcement_save` et `bcr_app.announcement_state` fermées aux clients, utilisables depuis l'éditeur SQL. Aucune fonction ni table existante modifiée.
+
+Staging : suite 27 réussie après installation, annulée ; retrait protégé vérifié à vide, annulé ; lecture de l'accueil 4,9 ms avec 2 000 annonces (annulé). Après coup : 0 annonce, aucun compte de test, aucun administrateur. Avertissements Supabase identiques aux autres RPC (SECURITY DEFINER voulu, RLS sans politique voulue). Production inchangée, aucun cron, aucun coût.
+
+Non vérifié : appel HTTP avec un vrai JWT administrateur (aucun administrateur sur staging) ; affichage dans l'app (carrousel et écran d'administration à faire côté frontend).
