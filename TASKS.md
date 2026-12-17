@@ -63,7 +63,9 @@ Une même lecture des tableaux d'un tournoi sert les deux écrans.
 
 ### Groupe C — Texte du classement sur la carte de partage : seul, correction rapide
 
-- [ ] La carte de partage doit décrire le vrai meilleur classement de chaque athlète, avec la bonne portée. Exemple : Yanqing est affiché « #1 aux Cabanes » alors qu'il s'agit de « #1 au Québec ». Retenir pour chaque joueur son meilleur rang parmi Canada, province, catégorie d'âge et club, et renvoyer un libellé clair (portée, discipline, catégorie). Vérifier d'abord d'où vient « aux Cabanes » (la RPC de l'étape 15 ne renvoie que des rangs Canada) : texte de l'app ou donnée du backend.
+- [x] Backend fait le 2026-12-17 : migration 29 installée et testée sur staging, champ `headline` de `bcr_profile_card_v1` ([contrat](docs/etape-15-favoris.md)). En attente de validation.
+- [ ] App iPhone : afficher `headline.label` et `headline.detail` sur la story à la place de « Rang BCR au Canada ».
+- [x] La carte de partage doit décrire le vrai meilleur classement de chaque athlète, avec la bonne portée. Exemple : Yanqing est affiché « #1 aux Cabanes » alors qu'il s'agit de « #1 au Québec ». Retenir pour chaque joueur son meilleur rang parmi Canada, province, catégorie d'âge et club, et renvoyer un libellé clair (portée, discipline, catégorie). Vérifier d'abord d'où vient « aux Cabanes » (la RPC de l'étape 15 ne renvoie que des rangs Canada) : texte de l'app ou donnée du backend.
 
 ### Groupe D — Consentement photo : documentation, seul, avant toute inscription de photographe
 

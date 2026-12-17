@@ -96,6 +96,22 @@ Demande `{"p_player":"BCR-…"}`. Lecture publique qui reprend `bcr_profile_v1` 
  "snapshot":"2026-12-15T09:00:00Z"}
 ```
 
+#### `headline` : meilleur classement à afficher (migration 29, 2026-12-17)
+
+La carte renvoie aussi `headline`, le texte à mettre en gros sur la story. Il décrit le **meilleur** classement de la fiche avec sa vraie portée, pour éviter un « #1 » ambigu (demande du propriétaire : un joueur #1 au Québec ne doit pas paraître #1 d'un club ou d'une ville).
+
+```json
+"headline":{"rank":1,"of":308,"board":"MS","scope":"canada","area":null,"age":null,"source":"bcr","week":null,
+  "label":{"fr":"#1 au Canada","en":"#1 in Canada"},
+  "detail":{"fr":"Simple messieurs · Classement BCR","en":"Men's singles · BCR ranking"}}
+```
+
+- Candidats : tous les rangs de `bcr_ranking_position_v1` (BCR, Canada ou province, toutes catégories ou catégorie d'âge) et les rangs officiels de Badminton Canada (`source:"badminton_canada"`, `of` nul, `week` = édition).
+- Choix : le plus petit rang. À rang égal : Canada avant province, toutes catégories avant une catégorie d'âge, Badminton Canada avant BCR, puis simple, double, mixte et général.
+- Libellés prêts à afficher en français et en anglais, avec la bonne préposition (« au Québec », « en Ontario », « à l'Île-du-Prince-Édouard ») et la catégorie d'âge (« #1 U15 en Ontario »). Jamais de club ni de ville : les classements BCR n'en ont pas.
+- `headline` vaut `null` sans aucun rang ; l'app affiche alors la meilleure cote, comme aujourd'hui.
+- Usage conseillé : `label` en très gros, `detail` en dessous. Les autres champs de la carte ne changent pas.
+
 Codes : `invalid_input` (paramètre nul ou trop long), `unavailable` (fiche inconnue ou suspendue). `season` compte les matchs validés des 365 derniers jours (heure de Montréal). `rankings` ne garde que les rangs du Canada toutes catégories d'âge ; `national` vient du classement de Badminton Canada.
 
 ### Partage sur Instagram (côté app)
