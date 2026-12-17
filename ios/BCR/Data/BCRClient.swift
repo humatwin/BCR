@@ -12,11 +12,13 @@ enum BCRConfig {
 }
 
 /// Valeur JSON simple pour les paramètres des fonctions.
-enum JSONValue: Encodable, Sendable, ExpressibleByStringLiteral, ExpressibleByIntegerLiteral {
+enum JSONValue: Encodable, Sendable, Equatable, ExpressibleByStringLiteral, ExpressibleByIntegerLiteral {
     case string(String)
     case int(Int)
     case bool(Bool)
     case array([JSONValue])
+    /// Objet JSON, par exemple `p_fields` des annonces (migration 27).
+    case object([String: JSONValue])
     case null
 
     init(stringLiteral value: String) { self = .string(value) }
@@ -31,6 +33,7 @@ enum JSONValue: Encodable, Sendable, ExpressibleByStringLiteral, ExpressibleByIn
         case .int(let value): try container.encode(value)
         case .bool(let value): try container.encode(value)
         case .array(let values): try container.encode(values)
+        case .object(let values): try container.encode(values)
         case .null: try container.encodeNil()
         }
     }
@@ -48,8 +51,9 @@ struct LocalizedMessage: Decodable, Sendable, Equatable {
 }
 
 enum BCRError: Error, Sendable, Equatable {
-    /// Refus métier du backend (`ok:false`), avec son code et son message FR/EN.
-    case refused(code: String, message: LocalizedMessage?)
+    /// Refus métier du backend (`ok:false`), avec son code, son message FR/EN et, quand un champ
+    /// précis est en cause, son nom (`field`).
+    case refused(code: String, message: LocalizedMessage?, field: String? = nil)
     /// Pas de réseau ou délai dépassé.
     case offline
     /// Réponse HTTP inattendue.
@@ -58,14 +62,20 @@ enum BCRError: Error, Sendable, Equatable {
     case format
 
     var code: String? {
-        if case .refused(let code, _) = self { return code }
+        if case .refused(let code, _, _) = self { return code }
+        return nil
+    }
+
+    /// Champ refusé par le serveur, s'il le nomme.
+    var field: String? {
+        if case .refused(_, _, let field) = self { return field }
         return nil
     }
 
     /// Texte prêt à afficher, dans la langue de l'appareil.
     var text: String {
         switch self {
-        case .refused(_, let message):
+        case .refused(_, let message, _):
             return message?.text ?? String(localized: "error.generic")
         case .offline:
             return String(localized: "error.offline")
@@ -87,6 +97,7 @@ private struct Envelope: Decodable {
     let ok: Bool?
     let code: String?
     let message: LocalizedMessage?
+    let field: String?
 }
 
 struct BCRClient: Sendable {
@@ -125,7 +136,7 @@ struct BCRClient: Sendable {
         // PostgREST renvoie 409 (PT409) quand l'instantané d'une liste a changé.
         guard (200..<300).contains(http.statusCode) else { throw BCRError.http(http.statusCode) }
         if let envelope = try? decoder.decode(Envelope.self, from: data), envelope.ok == false {
-            throw BCRError.refused(code: envelope.code ?? "unknown", message: envelope.message)
+            throw BCRError.refused(code: envelope.code ?? "unknown", message: envelope.message, field: envelope.field)
         }
         do {
             return try decoder.decode(T.self, from: data)

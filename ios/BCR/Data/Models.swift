@@ -483,6 +483,10 @@ enum Route: Hashable {
     /// Face-à-face entre le joueur d'une fiche et un adversaire.
     case headToHead(player: String, opponent: String)
     case event(EventSummary)
+    /// Tournoi connu par son seul identifiant (lien d'une annonce) : nom et dates relus.
+    case eventLink(id: String)
+    /// Administration des annonces de l'accueil (compte administrateur).
+    case announcements
     case match(event: String, day: String, match: String)
     case photographer
     case claim

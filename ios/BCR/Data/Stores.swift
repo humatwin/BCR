@@ -551,7 +551,7 @@ final class RankingsStore: ObservableObject {
             guard current == generation else { return }
             items += page.items
             nextOffset = page.nextOffset
-        } catch BCRError.refused(code: "conflict", _) {
+        } catch BCRError.refused(code: "conflict", _, _) {
             // Le classement a été actualisé entre deux pages : on recharge depuis le début.
             await load(query)
         } catch {
@@ -625,7 +625,7 @@ final class NationalRankingsStore: ObservableObject {
             guard current == generation else { return }
             items += page.items
             nextOffset = page.nextOffset
-        } catch BCRError.refused(code: "conflict", _) {
+        } catch BCRError.refused(code: "conflict", _, _) {
             // Une nouvelle édition a été publiée entre deux pages : on recharge depuis le début.
             await load(query)
         } catch {

@@ -595,9 +595,9 @@ private struct ContractView: View {
         } catch {
             let failure = BCRError.from(error)
             switch failure {
-            case .refused("contract_unavailable", _):
+            case .refused("contract_unavailable", _, _):
                 unavailable = true
-            case .refused("session_required", _), .http(401), .http(403):
+            case .refused("session_required", _, _), .http(401), .http(403):
                 // Le contrat ne se lit qu'avec une session (fonction réservée aux comptes).
                 self.error = AuthFailure.sessionEnded.text
             default:
