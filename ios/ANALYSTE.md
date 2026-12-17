@@ -1,6 +1,6 @@
 # Analyste IA · suivi automatique du volant
 
-Dans la copie isolée, ouvrir BCR.xcodeproj et lancer en Debug sur iPhone. Dans **Plus → Analyste IA → Voir un exemple**, le rapport est accessible en invité, sans débit. Pour analyser une vidéo personnelle, se connecter, choisir la vidéo et vérifier le cadre proposé. Aucun coup ni point à saisir. Débuter par un court échange en simple et comparer les horodatages à la lecture.
+Ouvrir `ios/BCR.xcodeproj` et lancer le schéma BCR en Debug sur iPhone. Dans **Plus → Analyste IA → Voir un exemple**, le rapport est accessible en invité, sans débit. Pour analyser une vidéo personnelle, se connecter, choisir la vidéo et vérifier le cadre proposé. Aucun coup ni point à saisir. Débuter par un court échange en simple et comparer les horodatages à la lecture.
 
 ## Périmètre
 

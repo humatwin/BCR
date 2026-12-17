@@ -1,5 +1,11 @@
 # BCR handoff • 2026-12-15
 
+## Analyste IA intégré localement · 2026-12-17 (Montréal)
+
+L’application iPhone dans `BCR-frontend` et la copie de travail `BCR` intègrent les quatre commits de `248dae5` à `eee8dff`, dont le moteur automatique `7313b80` et la relecture plein écran. Ne pas réappliquer les correctifs Analyste ou Relecture à ces copies. Les réglages Xcode locaux restent séparés. Aucun envoi distant, changement de base de données ou paiement activé lors de l’intégration.
+
+Les 96 tests iOS ont réussi depuis la copie principale sur iPhone 17 simulé. Parcours de contrôle dans **Plus → Analyste IA → Voir un exemple**. Pour une vidéo personnelle, se connecter puis sélectionner le fichier dans Photos. Voir [le guide](ios/ANALYSTE.md) pour les limites et les essais. L’offre commerciale reste à définir séparément.
+
 ## Analyste IA · détection automatique · 2026-12-17 (Montréal)
 
 Évolution limitée à la copie isolée. L’écran vérifie le cadre suggéré et le côté. Le téléphone suit le volant et les joueurs, estime les coups, gagnants, sorties et fautes au filet puis affiche le fil des échanges et la trajectoire. Les issues douteuses restent indécises. Aucun changement de rôle, de score, d’essai ou de paiement. Les modèles, limites et essais sont détaillés dans [le guide](ios/ANALYSTE.md). L’évaluation sur matchs entiers de club reste à faire avant la vente.

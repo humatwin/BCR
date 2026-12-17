@@ -60,3 +60,5 @@ P0 remains open. Production project `lzqcugneykyvfzttbjdm` was verified read-onl
 - [ ] Valider sur iPhone physique, plusieurs angles et un match entier, notamment en double. Comparer les déplacements à une annotation indépendante avant de vendre des analyses.
 
 - [x] 2026-12-17 · Rapport vidéo en premier, plein écran, défilement du résumé des deux côtés et relecture depuis Photos sans débit.
+- [x] 2026-12-17 · Intégration locale de l’analyste automatique et du lecteur dans l’application iPhone, avec conservation des réglages Xcode.
+- [ ] Traiter abonnements et paiements dans une séance distincte, une fois les modalités précisées.

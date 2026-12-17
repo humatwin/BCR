@@ -64,3 +64,7 @@ Le propriétaire choisit une vidéo sur le téléphone et reporte les prix. Le p
 ## Rapport Analyste IA · 2026-12-17
 
 Le lecteur utilise un seul AVPlayer et la vidéo choisie dans Photos. L’historique conserve les statistiques et invite à choisir à nouveau le fichier. Les points estimés excluent les fins indéterminées.
+
+## Intégration locale de l’analyste · 2026-12-17
+
+Le propriétaire a validé l’intégration de l’analyste avec la relecture. Les abonnements, les paiements et les tarifs sont reportés à une autre séance. L’essai unique et les droits existants restent inchangés.
