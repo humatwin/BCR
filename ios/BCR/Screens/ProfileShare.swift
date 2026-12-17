@@ -24,6 +24,22 @@ struct ProfileCard: Decodable, Sendable {
         let of: Int?
     }
 
+    /// Meilleur classement de la fiche, avec sa vraie portée (migration 29) : `label` à mettre en
+    /// très gros (« #1 au Québec », « #3 U15 en Ontario »), `detail` dessous (« Simple messieurs ·
+    /// Classement BCR »). Choisi et rédigé par le serveur ; `nil` sans aucun rang.
+    struct Headline: Decodable, Sendable, Hashable {
+        let rank: Int?
+        let of: Int?
+        let board: String?
+        let scope: String?
+        let area: String?
+        let age: String?
+        /// `bcr` ou `badminton_canada`.
+        let source: String?
+        let label: LocalizedName
+        let detail: LocalizedName?
+    }
+
     struct Season: Decodable, Sendable, Hashable {
         let matches: Int?
         let wins: Int?
@@ -38,12 +54,23 @@ struct ProfileCard: Decodable, Sendable {
     let ratings: [Rating]?
     let rankings: [Rank]?
     let season: Season?
+    let headline: Headline?
 
     /// Lieu sur une ligne : club, puis ville et province.
     var place: String? {
         let town = [city, province].compactMap { $0?.isEmpty == false ? $0 : nil }.joined(separator: ", ")
         let parts = [club, town].compactMap { $0?.isEmpty == false ? $0 : nil }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    /// Texte du classement à afficher : `label` et `detail` dans la langue de l'app, ou `nil` (la
+    /// story montre alors la meilleure cote). Un libellé vide compte comme absent.
+    func headlineText(english: Bool = LocalizedName.prefersEnglish) -> (label: String, detail: String?)? {
+        guard let headline else { return nil }
+        let label = headline.label.text(english: english).trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !label.isEmpty else { return nil }
+        let detail = headline.detail?.text(english: english).trimmingCharacters(in: .whitespacesAndNewlines)
+        return (label, detail?.isEmpty == false ? detail : nil)
     }
 
     /// Meilleur rang au Canada, toutes catégories d'âge.
@@ -158,8 +185,8 @@ private struct ActivitySheet: UIViewControllerRepresentable {
     func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
 
-/// Image partagée, au format story 9:16 (1080 × 1920 points rendus à l'échelle 1). Le meilleur rang
-/// BCR au Canada en très gros au centre (à défaut, la meilleure cote), la photo et le nom au-dessus,
+/// Image partagée, au format story 9:16 (1080 × 1920 points rendus à l'échelle 1). Le meilleur
+/// classement avec sa portée (`headline`) en très gros au centre (à défaut, la meilleure cote), la photo et le nom au-dessus,
 /// les trois cotes et le bilan sur 12 mois en dessous, puis l'appel « Rejoins BCR sur l'App Store ».
 struct ProfileStoryCard: View {
     let card: ProfileCard
@@ -245,29 +272,27 @@ struct ProfileStoryCard: View {
         .overlay(Circle().strokeBorder(Color.white, lineWidth: 8))
     }
 
-    /// Le meilleur rang, en très gros ; sans rang, la meilleure cote.
+    /// Le meilleur classement tel que le serveur le rédige (« #1 au Québec ») en très gros, sa
+    /// discipline et sa source dessous ; sans rang, la meilleure cote. Jamais un « #1 » sans portée.
     @ViewBuilder
     private var headline: some View {
-        if let rank = card.bestRank, let value = rank.rank {
-            VStack(spacing: 0) {
-                Text("share.rank.canada")
-                    .font(.system(size: 40, weight: .heavy))
-                    .textCase(.uppercase)
-                    .tracking(4)
-                Text(verbatim: "#\(value)")
-                    .font(.system(size: 400, weight: .black).italic().monospacedDigit())
-                    .lineLimit(1).minimumScaleFactor(0.4)
+        if let text = card.headlineText() {
+            VStack(spacing: 12) {
+                Text(verbatim: text.label)
+                    .font(.system(size: 190, weight: .black).italic().monospacedDigit())
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2).minimumScaleFactor(0.35)
                     .shadow(color: .black.opacity(0.35), radius: 24, y: 12)
-                if let board = rank.board {
-                    Text(verbatim: RankingBoard.label(board).uppercased())
-                        .font(.system(size: 48, weight: .heavy))
-                        .lineLimit(1).minimumScaleFactor(0.6)
+                if let detail = text.detail {
+                    Text(verbatim: detail.uppercased())
+                        .font(.system(size: 44, weight: .heavy))
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2).minimumScaleFactor(0.6)
                 }
-                if let of = rank.of {
+                if let of = card.headline?.of {
                     Text(String(localized: "share.rank.of \(of)"))
                         .font(.system(size: 34, weight: .medium))
                         .foregroundStyle(Color.white.opacity(0.8))
-                        .padding(.top, 8)
                 }
             }
             .frame(maxWidth: .infinity)

@@ -16,7 +16,7 @@ Mise à jour le 2026-12-16, d'après les droits d'exécution relevés sur le sta
 | --- | --- | --- |
 | `bcr_find_events_v3` | Tournois : listes « Principaux » (ABC, RSEQ universitaire, canadiens) et « Autres », recherche, étiquette du circuit (migration 25) | Branchée |
 | `bcr_find_events_v1` | Remplacée par v3 dans l'app | Plus utilisée |
-| `bcr_profile_card_v1` | Fiche joueur : bouton de partage en haut à droite, image story (étape 15) | Branchée |
+| `bcr_profile_card_v1` | Fiche joueur : bouton de partage en haut à droite, image story (étape 15) ; le classement en gros vient de `headline` (migration 29), la meilleure cote sans rang | Branchée |
 | `bcr_event_status_v1` | Tournoi : journées, état de la collecte | Branchée |
 | `bcr_event_day_v1` | Tournoi : rencontres de la journée choisie, avec leur statut | Branchée |
 | `bcr_match_v1` | Match : joueurs, manches, gagnant, correction en cours | Branchée |
