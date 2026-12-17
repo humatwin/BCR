@@ -40,6 +40,8 @@
 - [ ] Plus tard — notifier les jalons de la migration 22 (`bcr_stats.milestones_v1`), sur accord du propriétaire.
 - [x] Étape 15/20 — [Joueurs favoris et carte de partage](docs/etape-15-favoris.md). Migration 23 installée et testée en staging : favoris pour tout compte (500 au plus), liste pour « Trouve un joueur », tournois du joueur puis de ses favoris en tête (14 jours), carte publique pour le partage Instagram. Fil, J'aime et commentaires écartés par le propriétaire. En attente de validation.
 - [ ] Avant ouverture — identifiant d'app Facebook (gratuit) côté app pour Instagram Stories ; page web publique si un lien de retour vers BCR est voulu dans la story ; collecte des inscriptions si les tournois doivent apparaître avant le premier match.
+- [x] Annonces « à la une » de l'accueil — [Guide](docs/annonces-accueil.md). Migration 27 installée et testée en staging : annonces de l'administrateur, bilingues, programmables, épinglables, avec lien web, fiche ou tournoi, historique et contrôle de révision. En attente de validation.
+- [ ] Annonces — côté app : brancher le carrousel sur `bcr_home_announcements_v1` et un écran d'administration ; nommer un administrateur sur staging pour l'essai de bout en bout ; push facultatif à la publication sur accord.
 - [ ] Étapes 16–17 — Photographes, consentement et modération.
 - [ ] Étapes 18–20 — Abonnements, reprise des profils BCR existants, validation et documentation de lancement.
 

@@ -136,3 +136,9 @@ Le propriétaire a écarté le fil d'actualité, les J'aime et les commentaires 
 La priorité des tournois est calculée à la lecture, sans table de copie, et limitée aux tournois en cours ou terminés depuis 14 jours (validé par le propriétaire) pour ne pas enterrer l'actualité sous de vieux tournois. Elle repose sur les matchs publiés, faute de collecte des inscriptions. Une nouvelle version `bcr_find_events_v2` porte ce tri pour ne pas changer le contrat de v1 déjà branché dans l'app.
 
 Le partage Instagram est dessiné par l'app, à partir d'une carte publique qui reprend les fonctions de fiche et de classement pour hériter de leurs protections (mineurs, suspensions) ; aucun rendu d'image côté serveur, aucun hébergement ni coût. La règle de suivi de l'étape 1 est alignée sur le répertoire public de l'étape 5 : une suspension explicite reste prioritaire, et la tutelle vérifiée permet toujours de suivre une fiche suspendue. Voir [étape 15](docs/etape-15-favoris.md).
+
+## Annonces de l'accueil • 2026-12-17
+
+Le propriétaire a choisi des annonces gérées dans BCR plutôt qu'une feuille Google (ancienne route `/news`) : contrôle d'accès en base, programmation et expiration, historique, aucune dépendance à l'ancienne API. Seul l'administrateur publie, ce qui reste cohérent avec le refus du fil d'actualité à l'étape 15 : aucune modération de contenus d'utilisateurs. Pas de push à la publication pour l'instant ; l'étape 14 permettra de l'ajouter sans refonte.
+
+Une annonce est en ligne entre `starts_at` et `ends_at` (exclu), sans tâche planifiée : la lecture filtre sur l'heure de la demande. L'accueil est plafonné à 10 annonces (épinglées, puis récentes). Les liens se limitent à `https://`, une fiche publique ou un tournoi collecté ; un lien devenu invalide est retiré à la lecture sans masquer l'annonce. La révision obligatoire évite qu'un administrateur écrase la modification d'un autre. Voir [annonces](docs/annonces-accueil.md).
