@@ -238,3 +238,13 @@ Migration 27 (`bcr_announcements_v1`, puis `bcr_announcements_v1_now` : « maint
 Staging : suite 27 réussie après installation, annulée ; retrait protégé vérifié à vide, annulé ; lecture de l'accueil 4,9 ms avec 2 000 annonces (annulé). Après coup : 0 annonce, aucun compte de test, aucun administrateur. Avertissements Supabase identiques aux autres RPC (SECURITY DEFINER voulu, RLS sans politique voulue). Production inchangée, aucun cron, aucun coût.
 
 Non vérifié : appel HTTP avec un vrai JWT administrateur (aucun administrateur sur staging) ; affichage dans l'app (carrousel et écran d'administration à faire côté frontend).
+
+## Carte de partage : libellé du meilleur classement • 2026-12-17
+
+Groupe C de TASKS.md, demandé par le propriétaire : le texte de la carte doit décrire le vrai meilleur classement (exemple signalé : « #1 aux Cabanes » au lieu de « #1 au Québec »). Le texte « aux Cabanes » ne vient pas du backend : aucune donnée « Cabanes » sur staging, et la carte de 23 ne renvoyait que des rangs du Canada sans libellé. L'app iPhone en cours (PR 15 et 18) affiche « Rang BCR au Canada » au-dessus du plus petit rang canadien.
+
+Migration 29 (`bcr_profile_card_headline_v1`) installée sur staging : `bcr_profile_card_v1` renvoie `headline` avec le meilleur rang (BCR Canada ou province, toutes catégories ou âge, et Badminton Canada), sa portée et des libellés français et anglais prêts à afficher. Exemple réel : Yanqing Wang obtient « #1 au Canada · Simple messieurs · Classement BCR » (il est aussi #1 au Québec ; à rang égal, le Canada l'emporte).
+
+Staging : suite 29 réussie dans la même transaction que la migration (après correction de deux attentes du test lui-même), puis après l'installation ; retrait vérifié (carte de 23 rétablie à l'identique, empreinte du corps égale) puis annulé. Sur 300 fiches réelles : 109 ont un libellé, dont 25 provinciaux, 41 par catégorie d'âge et 55 Badminton Canada. Production inchangée, aucun cron, aucun coût.
+
+Reste côté app : afficher `headline.label` et `headline.detail` sur la story au lieu de « Rang BCR au Canada ». Non vérifié : appel HTTP réel.
