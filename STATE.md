@@ -228,3 +228,5 @@ Migration 23 (`bcr_favorites_v1`) installée sur staging le 2026-12-16 : table p
 Staging : suite 23 réussie dans la même transaction que la migration puis après l'installation, chaque fois annulée ; retrait protégé vérifié (refus avec un favori, retrait à vide, règle de 06 restaurée), annulé. Mesure avec 500 favoris sur les données réelles de staging : tournois 72 ms, liste 16 ms, carte 17 à 21 ms à chaud. Après coup : 0 favori, aucun compte de test. Production inchangée, aucun cron, aucun coût.
 
 Limite : sans collecte des inscriptions, un tournoi n'est reconnu qu'à partir d'un match publié du joueur. Non vérifié : appel HTTP avec un vrai JWT, rendu et envoi réel vers Instagram (côté app).
+
+Étape validée par le propriétaire le 2026-12-17 (PR 13).
