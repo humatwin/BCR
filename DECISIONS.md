@@ -49,6 +49,10 @@
 - Favoris sur l'appareil en attendant une fonction backend : effacés à la déconnexion pour ne pas passer d'un compte à l'autre.
 - Directs vidéo (2026-12-15, demande du propriétaire) : le direct domine la fiche du tournoi et une notification compacte apparaît en haut de l'accueil. Ils n'apparaissent que si le backend sert une diffusion réelle ; une date en cours ou un match sans résultat ne suffisent jamais. Lecture HLS par AVPlayer, sans dépendance. Le mode démo n'existe que dans les compilations Debug.
 
+## Accès aux analyses · 2026-12-16
+
+Décision du propriétaire sur BCR-staging. Le deuxième administrateur conserve son rôle joueur et reçoit une exemption explicite. L’exemption dépend du compte, du courriel confirmé inchangé et du rôle admin. Elle ne consomme ni essai ni crédit et ne s’étend pas automatiquement aux autres administrateurs. Les autres comptes ont droit à un seul premier rapport, sur l’ensemble de leurs appareils.
+
 ## Analyse vidéo et tarification · 2026-12-16
 
 Le propriétaire choisit une vidéo sur le téléphone et reporte les prix. Le premier rapport utilisable est offert une fois par compte. L’analyse reste sur l’appareil. Les points et les coups sont annotés manuellement et restent privés. Hypothèse à valider pour l’offre mensuelle BCR Premium, analyses illimitées tant que la période est active. Le prix d’une analyse et celui du forfait viendront de StoreKit.

@@ -38,6 +38,7 @@ struct MyProfileView: View {
                 }
             }
             .scrollIndicators(.hidden)
+            .refreshable { await account.refreshMe() }
             .bcrRootScreen()
         }
         .task { await account.refreshMe() }
@@ -324,6 +325,7 @@ struct MoreView: View {
             }
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.interactively)
+            .refreshable { await account.refreshMe() }
             .bcrRootScreen()
         }
     }
@@ -338,6 +340,9 @@ struct MoreView: View {
             .buttonStyle(.plain)
             linkTile("more.players", icon: "person.2.fill", route: .players)
             tabTile("more.me", icon: "person.crop.square.fill", tab: .me)
+            if account.isAdmin {
+                linkTile("me.group.admin", icon: "megaphone.fill", route: .announcements)
+            }
             // Seul un photographe peut déposer des photos : l'espace n'apparaît que pour lui.
             if account.isPhotographer {
                 linkTile("more.photographer", icon: "camera.fill", route: .photographer)

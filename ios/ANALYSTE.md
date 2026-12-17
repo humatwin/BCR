@@ -17,6 +17,7 @@ Dans la copie isolée, ouvrir BCR.xcodeproj et lancer en Debug sur iPhone. Dans 
 - **Sans URL de paiement**, l’app en Debug et Release appelle directement `bcr_analyst_access_v1` sur BCR-staging. Un essai par compte confirmé, y compris après réinstallation et changement d’appareil. Le serveur revérifie le compte connecté et, pour l’exemption privée, le rôle admin et l’empreinte du courriel confirmé. L’autre administrateur garde son propre solde. La vidéo reste sur l’appareil.
 - Le premier appel lit les droits, puis seul un rapport utilisable envoie son UUID. Si la connexion se coupe après le débit, « Récupérer » envoie le même identifiant. Aucune consommation en cas d’annulation avant enregistrement.
 - Pour tester les paiements, ajouter l’URL HTTPS du service séparé `BCR-analyst-service` dans Info.plist (`BCRAnalystURL`) ou dans l’environnement de lancement Debug (`BCR_ANALYST_URL`). Le service consulte le même registre d’essai et d’exemption. Il n’est pas déployé. Les prix, App Store Connect, les conditions et les tests Sandbox restent à faire. Le forfait mensuel Premium illimité est provisoire.
+- Le raccourci Administration dans Plus et la section Administration de Ma fiche dépendent du rôle `admin` retourné par `bcr_me_v1`. Tirer vers le bas pour actualiser. Aucun privilège fondé sur le texte d’un courriel dans l’app.
 
 ## Sources et vérifications
 

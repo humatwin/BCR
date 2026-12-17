@@ -1,5 +1,9 @@
 # BCR handoff • 2026-12-15
 
+## Compte et accès Analyste IA · 2026-12-16 (Montréal)
+
+BCR-staging uniquement. `bcr_claim_abc_order_v1` corrige la comparaison ABC « Nom, Prénom » sans assouplir le contrôle du numéro, des candidats ou des liens. Rôle admin accordé au deuxième compte confirmé avec l’accord du propriétaire, compte initial conservé. La fiche demandée est associée au niveau `linked`. `bcr_analyst_access_v1` centralise l’essai unique et l’exemption du seul compte désigné. Tests SQL d’accès sur données fictives annulés après succès. Les fichiers SQL et de retrait sont dans le dossier voisin BCR-account-fix. Aucun changement en production. Voir [le guide](ios/ANALYSTE.md).
+
 ## Tournois · Les deux prochaines semaines · 2026-12-16
 
 Demande du propriétaire : « dans tournoi mets les tournois 2 semaines dans le futur ».

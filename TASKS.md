@@ -31,6 +31,9 @@ P0 remains open. Production project `lzqcugneykyvfzttbjdm` was verified read-onl
 
 ## Frontend
 
+- [x] 2026-12-16 · Liaison ABC corrigée sur staging, rôles et lien revérifiés, raccourci Plus et actualisation du compte. Essai et exemption Analyste IA centralisés sur staging. Voir ios/ANALYSTE.md.
+- [ ] Avant toute vente, valider le parcours sur appareil, les produits, les prix et la vérification des reçus Apple en Sandbox.
+
 - [x] Establish React + TypeScript + Vite shell, CSS tokens and UI primitives, typed legacy API boundary, mock preview, local live server and passing lint/build. See STATE.md.
 - [x] 1/18 · iOS design system and local component guide (2026-12-14). Pending owner validation.
 - [x] Navigation sombre et écrans publics inspirés des captures du propriétaire, branchés en lecture sur le staging (2026-12-15). En attente de validation. Voir STATE.md.
