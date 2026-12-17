@@ -119,7 +119,7 @@ struct AdminAnnouncementsView: View {
             }
         }
         .task { await store.loadIfNeeded() }
-        .onChange(of: store.filter) { _ in Task { await store.load() } }
+        .onChange(of: store.filter) { Task { await store.load() } }
         .sheet(item: $editing) { target in
             AnnouncementEditorView(store: store, original: target.announcement)
         }

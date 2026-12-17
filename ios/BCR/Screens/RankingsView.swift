@@ -141,14 +141,14 @@ struct RankingsView: View {
             .safeAreaInset(edge: .bottom, spacing: 0) { meBar }
             .bcrRootScreen()
         }
-        .onChange(of: load) { _ in BCRHaptics.selection() }
-        .onChange(of: source) { newSource in
+        .onChange(of: load) { BCRHaptics.selection() }
+        .onChange(of: source) { _, newSource in
             // Le Général n'existe que pour la cote BCR ; les filtres changent avec la source.
             if !newSource.boards.contains(board) { board = .ms }
             province = nil
             age = nil
         }
-        .onChange(of: board) { _ in
+        .onChange(of: board) {
             // Les provinces et catégories de la cote BCR dépendent de la liste choisie.
             if source == .bcr {
                 province = nil

@@ -431,7 +431,7 @@ private struct AvatarEditor: View {
         .disabled(busy)
         .accessibilityLabel(Text("avatar.edit"))
         .photosPicker(isPresented: $picking, selection: $item, matching: .images)
-        .onChange(of: item) { selected in
+        .onChange(of: item) { _, selected in
             guard let selected else { return }
             Task { await upload(selected) }
         }

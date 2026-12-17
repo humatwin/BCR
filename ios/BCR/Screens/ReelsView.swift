@@ -198,8 +198,8 @@ private struct ReelVideo: View {
                 }
             }
             .onAppear { playback.load(url) }
-            .onChange(of: active) { _ in update() }
-            .onChange(of: paused) { _ in update() }
+            .onChange(of: active) { update() }
+            .onChange(of: paused) { update() }
             .task { update() }
             .onDisappear { playback.player.pause() }
     }

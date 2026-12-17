@@ -191,7 +191,7 @@ private struct HeroCarousel: View {
             }
         }
         // Les annonces arrivent après les cartes par défaut, ou changent : on revient à la première.
-        .onChange(of: announcements.map(\.id)) { _ in index = 0 }
+        .onChange(of: announcements.map(\.id)) { index = 0 }
         .task(id: TimerKey(reduceMotion: reduceMotion, count: count)) {
             // Défilement automatique toutes les sept secondes, coupé si l'animation est réduite.
             guard !reduceMotion, count > 1 else { return }

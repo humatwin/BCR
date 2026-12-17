@@ -349,7 +349,7 @@ private struct EligibilityView: View {
             .disabled(!flow.eligibility.isValid || working)
         }
         .onAppear { ageText = flow.eligibility.age.map(String.init) ?? "" }
-        .onChange(of: ageText) { value in
+        .onChange(of: ageText) { _, value in
             let digits = String(value.filter(\.isNumber).prefix(3))
             if digits != value { ageText = digits }
             flow.eligibility.age = Int(digits)
