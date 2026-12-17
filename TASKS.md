@@ -38,7 +38,9 @@
 - [ ] Avant ouverture — compte Apple Developer et clé .p8 APNs, essai sur un vrai iPhone ; fournisseur de courriel (Resend envisagé, sur accord) avec domaine authentifié et page de désabonnement ; planifier `notify` chaque minute, `notify-cleanup` chaque jour et `bcr_notify_ratings_v1` après chaque `bcr_stats.refresh_v1`.
 - [ ] Étape 17 — appeler `bcr_app.notify_highlight` quand le consentement rend un moment fort visible.
 - [ ] Plus tard — notifier les jalons de la migration 22 (`bcr_stats.milestones_v1`), sur accord du propriétaire.
-- [ ] Étapes 15–17 — Social, photographes, consentement et modération.
+- [x] Étape 15/20 — [Joueurs favoris et carte de partage](docs/etape-15-favoris.md). Migration 23 installée et testée en staging : favoris pour tout compte (500 au plus), liste pour « Trouve un joueur », tournois du joueur puis de ses favoris en tête (14 jours), carte publique pour le partage Instagram. Fil, J'aime et commentaires écartés par le propriétaire. En attente de validation.
+- [ ] Avant ouverture — identifiant d'app Facebook (gratuit) côté app pour Instagram Stories ; page web publique si un lien de retour vers BCR est voulu dans la story ; collecte des inscriptions si les tournois doivent apparaître avant le premier match.
+- [ ] Étapes 16–17 — Photographes, consentement et modération.
 - [ ] Étapes 18–20 — Abonnements, reprise des profils BCR existants, validation et documentation de lancement.
 
 ## Travaux sportifs existants
