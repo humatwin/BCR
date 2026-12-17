@@ -146,3 +146,7 @@ Une annonce est en ligne entre `starts_at` et `ends_at` (exclu), sans tâche pla
 ## Libellé du meilleur classement sur la carte • 2026-12-17
 
 La carte de partage affiche un seul classement, le meilleur, avec sa portée en toutes lettres, calculé par le backend pour que l'app, le web et le futur Journal BCR disent la même chose. Plus petit rang d'abord ; à égalité, la portée la plus large (Canada, puis province ; toutes catégories, puis âge), le classement officiel de Badminton Canada avant celui de BCR, puis simple, double, mixte et général. Ni club ni ville : les classements BCR n'en ont pas (décision de l'étape 11). La source est toujours nommée pour ne pas confondre le classement BCR et celui de Badminton Canada.
+
+## Plusieurs administrateurs • 2026-12-17
+
+Le propriétaire veut deux administrateurs. La limite d'un seul administrateur (07) est levée ; le rôle reste attribué en base seulement, jamais par le JWT ni par le mode actif, et un administrateur ne peut toujours pas en suspendre un autre.

@@ -248,3 +248,7 @@ Migration 29 (`bcr_profile_card_headline_v1`) installée sur staging : `bcr_prof
 Staging : suite 29 réussie dans la même transaction que la migration (après correction de deux attentes du test lui-même), puis après l'installation ; retrait vérifié (carte de 23 rétablie à l'identique, empreinte du corps égale) puis annulé. Sur 300 fiches réelles : 109 ont un libellé, dont 25 provinciaux, 41 par catégorie d'âge et 55 Badminton Canada. Production inchangée, aucun cron, aucun coût.
 
 Reste côté app : afficher `headline.label` et `headline.detail` sur la story au lieu de « Rang BCR au Canada ». Non vérifié : appel HTTP réel.
+
+## Administrateurs • 2026-12-17
+
+À la demande du propriétaire : son compte de test staging (makebettertrade) a reçu le rôle `admin` en plus de joueur et parent. Migration 30 (`bcr_admins_v1`, installée sur staging) : retrait de l'index `single_launch_admin` de 07 pour permettre un second administrateur (njeannicolas, à activer dès que ce compte existera sur staging). Aucune fonction ne lit l'administrateur comme valeur unique. Retrait protégé : refusé s'il y a plus d'un administrateur. Attention : les suites 23 et 27 (et d'autres) exigent un staging sans administrateur ; retirer le rôle le temps de les rejouer.
