@@ -1,4 +1,4 @@
-# Backend work queue • 2026-12-16
+# Backend work queue • 2026-12-17
 
 ## Parcours commercial BCR APP
 
@@ -44,6 +44,42 @@
 - [ ] Annonces — côté app : brancher le carrousel sur `bcr_home_announcements_v1` et un écran d'administration ; nommer un administrateur sur staging pour l'essai de bout en bout ; push facultatif à la publication sur accord.
 - [ ] Étapes 16–17 — Photographes, consentement et modération.
 - [ ] Étapes 18–20 — Abonnements, reprise des profils BCR existants, validation et documentation de lancement.
+
+## Nouvelles demandes du 2026-12-17 (à planifier, rien de commencé)
+
+Demandées par le propriétaire le 2026-12-17. Inscrites seulement : aucun développement autorisé sans son accord, étape par étape. Les points d'affichage relèvent de l'app ; le backend fournit les données. Regroupées selon ce qui se fait ensemble.
+
+### Groupe A — Tournois et tableaux (draws) : à faire ensemble
+
+Une même lecture des tableaux d'un tournoi sert les deux écrans.
+
+- [ ] Fiche joueur — dans la liste des matchs, chaque tournoi est cliquable et ouvre sa fiche : tableaux (draws) et informations (dates, lieu, organisateur, épreuves).
+- [ ] Onglet Tournois — afficher les tableaux du tournoi. S'il n'y en a pas encore, afficher « Voir le site Badminton Canada » avec le lien vers la page du tournoi sur tournamentsoftware.
+- [ ] Backend à prévoir : une RPC de fiche de tournoi (infos, épreuves, tableaux et tours à partir des matchs collectés, lien source). Vérifier ce que la collecte conserve déjà des tableaux et des tours avant d'étendre quoi que ce soit (rythme et permissions de la source).
+
+### Groupe B — Rappel des tournois enregistrés à l'accueil : seul
+
+- [ ] Un tournoi enregistré par le joueur parce qu'il y participe apparaît comme rappel sur l'accueil à chaque connexion, jusqu'à la fin du tournoi. Réutiliser « les miens » de l'étape 15 et la boîte de réception de l'étape 14. À trancher : enregistrement manuel par le joueur ou inscriptions collectées (voir étape 15, avant ouverture).
+
+### Groupe C — Texte du classement sur la carte de partage : seul, correction rapide
+
+- [ ] La carte de partage doit décrire le vrai meilleur classement de chaque athlète, avec la bonne portée. Exemple : Yanqing est affiché « #1 aux Cabanes » alors qu'il s'agit de « #1 au Québec ». Retenir pour chaque joueur son meilleur rang parmi Canada, province, catégorie d'âge et club, et renvoyer un libellé clair (portée, discipline, catégorie). Vérifier d'abord d'où vient « aux Cabanes » (la RPC de l'étape 15 ne renvoie que des rangs Canada) : texte de l'app ou donnée du backend.
+
+### Groupe D — Consentement photo : documentation, seul, avant toute inscription de photographe
+
+- [ ] Corriger la contradiction : l'étape 6 et la décision du 2026-12-15 (DECISIONS.md) laissent entendre que la case du photographe suffit pour publier, alors que le contrat (clauses 3 et 6) dit l'inverse. La case prouve ce que le photographe a accepté, pas que la personne photographiée a consenti. Appliquer les règles de la CAI pour les mineurs (autorisation du parent ou tuteur, volonté du jeune). Revoir aussi la déclaration du photographe (« lorsque requis par la loi »). Le propriétaire confirme la règle retenue avant la réécriture ; elle sera appliquée aux étapes 16 et 17. Validation juridique toujours requise.
+
+### Groupe E — « Le Journal BCR » mensuel : grand chantier, après l'étape 17
+
+Dépend des classements (11), moments forts (13), notifications (14), carte de partage (15) et surtout du consentement et de la modération (17) : aucun joueur, mineur surtout, ne paraît sans consentement. À découper en sous-étapes, dans cet ordre :
+
+- [ ] E1 — Rendez-vous : une édition par mois, parution le 1er à 19 h (heure de Montréal), compte à rebours sur l'accueil les jours avant (« Le Journal de décembre paraît dans 3 jours »), le soir même l'app s'ouvre sur la couverture. Notification à tous à la parution, et message spécial « Tu es dans le Journal de décembre » envoyé avant les autres aux joueurs qui y figurent.
+- [ ] E2 — Contenu généré automatiquement et figé à la parution : couverture (joueur ou moment du mois en pleine page, avec son highlight vidéo) ; classements du mois (élite, mais aussi par catégorie, province, club et âge) ; mentions (plus grande progression de cote, plus longue série de victoires, match le plus serré, retour du mois, première victoire, joueur le plus actif, etc.) ; highlights du mois. Relecture par l'administrateur avant parution.
+- [ ] E3 — Édition personnelle : une page par joueur, « Ton mois en chiffres » (matchs joués, progression, meilleur highlight, rang dans son club), même s'il n'est pas dans l'édition publique.
+- [ ] E4 — Cartes partageables : chaque mention devient une carte format Story avec le logo BCR (« Joueur le plus actif de décembre — Club X »), partage Instagram en un geste (même mécanisme que l'étape 15).
+- [ ] E5 — Votes du public pendant le mois : highlight du mois et joueur du mois, un vote par compte, résultat dévoilé dans le journal. Protéger contre les abus (étape 9).
+- [ ] E6 — Archive et trophée : chaque édition reste consultable ; « J'étais dans le Journal de mars 2027 » devient un badge permanent sur le profil.
+- [ ] E7 — Commandites : « Le Journal BCR, présenté par [marque] », une page par commanditaire, couverture commanditée. Sur accord du propriétaire (aspect commercial et contrats).
 
 ## Travaux sportifs existants
 
