@@ -459,7 +459,6 @@
 // Fiche, recherche et tournois par circuit (2026-12-16)
 "share.profile" = "Share profile";
 "share.failed" = "Couldn't prepare the image. Try again in a moment.";
-"share.rank.canada" = "BCR rank in Canada";
 "share.season" = "Last 12 months";
 "share.provisional" = "Provisional";
 "players.tournaments.one" = "1 tournament in 12 months";
