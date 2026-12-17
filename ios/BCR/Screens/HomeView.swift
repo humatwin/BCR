@@ -3,7 +3,8 @@ import SwiftUI
 /// Accueil : notification d'un direct en cours (seulement s'il existe), carte « à la une » en
 /// carrousel, moments forts des lives (lecteur plein écran façon Reels), joueurs. Pas de tournois récents :
 /// ils sont dans l'onglet Tournois (demande du propriétaire, 2026-12-16).
-/// Aucune actualité ni vidéo inventée : les cartes présentent BCR, les listes viennent du backend.
+/// Aucune actualité ni vidéo inventée : les annonces viennent de l'administrateur BCR (migration 27),
+/// sinon les cartes présentent BCR ; les listes viennent du backend.
 struct HomeView: View {
     let openTab: (AppTab) -> Void
     /// Moment fort ouvert en plein écran.
@@ -14,17 +15,21 @@ struct HomeView: View {
     /// Direct ouvert en spectateur, et directs dont la notification a été masquée.
     @State private var watching: LiveBroadcast?
     @State private var hiddenLives: Set<String> = []
+    /// Annonces « à la une » ; une page web s'ouvre dans le navigateur intégré.
+    @ObservedObject private var announcements = HomeAnnouncementsStore.shared
+    @State private var path = NavigationPath()
+    @State private var webPage: WebPage?
 
     private var bannerLives: [LiveBroadcast] {
         lives.broadcasts.filter { !hiddenLives.contains($0.id) }
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: Brand.Space.section) {
                     TopBar()
-                    HeroCarousel()
+                    HeroCarousel(announcements: announcements.items, open: openAnnouncement)
 
                     if let id = mine.playerID, let pool = mine.pool, let rating = mine.rating {
                         NavigationLink(value: Route.player(id: id)) {
@@ -69,7 +74,9 @@ struct HomeView: View {
             .scrollIndicators(.hidden)
             .refreshable {
                 await lives.refresh()
+                await announcements.refresh()
             }
+            .task { await announcements.refreshIfStale() }
             // Notification d'un direct en cours, seulement s'il y en a un.
             .safeAreaInset(edge: .top, spacing: 0) {
                 LiveBanner(broadcasts: bannerLives,
@@ -81,6 +88,9 @@ struct HomeView: View {
                 LiveSpectatorView(broadcasts: lives.broadcasts(for: broadcast.event.id), start: broadcast)
             }
             .bcrRootScreen()
+        }
+        .sheet(item: $webPage) { page in
+            BCRWebView(url: page.url).ignoresSafeArea()
         }
         .fullScreenCover(item: $openedReel) { reel in
             ReelsViewer(reels: Reel.placeholders, start: reel.id)
@@ -100,6 +110,18 @@ struct HomeView: View {
     }
 }
 
+extension HomeView {
+    /// Ouvre le lien d'une annonce : page web dans le navigateur intégré, fiche joueur ou tournoi
+    /// poussés sur la pile de l'accueil.
+    fileprivate func openAnnouncement(_ destination: AnnouncementDestination) {
+        switch destination {
+        case .web(let url): webPage = WebPage(url: url)
+        case .player(let id): path.append(Route.player(id: id))
+        case .event(let id): path.append(Route.eventLink(id: id))
+        }
+    }
+}
+
 /// Le mot BCR en tête de l'accueil, centré, sans logo.
 private struct TopBar: View {
     var body: some View {
@@ -112,9 +134,16 @@ private struct TopBar: View {
     }
 }
 
-/// Carrousel de cartes arrondies : dégradé érable, terrain en filigrane, indicateur en points.
+/// Carrousel « à la une » : les annonces BCR publiées par l'administrateur
+/// (`bcr_home_announcements_v1`, 10 au plus, épinglées d'abord), sinon les trois cartes de
+/// présentation de BCR. Dégradé érable, terrain en filigrane, indicateur en points.
 private struct HeroCarousel: View {
-    private struct Slide: Identifiable {
+    /// Annonces en ligne ; vide : cartes de présentation.
+    let announcements: [HomeAnnouncement]
+    /// Toucher une annonce qui a un lien.
+    let open: (AnnouncementDestination) -> Void
+
+    private struct BrandSlide: Identifiable {
         let id: Int
         let icon: String
         let tag: LocalizedStringKey
@@ -122,59 +151,65 @@ private struct HeroCarousel: View {
         let body: LocalizedStringKey
     }
 
-    private let slides = [
-        Slide(id: 0, icon: "person.crop.square", tag: "hero.1.tag", title: "hero.1.title", body: "hero.1.body"),
-        Slide(id: 1, icon: "chart.line.uptrend.xyaxis", tag: "hero.2.tag", title: "hero.2.title", body: "hero.2.body"),
-        Slide(id: 2, icon: "checkmark.seal", tag: "hero.3.tag", title: "hero.3.title", body: "hero.3.body"),
+    private static let brandSlides = [
+        BrandSlide(id: 0, icon: "person.crop.square", tag: "hero.1.tag", title: "hero.1.title", body: "hero.1.body"),
+        BrandSlide(id: 1, icon: "chart.line.uptrend.xyaxis", tag: "hero.2.tag", title: "hero.2.title", body: "hero.2.body"),
+        BrandSlide(id: 2, icon: "checkmark.seal", tag: "hero.3.tag", title: "hero.3.title", body: "hero.3.body"),
     ]
 
     @State private var index = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    private var count: Int { announcements.isEmpty ? Self.brandSlides.count : announcements.count }
+
     var body: some View {
         VStack(spacing: Brand.Space.md) {
             TabView(selection: $index) {
-                ForEach(slides) { slide in
-                    card(slide).tag(slide.id)
+                if announcements.isEmpty {
+                    ForEach(Self.brandSlides) { slide in
+                        brandCard(slide).tag(slide.id)
+                    }
+                } else {
+                    ForEach(Array(announcements.enumerated()), id: \.element.id) { position, item in
+                        announcementCard(item).tag(position)
+                    }
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
             .frame(height: 250)
 
-            HStack(spacing: 6) {
-                ForEach(slides) { slide in
-                    Capsule()
-                        .fill(slide.id == index ? Brand.action : Brand.white.opacity(0.25))
-                        .frame(width: slide.id == index ? 22 : 7, height: 7)
+            if count > 1 {
+                HStack(spacing: 6) {
+                    ForEach(0..<count, id: \.self) { position in
+                        Capsule()
+                            .fill(position == index ? Brand.action : Brand.white.opacity(0.25))
+                            .frame(width: position == index ? 22 : 7, height: 7)
+                    }
                 }
+                .animation(.easeOut(duration: 0.25), value: index)
+                .accessibilityHidden(true)
             }
-            .animation(.easeOut(duration: 0.25), value: index)
-            .accessibilityHidden(true)
         }
-        .task(id: reduceMotion) {
+        // Les annonces arrivent après les cartes par défaut, ou changent : on revient à la première.
+        .onChange(of: announcements.map(\.id)) { _ in index = 0 }
+        .task(id: TimerKey(reduceMotion: reduceMotion, count: count)) {
             // Défilement automatique toutes les sept secondes, coupé si l'animation est réduite.
-            guard !reduceMotion else { return }
+            guard !reduceMotion, count > 1 else { return }
             while !Task.isCancelled {
                 try? await Task.sleep(nanoseconds: 7_000_000_000)
                 guard !Task.isCancelled else { return }
-                withAnimation { index = (index + 1) % slides.count }
+                withAnimation { index = (index + 1) % count }
             }
         }
     }
 
-    private func card(_ slide: Slide) -> some View {
-        VStack(alignment: .leading, spacing: Brand.Space.sm) {
-            HStack {
-                Label(slide.tag, systemImage: slide.icon)
-                    .font(Brand.TypeStyle.eyebrow)
-                    .textCase(.uppercase)
-                    .padding(.horizontal, Brand.Space.md)
-                    .padding(.vertical, 6)
-                    .overlay(Capsule().strokeBorder(Brand.white.opacity(0.6)))
-                Spacer()
-                BCRMark(color: Brand.white.opacity(0.9)).frame(width: 34)
-            }
-            Spacer(minLength: 0)
+    private struct TimerKey: Equatable {
+        let reduceMotion: Bool
+        let count: Int
+    }
+
+    private func brandCard(_ slide: BrandSlide) -> some View {
+        cardFrame(tag: Label(slide.tag, systemImage: slide.icon)) {
             Text(slide.title)
                 .font(Brand.TypeStyle.screenDisplay)
                 .textCase(.uppercase)
@@ -183,6 +218,60 @@ private struct HeroCarousel: View {
                 .font(.callout)
                 .foregroundStyle(Brand.white.opacity(0.85))
                 .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    @ViewBuilder
+    private func announcementCard(_ item: HomeAnnouncement) -> some View {
+        let destination = item.destination
+        let card = cardFrame(tag: item.label.map { Text(verbatim: $0) }) {
+            Text(verbatim: item.title)
+                .font(Brand.TypeStyle.sectionDisplay)
+                .textCase(.uppercase)
+                .lineLimit(3)
+                .minimumScaleFactor(0.8)
+            if let body = item.body {
+                Text(verbatim: body)
+                    .font(.callout)
+                    .foregroundStyle(Brand.white.opacity(0.85))
+                    .lineLimit(destination == nil ? 5 : 4)
+            }
+            if destination != nil {
+                HStack(spacing: 4) {
+                    Text("announcement.more")
+                    Image(systemName: "chevron.right").accessibilityHidden(true)
+                }
+                .font(Brand.TypeStyle.label)
+                .padding(.top, 2)
+            }
+        }
+        if let destination {
+            Button { open(destination) } label: { card }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(.isLink)
+        } else {
+            card
+        }
+    }
+
+    /// Cadre commun des cartes : étiquette en capsule et logo en haut, textes en bas.
+    private func cardFrame<Tag: View, Content: View>(tag: Tag?, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: Brand.Space.sm) {
+            HStack {
+                if let tag {
+                    tag
+                        .font(Brand.TypeStyle.eyebrow)
+                        .textCase(.uppercase)
+                        .lineLimit(1)
+                        .padding(.horizontal, Brand.Space.md)
+                        .padding(.vertical, 6)
+                        .overlay(Capsule().strokeBorder(Brand.white.opacity(0.6)))
+                }
+                Spacer()
+                BCRMark(color: Brand.white.opacity(0.9)).frame(width: 34)
+            }
+            Spacer(minLength: 0)
+            content()
         }
         .foregroundStyle(Brand.white)
         .padding(Brand.Space.xl)
@@ -195,6 +284,7 @@ private struct HeroCarousel: View {
         }
         .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(Brand.white.opacity(0.12)))
+        .contentShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 }

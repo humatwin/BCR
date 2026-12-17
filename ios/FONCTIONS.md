@@ -16,7 +16,7 @@ Mise à jour le 2026-12-16, d'après les droits d'exécution relevés sur le sta
 | --- | --- | --- |
 | `bcr_find_events_v3` | Tournois : listes « Principaux » (ABC, RSEQ universitaire, canadiens) et « Autres », recherche, étiquette du circuit (migration 25) | Branchée |
 | `bcr_find_events_v1` | Remplacée par v3 dans l'app | Plus utilisée |
-| `bcr_profile_card_v1` | Fiche joueur : bouton de partage en haut à droite, image story (étape 15) | Branchée |
+| `bcr_profile_card_v1` | Fiche joueur : bouton de partage en haut à droite, image story (étape 15) ; le classement en gros vient de `headline` (migration 29), la meilleure cote sans rang | Branchée |
 | `bcr_event_status_v1` | Tournoi : journées, état de la collecte | Branchée |
 | `bcr_event_day_v1` | Tournoi : rencontres de la journée choisie, avec leur statut | Branchée |
 | `bcr_match_v1` | Match : joueurs, manches, gagnant, correction en cours | Branchée |
@@ -27,6 +27,7 @@ Mise à jour le 2026-12-16, d'après les droits d'exécution relevés sur le sta
 | `bcr_avatars_v1` | Photo de profil partout où un avatar s'affiche, lue par lots de 100 (migration 24) | Branchée |
 | `bcr_set_avatar_v1` | Ma fiche : toucher l'avatar, choisir ou retirer sa photo de profil (après dépôt direct dans Storage) | Branchée |
 | `bcr_player_milestones_v1` | Fiche joueur, onglet Progression : jalons de la discipline choisie (migration 22) | Branchée |
+| `bcr_home_announcements_v1` | Accueil : carrousel « à la une », 10 annonces au plus dans la langue de l'app (`p_locale`), épinglées d'abord ; toucher une annonce ouvre son lien (page web dans le navigateur intégré, fiche joueur, tournoi). Liste vide ou sans réseau : les trois cartes BCR (migration 27) | Branchée |
 | `bcr_divisions_v1` | Échelle des divisions et nombre de joueurs par palier | Pas encore utilisée : la division arrive déjà avec la fiche, les classements et la position |
 | `bcr_rankings_v1` | Classements, Cote BCR : Général hommes et femmes, puis les cinq disciplines. Podium, rangs, variation, province, nombre de matchs, écusson de division, pagination. Aussi « Joueurs de ton niveau » (sept lignes autour du titulaire) | Branchée |
 | `bcr_national_rankings_v1` | Classements, Badminton Canada : cinq listes, filtre par province, rang, variation, joueur ou paire (lien vers la fiche si sûr), points, tournois, semaine de la source | Branchée (vide jusqu'à la première collecte) |
@@ -77,6 +78,8 @@ Mise à jour le 2026-12-16, d'après les droits d'exécution relevés sur le sta
 | `bcr_admin_rating_events_v1`, `bcr_admin_set_rating_event_v1` | Tournois reconnus pour la cote | Hors app |
 | `bcr_admin_ranking_genders_v1`, `bcr_admin_set_ranking_gender_v1` | Sexe retenu pour les classements | Hors app |
 | `bcr_admin_metrics_v1`, `bcr_admin_growth_v1`, `bcr_admin_retention_v1` | Usage, croissance, rétention | Hors app |
+| `bcr_admin_announcements_v1`, `bcr_admin_announcement_save_v1`, `bcr_admin_announcement_state_v1` | **Dans l'app** : Ma fiche › Administration › Annonces de l'accueil, visible seulement si `bcr_me_v1` donne le rôle `admin`. Liste filtrée (En ligne, Brouillons, Publiées, Archivées, Toutes), formulaire FR/EN avec aperçu, lien, épingle, début et fin ; publier, remettre en brouillon, archiver, supprimer un brouillon jamais publié (migration 27) | Branchée |
+| `bcr_admin_announcement_log_v1` | Annonces : relecture de l'annonce après un conflit de révision (dernière copie de l'historique) | Branchée |
 
 ## Internes (7), sans écran
 
