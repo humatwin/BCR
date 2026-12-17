@@ -20,7 +20,9 @@ Fiche, recherche et tournois (2026-12-16) : onglet Photos à gauche et ouvert pa
 
 Tournois à venir (2026-12-16) : les tournois des 14 prochains jours sont en tête de chaque liste, avec « À venir » (migration 26, aucun changement dans l'app).
 
-Tests unitaires : cible `BCRTests` (dossier `ios/BCRTests`), lancée avec ⌘U dans Xcode ou `xcodebuild test -project ios/BCR.xcodeproj -scheme BCR -destination 'platform=iOS Simulator,name=iPhone 16'`. Elle couvre la variation de rang, l'état des tournois d'après leurs dates, la mise en forme des cotes et des dates, le contrat des divisions et des jalons, la courbe hebdomadaire, l'effet d'une semaine de tournoi, le bilan de l'année, les manches gagnées, le contrat du face-à-face, la photo de profil, la recherche mise en avant, les circuits et l'image de partage.
+Vidéo d'ouverture et icône (2026-12-17) : au lancement, `BCR/BCRSplash.mp4` (3 s, sans son, 0,7 Mo) passe en plein écran par-dessus l'accueil qui démarre dessous, puis s'efface en fondu sur le logo (`App/SplashVideo.swift`). Toucher l'écran la passe ; elle ne coupe pas la musique en cours ; filet de sécurité à 5 s. Elle est sautée avec « Réduire les animations », pendant les tests, et en Debug avec `-BCRNoSplash` pour les captures. L'écran de lancement est noir (`BCR-Info.plist`, couleur `LaunchBackground`) pour enchaîner sans flash avec la première image. Icône de l'app : feuille et volant blancs avec « BCR » sur le rouge de la vidéo (#C71518), `Assets.xcassets/AppIcon`.
+
+Tests unitaires : cible `BCRTests` (dossier `ios/BCRTests`), lancée avec ⌘U dans Xcode ou `xcodebuild test -project ios/BCR.xcodeproj -scheme BCR -destination 'platform=iOS Simulator,name=iPhone 16'`. Elle couvre la variation de rang, l'état des tournois d'après leurs dates, la mise en forme des cotes et des dates, le contrat des divisions et des jalons, la courbe hebdomadaire, l'effet d'une semaine de tournoi, le bilan de l'année, les manches gagnées, le contrat du face-à-face, la photo de profil, la recherche mise en avant, les circuits, l'image de partage et la vidéo d'ouverture.
 
 Lancer avec ⌘R : l'app s'ouvre sur l'accueil sombre. Elle lit le staging BCR en invité (clé publiable, aucune session). Sans réseau ou sans données, chaque écran montre un état vide ou une erreur avec « Réessayer ».
 
@@ -50,7 +52,7 @@ Ouvrir `ios/BCR.xcodeproj` dans Xcode 16 ou plus récent, choisir le schéma BCR
 
 - `BCR/Design` regroupe les couleurs, la typographie système, les espacements, les composants et les états de contenu.
 - `BCR/Preview` contient le guide interactif. Ses onglets servent uniquement à examiner les composants. Les valeurs saisies sont éphémères.
-- `BCR/fr.lproj` et `BCR/en.lproj` contiennent les textes. Le PNG fourni est utilisé dans le guide. L’icône de distribution reste à préparer.
+- `BCR/fr.lproj` et `BCR/en.lproj` contiennent les textes. Le PNG fourni est utilisé dans le guide. L’icône de l’app est dans `Assets.xcassets/AppIcon` (2026-12-17).
 
 ## Contrats de référence
 
