@@ -1,5 +1,9 @@
 # BCR handoff • 2026-12-15
 
+## Analyste IA · détection automatique · 2026-12-17 (Montréal)
+
+Évolution limitée à la copie isolée. L’écran vérifie le cadre suggéré et le côté. Le téléphone suit le volant et les joueurs, estime les coups, gagnants, sorties et fautes au filet puis affiche le fil des échanges et la trajectoire. Les issues douteuses restent indécises. Aucun changement de rôle, de score, d’essai ou de paiement. Les modèles, limites et essais sont détaillés dans [le guide](ios/ANALYSTE.md). L’évaluation sur matchs entiers de club reste à faire avant la vente.
+
 ## Compte et accès Analyste IA · 2026-12-16 (Montréal)
 
 BCR-staging uniquement. `bcr_claim_abc_order_v1` corrige la comparaison ABC « Nom, Prénom » sans assouplir le contrôle du numéro, des candidats ou des liens. Rôle admin accordé au deuxième compte confirmé avec l’accord du propriétaire, compte initial conservé. La fiche demandée est associée au niveau `linked`. `bcr_analyst_access_v1` centralise l’essai unique et l’exemption du seul compte désigné. Tests SQL d’accès sur données fictives annulés après succès. Les fichiers SQL et de retrait sont dans le dossier voisin BCR-account-fix. Aucun changement en production. Voir [le guide](ios/ANALYSTE.md).

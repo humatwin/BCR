@@ -47,6 +47,7 @@ struct AnalystView: View {
     @State private var operation: Task<Void,Never>?
     @State private var scanning = false
     @State private var report: AnalystReport?
+    @State private var trajectory: [ShuttleDot] = []
     @State private var demo = false
     @State private var showReport = false
     @State private var deleteReport: AnalystReport?
@@ -106,7 +107,7 @@ struct AnalystView: View {
         .navigationBarBackButtonHidden(unlocking)
         .navigationDestination(isPresented: $showReport) {
             if let report {
-                AnalystReportView(report: report, clip: clip, sample: demo) { try wallet.save($0) }
+                AnalystReportView(report: report, clip: clip, sample: demo, trajectory: trajectory) { try wallet.save($0) }
             }
         }
         .onChange(of: showReport) { _, visible in
@@ -239,6 +240,7 @@ struct AnalystView: View {
         selection = nil
         frame = nil
         clip = nil
+        trajectory = []
         setup = AnalystSetup()
         confirmed = false
     }
@@ -252,7 +254,12 @@ struct AnalystView: View {
                     throw AnalystError.unreadable
                 }
                 let preview = try await AnalystVideo.preview(movie.url)
+                let corners = await Task.detached(priority:.userInitiated) { AnalystCourtLines.detect(preview.0) }.value
                 try Task.checkCancellation()
+                if let corners {
+                    setup.corners = corners
+                    confirmed = true
+                }
                 clip = movie
                 frame = UIImage(cgImage:preview.0)
                 duration = preview.1
@@ -267,7 +274,9 @@ struct AnalystView: View {
         operation = Task {
             defer { operation = nil; scanning = false }
             do {
-                let result = try await AnalystVideo.analyze(url:movie.url,setup:setup) { fraction in
+                let result = try await AnalystVideo.analyze(url:movie.url,setup:setup,trajectory:{ dots in
+                    await MainActor.run { trajectory = dots }
+                }) { fraction in
                     await MainActor.run { progress = fraction }
                 }
                 try Task.checkCancellation()
@@ -293,6 +302,7 @@ struct AnalystView: View {
         case .account: "analyst.account"
         case .exhausted: "analyst.used"
         case .unavailable: "analyst.unavailable"
+        case .shuttleLost: "analyst.shuttle.lost"
         case .insufficient: "analyst.insufficient"
         case .unreadable: "analyst.unreadable"
         case .verification: "analyst.verification"

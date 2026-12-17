@@ -68,5 +68,88 @@
       2.1999999999999993
     ]
   },
-  "rallies": []
+  "rallies": [],
+  "shuttle": {
+    "sampled": 426,
+    "sequences": [
+      {
+        "end": 13.466666666666667,
+        "finish": "net",
+        "strokes": [
+          {
+            "mine": false,
+            "shot": "serve",
+            "time": 0.4666666666666667
+          },
+          {
+            "mine": true,
+            "shot": "lift",
+            "time": 1.5666666666666667
+          },
+          {
+            "mine": false,
+            "shot": "smash",
+            "time": 3.033333333333333
+          },
+          {
+            "mine": true,
+            "shot": "unknown",
+            "time": 3.433333333333333
+          },
+          {
+            "mine": false,
+            "shot": "unknown",
+            "time": 4.2
+          },
+          {
+            "mine": true,
+            "shot": "net",
+            "time": 4.866666666666666
+          },
+          {
+            "mine": false,
+            "shot": "lift",
+            "time": 5.666666666666667
+          },
+          {
+            "mine": true,
+            "shot": "clear",
+            "time": 7.2
+          },
+          {
+            "mine": false,
+            "shot": "smash",
+            "time": 8.4
+          },
+          {
+            "mine": true,
+            "shot": "drive",
+            "time": 8.9
+          },
+          {
+            "mine": false,
+            "shot": "block",
+            "time": 9.5
+          },
+          {
+            "mine": true,
+            "shot": "net",
+            "time": 10.333333333333334
+          },
+          {
+            "mine": false,
+            "shot": "lift",
+            "time": 11.233333333333333
+          },
+          {
+            "mine": true,
+            "shot": "smash",
+            "time": 12.6
+          }
+        ]
+      }
+    ],
+    "visible": 383
+  },
+  "usedBoxes": false
 }

@@ -55,4 +55,6 @@ P0 remains open. Production project `lzqcugneykyvfzttbjdm` was verified read-onl
 ## Analyste IA · 2026-12-16
 
 - [x] Première version vidéo en FR et EN dans la copie isolée. Exemple, suivi des deux côtés, annotations, historique, essai par compte et intégration StoreKit désactivée en attente de configuration.
+- [x] 2026-12-17 · Suivi TrackNet sur l’appareil, classifieur de coups, décisions prudentes en fin d’échange, relecture et proposition de cadre. Aucune saisie de coup ou de résultat requise.
+- [ ] Mesurer séparément les contacts manqués, les familles de coups, les erreurs d’attribution et les fins indécises sur des matchs de club annotés. Inclure sorties, filet et changements de côté.
 - [ ] Valider sur iPhone physique, plusieurs angles et un match entier, notamment en double. Comparer les déplacements à une annotation indépendante avant de vendre des analyses.

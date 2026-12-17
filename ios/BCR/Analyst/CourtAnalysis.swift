@@ -127,6 +127,7 @@ struct AnalystReport: Codable, Sendable, Identifiable {
     let opponent: Movement?
     var rallies: [RallyTag] = []
     var usedBoxes: Bool?
+    var shuttle: ShuttleReview?
 }
 
 struct MovementTracker {

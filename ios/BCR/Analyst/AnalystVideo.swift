@@ -3,7 +3,7 @@ import Vision
 import CoreImage
 import CoreML
 
-enum AnalystError: Error { case unreadable, insufficient, unavailable, exhausted, account, pending, verification }
+enum AnalystError: Error { case unreadable, shuttleLost, insufficient, unavailable, exhausted, account, pending, verification }
 
 struct AnalystSetup: Sendable {
     var corners = CourtMap.initial
@@ -29,9 +29,10 @@ enum AnalystVideo {
         return (image, duration)
     }
 
-    /// Décodage séquentiel, sans piste audio. Seuls les milieux des chevilles sont conservés
-    /// pendant la mesure. Aucune image ni empreinte de la personne n'est envoyée.
+    /// Décodage séquentiel sans audio. Les points de la trajectoire restent en mémoire
+    /// pour la relecture initiale. Aucune image ni empreinte de la personne n'est envoyée.
     static func analyze(url: URL, setup: AnalystSetup,
+                        trajectory: (@Sendable ([ShuttleDot]) async -> Void)? = nil,
                         progress: @Sendable (Double) async -> Void) async throws -> AnalystReport {
         guard let map = CourtMap(setup.corners) else { throw AnalystError.unreadable }
         let asset = AVURLAsset(url: url)
@@ -40,6 +41,10 @@ enum AnalystVideo {
               let track = try await asset.loadTracks(withMediaType: .video).first else { throw AnalystError.unreadable }
         let transform = try await track.load(.preferredTransform)
         let orientation = orientation(transform)
+        let detectorNet = try ShuttleDetector()
+        try await detectorNet.background(asset,duration:duration)
+        var players: [PlayerFrame] = []
+        var nextShuttle = 0.0
         let reader = try AVAssetReader(asset: asset)
         let output = AVAssetReaderTrackOutput(track: track, outputSettings: [
             kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_420YpCbCr8BiPlanarFullRange
@@ -70,7 +75,14 @@ enum AnalystVideo {
         while let buffer = output.copyNextSampleBuffer() {
             try Task.checkCancellation()
             let t = CMSampleBufferGetPresentationTimeStamp(buffer).seconds
-            guard t.isFinite, t >= next, t <= duration else { continue }
+            guard t.isFinite, t >= 0, t <= duration else { continue }
+            if t >= nextShuttle, let pixel = CMSampleBufferGetImageBuffer(buffer) {
+                try autoreleasepool {
+                    try detectorNet.observe(CIImage(cvPixelBuffer:pixel).oriented(orientation),at:t)
+                }
+                nextShuttle = t + 1.0/32
+            }
+            guard t >= next else { continue }
             next = t + (duration > 900 ? 0.30 : 0.19)
             let points: [FloorPoint] = try autoreleasepool {
                 guard let pixel = CMSampleBufferGetImageBuffer(buffer) else { return [] }
@@ -127,6 +139,7 @@ enum AnalystVideo {
                 let far = try locate(farRequest, crop).filter { $0.y < 6.7 }
                 return far.isEmpty ? all : all.filter { $0.y > 6.7 } + far
             }
+            players.append(PlayerFrame(time:t,feet:points))
             let near = setup.isNear(at: t)
             if near != lastNear { mine.reset(); other.reset(); lastNear = near }
             mine.observe(points.compactMap { CourtMap.half($0, near: near) }, at: t)
@@ -138,11 +151,16 @@ enum AnalystVideo {
         }
         try Task.checkCancellation()
         guard reader.status == .completed else { throw AnalystError.unreadable }
+        try detectorNet.flush()
         let primary = mine.finish(), opponent = other.finish()
         guard primary.reliable(duration) else { throw AnalystError.insufficient }
+        let analyzer = ShuttleAnalysis(map:map,setup:setup,players:players,classifier:try StrokeClassifier.load())
+        let review = try analyzer.review(detectorNet.dots,sampled:detectorNet.sampled)
+        guard review.usable else { throw AnalystError.shuttleLost }
+        await trajectory?(detectorNet.dots)
         return AnalystReport(id: UUID(), date: Date(), duration: duration, doubles: setup.doubles,
                              mine: primary, opponent: opponent.reliable(duration) ? opponent : nil,
-                             usedBoxes: detector != nil)
+                             usedBoxes: detector != nil, shuttle:review)
     }
 
     private static func personDetector() throws -> VNCoreMLRequest {

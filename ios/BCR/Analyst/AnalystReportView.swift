@@ -5,13 +5,12 @@ struct AnalystReportView: View {
     @State var report: AnalystReport
     let clip: AnalystClip?
     let sample: Bool
+    var trajectory: [ShuttleDot] = []
     let persist: (AnalystReport) throws -> Void
     @State private var opponent = false
     @State private var player: AVPlayer?
-    @State private var draft: RallyTag?
-    @State private var start: Double?
+    @State private var showTrail = true
     @State private var error = false
-    @State private var overlap = false
     @Environment(\.dynamicTypeSize) private var size
 
     private var stats: Movement { opponent ? (report.opponent ?? report.mine) : report.mine }
@@ -30,14 +29,27 @@ struct AnalystReportView: View {
                     }
                     if let player {
                         VideoPlayer(player:player).aspectRatio(16/9,contentMode:.fit)
+                            .overlay {
+                                if showTrail && !trajectory.isEmpty {
+                                    ShuttleTrail(player:player,dots:trajectory)
+                                        .allowsHitTesting(false).accessibilityHidden(true)
+                                }
+                            }
                             .clipShape(RoundedRectangle(cornerRadius:Brand.controlRadius)).id("video")
-                        rallyButtons(player)
+                        if !trajectory.isEmpty {
+                            Toggle("analyst.shuttle.trail",isOn:$showTrail).tint(Brand.action)
+                        }
                     }
                     if report.opponent != nil {
                         Picker("analyst.compare",selection:$opponent) {
                             Text("analyst.mySide").tag(false)
                             Text("analyst.otherSide").tag(true)
                         }.pickerStyle(.segmented)
+                    }
+                    if let review = report.shuttle {
+                        RallySummary(review:review,opponent:opponent,doubles:d,playable:player != nil) { time in
+                            play(time,reader)
+                        }
                     }
                     overview
                     if report.usedBoxes == true { Text("analyst.boxes").analystNote() }
@@ -55,16 +67,6 @@ struct AnalystReportView: View {
         .bcrPushedScreen("analyst.report")
         .onAppear { if player == nil, let clip { player = AVPlayer(url:clip.url) } }
         .onDisappear { player?.pause() }
-        .sheet(item:$draft) { entry in
-            RallyEditor(entry:entry) { new in
-                var updated = report
-                updated.rallies.append(new)
-                updated.rallies.sort { $0.start < $1.start }
-                save(updated)
-                start = nil
-            }
-            .preferredColorScheme(.dark).tint(Brand.action)
-        }
         .alert("analyst.saveError",isPresented:$error) { Button("OK") {} }
     }
 
@@ -171,12 +173,14 @@ struct AnalystReportView: View {
         return stats.lateral > stats.depth ? "analyst.cue.lateral" : "analyst.cue.depth"
     }
 
+    private func play(_ t: Double, _ reader: ScrollViewProxy) {
+        reader.scrollTo("video",anchor:.top)
+        player?.seek(to:CMTime(seconds:max(0,t-1),preferredTimescale:600),toleranceBefore:.zero,toleranceAfter:.zero)
+        player?.play()
+    }
+
     private func replay(_ label: LocalizedStringKey, _ t: Double, _ reader: ScrollViewProxy) -> some View {
-        Button {
-            reader.scrollTo("video",anchor:.top)
-            player?.seek(to:CMTime(seconds:max(0,t-1),preferredTimescale:600),toleranceBefore:.zero,toleranceAfter:.zero)
-            player?.play()
-        } label: {
+        Button { play(t,reader) } label: {
             HStack {
                 Text(label).foregroundStyle(Brand.white)
                 Spacer()
@@ -193,28 +197,6 @@ struct AnalystReportView: View {
             Spacer(minLength:0)
             Text(value).font(Brand.TypeStyle.figures)
         }.accessibilityElement(children:.combine)
-    }
-
-    private func rallyButtons(_ player: AVPlayer) -> some View {
-        VStack(alignment:.leading,spacing:Brand.Space.sm) {
-            Text("analyst.tag.info").analystNote()
-            Button {
-                let t = player.currentTime().seconds
-                guard t.isFinite else { return }
-                overlap = false
-                if let start {
-                    player.pause()
-                    let entry = RallyTag(start:start,end:min(t,report.duration))
-                    if entry.fits(report.rallies,duration:report.duration) { draft = entry }
-                    else { overlap = true }
-                } else { start = max(0,t); player.play() }
-            } label: {
-                if let start { Text("analyst.tag.end \(start.clockLabel)") }
-                else { Text("analyst.tag.start") }
-            }.buttonStyle(BCRButtonStyle(.secondary))
-            if start != nil { Button("analyst.cancel") { start = nil; overlap = false } }
-            if overlap { Text("analyst.overlap").foregroundStyle(Brand.accent) }
-        }
     }
 
     private func rallyReview(_ reader: ScrollViewProxy) -> some View {
@@ -266,42 +248,5 @@ struct AnalystReportView: View {
 
     private func save(_ value: AnalystReport) {
         do { try persist(value); report = value } catch { self.error = true }
-    }
-}
-
-private struct RallyEditor: View {
-    @State var entry: RallyTag
-    let save: (RallyTag) -> Void
-    @Environment(\.dismiss) private var dismiss
-    var body: some View {
-        NavigationStack {
-            Form {
-                Picker("analyst.server",selection:$entry.served) {
-                    Text("analyst.serving").tag(true)
-                    Text("analyst.receiving").tag(false)
-                }
-                Picker("analyst.point",selection:$entry.won) {
-                    Text("analyst.won").tag(true)
-                    Text("analyst.lost").tag(false)
-                }
-                Picker("analyst.ending",selection:$entry.ending) {
-                    ForEach(RallyTag.Ending.allCases,id:\.self) { item in
-                        Text(LocalizedStringKey("analyst.ending."+item.rawValue)).tag(item)
-                    }
-                }
-                Picker("analyst.lastShot",selection:$entry.shot) {
-                    ForEach(RallyTag.Shot.allCases,id:\.self) { item in
-                        Text(LocalizedStringKey("analyst.shot."+item.rawValue)).tag(item)
-                    }
-                }
-                Stepper(value:$entry.shots,in:0...300) {
-                    if entry.shots == 0 { Text("analyst.noShots") }
-                    else { Text("analyst.count \(entry.shots)") }
-                }
-                Button("analyst.save") { save(entry); dismiss() }
-            }
-            .navigationTitle("analyst.tag")
-            .toolbar { Button("analyst.cancel") { dismiss() } }
-        }
     }
 }

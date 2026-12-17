@@ -49,6 +49,10 @@
 - Favoris sur l'appareil en attendant une fonction backend : effacés à la déconnexion pour ne pas passer d'un compte à l'autre.
 - Directs vidéo (2026-12-15, demande du propriétaire) : le direct domine la fiche du tournoi et une notification compacte apparaît en haut de l'accueil. Ils n'apparaissent que si le backend sert une diffusion réelle ; une date en cours ou un match sans résultat ne suffisent jamais. Lecture HLS par AVPlayer, sans dépendance. Le mode démo n'existe que dans les compilations Debug.
 
+## Analyse des échanges · 2026-12-17
+
+La demande d’automatisation remplace la saisie manuelle du 16 décembre pour les nouveaux rapports. Trajectoire temporaire, résultats privés, aucun impact sur le score. Le joueur choisit son côté et peut ajuster le terrain. Seules les issues avec une chute exploitable entrent dans le bilan. Une analyse sans suivi exploitable reste sans débit. Le classement direct ou provoqué des fautes demeure hors périmètre.
+
 ## Accès aux analyses · 2026-12-16
 
 Décision du propriétaire sur BCR-staging. Le deuxième administrateur conserve son rôle joueur et reçoit une exemption explicite. L’exemption dépend du compte, du courriel confirmé inchangé et du rôle admin. Elle ne consomme ni essai ni crédit et ne s’étend pas automatiquement aux autres administrateurs. Les autres comptes ont droit à un seul premier rapport, sur l’ensemble de leurs appareils.
