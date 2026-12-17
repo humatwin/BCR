@@ -165,3 +165,7 @@ No complete historical coverage, national weekly refresh, real-time scoring, bra
 Copie de travail isolée basée sur 28b963f. Plus → Analyste IA, analyse de vidéos choisies dans Photos, exemple en invité, estimations de déplacement, carte, comparaison et annotations privées. Voir [le guide](ios/ANALYSTE.md). Essai par compte sur staging. Module d’achat préparé, prix et vente désactivés. Aucune publication de cette copie.
 
 Vérification sur iPhone 17 simulé, 85 tests réussis. Deux contrôles temporaires supplémentaires réussis, captures d’écran et analyse de 14,2 s de simple. Le modèle de pose manque dans le simulateur iOS 26.2. MobileNetV2 + SSDLite a suivi 14,0 s du côté proche et 12,4 s du côté éloigné. Essai Vision sur deux extraits de simple sur Mac. Les durées de suivi ne valident pas la précision des distances. Le service séparé a réussi ses six tests locaux.
+
+## Relecture vidéo · 2026-12-17
+
+Dans le rapport Analyste IA, la vidéo garde sa position en passant du mode intégré au plein écran. Les statistiques défilent sous la vidéo en portrait. Les détails figurent dans [le guide](ios/ANALYSTE.md). Aucun changement du compte ni de la facturation.

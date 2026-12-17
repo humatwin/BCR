@@ -724,3 +724,32 @@
 "analyst.shuttle.finish.out" = "Volant dehors";
 "analyst.shuttle.finish.net" = "Volant dans le filet";
 "analyst.shuttle.lost" = "Trop peu de frappes visibles. Essaie un échange bien éclairé et stable avec tout le terrain visible. Aucun crédit utilisé.";
+
+/* Relecture du match et résumé */
+"analyst.replay.failed" = "Lecture impossible. Rouvre la vidéo depuis Photos.";
+"analyst.replay.play" = "Lire la vidéo";
+"analyst.replay.pause" = "Mettre en pause";
+"analyst.replay.restart" = "Revoir la vidéo";
+"analyst.replay.ahead" = "Avancer de 5 secondes";
+"analyst.replay.back" = "Reculer de 5 secondes";
+"analyst.replay.expand" = "Plein écran";
+"analyst.replay.collapse" = "Quitter le plein écran";
+"analyst.replay.mute" = "Couper le son";
+"analyst.replay.unmute" = "Activer le son";
+"analyst.replay.speed" = "Vitesse de lecture";
+"analyst.replay.choose" = "Revoir avec la vidéo d’origine";
+"analyst.replay.hint" = "Choisis la même vidéo dans Photos. La relecture est gratuite.";
+"analyst.replay.mismatch" = "Vidéo illisible ou durée différente. Choisis la vidéo d’origine.";
+"analyst.replay.trail" = "Trajectoire";
+"analyst.recap" = "Résumé";
+"analyst.recap.team" = "Dist. équipe";
+"analyst.recap.distance" = "Distance";
+"analyst.recap.average" = "Vitesse moy.";
+"analyst.recap.peak" = "Pointe sur 1 s";
+"analyst.recap.coverage %@" = "Suivi sur %@";
+"analyst.recap.shots" = "Frappes";
+"analyst.recap.winners" = "Gagnants";
+"analyst.recap.faults" = "Fautes";
+"analyst.recap.score" = "Points gagnés";
+"analyst.recap.unknown %lld" = "Fins incertaines · %lld";
+"analyst.recap.rallies %lld" = "Échanges · %lld";

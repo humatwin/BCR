@@ -61,3 +61,11 @@ Essai local de la conversion Core ML sur Mac. Les neuf autres vidéos annotées 
 | **Total** | **3655** | **3285** | **3140** | **3082** |
 
 Seuil strict de 12 pixels après mise à l’échelle sur 1280 × 720. Le rappel est de 93,8 % des positions visibles annotées et la précision de 98,2 % des détections. Sur 00005, seules 144 des 202 positions annotées sont retrouvées. Le cadre automatique est proposé dans huit vidéos sur neuf, sans validation indépendante de sa précision dans ce lot. Cette évaluation porte sur la position du volant uniquement. Les images de clubs, mobiles ou mal éclairées peuvent donner des résultats très différents.
+
+## Lecture et résumé du match · 17 décembre 2026
+
+Après l’analyse, la vidéo reste en haut du rapport en portrait pendant le défilement des statistiques. En paysage et avec les très grandes tailles de texte d’accessibilité, le lecteur défile avec le reste de la page. Les flèches agrandissent la vidéo, un toucher affiche les commandes. La position, la vitesse, le son et le tracé du volant suivent le même lecteur. Le bouton de vitesse permet de ralentir une frappe jusqu’à 0,25×. Les raccourcis de relecture reviennent une seconde avant l’action.
+
+Sous la vidéo, choisir **Mon côté** ou **Autre côté** si les deux sont observables. Le résumé présente les frappes estimées, la distance, la vitesse moyenne, les gagnants, les fautes au filet ou dehors et les points remportés sur les échanges dont la fin a pu être estimée. Les fins indéterminées sont comptées séparément. En double, la distance couvre l’équipe et la vitesse moyenne est donnée par joueur. Les anciens rapports sans données de volant conservent le résumé des déplacements. Les résultats restent des estimations privées.
+
+Dans l’historique, **Revoir avec la vidéo d’origine** invite à choisir le même fichier dans Photos. Seule la durée est comparée, deux vidéos de même durée peuvent être confondues. Les horodatages et les statistiques sont réutilisés sans débit ni nouvel envoi. Le tracé image par image reste limité à la première séance, car le rapport ne contient ni la vidéo ni la trajectoire brute. L’exemple inclus avec l’app reste accessible sans vidéo.

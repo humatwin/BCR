@@ -61,25 +61,7 @@ struct RallySummary: View {
     var body: some View {
         let sequences = review.sequences
         let shots = sequences.flatMap(\.strokes).filter { $0.mine != opponent }
-        let decided = sequences.filter { $0.won != nil }
-        let last = decided.filter { $0.strokes.last?.mine == !opponent }
-        let winners = last.filter { $0.finish == .winner }.count
         let coverage = Double(review.visible)/Double(max(1,review.sampled))
-        VStack(alignment:.leading,spacing:Brand.Space.md) {
-            Label("analyst.shuttle.title",systemImage:"figure.badminton")
-                .font(Brand.TypeStyle.eyebrow).textCase(.uppercase).tracking(1)
-            Text("analyst.shuttle.count \(shots.count)").font(Brand.TypeStyle.screenDisplay)
-            metric("analyst.shuttle.winners",String(winners))
-            metric("analyst.shuttle.errors",String(last.count-winners))
-            Divider().overlay(Brand.white.opacity(0.45))
-            if !decided.isEmpty {
-                metric("analyst.points","\(decided.filter { $0.won == !opponent }.count) / \(decided.count)")
-            }
-            metric("analyst.shuttle.unknown",String(sequences.count-decided.count))
-        }
-        .padding(Brand.Space.xl)
-        .background(Brand.heroGradient,in:RoundedRectangle(cornerRadius:22,style:.continuous))
-        .foregroundStyle(Brand.white)
         VStack(alignment:.leading,spacing:Brand.Space.md) {
             Text("analyst.shuttle.mix").font(Brand.TypeStyle.section)
             ForEach(RallyTag.Shot.allCases,id:\.self) { shot in

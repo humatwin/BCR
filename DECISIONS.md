@@ -60,3 +60,7 @@ Décision du propriétaire sur BCR-staging. Le deuxième administrateur conserve
 ## Analyse vidéo et tarification · 2026-12-16
 
 Le propriétaire choisit une vidéo sur le téléphone et reporte les prix. Le premier rapport utilisable est offert une fois par compte. L’analyse reste sur l’appareil. Les points et les coups sont annotés manuellement et restent privés. Hypothèse à valider pour l’offre mensuelle BCR Premium, analyses illimitées tant que la période est active. Le prix d’une analyse et celui du forfait viendront de StoreKit.
+
+## Rapport Analyste IA · 2026-12-17
+
+Le lecteur utilise un seul AVPlayer et la vidéo choisie dans Photos. L’historique conserve les statistiques et invite à choisir à nouveau le fichier. Les points estimés excluent les fins indéterminées.

@@ -20,69 +20,99 @@ struct AnalystReportView: View {
     private func metres(_ x: Double) -> String { number(x) + " m" }
     private func pace(_ x: Double) -> String { number(x) + " m/s" }
 
+    @State private var expanded = false
+    @State private var reopened: AnalystClip?
+    @Environment(\.verticalSizeClass) private var height
+    @Environment(\.scenePhase) private var phase
+
+    // Sur les petits écrans et en texte agrandi, rendre toute la hauteur aux statistiques.
+    private var pinned: Bool { height != .compact && !size.isAccessibilitySize }
+
     var body: some View {
         ScrollViewReader { reader in
-            ScrollView {
-                VStack(alignment:.leading,spacing:Brand.Space.lg) {
-                    if sample {
-                        Label("analyst.sample.note",systemImage:"info.circle").analystNote()
-                    }
-                    if let player {
-                        VideoPlayer(player:player).aspectRatio(16/9,contentMode:.fit)
-                            .overlay {
-                                if showTrail && !trajectory.isEmpty {
-                                    ShuttleTrail(player:player,dots:trajectory)
-                                        .allowsHitTesting(false).accessibilityHidden(true)
-                                }
+            VStack(spacing: 0) {
+                if pinned, let player { stage(player) }
+                ScrollView {
+                    VStack(alignment: .leading, spacing: Brand.Space.lg) {
+                        if !pinned, let player { stage(player).id("video") }
+                        if sample {
+                            Label("analyst.sample.note", systemImage: "info.circle").analystNote()
+                        } else if player == nil && clip == nil {
+                            AnalystReattach(duration: report.duration) { movie in
+                                reopened = movie
+                                player = AVPlayer(url: movie.url)
                             }
-                            .clipShape(RoundedRectangle(cornerRadius:Brand.controlRadius)).id("video")
-                        if !trajectory.isEmpty {
-                            Toggle("analyst.shuttle.trail",isOn:$showTrail).tint(Brand.action)
                         }
-                    }
-                    if report.opponent != nil {
-                        Picker("analyst.compare",selection:$opponent) {
-                            Text("analyst.mySide").tag(false)
-                            Text("analyst.otherSide").tag(true)
-                        }.pickerStyle(.segmented)
-                    }
-                    if let review = report.shuttle {
-                        RallySummary(review:review,opponent:opponent,doubles:d,playable:player != nil) { time in
-                            play(time,reader)
+                        AnalystSummary(report: report, opponent: $opponent)
+                        if report.usedBoxes == true { Text("analyst.boxes").analystNote() }
+                        if stats.seconds / report.duration < 0.65 {
+                            Label("analyst.partial", systemImage: "exclamationmark.triangle")
+                                .foregroundStyle(Brand.accent)
                         }
+                        moments(reader)
+                        if let review = report.shuttle {
+                            RallySummary(review: review, opponent: opponent, doubles: d, playable: player != nil) {
+                                play($0, reader)
+                            }
+                        }
+                        court
+                        details
+                        if !report.rallies.isEmpty { rallyReview(reader) }
+                        Text("analyst.limitations").analystNote()
                     }
-                    overview
-                    if report.usedBoxes == true { Text("analyst.boxes").analystNote() }
-                    if stats.seconds / report.duration < 0.65 {
-                        Label("analyst.partial",systemImage:"exclamationmark.triangle").foregroundStyle(Brand.accent)
-                    }
-                    court
-                    moments(reader)
-                    details
-                    if !report.rallies.isEmpty { rallyReview(reader) }
-                    Text("analyst.limitations").analystNote()
-                }.padding(Brand.Space.lg)
+                    .padding(.horizontal, Brand.Space.lg)
+                    .padding(.top, Brand.Space.md)
+                    .padding(.bottom, Brand.Space.section)
+                }
+                .accessibilityIdentifier("analyst.statistics")
             }
         }
         .bcrPushedScreen("analyst.report")
-        .onAppear { if player == nil, let clip { player = AVPlayer(url:clip.url) } }
-        .onDisappear { player?.pause() }
-        .alert("analyst.saveError",isPresented:$error) { Button("OK") {} }
+        .onAppear { if player == nil, let clip { player = AVPlayer(url: clip.url) } }
+        .onDisappear { if !expanded { player?.pause() } }
+        .onChange(of: phase) { _, value in if value != .active { player?.pause() } }
+        .fullScreenCover(isPresented: $expanded) {
+            if let player {
+                replayScreen(player, full: true)
+                    .preferredColorScheme(.dark)
+                    .statusBarHidden()
+                    .persistentSystemOverlays(.hidden)
+            }
+        }
+        .alert("analyst.saveError", isPresented: $error) { Button("OK") {} }
     }
 
-    private var overview: some View {
-        VStack(alignment:.leading,spacing:Brand.Space.sm) {
-            Label("analyst.estimate",systemImage:"figure.badminton")
-                .font(Brand.TypeStyle.eyebrow).textCase(.uppercase).tracking(1)
-            Text(metres(stats.distance)).font(Brand.TypeStyle.screenDisplay)
-            Text(d ? LocalizedStringKey("analyst.totalTeam") : "analyst.distance").font(.subheadline.bold())
-            Divider().overlay(Brand.white.opacity(0.4))
-            row("analyst.coverage",pct(stats.seconds / report.duration))
-            row("analyst.observed",number(stats.seconds)+" / "+number(report.duration)+" s")
+    private func replayScreen(_ player: AVPlayer, full: Bool) -> some View {
+        AnalystReplay(player: player, duration: report.duration, expanded: full,
+                      dots: showTrail ? trajectory : []) { expanded = !full }
+    }
+
+    private func stage(_ player: AVPlayer) -> some View {
+        VStack(spacing: 0) {
+            Brand.night.aspectRatio(16 / 9, contentMode: .fit)
+                .overlay { if !expanded { replayScreen(player, full: false) } }
+            HStack(spacing: Brand.Space.sm) {
+                AnalystMediaTools(player: player).id(expanded)
+                Spacer(minLength: 0)
+                if !trajectory.isEmpty {
+                    Toggle(isOn: $showTrail) { Text("analyst.replay.trail").frame(maxWidth: .infinity, alignment: .trailing) }
+                        .font(Brand.TypeStyle.label).tint(Brand.action)
+                        .accessibilityLabel("analyst.shuttle.trail")
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Label(d ? LocalizedStringKey("analyst.doubles") : "analyst.singles", systemImage: "figure.badminton")
+                        .font(Brand.TypeStyle.label).foregroundStyle(Brand.soft)
+                }
+            }
+            .padding(.leading, Brand.Space.xs)
+            .padding(.trailing, Brand.Space.md)
+            .padding(.vertical, 2)
         }
-        .padding(Brand.Space.xl)
-        .background(Brand.heroGradient, in: RoundedRectangle(cornerRadius:22, style:.continuous))
-        .foregroundStyle(Brand.white)
+        .background(Brand.raised)
+        .clipShape(RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Brand.radius, style: .continuous).strokeBorder(Brand.hairline))
+        .padding(.horizontal, pinned ? Brand.Space.md : 0)
+        .padding(.top, pinned ? Brand.Space.xs : 0)
     }
 
     private var court: some View {
@@ -123,7 +153,8 @@ struct AnalystReportView: View {
     private var details: some View {
         VStack(alignment:.leading,spacing:Brand.Space.md) {
             Text("analyst.pace").font(Brand.TypeStyle.section)
-            if d { Text("analyst.team.info").analystNote() }
+            row("analyst.coverage",pct(stats.seconds / report.duration))
+            row("analyst.observed",number(stats.seconds)+" / "+number(report.duration)+" s")
             row("analyst.average",pace(stats.speed / (d ? 2 : 1)))
             if stats.peak > 0 { row("analyst.peak",pace(stats.peak)) }
             row("analyst.lateral",metres(stats.lateral))
@@ -174,7 +205,7 @@ struct AnalystReportView: View {
     }
 
     private func play(_ t: Double, _ reader: ScrollViewProxy) {
-        reader.scrollTo("video",anchor:.top)
+        if !pinned { reader.scrollTo("video", anchor: .top) }
         player?.seek(to:CMTime(seconds:max(0,t-1),preferredTimescale:600),toleranceBefore:.zero,toleranceAfter:.zero)
         player?.play()
     }

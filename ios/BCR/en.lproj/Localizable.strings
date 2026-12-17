@@ -724,3 +724,32 @@
 "analyst.shuttle.finish.out" = "Shot out";
 "analyst.shuttle.finish.net" = "Into the net";
 "analyst.shuttle.lost" = "Too few clear shuttle contacts. Try a steady, well-lit rally with the whole court in view. No credit used.";
+
+/* Relecture du match et résumé */
+"analyst.replay.failed" = "The video can’t play. Open it again from Photos.";
+"analyst.replay.play" = "Play video";
+"analyst.replay.pause" = "Pause video";
+"analyst.replay.restart" = "Replay video";
+"analyst.replay.ahead" = "Skip ahead 5 seconds";
+"analyst.replay.back" = "Go back 5 seconds";
+"analyst.replay.expand" = "Full screen";
+"analyst.replay.collapse" = "Exit full screen";
+"analyst.replay.mute" = "Mute";
+"analyst.replay.unmute" = "Unmute";
+"analyst.replay.speed" = "Playback speed";
+"analyst.replay.choose" = "Replay with original video";
+"analyst.replay.hint" = "Select the same video in Photos. Replays are free.";
+"analyst.replay.mismatch" = "The clip could not be read or its duration differs. Select the original video.";
+"analyst.replay.trail" = "Shuttle trail";
+"analyst.recap" = "Summary";
+"analyst.recap.team" = "Team distance";
+"analyst.recap.distance" = "Distance";
+"analyst.recap.average" = "Avg. speed";
+"analyst.recap.peak" = "Peak over 1 s";
+"analyst.recap.coverage %@" = "Tracked for %@";
+"analyst.recap.shots" = "Strokes";
+"analyst.recap.winners" = "Winners";
+"analyst.recap.faults" = "Errors";
+"analyst.recap.score" = "Points won";
+"analyst.recap.unknown %lld" = "Uncertain endings · %lld";
+"analyst.recap.rallies %lld" = "Rallies · %lld";
