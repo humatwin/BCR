@@ -1,5 +1,9 @@
 # BCR handoff • 2026-12-15
 
+## Abonnements Analyste IA · 2026-12-17
+
+Trois tarifs en CAD dans l’iPhone et le service voisin BCR-analyst-service. Achat unitaire 10 $, cinq analyses par période mensuelle 11 $, Coachs / Parents illimité 30 $ par mois pour tous. Voir [le guide](ios/ANALYSTE.md). 99 tests iOS et 11 tests du service réussis localement. Aucun produit ni déploiement réel. Le prototype frontend reste séparé de la page de facturation. La configuration et les essais fournisseurs restent à faire.
+
 ## Analyste IA intégré localement · 2026-12-17 (Montréal)
 
 L’application iPhone dans `BCR-frontend` et la copie de travail `BCR` intègrent les quatre commits de `248dae5` à `eee8dff`, dont le moteur automatique `7313b80` et la relecture plein écran. Ne pas réappliquer les correctifs Analyste ou Relecture à ces copies. Les réglages Xcode locaux restent séparés. Aucun envoi distant, changement de base de données ou paiement activé lors de l’intégration.

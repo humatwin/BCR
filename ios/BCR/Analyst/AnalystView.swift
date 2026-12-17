@@ -35,6 +35,7 @@ extension Double {
 }
 
 struct AnalystView: View {
+    @Environment(\.scenePhase) private var scenePhase
     @ObservedObject private var account = AccountStore.shared
     @StateObject private var wallet = AnalystWallet()
     @State private var selection: PhotosPickerItem?
@@ -73,7 +74,7 @@ struct AnalystView: View {
                     }.analystCard()
                 } else if let frame, let clip {
                     CourtSetupView(clip: clip, duration: duration, frame: frame,
-                                   setup: $setup, confirmed: $confirmed, unlimited: wallet.access?.unlimited == true || wallet.access?.member == true)
+                                   setup: $setup, confirmed: $confirmed, unlimited: wallet.access?.hasUnlimitedAccess == true)
                     Button("analyst.start") { analyze(clip) }
                         .buttonStyle(BCRButtonStyle(.important))
                         .disabled(busy || !confirmed || CourtMap(setup.corners) == nil)
@@ -96,8 +97,13 @@ struct AnalystView: View {
                             }.analystCard()
                         }.buttonStyle(.plain).disabled(busy)
                     }
+                    if !signedIn {
+                        VStack(alignment: .leading, spacing: Brand.Space.md) {
+                            subscriptionOffers
+                            offer(AnalystWallet.single, title: "analyst.single", detail: "analyst.single.info", icon: "ticket")
+                        }.analystCard()
+                    } else if let state = wallet.access, !state.unlimited { plans(state) }
                     if signedIn { history }
-                    if wallet.access?.unlimited != true && (wallet.access?.available != true || wallet.access?.member == true) { plans }
                     Label("analyst.privacy", systemImage: "lock.shield").analystNote()
                 }
             }
@@ -115,10 +121,18 @@ struct AnalystView: View {
         }
         .onChange(of: selection) { _, item in if let item { load(item) } }
         .onDisappear { if !unlocking { operation?.cancel() } }
+        .refreshable {
+            if signedIn && !busy && clip == nil { await wallet.connect() }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active && signedIn && !busy && clip == nil && !showReport {
+                Task { await wallet.connect() }
+            }
+        }
         .task(id: signedIn) {
             if signedIn {
                 await wallet.connect()
-                if wallet.access?.store == true { await wallet.listen() }
+                await wallet.listen()
             }
         }
         .confirmationDialog("analyst.delete.confirm", isPresented: Binding(
@@ -135,7 +149,11 @@ struct AnalystView: View {
             Label("analyst.video", systemImage: "figure.badminton")
                 .font(Brand.TypeStyle.eyebrow).textCase(.uppercase).tracking(1)
             Text("analyst.headline").font(Brand.TypeStyle.screenDisplay).textCase(.uppercase)
-            Text(wallet.access?.unlimited == true ? LocalizedStringKey("analyst.exempt.detail") : "analyst.description").font(.callout)
+            Group {
+                if wallet.access?.hasUnlimitedAccess == true { Text("analyst.exempt.detail") }
+                else if wallet.access?.free == false || wallet.access?.member == true { Text("analyst.paid.detail") }
+                else { Text("analyst.description") }
+            }.font(.callout)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(Brand.Space.xl)
@@ -156,7 +174,7 @@ struct AnalystView: View {
         } else if let state = wallet.access {
             if state.available {
                 if state.unlimited { Label("analyst.unlimited",systemImage:"infinity") }
-                else if state.member { Label("analyst.active",systemImage:"checkmark.seal.fill") }
+                else if state.hasAllowance { Label("analyst.active",systemImage:"checkmark.seal.fill") }
                 else if state.free { Label("analyst.free",systemImage:"gift") }
                 else { Text("analyst.credits \(state.credits)") }
                 PhotosPicker(selection: $selection, matching: .videos, preferredItemEncoding: .current) {
@@ -171,35 +189,85 @@ struct AnalystView: View {
         }
     }
 
-    private var plans: some View {
+    private func plans(_ state: AnalystAccess) -> some View {
         VStack(alignment: .leading, spacing: Brand.Space.md) {
-            Text("analyst.plans").font(Brand.TypeStyle.section)
-            ForEach([AnalystWallet.single,AnalystWallet.monthly],id:\.self) { id in
-                let monthly = id == AnalystWallet.monthly
-                let product = wallet.products.first { $0.id == id }
-                VStack(alignment:.leading,spacing:Brand.Space.xs) {
-                    Label(monthly ? LocalizedStringKey("analyst.monthly") : "analyst.single",
-                          systemImage: monthly ? "calendar" : "ticket")
-                        .font(.headline)
-                    Text(monthly ? LocalizedStringKey("analyst.monthly.info") : "analyst.single.info")
-                        .analystNote()
-                    if let product, wallet.access?.member != true {
-                        Button {
-                            Task { await wallet.buy(product) }
-                        } label: {
-                            if monthly { Text("analyst.price.month \(product.displayPrice)") }
-                            else { Text("analyst.price \(product.displayPrice)") }
-                        }.buttonStyle(BCRButtonStyle(.important)).disabled(busy)
-                    } else if wallet.access?.member != true {
-                        Text("analyst.soon").font(Brand.TypeStyle.caption).foregroundStyle(Brand.accent)
-                    }
-                }.analystCard()
+            if state.member {
+                Label(state.plan == "coach" ? LocalizedStringKey("analyst.coach") : "analyst.monthly",
+                      systemImage: "checkmark.seal.fill")
+                    .font(Brand.TypeStyle.sectionDisplay).foregroundStyle(Brand.gain)
+                if state.plan == "coach" {
+                    Text("analyst.premium.included").font(.callout)
+                } else {
+                    let remaining = min(5, max(0, state.remaining ?? 0))
+                    Text("analyst.balance \(remaining)").font(Brand.TypeStyle.section)
+                    ProgressView(value: Double(remaining), total: 5).tint(Brand.gain)
+                    Text("analyst.period").analystNote()
+                }
+                if let date = state.expiration {
+                    let formatted = date.formatted(date: .long, time: .omitted)
+                    if state.ending == true { Text("analyst.ends \(formatted)").analystNote() }
+                    else { Text("analyst.valid \(formatted)").analystNote() }
+                }
+                if state.webMember == true { Text("analyst.web.active").analystNote() }
             }
-            if wallet.access?.store == true {
+            if state.webPending == true || (!state.member && state.webBlocked == true) {
+                Text("analyst.web.pending").font(.callout)
+                Button("analyst.retry") { Task { await wallet.connect() } }.disabled(busy)
+            } else if !state.member || (state.plan == "monthly" && !state.hasAllowance) {
+                if !state.member { subscriptionOffers }
+                offer(AnalystWallet.single, title: "analyst.single", detail: "analyst.single.info", icon: "ticket")
+                if !state.member { Text("analyst.renewal").analystNote() }
+                if let privacy = AnalystAPI.privacy {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: Brand.Space.lg) { legalLinks(privacy) }
+                        VStack(alignment: .leading) { legalLinks(privacy) }
+                    }
+                }
+                if !state.store {
+                    Text("analyst.soon").analystNote()
+                } else if !busy && wallet.products.isEmpty {
+                    Text("analyst.premium.unavailable").analystNote()
+                    Button("analyst.retry") { Task { await wallet.connect() } }
+                }
+            }
+            if state.managedByApple {
+                Link("analyst.manage", destination: URL(string: "https://apps.apple.com/account/subscriptions")!)
+            }
+            if state.store {
                 Button("analyst.restore") { Task { await wallet.buy(nil) } }.disabled(busy)
-                Link("analyst.manage", destination: URL(string:"https://apps.apple.com/account/subscriptions")!)
+            }
+        }.analystCard()
+    }
+
+    @ViewBuilder private var subscriptionOffers: some View {
+        offer(AnalystWallet.monthly, title: "analyst.monthly", detail: "analyst.monthly.info", icon: "calendar")
+        Divider()
+        offer(AnalystWallet.coach, title: "analyst.coach", detail: "analyst.coach.info", icon: "infinity")
+        Divider()
+    }
+
+    private func offer(_ id: String, title: LocalizedStringKey, detail: LocalizedStringKey, icon: String) -> some View {
+        let single = id == AnalystWallet.single
+        return VStack(alignment: .leading, spacing: Brand.Space.sm) {
+            Label(title, systemImage: icon).font(Brand.TypeStyle.sectionDisplay)
+            Text(detail).font(.callout)
+            if signedIn, let product = wallet.products.first(where: { $0.id == id }) {
+                Button { Task { await wallet.buy(product) } } label: {
+                    if single { Text("analyst.price \(product.displayPrice)") }
+                    else { Text("analyst.price.month \(product.displayPrice)") }
+                }.buttonStyle(BCRButtonStyle(id == AnalystWallet.monthly ? .important : .secondary)).disabled(busy)
+            } else if let price = AnalystWallet.prices[id] {
+                let value = price.formatted(.currency(code: "CAD").precision(.fractionLength(0)))
+                if single { Text(verbatim: value).font(.headline) }
+                else { Text("analyst.permonth \(value)").font(.headline) }
+                if signedIn && wallet.access?.store == true && !busy { Text("analyst.unavailablePlan").analystNote() }
             }
         }
+    }
+
+    @ViewBuilder private func legalLinks(_ privacy: URL) -> some View {
+        Link("analyst.terms", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
+        Link("analyst.policy", destination: privacy)
     }
 
     @ViewBuilder private var history: some View {

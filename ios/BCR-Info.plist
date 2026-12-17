@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>BCRAnalystURL</key>
+	<string>$(BCR_ANALYST_URL)</string>
+	<key>BCRPrivacyURL</key>
+	<string>$(BCR_PRIVACY_URL)</string>
 	<!-- Écran de lancement noir, comme la première image de la vidéo d'ouverture (BCRSplash.mp4). -->
 	<key>UILaunchScreen</key>
 	<dict>

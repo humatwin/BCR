@@ -61,4 +61,5 @@ P0 remains open. Production project `lzqcugneykyvfzttbjdm` was verified read-onl
 
 - [x] 2026-12-17 · Rapport vidéo en premier, plein écran, défilement du résumé des deux côtés et relecture depuis Photos sans débit.
 - [x] 2026-12-17 · Intégration locale de l’analyste automatique et du lecteur dans l’application iPhone, avec conservation des réglages Xcode.
-- [ ] Traiter abonnements et paiements dans une séance distincte, une fois les modalités précisées.
+- [x] 2026-12-17 · Offres à 10, 11 et 30 $ CA, solde par période, StoreKit et page web Stripe avec Apple Pay dans le service local.
+- [ ] Configurer les produits et notifications, tester Apple Sandbox et Stripe Test sur appareil puis valider avant toute activation.

@@ -68,3 +68,7 @@ Le lecteur utilise un seul AVPlayer et la vidéo choisie dans Photos. L’histor
 ## Intégration locale de l’analyste · 2026-12-17
 
 Le propriétaire a validé l’intégration de l’analyste avec la relecture. Les abonnements, les paiements et les tarifs sont reportés à une autre séance. L’essai unique et les droits existants restent inchangés.
+
+## Tarifs Analyste IA · 2026-12-17
+
+Le propriétaire fixe l’unité à 10 $, cinq analyses à 11 $ par mois et le forfait illimité Coachs / Parents à 30 $ par mois. Ce nom n’impose aucune condition de rôle. Devise retenue pour le Canada, CAD. Le compteur suit chaque période payée, sans report. L’essai et les unités restent distincts. StoreKit gère les achats sur iPhone et Stripe Checkout accepte Apple Pay sur le web. Le registre commun appartient au service séparé BCR-analyst-service.
