@@ -1,5 +1,15 @@
 # BCR handoff • 2026-12-15
 
+## Tournois · Les deux prochaines semaines · 2026-12-16
+
+Demande du propriétaire : « dans tournoi mets les tournois 2 semaines dans le futur ».
+
+- Constat : le staging n'avait aucun tournoi après le 13 décembre (la reprise de l'historique lisait le calendrier jusqu'au jour de la reprise). L'app savait déjà afficher « À venir » ; il manquait les données.
+- Backend : migration 26 (`db/backend/26_upcoming_events.sql`), installée sur le staging le 2026-12-16. `bcr_sync.upcoming_refresh(p_days)` lit la recherche de tournamentsoftware d'aujourd'hui à aujourd'hui + 14 jours (plages de 7 jours, une seconde de pause, arrêt sur toute réponse autre que 200), dans un lot « ts » publié seulement s'il est complet. Aucun match lu. `bcr_find_events_v3` remplacée (même signature, même ordre) : rien qui commence plus de 14 jours après aujourd'hui (Montréal) ; champ `horizon_days`.
+- Staging rempli le 2026-12-16 : 13 tournois du 16 au 30 décembre, dont ABC 4 - Québec SJE (18 décembre) en tête des Principaux. Ils apparaissent en haut de chaque liste (les plus récents d'abord), avec « À venir » ou « En cours ».
+- Suite `db/tests/26_upcoming_events.sql` réussie sur le staging (sans réseau, tout annulé). Retrait : `db/rollback/26_upcoming_events.down.sql`.
+- Reste à faire : relancer `select bcr_sync.upcoming_refresh();` chaque jour. Le staging n'a pas pg_cron ; la planification (par exemple 10 h 40 UTC, après les collecteurs) attend l'accord du propriétaire.
+
 ## iPhone · Photo de profil des athlètes · 2026-12-16
 
 Demande du propriétaire : chaque athlète peut mettre une photo de profil, visible par tous. Choix du propriétaire (carte de décision) : envoi direct depuis l'iPhone, sans attendre l'hébergement du service photo.
