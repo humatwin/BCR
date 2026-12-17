@@ -1,0 +1,395 @@
+import AVKit
+import PhotosUI
+import StoreKit
+import SwiftUI
+
+/// Copie éphémère fournie par le sélecteur iOS. La vidéo d'origine reste dans Photos.
+final class AnalystClip: Transferable, Sendable {
+    let url: URL
+    init(_ original: URL) throws {
+        let file = FileManager.default.temporaryDirectory
+            .appendingPathComponent("bcr-analyst-\(UUID())").appendingPathExtension(original.pathExtension)
+        try FileManager.default.copyItem(at: original, to: file)
+        url = file
+    }
+    deinit { try? FileManager.default.removeItem(at: url) }
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(importedContentType: .movie) { try AnalystClip($0.file) }
+    }
+}
+
+extension View {
+    func analystCard() -> some View {
+        self.frame(maxWidth: .infinity, alignment: .leading)
+            .padding(Brand.Space.lg)
+            .background(Brand.raised, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Brand.radius, style: .continuous).strokeBorder(Brand.hairline))
+    }
+    func analystNote() -> some View {
+        self.font(Brand.TypeStyle.caption).foregroundStyle(Brand.soft).fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+extension Double {
+    var clockLabel: String { String(format: "%02d:%02d", Int(self)/60, Int(self)%60) }
+}
+
+struct AnalystView: View {
+    @ObservedObject private var account = AccountStore.shared
+    @StateObject private var wallet = AnalystWallet()
+    @State private var selection: PhotosPickerItem?
+    @State private var clip: AnalystClip?
+    @State private var frame: UIImage?
+    @State private var duration = 0.0
+    @State private var setup = AnalystSetup()
+    @State private var confirmed = false
+    @State private var progress = 0.0
+    @State private var operation: Task<Void,Never>?
+    @State private var scanning = false
+    @State private var report: AnalystReport?
+    @State private var demo = false
+    @State private var showReport = false
+    @State private var deleteReport: AnalystReport?
+    @State private var unlocking = false
+
+    private var signedIn: Bool { account.signedIn && account.entry == .account }
+    private var busy: Bool { operation != nil || wallet.busy || unlocking }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Brand.Space.lg) {
+                if let issue = wallet.issue {
+                    Label(message(issue), systemImage: "info.circle").font(.callout)
+                        .foregroundStyle(Brand.accent).analystCard()
+                }
+                if scanning {
+                    VStack(alignment: .leading, spacing: Brand.Space.md) {
+                        Text(unlocking ? LocalizedStringKey("analyst.saving") : "analyst.running")
+                            .font(Brand.TypeStyle.section)
+                        ProgressView(value: progress).tint(Brand.action)
+                        Text("analyst.foreground").analystNote()
+                        if !unlocking { Button("analyst.cancel", role: .cancel) { operation?.cancel() } }
+                    }.analystCard()
+                } else if let frame, let clip {
+                    CourtSetupView(clip: clip, duration: duration, frame: frame,
+                                   setup: $setup, confirmed: $confirmed, unlimited: wallet.access?.unlimited == true || wallet.access?.member == true)
+                    Button("analyst.start") { analyze(clip) }
+                        .buttonStyle(BCRButtonStyle(.important))
+                        .disabled(busy || !confirmed || CourtMap(setup.corners) == nil)
+                    Button("analyst.cancel") { clearClip() }.buttonStyle(BCRButtonStyle(.secondary))
+                } else {
+                    introduction
+                    if signedIn { accessPanel } else {
+                        Button("me.signin") { account.showWelcome() }.buttonStyle(BCRButtonStyle(.important))
+                    }
+                    if let sample = Self.sample {
+                        Button { open(sample, sample: true) } label: {
+                            HStack(spacing: Brand.Space.md) {
+                                Image(systemName: "chart.bar.xaxis").foregroundStyle(Brand.action).font(.title2)
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text("analyst.sample").font(.headline)
+                                    Text("analyst.sample.detail").analystNote()
+                                }
+                                Spacer()
+                                Image(systemName: "chevron.right").foregroundStyle(Brand.soft)
+                            }.analystCard()
+                        }.buttonStyle(.plain).disabled(busy)
+                    }
+                    if signedIn { history }
+                    if wallet.access?.unlimited != true && (wallet.access?.available != true || wallet.access?.member == true) { plans }
+                    Label("analyst.privacy", systemImage: "lock.shield").analystNote()
+                }
+            }
+            .padding(Brand.Space.lg)
+        }
+        .bcrPushedScreen("analyst.title")
+        .navigationBarBackButtonHidden(unlocking)
+        .navigationDestination(isPresented: $showReport) {
+            if let report {
+                AnalystReportView(report: report, clip: clip, sample: demo) { try wallet.save($0) }
+            }
+        }
+        .onChange(of: showReport) { _, visible in
+            if !visible { clearClip(); report = nil }
+        }
+        .onChange(of: selection) { _, item in if let item { load(item) } }
+        .onDisappear { if !unlocking { operation?.cancel() } }
+        .task(id: signedIn) {
+            if signedIn {
+                await wallet.connect()
+                if wallet.access?.store == true { await wallet.listen() }
+            }
+        }
+        .confirmationDialog("analyst.delete.confirm", isPresented: Binding(
+            get: { deleteReport != nil }, set: { if !$0 { deleteReport = nil } }
+        ), presenting: deleteReport) { entry in
+            Button("analyst.delete", role: .destructive) {
+                do { try wallet.save(entry, remove: true) } catch { wallet.issue = .unavailable }
+            }
+        }
+    }
+
+    private var introduction: some View {
+        VStack(alignment: .leading, spacing: Brand.Space.sm) {
+            Label("analyst.video", systemImage: "figure.badminton")
+                .font(Brand.TypeStyle.eyebrow).textCase(.uppercase).tracking(1)
+            Text("analyst.headline").font(Brand.TypeStyle.screenDisplay).textCase(.uppercase)
+            Text(wallet.access?.unlimited == true ? LocalizedStringKey("analyst.exempt.detail") : "analyst.description").font(.callout)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(Brand.Space.xl)
+        .background(Brand.heroGradient.overlay(alignment: .trailing) {
+            BCRCourtMotif(opacity: 0.12, width: 175).offset(x: 60)
+        })
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .foregroundStyle(Brand.white)
+    }
+
+    @ViewBuilder private var accessPanel: some View {
+        if busy {
+            ProgressView("analyst.wait").frame(maxWidth:.infinity)
+            if operation != nil { Button("analyst.cancel") { operation?.cancel() } }
+        } else if let pending = wallet.archive.pending {
+            Button("analyst.recover") { operation = Task { await finish(pending); operation = nil } }
+                .buttonStyle(BCRButtonStyle(.important))
+        } else if let state = wallet.access {
+            if state.available {
+                if state.unlimited { Label("analyst.unlimited",systemImage:"infinity") }
+                else if state.member { Label("analyst.active",systemImage:"checkmark.seal.fill") }
+                else if state.free { Label("analyst.free",systemImage:"gift") }
+                else { Text("analyst.credits \(state.credits)") }
+                PhotosPicker(selection: $selection, matching: .videos, preferredItemEncoding: .current) {
+                    Label("analyst.choose", systemImage:"video.badge.plus")
+                }.buttonStyle(BCRButtonStyle(.important))
+                Text("analyst.film").analystNote()
+            } else {
+                Text("analyst.used").font(.headline)
+            }
+        } else {
+            Button("analyst.retry") { Task { await wallet.connect() } }.buttonStyle(BCRButtonStyle(.secondary))
+        }
+    }
+
+    private var plans: some View {
+        VStack(alignment: .leading, spacing: Brand.Space.md) {
+            Text("analyst.plans").font(Brand.TypeStyle.section)
+            ForEach([AnalystWallet.single,AnalystWallet.monthly],id:\.self) { id in
+                let monthly = id == AnalystWallet.monthly
+                let product = wallet.products.first { $0.id == id }
+                VStack(alignment:.leading,spacing:Brand.Space.xs) {
+                    Label(monthly ? LocalizedStringKey("analyst.monthly") : "analyst.single",
+                          systemImage: monthly ? "calendar" : "ticket")
+                        .font(.headline)
+                    Text(monthly ? LocalizedStringKey("analyst.monthly.info") : "analyst.single.info")
+                        .analystNote()
+                    if let product, wallet.access?.member != true {
+                        Button {
+                            Task { await wallet.buy(product) }
+                        } label: {
+                            if monthly { Text("analyst.price.month \(product.displayPrice)") }
+                            else { Text("analyst.price \(product.displayPrice)") }
+                        }.buttonStyle(BCRButtonStyle(.important)).disabled(busy)
+                    } else if wallet.access?.member != true {
+                        Text("analyst.soon").font(Brand.TypeStyle.caption).foregroundStyle(Brand.accent)
+                    }
+                }.analystCard()
+            }
+            if wallet.access?.store == true {
+                Button("analyst.restore") { Task { await wallet.buy(nil) } }.disabled(busy)
+                Link("analyst.manage", destination: URL(string:"https://apps.apple.com/account/subscriptions")!)
+            }
+        }
+    }
+
+    @ViewBuilder private var history: some View {
+        if !wallet.archive.reports.isEmpty {
+            Text("analyst.history").font(Brand.TypeStyle.section)
+            ForEach(wallet.archive.reports) { entry in
+                HStack {
+                    Button { open(entry) } label: {
+                        VStack(alignment:.leading,spacing:4) {
+                            Text(entry.date.formatted(date:.abbreviated,time:.shortened)).font(.headline)
+                            HStack {
+                                Text(entry.doubles ? LocalizedStringKey("analyst.doubles") : "analyst.singles")
+                                Text(entry.duration.clockLabel)
+                            }.analystNote()
+                        }.frame(maxWidth:.infinity,alignment:.leading).contentShape(Rectangle())
+                    }.buttonStyle(.plain)
+                    Button { deleteReport = entry } label: {
+                        Image(systemName:"trash").frame(width:44,height:44)
+                    }.accessibilityLabel("analyst.delete")
+                }.analystCard().disabled(busy)
+            }
+        }
+    }
+
+    private static let sample: AnalystReport? = {
+        guard let url = Bundle.main.url(forResource:"AnalystSample",withExtension:"json"),
+              let data = try? Data(contentsOf:url) else { return nil }
+        return try? JSONDecoder().decode(AnalystReport.self,from:data)
+    }()
+
+    private func open(_ result: AnalystReport, sample: Bool = false) {
+        demo = sample
+        report = result
+        showReport = true
+    }
+
+    private func clearClip() {
+        selection = nil
+        frame = nil
+        clip = nil
+        setup = AnalystSetup()
+        confirmed = false
+    }
+
+    private func load(_ item: PhotosPickerItem) {
+        wallet.issue = nil
+        operation = Task {
+            defer { operation = nil; selection = nil }
+            do {
+                guard let movie = try await item.loadTransferable(type:AnalystClip.self) else {
+                    throw AnalystError.unreadable
+                }
+                let preview = try await AnalystVideo.preview(movie.url)
+                try Task.checkCancellation()
+                clip = movie
+                frame = UIImage(cgImage:preview.0)
+                duration = preview.1
+            } catch { if !Task.isCancelled { wallet.issue = .unreadable } }
+        }
+    }
+
+    private func analyze(_ movie: AnalystClip) {
+        wallet.issue = nil
+        progress = 0
+        scanning = true
+        operation = Task {
+            defer { operation = nil; scanning = false }
+            do {
+                let result = try await AnalystVideo.analyze(url:movie.url,setup:setup) { fraction in
+                    await MainActor.run { progress = fraction }
+                }
+                try Task.checkCancellation()
+                progress = 1
+                await finish(result)
+            } catch { if !Task.isCancelled { wallet.issue = error as? AnalystError ?? .unreadable } }
+        }
+    }
+
+    private func finish(_ result: AnalystReport) async {
+        unlocking = true
+        wallet.issue = nil
+        defer { unlocking = false }
+        do { try await wallet.unlock(result); open(result) }
+        catch {
+            clearClip()
+            wallet.issue = error as? AnalystError ?? .unavailable
+        }
+    }
+
+    private func message(_ issue: AnalystError) -> LocalizedStringKey {
+        switch issue {
+        case .account: "analyst.account"
+        case .exhausted: "analyst.used"
+        case .unavailable: "analyst.unavailable"
+        case .insufficient: "analyst.insufficient"
+        case .unreadable: "analyst.unreadable"
+        case .verification: "analyst.verification"
+        case .pending: "analyst.pending"
+        }
+    }
+}
+
+private struct CourtSetupView: View {
+    let clip: AnalystClip
+    let duration: Double
+    let frame: UIImage
+    @Binding var setup: AnalystSetup
+    @Binding var confirmed: Bool
+    let unlimited: Bool
+    @State private var time = 0.0
+    @State private var still: UIImage?
+    @State private var selectedTime = 0.0
+
+    var body: some View {
+        VStack(alignment:.leading,spacing:Brand.Space.md) {
+            Text("analyst.corners").font(Brand.TypeStyle.section)
+            Text("analyst.corners.info").analystNote()
+            Image(uiImage: still ?? frame).resizable().scaledToFit()
+                .overlay {
+                    GeometryReader { proxy in
+                        let w = proxy.size.width, h = proxy.size.height
+                        let dots = setup.corners.map { CGPoint(x:$0.x*w, y:$0.y*h) }
+                        Path { path in path.addLines(dots); path.closeSubpath() }
+                            .stroke(Brand.white,style:StrokeStyle(lineWidth:2,dash:[5,3]))
+                        ForEach(0..<4, id:\.self) { i in
+                            Text("\(i+1)").font(.caption.bold())
+                                .frame(width:24,height:24).background(Brand.action,in:Circle())
+                                .overlay(Circle().stroke(Brand.white,lineWidth:2))
+                                .frame(width:44,height:44).contentShape(Rectangle())
+                                .position(dots[i])
+                                .gesture(DragGesture(minimumDistance:0,coordinateSpace:.named("court")).onChanged { drag in
+                                    setup.corners[i] = FloorPoint(min(1,max(0,drag.location.x/w)),
+                                                                  min(1,max(0,drag.location.y/h)))
+                                    confirmed = false
+                                })
+                                .accessibilityLabel("analyst.corner \(i+1)")
+                                .accessibilityAction(named:Text("analyst.left")) { nudge(i,-0.005,0) }
+                                .accessibilityAction(named:Text("analyst.right")) { nudge(i,0.005,0) }
+                                .accessibilityAction(named:Text("analyst.up")) { nudge(i,0,-0.005) }
+                                .accessibilityAction(named:Text("analyst.down")) { nudge(i,0,0.005) }
+                        }
+                    }.coordinateSpace(name:"court")
+                }
+                .padding(.vertical, Brand.Space.sm)
+            HStack {
+                Text(time.clockLabel).monospacedDigit()
+                Slider(value:$time, in:0...max(0.1,duration-0.1),onEditingChanged:{ active in
+                    if !active { selectedTime = time }
+                }).accessibilityLabel("analyst.seek")
+                Text(duration.clockLabel).monospacedDigit()
+            }.font(.caption)
+            Picker("analyst.discipline",selection:$setup.doubles) {
+                Text("analyst.singles").tag(false)
+                Text("analyst.doubles").tag(true)
+            }.pickerStyle(.segmented)
+            Text("analyst.side").font(.headline)
+            Picker("analyst.side",selection:$setup.near) {
+                Text("analyst.near").tag(true)
+                Text("analyst.far").tag(false)
+            }.pickerStyle(.segmented)
+            DisclosureGroup("analyst.changes") {
+                VStack(alignment:.leading) {
+                    Text("analyst.changes.info").analystNote()
+                    Button("analyst.addChange \(time.clockLabel)") {
+                        setup.changes.append(time)
+                        setup.changes.sort()
+                    }.disabled(time < 1 || duration-time < 1 || setup.changes.contains { abs($0-time) < 1 })
+                    ForEach(setup.changes,id:\.self) { t in
+                        Button { setup.changes.removeAll { $0 == t } } label: {
+                            Label(t.clockLabel, systemImage:"minus.circle")
+                        }
+                    }
+                }.padding(.vertical)
+            }
+            if CourtMap(setup.corners) == nil {
+                Text("analyst.invalid").foregroundStyle(Brand.accent)
+            } else {
+                Toggle("analyst.confirm",isOn:$confirmed).tint(Brand.action)
+            }
+            if !unlimited { Text("analyst.charge").analystNote() }
+        }
+        .task(id:selectedTime) {
+            if let preview = try? await AnalystVideo.preview(clip.url,at:selectedTime), !Task.isCancelled {
+                still = UIImage(cgImage:preview.0)
+            }
+        }
+    }
+
+    private func nudge(_ i: Int, _ dx: Double, _ dy: Double) {
+        let old = setup.corners[i]
+        setup.corners[i] = FloorPoint(min(1,max(0,old.x+dx)),min(1,max(0,old.y+dy)))
+        confirmed = false
+    }
+}

@@ -48,3 +48,8 @@ P0 remains open. Production project `lzqcugneykyvfzttbjdm` was verified read-onl
 - [ ] 2/18 · After approval, add an in-app language selector and persistence over the system-based FR/EN resources. Pour l'instant : réglage iOS par app, lien dans Plus › Réglages.
 - [ ] 3/18 · App navigation and session management, after step 2.
 - Later phases · 4–8 player profiles and photos, 9–11 matches and ratings, 12–14 highlights and notifications, 15–17 community and photographers, 18 subscriptions, consent, settings and release preparation.
+
+## Analyste IA · 2026-12-16
+
+- [x] Première version vidéo en FR et EN dans la copie isolée. Exemple, suivi des deux côtés, annotations, historique, essai par compte et intégration StoreKit désactivée en attente de configuration.
+- [ ] Valider sur iPhone physique, plusieurs angles et un match entier, notamment en double. Comparer les déplacements à une annotation indépendante avant de vendre des analyses.

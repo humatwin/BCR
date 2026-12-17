@@ -151,3 +151,9 @@ No complete historical coverage, national weekly refresh, real-time scoring, bra
 - Initialized frontend/ with React 19, TypeScript and Vite 8. Added a responsive application shell, CSS design tokens, reusable Panel and StatusBadge primitives, API contract types and a read-only GET client for existing legacy endpoints.
 - The preview defaults to local mock metadata and clearly states that no live rankings, player records or tournament status are shown. No backend or database files were changed.
 - npm install completed. oxlint and the TypeScript/Vite production build passed. The Vite development server started at http://127.0.0.1:5173; the page and transformed React module responded successfully over localhost.
+
+## Analyste IA · vidéo sur iPhone · 2026-12-16 (Montréal)
+
+Copie de travail isolée basée sur 28b963f. Plus → Analyste IA, analyse de vidéos choisies dans Photos, exemple en invité, estimations de déplacement, carte, comparaison et annotations privées. Voir [le guide](ios/ANALYSTE.md). Essai par compte sur staging. Module d’achat préparé, prix et vente désactivés. Aucune publication de cette copie.
+
+Vérification sur iPhone 17 simulé, 85 tests réussis. Deux contrôles temporaires supplémentaires réussis, captures d’écran et analyse de 14,2 s de simple. Le modèle de pose manque dans le simulateur iOS 26.2. MobileNetV2 + SSDLite a suivi 14,0 s du côté proche et 12,4 s du côté éloigné. Essai Vision sur deux extraits de simple sur Mac. Les durées de suivi ne valident pas la précision des distances. Le service séparé a réussi ses six tests locaux.

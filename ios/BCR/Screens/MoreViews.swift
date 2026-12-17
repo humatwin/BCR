@@ -332,6 +332,10 @@ struct MoreView: View {
         LazyVGrid(columns: columns, spacing: Brand.Space.md) {
             tabTile("more.rankings", icon: "trophy.fill", tab: .rankings)
             tabTile("more.events", icon: "calendar", tab: .tournaments)
+            NavigationLink { AnalystView() } label: {
+                tile("analyst.title", icon: "figure.badminton")
+            }
+            .buttonStyle(.plain)
             linkTile("more.players", icon: "person.2.fill", route: .players)
             tabTile("more.me", icon: "person.crop.square.fill", tab: .me)
             // Seul un photographe peut déposer des photos : l'espace n'apparaît que pour lui.

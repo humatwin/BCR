@@ -48,3 +48,7 @@
 - Connexion par courriel et mot de passe avec Supabase Auth, appelée en REST sans SDK pour garder l'app sans dépendance. Jetons dans le trousseau (cet appareil seulement), jamais dans les réglages ni les journaux. Le joueur s'identifie ensuite par son nom complet et son numéro de membre Badminton Canada, comme prévu à l'étape 2 du backend ; « associée » n'est jamais présentée comme « vérifiée ». Mot de passe de 8 caractères au minimum, à la demande du propriétaire (l'adaptateur Node du backend en exigeait 12 ; l'app ne l'utilise pas).
 - Favoris sur l'appareil en attendant une fonction backend : effacés à la déconnexion pour ne pas passer d'un compte à l'autre.
 - Directs vidéo (2026-12-15, demande du propriétaire) : le direct domine la fiche du tournoi et une notification compacte apparaît en haut de l'accueil. Ils n'apparaissent que si le backend sert une diffusion réelle ; une date en cours ou un match sans résultat ne suffisent jamais. Lecture HLS par AVPlayer, sans dépendance. Le mode démo n'existe que dans les compilations Debug.
+
+## Analyse vidéo et tarification · 2026-12-16
+
+Le propriétaire choisit une vidéo sur le téléphone et reporte les prix. Le premier rapport utilisable est offert une fois par compte. L’analyse reste sur l’appareil. Les points et les coups sont annotés manuellement et restent privés. Hypothèse à valider pour l’offre mensuelle BCR Premium, analyses illimitées tant que la période est active. Le prix d’une analyse et celui du forfait viendront de StoreKit.
