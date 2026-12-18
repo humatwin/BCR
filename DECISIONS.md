@@ -72,3 +72,7 @@ Le propriétaire a validé l’intégration de l’analyste avec la relecture. L
 ## Tarifs Analyste IA · 2026-12-17
 
 Le propriétaire fixe l’unité à 10 $, cinq analyses à 10,99 $ par mois et le forfait illimité Coachs / Parents à 29,99 $ par mois. Ce nom n’impose aucune condition de rôle. Devise retenue pour le Canada, CAD. Le compteur suit chaque période payée, sans report. L’essai et les unités restent distincts. StoreKit gère les achats sur iPhone et Stripe Checkout accepte Apple Pay sur le web. Le registre commun appartient au service séparé BCR-analyst-service.
+
+## Mise à jour iPhone 2.0 · 2026-12-17
+
+Le propriétaire conserve la fiche BCR et son identifiant `com.badmintoncanada.bcr` pour déployer le nouveau code. La version commerciale passe à 2.0. Le numéro de build reste 1 pour cette première compilation. La cible iPhone utilise iOS 17 au minimum, comme dans la configuration locale déjà testée. La publication reste une étape séparée.

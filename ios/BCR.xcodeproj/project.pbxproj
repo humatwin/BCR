@@ -37,7 +37,7 @@
 		000000000000000000000009 = {isa = XCConfigurationList; buildConfigurations = (000000000000000000000012, 000000000000000000000013,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 		000000000000000000000010 = {isa = XCBuildConfiguration; buildSettings = {
 				SDKROOT = iphoneos;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				SWIFT_VERSION = 6.0;
 				CLANG_ENABLE_MODULES = YES;
 				SWIFT_EMIT_LOC_STRINGS = NO;
@@ -48,7 +48,7 @@
 			}; name = Debug; };
 		000000000000000000000011 = {isa = XCBuildConfiguration; buildSettings = {
 				SDKROOT = iphoneos;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				SWIFT_VERSION = 6.0;
 				CLANG_ENABLE_MODULES = YES;
 				SWIFT_EMIT_LOC_STRINGS = NO;
@@ -56,8 +56,8 @@
 			}; name = Release; };
 		000000000000000000000012 = {isa = XCBuildConfiguration; buildSettings = {
 				PRODUCT_NAME = BCR;
-				PRODUCT_BUNDLE_IDENTIFIER = ca.bcrapp.designpreview;
-				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.badmintoncanada.bcr;
+				MARKETING_VERSION = 2.0;
 				CURRENT_PROJECT_VERSION = 1;
 				TARGETED_DEVICE_FAMILY = 1;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -71,8 +71,8 @@
 			}; name = Debug; };
 		000000000000000000000013 = {isa = XCBuildConfiguration; buildSettings = {
 				PRODUCT_NAME = BCR;
-				PRODUCT_BUNDLE_IDENTIFIER = ca.bcrapp.designpreview;
-				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.badmintoncanada.bcr;
+				MARKETING_VERSION = 2.0;
 				CURRENT_PROJECT_VERSION = 1;
 				TARGETED_DEVICE_FAMILY = 1;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -107,7 +107,7 @@
 		000000000000000000000023 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BCRTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		000000000000000000000024 = {isa = XCBuildConfiguration; buildSettings = {
 				PRODUCT_NAME = BCRTests;
-				PRODUCT_BUNDLE_IDENTIFIER = ca.bcrapp.designpreview.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.badmintoncanada.bcr.tests;
 				GENERATE_INFOPLIST_FILE = YES;
 				TARGETED_DEVICE_FAMILY = 1;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/BCR.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/BCR";
@@ -115,7 +115,7 @@
 			}; name = Debug; };
 		000000000000000000000025 = {isa = XCBuildConfiguration; buildSettings = {
 				PRODUCT_NAME = BCRTests;
-				PRODUCT_BUNDLE_IDENTIFIER = ca.bcrapp.designpreview.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.badmintoncanada.bcr.tests;
 				GENERATE_INFOPLIST_FILE = YES;
 				TARGETED_DEVICE_FAMILY = 1;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/BCR.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/BCR";

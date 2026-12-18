@@ -1,5 +1,9 @@
 # BCR handoff • 2026-12-15
 
+## BCR 2.0 · 2026-12-17
+
+La mise à jour reprend la fiche Apple 6758222166, l’identifiant `com.badmintoncanada.bcr`, la version 2.0 et le build local 1. Les cibles iOS 17 conservent le projet de préproduction. [Réglages et validation](ios/README.md). La version 1.0 reste distribuée tant que la mise à jour n’est pas publiée.
+
 ## Abonnements Analyste IA · 2026-12-17
 
 Trois tarifs en CAD dans l’iPhone et le service voisin BCR-analyst-service. Achat unitaire 10 $, cinq analyses par période mensuelle 10,99 $, Coachs / Parents illimité 29,99 $ par mois pour tous. Voir [le guide](ios/ANALYSTE.md). 100 tests iOS et 11 tests du service réussis localement. StoreKit Test a validé les trois produits du catalogue local, un renouvellement et une expiration sur simulateur. Aucun produit ni déploiement réel. Le prototype frontend reste séparé de la page de facturation. La configuration et les essais fournisseurs restent à faire.

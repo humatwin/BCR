@@ -1,3 +1,9 @@
+## BCR 2.0 pour iPhone
+
+La cible BCR utilise `com.badmintoncanada.bcr` en Debug et Release, comme la [fiche Apple existante](https://appstoreconnect.apple.com/apps/6758222166/distribution/info). Version commerciale 2.0, premier build local 1. Les produits Analyste conservent leurs identifiants. Pour les notifications d’achat, le service doit vérifier `BCR_BUNDLE_ID=com.badmintoncanada.bcr` et en production `BCR_APP_ID=6758222166`.
+
+Le code utilise encore la préproduction. Utiliser un simulateur ou un appareil de test dédié, car une installation sous cet identifiant peut remplacer la version 1.0 sur cet appareil. Avant diffusion, vérifier la signature, la mise à jour depuis 1.0, les comptes et les données locales, le serveur de production et les achats Sandbox.
+
 # BCR sur iPhone
 
 ## App · navigation et écrans publics (2026-12-15)
@@ -43,7 +49,7 @@ Chaque fonction du backend et son écran : [FONCTIONS.md](FONCTIONS.md). Moments
 
 # Guide de style · Étape 1/18
 
-Ouvrir `ios/BCR.xcodeproj` dans Xcode 16 ou plus récent, choisir le schéma BCR et un simulateur iPhone sous iOS 16 ou plus récent, puis lancer avec ⌘R. Aucune dépendance externe ni clé requise. L’identifiant de l’aperçu local est provisoire.
+Ouvrir `ios/BCR.xcodeproj` dans Xcode 16 ou plus récent, choisir le schéma BCR et un simulateur iPhone sous iOS 17 ou plus récent, puis lancer avec ⌘R. Aucune dépendance externe ni clé requise. La cible BCR utilise l’identifiant de la fiche existante.
 
 ## Vérification du guide
 

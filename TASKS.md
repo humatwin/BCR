@@ -64,3 +64,8 @@ P0 remains open. Production project `lzqcugneykyvfzttbjdm` was verified read-onl
 - [x] 2026-12-17 · Offres à 10, 10,99 et 29,99 $ CA, solde par période, StoreKit et page web Stripe avec Apple Pay dans le service local.
 - [x] 2026-12-17 · Tester le catalogue canadien dans StoreKit Test sur simulateur avec les trois achats et les deux niveaux d’abonnement.
 - [ ] Configurer les produits et notifications, tester Apple Sandbox et Stripe Test sur appareil puis valider avant toute activation.
+
+## BCR 2.0 · 2026-12-17
+
+- [x] Configurer la version 2.0 et l’identifiant de la fiche existante en Debug et Release.
+- [ ] Valider la migration depuis la 1.0 sur appareil de test, la signature et les services de production avant diffusion.
