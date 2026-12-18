@@ -71,3 +71,15 @@ Après l’analyse, la vidéo reste en haut du rapport en portrait pendant le d�
 Sous la vidéo, choisir **Mon côté** ou **Autre côté** si les deux sont observables. Le résumé présente les frappes estimées, la distance, la vitesse moyenne, les gagnants, les fautes au filet ou dehors et les points remportés sur les échanges dont la fin a pu être estimée. Les fins indéterminées sont comptées séparément. En double, la distance couvre l’équipe et la vitesse moyenne est donnée par joueur. Les anciens rapports sans données de volant conservent le résumé des déplacements. Les résultats restent des estimations privées.
 
 Dans l’historique, **Revoir avec la vidéo d’origine** invite à choisir le même fichier dans Photos. Seule la durée est comparée, deux vidéos de même durée peuvent être confondues. Les horodatages et les statistiques sont réutilisés sans débit ni nouvel envoi. Le tracé image par image reste limité à la première séance, car le rapport ne contient ni la vidéo ni la trajectoire brute. L’exemple inclus avec l’app reste accessible sans vidéo.
+
+### Essai des achats iPhone
+
+Le catalogue local `BCRTests/Analyste.storekit` appartient uniquement aux tests. Le test `AnalystStoreKitTests` utilise le filtre de prix de l’app, simule les trois achats au Canada avec un identifiant de compte aléatoire, puis vérifie le renouvellement et l’expiration. Le schéma normal n’active pas ce catalogue. Ne pas transférer ses identifiants internes fictifs à Apple.
+
+| Référence | Identifiant du produit | Type | Canada |
+|---|---|---|---|
+| Analyse à l’unité | `ca.bcrapp.analyst.single` | Consommable | 10,00 $ |
+| BCR Mensuel | `ca.bcrapp.premium.monthly` | 1 mois, niveau 2 | 10,99 $ |
+| Coachs / Parents | `ca.bcrapp.coach.monthly` | 1 mois, niveau 1 | 29,99 $ |
+
+Dans App Store Connect, vérifier le vrai identifiant de l’app avant d’enregistrer les produits. Utiliser le même groupe BCR Analyste IA pour les deux abonnements. Vérifier les prix disponibles pour le Canada. Le service refuse les reçus locaux Xcode. Pour le [Sandbox Apple](https://developer.apple.com/help/app-store-connect/test-in-app-purchases/overview-of-testing-in-sandbox/), utiliser un iPhone avec le compte Sandbox canadien, une version signée en développement et le service HTTPS configuré pour Sandbox. Contrôler les droits après chaque achat, puis après fermeture et réouverture de BCR, renouvellement et remboursement.

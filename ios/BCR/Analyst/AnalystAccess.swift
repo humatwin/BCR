@@ -147,6 +147,14 @@ final class AnalystWallet: ObservableObject {
     static let coach = "ca.bcrapp.coach.monthly"
     static let offers = [monthly, coach, single]
     static let prices = [monthly: 1099, coach: 2999, single: 1000]
+    static func matchesCatalog(_ product: Product) -> Bool {
+        guard let price = Self.prices[product.id], product.priceFormatStyle.currencyCode == "CAD",
+              product.price == Decimal(price) / 100 else { return false }
+        if product.id == Self.single { return product.type == .consumable }
+        return product.type == .autoRenewable && product.subscription?.subscriptionPeriod.unit == .month &&
+               product.subscription?.subscriptionPeriod.value == 1
+    }
+
     @Published private(set) var access: AnalystAccess?
     @Published private(set) var products: [Product] = []
     @Published private(set) var archive = AnalystArchive()
@@ -172,13 +180,7 @@ final class AnalystWallet: ObservableObject {
             guard access?.store == true, access?.unlimited != true else { return }
             try await sync()
             guard AnalystAPI.privacy != nil else { return }
-            products = try await Product.products(for: Self.offers).filter { product in
-                guard let price = Self.prices[product.id], product.priceFormatStyle.currencyCode == "CAD",
-                      product.price == Decimal(price) / 100 else { return false }
-                if product.id == Self.single { return product.type == .consumable }
-                return product.type == .autoRenewable && product.subscription?.subscriptionPeriod.unit == .month &&
-                       product.subscription?.subscriptionPeriod.value == 1
-            }
+            products = try await Product.products(for: Self.offers).filter(Self.matchesCatalog)
         } catch { issue = error as? AnalystError ?? .unavailable }
     }
 
