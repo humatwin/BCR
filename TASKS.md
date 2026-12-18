@@ -61,9 +61,10 @@ P0 remains open. Production project `lzqcugneykyvfzttbjdm` was verified read-onl
 
 - [x] 2026-12-17 · Rapport vidéo en premier, plein écran, défilement du résumé des deux côtés et relecture depuis Photos sans débit.
 - [x] 2026-12-17 · Intégration locale de l’analyste automatique et du lecteur dans l’application iPhone, avec conservation des réglages Xcode.
-- [x] 2026-12-17 · Offres à 10, 10,99 et 29,99 $ CA, solde par période, StoreKit et page web Stripe avec Apple Pay dans le service local.
+- [x] 2026-12-17 · Trois offres en CAD, solde par période, StoreKit et page web Stripe avec Apple Pay dans le service local.
 - [x] 2026-12-17 · Tester le catalogue canadien dans StoreKit Test sur simulateur avec les trois achats et les deux niveaux d’abonnement.
-- [ ] Configurer les produits et notifications, tester Apple Sandbox et Stripe Test sur appareil puis valider avant toute activation.
+- [x] 2026-12-18 · Préparer les trois produits canadiens dans App Store Connect, en français et en anglais. Prix vérifiés à 9,99 $, 10,99 $ et 29,99 $ CA.
+- [ ] Configurer le service HTTPS, la confidentialité, Stripe Test et les notifications. Tester sur appareil avec Apple Sandbox et Stripe Test, ajouter les captures pour validation puis soumettre les produits avec BCR 2.0 après accord.
 
 ## BCR 2.0 · 2026-12-17
 

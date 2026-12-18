@@ -146,7 +146,7 @@ final class AnalystWallet: ObservableObject {
     static let monthly = "ca.bcrapp.premium.monthly"
     static let coach = "ca.bcrapp.coach.monthly"
     static let offers = [monthly, coach, single]
-    static let prices = [monthly: 1099, coach: 2999, single: 1000]
+    static let prices = [monthly: 1099, coach: 2999, single: 999]
     static func matchesCatalog(_ product: Product) -> Bool {
         guard let price = Self.prices[product.id], product.priceFormatStyle.currencyCode == "CAD",
               product.price == Decimal(price) / 100 else { return false }
