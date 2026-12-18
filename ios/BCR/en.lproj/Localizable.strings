@@ -793,9 +793,9 @@
 "announcement.photo.add" = "Add a photo";
 "highlights.entry" = "Add a video or manage BCR clips.";
 "highlights.add" = "Add a highlight";
-"highlights.rule" = "A highlight appears on the home screen once the video is ready and consent has been verified.";
+"highlights.rule" = "After adding a video, preview it and tap “Publish on Home” to make it visible to everyone.";
 "highlights.status.visible" = "Live on home screen";
-"highlights.status.consent" = "Awaiting consent";
+"highlights.status.consent" = "Private · Confirm rights";
 "highlights.status.clip" = "Processing video";
 "highlights.status.suspended" = "Suspended";
 "highlights.status.discarded" = "Discarded";
@@ -827,3 +827,9 @@
 "highlights.duplicate" = "This clip is already in highlights.";
 "highlights.unavailable" = "Video unavailable";
 "announcement.photo.refused" = "The server declined the photo. Try another image or remove it to save the announcement without a photo.";
+
+"highlights.publish" = "Publish on Home";
+
+"highlights.confirm" = "Confirm and publish";
+
+"highlights.rights" = "I confirm I have verified distribution rights and permission from everyone shown, including parental permission for minors. Anyone can watch this video without an account.";

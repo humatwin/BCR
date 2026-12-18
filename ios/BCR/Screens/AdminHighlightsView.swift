@@ -9,6 +9,7 @@ struct AdminHighlightsView: View {
     @State private var creating = false
     @State private var failure: String?
     @State private var pending: (AdminHighlight, AdminHighlight.Review)?
+    @State private var publishing: AdminHighlight?
     @State private var preview: WebPage?
 
     var body: some View {
@@ -29,6 +30,10 @@ struct AdminHighlightsView: View {
                         if let caption = item.caption { Text(verbatim: caption) }
                         Text(LocalizedStringKey("highlights.status." + item.status.rawValue))
                             .font(.subheadline).foregroundStyle(Brand.soft)
+                        if item.status == .consent {
+                            Button("highlights.publish") { publishing = item }
+                                .buttonStyle(BCRButtonStyle(.important))
+                        }
                         HStack {
                             if HighlightMedia.base != nil && item.waiting != "clip" {
                                 Button("announcement.preview") {
@@ -63,6 +68,14 @@ struct AdminHighlightsView: View {
             HighlightEditor(existing: Set(items.map(\.id)))
         }
         .sheet(item: $preview) { HighlightPreview(url: $0.url) }
+        .alert("highlights.publish", isPresented: Binding(
+            get: { publishing != nil }, set: { if !$0 { publishing = nil } }
+        ), presenting: publishing) { item in
+            Button("highlights.confirm") { Task { await load(publication: item) } }
+            Button("action.cancel", role: .cancel) {}
+        } message: { item in
+            Text(verbatim: item.title.text ?? "") + Text("\n\n") + Text("highlights.rights")
+        }
         .confirmationDialog(Text(verbatim: pending?.0.title.text ?? ""),
                             isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }),
                             titleVisibility: .visible) {
@@ -75,12 +88,13 @@ struct AdminHighlightsView: View {
         }
     }
 
-    private func load(review: (AdminHighlight, AdminHighlight.Review)? = nil) async {
+    private func load(review: (AdminHighlight, AdminHighlight.Review)? = nil, publication: AdminHighlight? = nil) async {
         guard account.isAdmin, !busy else { return }
         busy = true
         defer { busy = false }
         failure = nil
         do {
+            if let publication { try await HighlightService.publishAfterRightsConfirmation(publication) }
             if let (item, action) = review { try await HighlightService.review(item, action: action) }
             items = try await HighlightService.list("bcr_admin_highlights_v1", params: ["p_state": "all"])
         } catch is CancellationError {

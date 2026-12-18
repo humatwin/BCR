@@ -106,6 +106,16 @@ enum HighlightService {
         return result.duplicate
     }
 
+    struct Publication: Decodable, Sendable { let visible: Bool }
+
+    static func publishAfterRightsConfirmation(_ item: AdminHighlight) async throws {
+        guard item.status == .consent else { throw BCRError.format }
+        let result: Publication = try await BCRClient.shared.call("bcr_admin_highlight_publish_v1", [
+            "p_clip": .string(item.id), "p_rights_confirmed": .bool(true)
+        ])
+        guard result.visible else { throw BCRError.format }
+    }
+
     static func review(_ item: AdminHighlight, action: AdminHighlight.Review) async throws {
         let _: Decision = try await BCRClient.shared.call("bcr_admin_highlight_review_v1", [
             "p_clip": .string(item.id), "p_action": .string(action.rawValue)

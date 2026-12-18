@@ -1,5 +1,9 @@
 # BCR handoff • 2026-12-18
 
+## Publication publique · 18 décembre 2026
+
+Sur BCR-staging, ajouter un moment fort le garde privé. Après prévisualisation, toucher « Publier sur l’accueil » puis « Je confirme et je publie » après vérification des droits. Toute personne, même sans compte, peut alors le voir. Gérer → Suspendre bloque les nouveaux liens. Les liens déjà émis restent valides jusqu’à 60 secondes. Test iPhone 15 Plus réussi avec vidéo BCR de six secondes, accès anonyme au fil, au MP4 et à la miniature puis suspension. 107 tests simulateur réussis.
+
 ## Médias sur BCR-staging · 2026-12-18
 
 La migration des photos et la fonction Edge `bcr-media` v2 sont actives en préproduction. Sur iPhone 15 Plus avec la session administrateur, les tests automatisés ont enregistré puis relu une photo de brouillon et vérifié un moment fort de six secondes, sa miniature et le refus de lecture publique. Les médias et entrées d’essai ont été supprimés. Le sélecteur Photos n’a pas été manipulé sur l’appareil. La version de développement sans tests a été installée sur la copie de prévisualisation. 107 tests réussis sur simulateur. Voir [les parcours](ios/README.md). Aucun changement en production.

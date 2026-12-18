@@ -84,3 +84,7 @@ Le logo ouvre la fiche associée et le bouton ☰ regroupe les fonctions du comp
 ## Médias sur BCR-staging · 2026-12-18
 
 Le propriétaire a autorisé le déploiement en préproduction et les essais sur son iPhone. La version de prévisualisation garde son identifiant distinct. Sans URL de média explicite, le client utilise la fonction Edge uniquement sur BCR-staging. L’iPhone prépare le MP4 et la vignette. Le serveur contrôle la session, les droits et les accès aux objets privés. Le consentement à l’image reste requis pour la diffusion publique.
+
+## Publication des moments forts · 18 décembre 2026
+
+Sur BCR-staging, ajouter un moment fort le garde privé. Après prévisualisation, toucher « Publier sur l’accueil » puis « Je confirme et je publie » après vérification des droits. Toute personne, même sans compte, peut alors le voir. Gérer → Suspendre bloque les nouveaux liens. Les liens déjà émis restent valides jusqu’à 60 secondes. L’attestation manuelle est conservée par extrait avec le compte et la date. Une nouvelle approbation après rejet requiert une nouvelle confirmation.

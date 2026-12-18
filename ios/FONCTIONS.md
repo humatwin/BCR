@@ -98,7 +98,7 @@ Mise à jour le 2026-12-16, d'après les droits d'exécution relevés sur le sta
 
 | Écran | Contrat | État |
 | --- | --- | --- |
-| Accueil · Moments forts | `bcr_highlights_v1` et `bcr_highlight_url_v1` | Diffusion publique en attente du service de consentement. |
+| Accueil · Moments forts | `bcr_highlights_v1` et `bcr_highlight_url_v1` | Lecture invitée après attestation par un administrateur via `bcr_admin_highlight_publish_v1`. |
 | Administration · Moments forts | `bcr_admin_video_recordings_v1`, `bcr_admin_video_clips_v1`, `bcr_highlight_submit_v1`, `bcr_admin_highlights_v1`, `bcr_admin_highlight_review_v1` | Import via `bcr_admin_video_import_v1` et aperçu via `bcr_video_url_v1` vérifiés sur iPhone. |
 | Annonces · Photo | `photo_jpeg` et `bcr_announcement_photo_v1` | Photo facultative distincte du lien. Enregistrement et relecture vérifiés sur iPhone. |
 

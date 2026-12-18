@@ -793,9 +793,9 @@
 "announcement.photo.add" = "Ajouter une photo";
 "highlights.entry" = "Ajouter une vidéo ou gérer les extraits BCR.";
 "highlights.add" = "Ajouter un moment fort";
-"highlights.rule" = "Un moment fort apparaît à l’accueil une fois la vidéo prête et les consentements à l’image vérifiés.";
+"highlights.rule" = "Après l’ajout, prévisualise la vidéo puis touche « Publier sur l’accueil » pour la rendre visible à tous.";
 "highlights.status.visible" = "En ligne";
-"highlights.status.consent" = "En attente des consentements";
+"highlights.status.consent" = "Privé · Droits à confirmer";
 "highlights.status.clip" = "Vidéo en préparation";
 "highlights.status.suspended" = "Suspendu";
 "highlights.status.discarded" = "Écarté";
@@ -827,3 +827,9 @@
 "highlights.duplicate" = "Cet extrait figure déjà dans les moments forts.";
 "highlights.unavailable" = "Vidéo indisponible";
 "announcement.photo.refused" = "Le serveur a refusé la photo. Essaie une autre image ou retire-la pour enregistrer l’annonce sans photo.";
+
+"highlights.publish" = "Publier sur l’accueil";
+
+"highlights.confirm" = "Je confirme et je publie";
+
+"highlights.rights" = "Je confirme avoir vérifié les droits de diffusion et les autorisations des personnes filmées, y compris celles des parents pour les mineurs. Tout le monde pourra voir cette vidéo, même sans compte.";
