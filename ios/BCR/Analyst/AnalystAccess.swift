@@ -146,7 +146,7 @@ final class AnalystWallet: ObservableObject {
     static let monthly = "ca.bcrapp.premium.monthly"
     static let coach = "ca.bcrapp.coach.monthly"
     static let offers = [monthly, coach, single]
-    static let prices = [monthly: 11, coach: 30, single: 10]
+    static let prices = [monthly: 1099, coach: 2999, single: 1000]
     @Published private(set) var access: AnalystAccess?
     @Published private(set) var products: [Product] = []
     @Published private(set) var archive = AnalystArchive()
@@ -174,7 +174,7 @@ final class AnalystWallet: ObservableObject {
             guard AnalystAPI.privacy != nil else { return }
             products = try await Product.products(for: Self.offers).filter { product in
                 guard let price = Self.prices[product.id], product.priceFormatStyle.currencyCode == "CAD",
-                      product.price == Decimal(price) else { return false }
+                      product.price == Decimal(price) / 100 else { return false }
                 if product.id == Self.single { return product.type == .consumable }
                 return product.type == .autoRenewable && product.subscription?.subscriptionPeriod.unit == .month &&
                        product.subscription?.subscriptionPeriod.value == 1

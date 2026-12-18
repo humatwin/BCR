@@ -2,7 +2,7 @@
 
 ## Abonnements Analyste IA · 2026-12-17
 
-Trois tarifs en CAD dans l’iPhone et le service voisin BCR-analyst-service. Achat unitaire 10 $, cinq analyses par période mensuelle 11 $, Coachs / Parents illimité 30 $ par mois pour tous. Voir [le guide](ios/ANALYSTE.md). 99 tests iOS et 11 tests du service réussis localement. Aucun produit ni déploiement réel. Le prototype frontend reste séparé de la page de facturation. La configuration et les essais fournisseurs restent à faire.
+Trois tarifs en CAD dans l’iPhone et le service voisin BCR-analyst-service. Achat unitaire 10 $, cinq analyses par période mensuelle 10,99 $, Coachs / Parents illimité 29,99 $ par mois pour tous. Voir [le guide](ios/ANALYSTE.md). 99 tests iOS et 11 tests du service réussis localement. Aucun produit ni déploiement réel. Le prototype frontend reste séparé de la page de facturation. La configuration et les essais fournisseurs restent à faire.
 
 ## Analyste IA intégré localement · 2026-12-17 (Montréal)
 

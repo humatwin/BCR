@@ -100,8 +100,8 @@ struct AnalystView: View {
                     if !signedIn {
                         VStack(alignment: .leading, spacing: Brand.Space.md) {
                             subscriptionOffers
-                            offer(AnalystWallet.single, title: "analyst.single", detail: "analyst.single.info", icon: "ticket")
-                        }.analystCard()
+                            offer(AnalystWallet.single, title: "analyst.single", detail: "analyst.single.info")
+                        }
                     } else if let state = wallet.access, !state.unlimited { plans(state) }
                     if signedIn { history }
                     Label("analyst.privacy", systemImage: "lock.shield").analystNote()
@@ -215,7 +215,7 @@ struct AnalystView: View {
                 Button("analyst.retry") { Task { await wallet.connect() } }.disabled(busy)
             } else if !state.member || (state.plan == "monthly" && !state.hasAllowance) {
                 if !state.member { subscriptionOffers }
-                offer(AnalystWallet.single, title: "analyst.single", detail: "analyst.single.info", icon: "ticket")
+                offer(AnalystWallet.single, title: "analyst.single", detail: "analyst.single.info")
                 if !state.member { Text("analyst.renewal").analystNote() }
                 if let privacy = AnalystAPI.privacy {
                     ViewThatFits(in: .horizontal) {
@@ -236,33 +236,57 @@ struct AnalystView: View {
             if state.store {
                 Button("analyst.restore") { Task { await wallet.buy(nil) } }.disabled(busy)
             }
-        }.analystCard()
+        }
     }
 
     @ViewBuilder private var subscriptionOffers: some View {
-        offer(AnalystWallet.monthly, title: "analyst.monthly", detail: "analyst.monthly.info", icon: "calendar")
-        Divider()
-        offer(AnalystWallet.coach, title: "analyst.coach", detail: "analyst.coach.info", icon: "infinity")
-        Divider()
+        offer(AnalystWallet.monthly, title: "analyst.monthly", detail: "analyst.monthly.info")
+        offer(AnalystWallet.coach, title: "analyst.coach", detail: "analyst.coach.info")
     }
 
-    private func offer(_ id: String, title: LocalizedStringKey, detail: LocalizedStringKey, icon: String) -> some View {
+    private func offer(_ id: String, title: LocalizedStringKey, detail: LocalizedStringKey) -> some View {
         let single = id == AnalystWallet.single
-        return VStack(alignment: .leading, spacing: Brand.Space.sm) {
-            Label(title, systemImage: icon).font(Brand.TypeStyle.sectionDisplay)
-            Text(detail).font(.callout)
-            if signedIn, let product = wallet.products.first(where: { $0.id == id }) {
-                Button { Task { await wallet.buy(product) } } label: {
-                    if single { Text("analyst.price \(product.displayPrice)") }
-                    else { Text("analyst.price.month \(product.displayPrice)") }
-                }.buttonStyle(BCRButtonStyle(id == AnalystWallet.monthly ? .important : .secondary)).disabled(busy)
-            } else if let price = AnalystWallet.prices[id] {
-                let value = price.formatted(.currency(code: "CAD").precision(.fractionLength(0)))
-                if single { Text(verbatim: value).font(.headline) }
-                else { Text("analyst.permonth \(value)").font(.headline) }
-                if signedIn && wallet.access?.store == true && !busy { Text("analyst.unavailablePlan").analystNote() }
+        let benefits: [LocalizedStringKey] = single
+            ? ["plan.one", "plan.shots", "plan.replay", "plan.saved"]
+            : id == AnalystWallet.monthly
+                ? ["plan.five", "plan.all", "plan.reset", "plan.extra"]
+                : ["plan.unlimited", "plan.all", "plan.keep", "plan.everyone"]
+        let product = wallet.products.first(where: { $0.id == id })
+        let price = Decimal(AnalystWallet.prices[id] ?? 0) / 100
+        return VStack(alignment: .leading, spacing: Brand.Space.lg) {
+            Text(title).font(.title2.weight(.semibold))
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline) { rate(price, single: single) }
+                VStack(alignment: .leading) { rate(price, single: single) }
             }
-        }
+            Text(detail).foregroundStyle(Brand.soft)
+            ForEach(benefits.indices, id: \.self) { index in
+                HStack(alignment: .firstTextBaseline, spacing: Brand.Space.md) {
+                    Image(systemName: "checkmark").foregroundStyle(Brand.gain).accessibilityHidden(true)
+                    Text(benefits[index])
+                }
+            }
+            if signedIn, let product {
+                Divider()
+                Button { Task { await wallet.buy(product) } } label: {
+                    Group {
+                        if single { Text("analyst.price \(product.displayPrice)") }
+                        else { Text("analyst.price.month \(product.displayPrice)") }
+                    }.font(.headline).frame(maxWidth: .infinity, minHeight: Brand.hitSize)
+                        .foregroundStyle(Brand.night).background(Brand.white, in: RoundedRectangle(cornerRadius: Brand.controlRadius))
+                }.buttonStyle(.plain).disabled(busy)
+            } else if signedIn && wallet.access?.store == true && !busy {
+                Text("analyst.unavailablePlan").analystNote()
+            }
+        }.frame(maxWidth: .infinity, alignment: .leading)
+            .padding(Brand.Space.xl).background(Brand.night)
+            .overlay(RoundedRectangle(cornerRadius: Brand.radius).strokeBorder(Brand.hairline))
+    }
+
+    @ViewBuilder private func rate(_ price: Decimal, single: Bool) -> some View {
+        Text(price, format: .currency(code: "CAD").presentation(.narrow))
+            .font(.largeTitle.weight(.semibold)).fixedSize(horizontal: true, vertical: false)
+        Text(single ? LocalizedStringKey("plan.cad") : "plan.cad.month").foregroundStyle(Brand.soft)
     }
 
     @ViewBuilder private func legalLinks(_ privacy: URL) -> some View {
