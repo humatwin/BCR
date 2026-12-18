@@ -422,13 +422,15 @@ struct AnnouncementEditorView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("announcement.close") { dismiss() }
+                    Button("announcement.close", systemImage: "xmark") { dismiss() }
+                        .labelStyle(.iconOnly)
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     if busy {
                         ProgressView()
                     } else {
-                        Button("announcement.save") { Task { await save() } }
+                        Button("announcement.save", systemImage: "checkmark") { Task { await save() } }
+                            .labelStyle(.iconOnly)
                             .disabled(!dirty || loadingPhoto)
                     }
                 }
