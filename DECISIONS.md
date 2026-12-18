@@ -88,3 +88,7 @@ Le propriétaire a autorisé le déploiement en préproduction et les essais sur
 ## Publication des moments forts · 18 décembre 2026
 
 Sur BCR-staging, ajouter un moment fort le garde privé. Après prévisualisation, toucher « Publier sur l’accueil » puis « Je confirme et je publie » après vérification des droits. Toute personne, même sans compte, peut alors le voir. Gérer → Suspendre bloque les nouveaux liens. Les liens déjà émis restent valides jusqu’à 60 secondes. L’attestation manuelle est conservée par extrait avec le compte et la date. Une nouvelle approbation après rejet requiert une nouvelle confirmation.
+
+## Gestion des moments forts · 18 décembre 2026
+
+La modification porte sur le type et la légende. Elle conserve la vidéo, les attributions, l’attestation et la visibilité. Le serveur compare les anciennes valeurs pour éviter d’écraser une modification concurrente. La suppression exige une confirmation explicite qui précise le retrait définitif des fichiers. La suspension reste réversible.

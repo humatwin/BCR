@@ -833,3 +833,9 @@
 "highlights.confirm" = "Confirm and publish";
 
 "highlights.rights" = "I confirm I have verified distribution rights and permission from everyone shown, including parental permission for minors. Anyone can watch this video without an account.";
+"highlights.edit" = "Edit";
+"highlights.editTitle" = "Edit highlight";
+"highlights.delete" = "Delete";
+"highlights.deleteTitle" = "Delete this highlight?";
+"highlights.deleteWarning" = "The video and thumbnail will be permanently deleted. To keep them, use Suspend instead.";
+"highlights.liveEdit" = "Changes will appear on Home as soon as you save.";

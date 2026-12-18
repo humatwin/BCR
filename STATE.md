@@ -1,5 +1,9 @@
 # BCR handoff • 2026-12-18
 
+## Modification et suppression · 18 décembre 2026
+
+BCR-staging et prévisualisation iPhone. Dans Moments forts → Gérer, la modification du type et de la légende est visible sans compte. La suppression confirmée retire le moment fort et les fichiers privés. Essai automatisé réussi sur iPhone 15 Plus, y compris le refus d’une modification périmée et la vérification côté invité. 107 tests réussis sur simulateur.
+
 ## Publication publique · 18 décembre 2026
 
 Sur BCR-staging, ajouter un moment fort le garde privé. Après prévisualisation, toucher « Publier sur l’accueil » puis « Je confirme et je publie » après vérification des droits. Toute personne, même sans compte, peut alors le voir. Gérer → Suspendre bloque les nouveaux liens. Les liens déjà émis restent valides jusqu’à 60 secondes. Test iPhone 15 Plus réussi avec vidéo BCR de six secondes, accès anonyme au fil, au MP4 et à la miniature puis suspension. 107 tests simulateur réussis.

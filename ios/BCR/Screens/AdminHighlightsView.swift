@@ -9,6 +9,8 @@ struct AdminHighlightsView: View {
     @State private var creating = false
     @State private var failure: String?
     @State private var pending: (AdminHighlight, AdminHighlight.Review)?
+    @State private var editing: AdminHighlight?
+    @State private var deleting: AdminHighlight?
     @State private var publishing: AdminHighlight?
     @State private var preview: WebPage?
 
@@ -45,9 +47,13 @@ struct AdminHighlightsView: View {
                             }
                             Spacer()
                             Menu {
+                                if let code = item.kind?.code, HighlightKind(rawValue: code) != nil {
+                                    Button("highlights.edit") { editing = item }
+                                }
                                 ForEach(item.actions, id: \.self) { action in
                                     Button(LocalizedStringKey("highlights." + action.rawValue)) { pending = (item, action) }
                                 }
+                                Button("highlights.delete", role: .destructive) { deleting = item }
                             } label: {
                                 Label("highlights.manage", systemImage: "ellipsis.circle")
                                     .frame(minHeight: Brand.hitSize)
@@ -66,6 +72,17 @@ struct AdminHighlightsView: View {
         .task { await load() }
         .sheet(isPresented: $creating, onDismiss: { Task { await load() } }) {
             HighlightEditor(existing: Set(items.map(\.id)))
+        }
+        .sheet(item: $editing, onDismiss: { Task { await load() } }) { item in
+            HighlightEditor(existing: [], original: item)
+        }
+        .alert("highlights.deleteTitle", isPresented: Binding(
+            get: { deleting != nil }, set: { if !$0 { deleting = nil } }
+        ), presenting: deleting) { item in
+            Button("highlights.delete", role: .destructive) { Task { await load(removal: item) } }
+            Button("action.cancel", role: .cancel) {}
+        } message: { item in
+            Text(verbatim: [item.title.text, item.caption].compactMap { $0 }.joined(separator: "\n")) + Text("\n\n") + Text("highlights.deleteWarning")
         }
         .sheet(item: $preview) { HighlightPreview(url: $0.url) }
         .alert("highlights.publish", isPresented: Binding(
@@ -88,12 +105,13 @@ struct AdminHighlightsView: View {
         }
     }
 
-    private func load(review: (AdminHighlight, AdminHighlight.Review)? = nil, publication: AdminHighlight? = nil) async {
+    private func load(review: (AdminHighlight, AdminHighlight.Review)? = nil, publication: AdminHighlight? = nil, removal: AdminHighlight? = nil) async {
         guard account.isAdmin, !busy else { return }
         busy = true
         defer { busy = false }
         failure = nil
         do {
+            if let removal { try await HighlightMedia.deleteConfirmed(removal) }
             if let publication { try await HighlightService.publishAfterRightsConfirmation(publication) }
             if let (item, action) = review { try await HighlightService.review(item, action: action) }
             items = try await HighlightService.list("bcr_admin_highlights_v1", params: ["p_state": "all"])
@@ -112,6 +130,15 @@ private struct HighlightPreview: View {
 
 private struct HighlightEditor: View {
     let existing: Set<String>
+    let original: AdminHighlight?
+
+    init(existing: Set<String>, original: AdminHighlight? = nil) {
+        self.existing = existing
+        self.original = original
+        if let original, let code = original.kind?.code, let kind = HighlightKind(rawValue: code) {
+            _draft = State(initialValue: HighlightDraft(clip: original.id, kind: kind, caption: original.caption ?? ""))
+        }
+    }
     @Environment(\.dismiss) private var dismiss
     @State private var draft = HighlightDraft()
     @State private var clips: [HighlightClip] = []
@@ -129,17 +156,22 @@ private struct HighlightEditor: View {
         NavigationStack {
             Form {
                 Section {
-                    Picker("highlights.source", selection: $local) {
-                        Text("highlights.photos").tag(true)
-                        Text("highlights.clips").tag(false)
+                    if let original {
+                        Text(verbatim: original.title.text ?? "")
+                        if original.visible { Text("highlights.liveEdit").font(.footnote) }
+                    } else {
+                        Picker("highlights.source", selection: $local) {
+                            Text("highlights.photos").tag(true)
+                            Text("highlights.clips").tag(false)
+                        }
+                        .pickerStyle(.segmented)
+                        .onChange(of: local) {
+                            draft.clip = ""
+                            failure = nil
+                            remotePreview = nil
+                        }
+                        if local { fromPhotos } else { fromClips }
                     }
-                    .pickerStyle(.segmented)
-                    .onChange(of: local) {
-                        draft.clip = ""
-                        failure = nil
-                        remotePreview = nil
-                    }
-                    if local { fromPhotos } else { fromClips }
                 }
                 Section {
                     Picker("highlights.kind", selection: $draft.kind) {
@@ -149,14 +181,14 @@ private struct HighlightEditor: View {
                     }
                     TextField("highlights.caption", text: $draft.caption, axis: .vertical)
                     if !draft.validCaption { Text("highlights.invalid").foregroundStyle(Brand.action) }
-                } footer: { Text("highlights.rule") }
+                } footer: { if original == nil { Text("highlights.rule") } }
                 if let failure { Text(verbatim: failure).foregroundStyle(Brand.action) }
                 if busy { ProgressView() }
-                Button("highlights.submit") { Task { await submit() } }
-                    .disabled(!draft.validCaption || (local ? file == nil || event == nil || HighlightMedia.base == nil : draft.clip.isEmpty))
+                Button(original == nil ? LocalizedStringKey("highlights.submit") : "announcement.save") { Task { await submit() } }
+                    .disabled(!draft.validCaption || (original == nil && (local ? file == nil || event == nil || HighlightMedia.base == nil : draft.clip.isEmpty)))
             }
             .disabled(busy)
-            .navigationTitle(Text("highlights.add"))
+            .navigationTitle(original == nil ? Text("highlights.add") : Text("highlights.editTitle"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("action.cancel") { dismiss() }.disabled(busy) }
@@ -258,6 +290,11 @@ private struct HighlightEditor: View {
         defer { busy = false }
         failure = nil
         do {
+            if let original {
+                try await HighlightService.update(original, draft: draft)
+                dismiss()
+                return
+            }
             if local, draft.clip.isEmpty, let file, let event {
                 draft.clip = try await HighlightMedia.upload(file.url, event: event.id)
             }

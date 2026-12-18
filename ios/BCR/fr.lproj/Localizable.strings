@@ -833,3 +833,9 @@
 "highlights.confirm" = "Je confirme et je publie";
 
 "highlights.rights" = "Je confirme avoir vérifié les droits de diffusion et les autorisations des personnes filmées, y compris celles des parents pour les mineurs. Tout le monde pourra voir cette vidéo, même sans compte.";
+"highlights.edit" = "Modifier";
+"highlights.editTitle" = "Modifier le moment fort";
+"highlights.delete" = "Supprimer";
+"highlights.deleteTitle" = "Supprimer ce moment fort ?";
+"highlights.deleteWarning" = "La vidéo et sa miniature seront supprimées définitivement. Pour les conserver, utilise plutôt « Suspendre ».";
+"highlights.liveEdit" = "Les modifications seront visibles sur l’accueil dès l’enregistrement.";

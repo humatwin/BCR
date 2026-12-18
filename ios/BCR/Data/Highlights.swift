@@ -47,6 +47,8 @@ struct HighlightDraft: Sendable {
 
 struct AdminHighlight: Decodable, Identifiable, Sendable {
     let clipId: String
+    struct Kind: Decodable, Sendable { let code: String }
+    let kind: Kind?
     let title: LocalizedMessage
     let caption: String?
     let state: String
@@ -116,6 +118,14 @@ enum HighlightService {
         guard result.visible else { throw BCRError.format }
     }
 
+    static func update(_ item: AdminHighlight, draft: HighlightDraft) async throws {
+        guard item.id == draft.clip, let previous = item.kind?.code,
+              var fields = draft.parameters else { throw BCRError.format }
+        fields["p_previous_kind"] = .string(previous)
+        fields["p_previous_caption"] = .optional(item.caption)
+        let _: Decision = try await BCRClient.shared.call("bcr_admin_highlight_update_v1", fields)
+    }
+
     static func review(_ item: AdminHighlight, action: AdminHighlight.Review) async throws {
         let _: Decision = try await BCRClient.shared.call("bcr_admin_highlight_review_v1", [
             "p_clip": .string(item.id), "p_action": .string(action.rawValue)
@@ -152,6 +162,7 @@ enum HighlightMedia {
     private struct Response: Decodable {
         let ok: Bool
         let clip_id: String?
+        let state: String?
         let url: URL?
         let code: String?
         let message: LocalizedMessage?
@@ -163,6 +174,21 @@ enum HighlightMedia {
             throw BCRError.refused(code: result.code ?? "unknown", message: result.message)
         }
         return result
+    }
+
+    static func deleteConfirmed(_ item: AdminHighlight) async throws {
+        guard let base, UUID(uuidString: item.id) != nil else { throw BCRError.format }
+        guard let token = try await AuthVault.shared.accessToken() else { throw BCRError.http(401) }
+        var request = URLRequest(url: base.appendingPathComponent("bcr_admin_video_remove_v1"))
+        request.httpMethod = "POST"
+        request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        if base.host == BCRConfig.baseURL.host {
+            request.setValue(BCRConfig.publishableKey, forHTTPHeaderField: "apikey")
+        }
+        request.httpBody = try JSONEncoder().encode(["p_clip": JSONValue.string(item.id), "p_confirm": .bool(true)])
+        let (data, _) = try await URLSession.shared.data(for: request)
+        guard try decode(data).state == "deleted" else { throw BCRError.format }
     }
 
     static func upload(_ file: URL, event: String) async throws -> String {

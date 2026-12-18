@@ -77,3 +77,4 @@ P0 remains open. Production project `lzqcugneykyvfzttbjdm` was verified read-onl
 - [x] Préparation et tests locaux du complément serveur BCR-home-media.
 - [x] 18 décembre 2026 · Déployer les photos et le service vidéo sur BCR-staging. Vérifier depuis l’iPhone la sauvegarde du brouillon, l’import vidéo, la miniature, la lecture privée et le refus de diffusion sans consentement. Retirer les essais.
 - [x] Tester la publication avec confirmation des droits, la lecture invitée et la suspension sur BCR-staging.
+- [x] Modifier et supprimer un moment fort publié sur BCR-staging et vérifier la lecture invitée sur iPhone.
