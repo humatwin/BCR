@@ -94,14 +94,19 @@ Mise à jour le 2026-12-16, d'après les droits d'exécution relevés sur le sta
 | `POST /auth/v1/logout` | Ma fiche : « Me déconnecter » | Branchée (staging) |
 | `POST /auth/v1/recover` | Connexion : « Mot de passe oublié » | Bientôt (adresse de retour à configurer) |
 
+## Médias de l’accueil sur BCR-staging · 2026-12-18
+
+| Écran | Contrat | État |
+| --- | --- | --- |
+| Accueil · Moments forts | `bcr_highlights_v1` et `bcr_highlight_url_v1` | Diffusion publique en attente du service de consentement. |
+| Administration · Moments forts | `bcr_admin_video_recordings_v1`, `bcr_admin_video_clips_v1`, `bcr_highlight_submit_v1`, `bcr_admin_highlights_v1`, `bcr_admin_highlight_review_v1` | Import via `bcr_admin_video_import_v1` et aperçu via `bcr_video_url_v1` vérifiés sur iPhone. |
+| Annonces · Photo | `photo_jpeg` et `bcr_announcement_photo_v1` | Photo facultative distincte du lien. Enregistrement et relecture vérifiés sur iPhone. |
+
 ## Écrans sans fonction backend
 
 | Écran | Ce qui manque | Affichage actuel |
 | --- | --- | --- |
 | Ma fiche, mode Coach / Parent : « Mes favoris » et étoile sur la fiche d'un joueur | Aucune fonction ne lit ni n'écrit encore `bcr_app.favorites` | Favoris gardés sur l'appareil, effacés à la déconnexion |
-| Accueil · Moments forts | `bcr_highlights_v1` et `bcr_highlight_url_v1` | Quatre cartes et lecteur vertical. En attente du service média et des consentements. |
-| Administration · Moments forts | `bcr_admin_video_recordings_v1`, `bcr_admin_video_clips_v1`, `bcr_highlight_submit_v1`, `bcr_admin_highlights_v1`, `bcr_admin_highlight_review_v1` | Extraits, légende, type, approbation, suspension et retrait. Import Photos via `bcr_admin_video_import_v1` et aperçu via `bcr_video_url_v1` après configuration du service. |
-| Annonces · Photo | `photo_jpeg` et `bcr_announcement_photo_v1` | Extension serveur locale, photo facultative distincte du lien. |
 | Accueil : notification « En direct ». Tournois : section « En direct », étiquette sur la carte, direct dominant en tête de la fiche du tournoi, plein écran spectateur | Aucune fonction ne sert encore de diffusion en direct ; le fournisseur vidéo n'est pas choisi | Rien n'apparaît : jamais « En direct » sans diffusion réelle. Les écrans sont prêts et vérifiés avec un mode démo réservé au développement (`-BCRLiveDemo`) |
 
 ## Vérifications (2026-12-15, staging, rôle invité, transaction en lecture seule)

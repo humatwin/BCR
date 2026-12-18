@@ -1,3 +1,4 @@
+import AVFoundation
 import UIKit
 import XCTest
 @testable import BCR
@@ -82,5 +83,27 @@ final class ProfileMediaTests: XCTestCase {
         let clip = try decoder.decode(AdminHighlight.self, from: Data(raw.utf8))
         XCTAssertEqual(clip.status, .consent)
         XCTAssertEqual(clip.actions, [.suspend, .discard])
+    }
+
+    func testStagingExportHasJPEGThenPlayableMP4() async throws {
+        let url = try XCTUnwrap(SplashVideo.url)
+        let source = AVURLAsset(url: url)
+        let duration = try await source.load(.duration)
+        let tracks = try await source.loadTracks(withMediaType: .video)
+        let track = try XCTUnwrap(tracks.first)
+        let composition = AVMutableComposition()
+        let output = try XCTUnwrap(composition.addMutableTrack(withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid))
+        for start in [CMTime.zero, duration] {
+            try output.insertTimeRange(CMTimeRange(start: .zero, duration: duration), of: track, at: start)
+        }
+        let prepared = try await HighlightMedia.prepare(composition)
+        XCTAssertNotNil(UIImage(data: prepared.body.prefix(prepared.posterBytes)))
+        let movie = prepared.body.dropFirst(prepared.posterBytes)
+        XCTAssertLessThanOrEqual(movie.count, 32 * 1024 * 1024)
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".mp4")
+        defer { try? FileManager.default.removeItem(at: file) }
+        try movie.write(to: file)
+        let seconds = try await AVURLAsset(url: file).load(.duration).seconds
+        XCTAssertEqual(seconds, duration.seconds * 2, accuracy: 0.15)
     }
 }

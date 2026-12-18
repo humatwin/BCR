@@ -80,3 +80,7 @@ Le propriétaire conserve la fiche BCR et son identifiant `com.badmintoncanada.b
 ## Fiche et publications de l’accueil · 2026-12-17
 
 Le logo ouvre la fiche associée et le bouton ☰ regroupe les fonctions du compte. Le recadrage est confirmé avant envoi. Les liens d’annonce sont choisis par nom avec sélection explicite de la fiche ou du tournoi, identifiant conservé. La photo reste indépendante du lien. Les administrateurs peuvent ajouter une vidéo depuis Photos et gérer les extraits BCR. Le traitement et le consentement conditionnent la diffusion. Le propriétaire a autorisé uniquement la préparation et les essais locaux du complément serveur, conservé à part dans BCR-home-media.
+
+## Médias sur BCR-staging · 2026-12-18
+
+Le propriétaire a autorisé le déploiement en préproduction et les essais sur son iPhone. La version de prévisualisation garde son identifiant distinct. Sans URL de média explicite, le client utilise la fonction Edge uniquement sur BCR-staging. L’iPhone prépare le MP4 et la vignette. Le serveur contrôle la session, les droits et les accès aux objets privés. Le consentement à l’image reste requis pour la diffusion publique.

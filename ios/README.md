@@ -4,11 +4,11 @@ La cible BCR utilise `com.badmintoncanada.bcr` en Debug et Release, comme la [fi
 
 Le code utilise encore la préproduction. Utiliser un simulateur ou un appareil de test dédié, car une installation sous cet identifiant peut remplacer la version 1.0 sur cet appareil. Avant diffusion, vérifier la signature, la mise à jour depuis 1.0, les comptes et les données locales, le serveur de production et les achats Sandbox.
 
-## Fiche et médias de l’accueil · 17 décembre 2026
+## Fiche et médias de l’accueil · 18 décembre 2026
 
 - Un toucher sur le logo de la barre du bas revient à la racine de Ma fiche. Un athlète associé y voit sa fiche et peut y déplacer et agrandir sa photo avant de confirmer le JPEG de 512 pixels. Les autres modes conservent l’accès à leur action principale. Dans Classements, « Comprendre ma cote » explique le calcul et les conditions de classement.
-- Ma fiche › ☰ › Administration › Annonces. Pour un joueur ou un tournoi, choisir le lien puis sélectionner un résultat de recherche. Une couverture depuis Photos est indépendante du lien. L’enregistrement de la couverture nécessite la migration locale dans le dossier voisin `BCR-home-media`. Un serveur resté à la migration 27 permet encore les annonces sans photo.
-- Ma fiche › ☰ › Administration › Moments forts. Choisir un extrait existant ou une vidéo de Photos de 5 à 60 secondes et son tournoi, puis un type et une légende facultative. Le réglage de compilation `BCR_MEDIA_URL` désigne la passerelle HTTPS du service vidéo. Sans ce réglage, les extraits BCR restent gérables et la photothèque permet l’aperçu local. Le serveur filtre les vidéos publiques selon le traitement et le consentement à l’image. Voir le guide local `BCR-home-media/README.md`.
+- Ma fiche › ☰ › Administration › Annonces. Pour un joueur ou un tournoi, choisir le lien puis sélectionner un résultat de recherche. Une couverture depuis Photos est indépendante du lien. La migration de couverture du dossier voisin `BCR-home-media` est active sur BCR-staging. Un serveur resté à la migration 27 permet encore les annonces sans photo.
+- Ma fiche › ☰ › Administration › Moments forts. Choisir un extrait existant ou une vidéo de Photos de 5 à 60 secondes et son tournoi, puis un type et une légende facultative. Le réglage de compilation `BCR_MEDIA_URL` désigne la passerelle HTTPS du service vidéo. Sur BCR-staging, laisser ce réglage vide pour utiliser la fonction Edge `bcr-media`. L’iPhone accepte les MOV et MP4 de 150 Mio au maximum et d’au moins 640 × 360 pixels. Il prépare une copie MP4 de 32 Mio au maximum. Sur les autres projets sans passerelle, seul l’aperçu local depuis Photos est disponible. Le serveur filtre les vidéos publiques selon le traitement et le consentement à l’image. Voir le guide local `BCR-home-media/README.md`.
 
 # BCR sur iPhone
 

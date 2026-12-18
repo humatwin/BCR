@@ -1,4 +1,8 @@
-# BCR handoff • 2026-12-15
+# BCR handoff • 2026-12-18
+
+## Médias sur BCR-staging · 2026-12-18
+
+La migration des photos et la fonction Edge `bcr-media` v2 sont actives en préproduction. Sur iPhone 15 Plus avec la session administrateur, les tests automatisés ont enregistré puis relu une photo de brouillon et vérifié un moment fort de six secondes, sa miniature et le refus de lecture publique. Les médias et entrées d’essai ont été supprimés. Le sélecteur Photos n’a pas été manipulé sur l’appareil. La version de développement sans tests a été installée sur la copie de prévisualisation. 107 tests réussis sur simulateur. Voir [les parcours](ios/README.md). Aucun changement en production.
 
 ## Fiche et publications · 2026-12-17
 

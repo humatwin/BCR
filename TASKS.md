@@ -74,4 +74,5 @@ P0 remains open. Production project `lzqcugneykyvfzttbjdm` was verified read-onl
 
 - [x] Logo vers la fiche, menu ☰, aide de la cote, recadrage, choix des liens, photo des annonces et gestion des moments forts dans la copie iPhone.
 - [x] Préparation et tests locaux du complément serveur BCR-home-media.
-- [ ] Après accord séparé, intégrer la migration de couverture et le service vidéo, configurer BCR_MEDIA_URL, tester le parcours administrateur → invité, la purge et les consentements avec la chaîne complète.
+- [x] 18 décembre 2026 · Déployer les photos et le service vidéo sur BCR-staging. Vérifier depuis l’iPhone la sauvegarde du brouillon, l’import vidéo, la miniature, la lecture privée et le refus de diffusion sans consentement. Retirer les essais.
+- [ ] Vérifier la diffusion publique d’un moment fort lorsque le service de consentement à l’image sera opérationnel.

@@ -1,4 +1,6 @@
 import Foundation
+import AVFoundation
+import UIKit
 
 /// Extraits du service vidéo BCR (étape 12). Les fichiers privés ne sont jamais ouverts par URL publique.
 struct HighlightClip: Decodable, Identifiable, Sendable {
@@ -128,8 +130,11 @@ enum HighlightMedia {
     static let maxBytes = 150 * 1024 * 1024
 
     static var base: URL? {
-        guard let value = Bundle.main.object(forInfoDictionaryKey: "BCRMediaURL") as? String,
-              let url = URL(string: value), url.scheme == "https", url.host != nil,
+        let value = Bundle.main.object(forInfoDictionaryKey: "BCRMediaURL") as? String ?? ""
+        if value.isEmpty, BCRConfig.baseURL.host == "tfhofsevbgrdeypryuqk.supabase.co" {
+            return BCRConfig.baseURL.appendingPathComponent("functions/v1/bcr-media")
+        }
+        guard let url = URL(string: value), url.scheme == "https", url.host != nil,
               url.user == nil, url.password == nil else { return nil }
         return url
     }
@@ -158,11 +163,55 @@ enum HighlightMedia {
         request.timeoutInterval = 210
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         request.setValue(event, forHTTPHeaderField: "X-BCR-Event")
-        request.setValue(file.pathExtension.lowercased() == "mov" ? "video/quicktime" : "video/mp4",
-                         forHTTPHeaderField: "Content-Type")
-        let (data, _) = try await URLSession.shared.upload(for: request, fromFile: file)
+        let data: Data
+        if base.host == BCRConfig.baseURL.host {
+            let prepared = try await prepare(AVURLAsset(url: file))
+            request.setValue(BCRConfig.publishableKey, forHTTPHeaderField: "apikey")
+            request.setValue("application/octet-stream", forHTTPHeaderField: "Content-Type")
+            request.setValue(String(prepared.posterBytes), forHTTPHeaderField: "X-BCR-Poster")
+            (data, _) = try await URLSession.shared.upload(for: request, from: prepared.body)
+        } else {
+            request.setValue(file.pathExtension.lowercased() == "mov" ? "video/quicktime" : "video/mp4",
+                             forHTTPHeaderField: "Content-Type")
+            (data, _) = try await URLSession.shared.upload(for: request, fromFile: file)
+        }
         guard let id = try decode(data).clip_id, UUID(uuidString: id) != nil else { throw BCRError.format }
         return id
+    }
+
+    /// La passerelle de préproduction reçoit un aperçu JPEG et une copie MP4 sans les métadonnées d'origine.
+    static func prepare(_ asset: AVAsset) async throws -> (body: Data, posterBytes: Int) {
+        let duration = try await asset.load(.duration)
+        guard (5...60).contains(duration.seconds) else { throw BCRError.format }
+        let generator = AVAssetImageGenerator(asset: asset)
+        generator.appliesPreferredTrackTransform = true
+        generator.maximumSize = CGSize(width: 540, height: 540)
+        let frame = try await generator.image(at: CMTimeMultiplyByFloat64(duration, multiplier: 0.5))
+        guard let jpeg = UIImage(cgImage: frame.image).jpegData(compressionQuality: 0.8),
+              jpeg.count <= 300_000 else { throw BCRError.format }
+        for preset in [AVAssetExportPreset1280x720, AVAssetExportPresetMediumQuality] {
+            let output = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".mp4")
+            defer { try? FileManager.default.removeItem(at: output) }
+            guard let session = AVAssetExportSession(asset: asset, presetName: preset) else { continue }
+            session.shouldOptimizeForNetworkUse = true
+            session.metadata = []
+            session.metadataItemFilter = AVMetadataItemFilter.forSharing()
+            if #available(iOS 18, *) {
+                do { try await session.export(to: output, as: .mp4) }
+                catch { try Task.checkCancellation(); continue }
+            } else {
+                session.outputURL = output
+                session.outputFileType = .mp4
+                await session.export()
+                guard session.status == .completed else { continue }
+            }
+            guard let length = try output.resourceValues(forKeys: [.fileSizeKey]).fileSize,
+                  length > 0, length <= 32 * 1024 * 1024 else { continue }
+            var body = jpeg
+            body.append(try Data(contentsOf: output, options: .mappedIfSafe))
+            return (body, jpeg.count)
+        }
+        throw BCRError.format
     }
 
     /// Les liens durent 60 secondes. Les demander seulement à l'ouverture de l'aperçu ou de la vidéo.
@@ -172,6 +221,9 @@ enum HighlightMedia {
         var request = URLRequest(url: base.appendingPathComponent(route))
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        if base.host == BCRConfig.baseURL.host {
+            request.setValue(BCRConfig.publishableKey, forHTTPHeaderField: "apikey")
+        }
         if admin {
             guard let token = try await AuthVault.shared.accessToken() else { throw BCRError.http(401) }
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
