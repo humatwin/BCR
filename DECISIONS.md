@@ -92,3 +92,7 @@ Sur BCR-staging, ajouter un moment fort le garde privé. Après prévisualisatio
 ## Gestion des moments forts · 18 décembre 2026
 
 La modification porte sur le type et la légende. Elle conserve la vidéo, les attributions, l’attestation et la visibilité. Le serveur compare les anciennes valeurs pour éviter d’écraser une modification concurrente. La suppression exige une confirmation explicite qui précise le retrait définitif des fichiers. La suspension reste réversible.
+
+## Lancement Xcode · 18 décembre 2026
+
+Le projet BCR en Debug et les deux configurations de BCR-Staging utilisent le même fichier de réglages de préproduction. Les anciennes entrées de Xcode sur le Mac de développement pointent sur les dossiers synchronisés actuels. Une modification enregistrée dans ces dossiers est prise en compte au prochain ⌘R. Les réglages locaux de signature restent en dehors de Git. La configuration Release du projet BCR conserve son identité de distribution.

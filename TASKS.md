@@ -78,3 +78,7 @@ P0 remains open. Production project `lzqcugneykyvfzttbjdm` was verified read-onl
 - [x] 18 décembre 2026 · Déployer les photos et le service vidéo sur BCR-staging. Vérifier depuis l’iPhone la sauvegarde du brouillon, l’import vidéo, la miniature, la lecture privée et le refus de diffusion sans consentement. Retirer les essais.
 - [x] Tester la publication avec confirmation des droits, la lecture invitée et la suspension sur BCR-staging.
 - [x] Modifier et supprimer un moment fort publié sur BCR-staging et vérifier la lecture invitée sur iPhone.
+
+## Lancement iPhone · 18 décembre 2026
+
+- [x] Relier les anciens projets aux sources actuelles, vérifier les quatre compilations et lancer sur iPhone les versions issues de BCR-frontend et de BCR-Staging.

@@ -1,5 +1,9 @@
 # BCR handoff • 2026-12-18
 
+## Lancement depuis Xcode · 18 décembre 2026
+
+Les projets BCR et BCR-Staging partagent le même dossier iOS et les réglages de lancement [documentés ici](ios/README.md). Sur le Mac de développement, les anciens projets BCR-frontend et l’export du 14 décembre ciblent les mêmes sources par chemins relatifs. Leurs fichiers de configuration sont locaux et sauvegardés dans le dossier voisin BCR-Sauvegarde-Xcode-20261218. Les quatre compilations iPhone ont inclus les 56 mêmes fichiers Swift. Les applications issues de BCR-frontend et BCR-Staging ont été installées et lancées à tour de rôle sur iPhone 15 Plus, version 2.0, build 121803. La configuration Release du projet BCR conserve son identifiant de distribution.
+
 ## Modification et suppression · 18 décembre 2026
 
 BCR-staging et prévisualisation iPhone. Dans Moments forts → Gérer, la modification du type et de la légende est visible sans compte. La suppression confirmée retire le moment fort et les fichiers privés. Essai automatisé réussi sur iPhone 15 Plus, y compris le refus d’une modification périmée et la vérification côté invité. 107 tests réussis sur simulateur.

@@ -1,6 +1,14 @@
 ## BCR 2.0 pour iPhone
 
-La cible BCR utilise `com.badmintoncanada.bcr` en Debug et Release, comme la [fiche Apple existante](https://appstoreconnect.apple.com/apps/6758222166/distribution/info). Version commerciale 2.0, premier build local 1. Les produits Analyste conservent leurs identifiants. Pour les notifications d’achat, le service doit vérifier `BCR_BUNDLE_ID=com.badmintoncanada.bcr` et en production `BCR_APP_ID=6758222166`.
+### Lancer sur iPhone
+
+Ouvrir [BCR-Staging.xcodeproj](BCR-Staging.xcodeproj), choisir le schéma **BCR-Staging**, sélectionner l’iPhone physique et lancer avec **⌘R**. Le schéma **BCR** du [projet principal](BCR.xcodeproj) utilise les mêmes réglages en Debug. Les deux compilent les sources enregistrées dans `ios/BCR` et utilisent les tests dans `ios/BCRTests`. Pour incorporer des modifications distantes, les intégrer d’abord à cette copie de travail.
+
+Le fichier [BCR-Staging.xcconfig](BCR-Staging.xcconfig) fixe le nom « BCR Staging », l’identifiant `ca.bcrapp.designpreview` et la version de préproduction. Le fichier facultatif `ios/BCR-Signing.local.xcconfig`, ignoré par Git, peut fournir `DEVELOPMENT_TEAM` sur chaque Mac. Le bouton Exécuter reconstruit les fichiers modifiés. La commande Exécuter sans compiler réutilise le binaire précédent.
+
+### Archiver pour l’App Store
+
+Utiliser le projet **BCR.xcodeproj** et le schéma **BCR**. Sa configuration Release conserve `com.badmintoncanada.bcr` pour la [fiche Apple existante](https://appstoreconnect.apple.com/apps/6758222166/distribution/info). Version commerciale 2.0, premier build local 1. Le projet BCR-Staging reste en préproduction dans les deux configurations. Les produits Analyste conservent leurs identifiants. Pour les notifications d’achat, le service doit vérifier `BCR_BUNDLE_ID=com.badmintoncanada.bcr` et en production `BCR_APP_ID=6758222166`.
 
 Le code utilise encore la préproduction. Utiliser un simulateur ou un appareil de test dédié, car une installation sous cet identifiant peut remplacer la version 1.0 sur cet appareil. Avant diffusion, vérifier la signature, la mise à jour depuis 1.0, les comptes et les données locales, le serveur de production et les achats Sandbox.
 
