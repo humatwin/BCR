@@ -81,6 +81,7 @@ struct HomeAnnouncement: Decodable, Sendable, Hashable, Identifiable {
     let locale: String?
     /// `null` quand la fiche est devenue privée ou que le tournoi a disparu : l'annonce reste.
     let link: Link?
+    var photoId: String? = nil
     let pinned: Bool?
     let startsAt: String?
     let endsAt: String?
@@ -138,6 +139,7 @@ struct AdminAnnouncement: Decodable, Sendable, Hashable, Identifiable {
     let revision: Int
     let createdAt: String?
     let updatedAt: String?
+    var photoId: String? = nil
     let publishedAt: String?
     /// En ligne maintenant, d'après l'heure du serveur.
     let live: Bool?
@@ -208,6 +210,7 @@ enum AnnouncementField: String, CaseIterable, Sendable {
     case titleEn = "title_en", bodyEn = "body_en", labelEn = "label_en"
     case linkKind = "link_kind", linkTarget = "link_target"
     case pin
+    case photo = "photo_jpeg"
     case startsAt = "starts_at", endsAt = "ends_at"
 
     /// Longueur maximale, en caractères comptés comme Postgres (points de code).
@@ -261,8 +264,8 @@ struct AnnouncementFailure: Equatable, Sendable {
 
     init(_ error: Error) {
         let error = BCRError.from(error)
-        message = error.text
         field = error.field.flatMap(AnnouncementField.init(rawValue:))
+        message = field == .photo ? String(localized: "announcement.photo.refused") : error.text
         conflict = error.code == "conflict"
     }
 
@@ -277,6 +280,8 @@ struct AnnouncementFailure: Equatable, Sendable {
 /// Contenu du formulaire d'administration. Les textes sont gardés tels que saisis ; `values()`
 /// les nettoie (espaces de bord retirés, vide → absent) comme le serveur.
 struct AnnouncementDraft: Equatable, Sendable {
+    var photoId: String?
+    var photoJPEG: Data?
     var titleFr = ""
     var bodyFr = ""
     var labelFr = ""
@@ -298,6 +303,7 @@ struct AnnouncementDraft: Equatable, Sendable {
     init() {}
 
     init(_ announcement: AdminAnnouncement) {
+        photoId = announcement.photoId
         titleFr = announcement.titleFr
         bodyFr = announcement.bodyFr ?? ""
         labelFr = announcement.labelFr ?? ""
@@ -349,10 +355,14 @@ struct AnnouncementDraft: Equatable, Sendable {
     /// `p_fields` à envoyer : à la création, les valeurs présentes seulement (le début vaut
     /// « maintenant » sans date) ; à la modification, les seules clés changées, `null` pour effacer.
     func fields(comparedTo original: AnnouncementDraft?) -> [String: JSONValue] {
-        let current = values()
-        guard let original else { return current.filter { $0.value != .null } }
-        let before = original.values()
-        return current.filter { before[$0.key] != $0.value }
+        let before = original?.values() ?? [:]
+        var changed = values().filter { (before[$0.key] ?? .null) != $0.value }
+        if let photoJPEG {
+            changed[AnnouncementField.photo.rawValue] = .string(photoJPEG.base64EncodedString())
+        } else if original?.photoId != nil && photoId == nil {
+            changed[AnnouncementField.photo.rawValue] = .null
+        }
+        return changed
     }
 
     /// Premier champ à corriger avant l'envoi, avec les mêmes règles que le serveur.

@@ -5,43 +5,60 @@ import UIKit
 /// joueur (sa fiche), coach ou parent (ses favoris), photographe (son espace).
 struct MyProfileView: View {
     @ObservedObject private var account = AccountStore.shared
+    @Binding var path: [Route]
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            Group {
+                if let id = MyRatingStore.profileID(own: account.ownProfile) {
+                    PlayerProfileView(playerID: id, personal: true)
+                        .id(id)
+                } else {
+                    AccountMenuView(landing: true)
+                }
+            }
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    NavigationLink(value: Route.accountMenu) {
+                        Label("me.menu", systemImage: "line.3.horizontal")
+                    }
+                    .foregroundStyle(Brand.white)
+                }
+            }
+            .bcrDestinations()
+        }
+        .task { await account.refreshMe() }
+    }
+}
+
+/// Sans fiche associée, conserver l'action principale du mode et les favoris.
+struct AccountMenuView: View {
+    var landing = false
+    @ObservedObject private var account = AccountStore.shared
     @ObservedObject private var favorites = FavoritesStore.shared
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    BCRScreenHeader(title: "tab.me")
-                        .overlay(alignment: .topTrailing) {
-                            // Réglages : une roue dentée, comme sur un profil Instagram.
-                            NavigationLink(value: Route.settings) {
-                                Image(systemName: "gearshape")
-                                    .font(.title3)
-                                    .foregroundStyle(Brand.white)
-                                    .frame(width: 44, height: 44)
-                                    .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(Text("more.settings"))
-                            .padding(.top, Brand.Space.lg)
-                            .padding(.trailing, -Brand.Space.sm)
-                        }
-                        .padding(.horizontal, Brand.Space.lg)
+        ScrollView {
+            VStack(alignment: .leading, spacing: Brand.Space.xl) {
+                if landing {
                     hero
-                    VStack(alignment: .leading, spacing: Brand.Space.xl) {
-                        content
-                        if account.isAdmin { adminGroup }
-                        if account.signedIn { accountGroup }
+                    content
+                } else {
+                    NavigationLink(value: Route.settings) {
+                        Label("more.settings", systemImage: "gearshape")
+                            .frame(maxWidth: .infinity, minHeight: Brand.hitSize, alignment: .leading)
                     }
-                    .padding(Brand.Space.lg)
-                    .padding(.bottom, Brand.Space.section)
+                    .buttonStyle(.plain)
+                    if account.isAdmin { adminGroup }
+                    if account.isAthlete { upcoming }
+                    if account.signedIn { accountGroup }
                 }
             }
-            .scrollIndicators(.hidden)
-            .refreshable { await account.refreshMe() }
-            .bcrRootScreen()
+            .padding(Brand.Space.lg)
+            .padding(.bottom, Brand.Space.section)
         }
-        .task { await account.refreshMe() }
+        .refreshable { await account.refreshMe() }
+        .bcrPushedScreen(landing ? "tab.me" : "me.menu")
     }
 
     @ViewBuilder
@@ -52,17 +69,6 @@ struct MyProfileView: View {
                 primaryLink("me.open", value: .player(id: id))
             } else {
                 primaryLink("me.claim", value: .claim)
-            }
-            // Huit fonctions encore en préparation, repliées sur une seule ligne.
-            BCRSoonFold(count: 8) {
-                BCRSoonRow(icon: "square.and.pencil", title: "me.edit", detail: "me.edit.detail")
-                BCRSoonRow(icon: "person.crop.square", title: "me.avatar", detail: "me.avatar.detail")
-                BCRSoonRow(icon: "doc.text.magnifyingglass", title: "me.review", detail: "me.review.detail")
-                BCRSoonRow(icon: "figure.badminton", title: "me.amateur", detail: "me.amateur.detail")
-                BCRSoonRow(icon: "chart.bar.xaxis", title: "me.stats", detail: "me.stats.detail")
-                BCRSoonRow(icon: "chart.line.uptrend.xyaxis", title: "me.history", detail: "me.history.detail")
-                BCRSoonRow(icon: "exclamationmark.bubble", title: "me.reports", detail: "me.reports.detail")
-                BCRSoonRow(icon: "tag.slash", title: "me.untag", detail: "me.untag.detail")
             }
         case .follower?:
             primaryLink("me.find.player", value: .players)
@@ -75,7 +81,19 @@ struct MyProfileView: View {
         }
     }
 
-    /// Administration, pour le seul compte administrateur : les annonces de l'accueil.
+    private var upcoming: some View {
+        BCRSoonFold(count: 7) {
+            BCRSoonRow(icon: "square.and.pencil", title: "me.edit", detail: "me.edit.detail")
+            BCRSoonRow(icon: "doc.text.magnifyingglass", title: "me.review", detail: "me.review.detail")
+            BCRSoonRow(icon: "figure.badminton", title: "me.amateur", detail: "me.amateur.detail")
+            BCRSoonRow(icon: "chart.bar.xaxis", title: "me.stats", detail: "me.stats.detail")
+            BCRSoonRow(icon: "chart.line.uptrend.xyaxis", title: "me.history", detail: "me.history.detail")
+            BCRSoonRow(icon: "exclamationmark.bubble", title: "me.reports", detail: "me.reports.detail")
+            BCRSoonRow(icon: "tag.slash", title: "me.untag", detail: "me.untag.detail")
+        }
+    }
+
+    /// Les publications de l'accueil sont réservées aux administrateurs.
     private var adminGroup: some View {
         VStack(alignment: .leading, spacing: Brand.Space.sm) {
             Text("me.group.admin")
@@ -84,31 +102,36 @@ struct MyProfileView: View {
                 .textCase(.uppercase)
                 .foregroundStyle(Brand.soft)
                 .accessibilityAddTraits(.isHeader)
-            NavigationLink(value: Route.announcements) {
-                HStack(spacing: Brand.Space.md) {
-                    Image(systemName: "megaphone")
-                        .foregroundStyle(Brand.action)
-                        .frame(width: 40, height: 40)
-                        .background(Brand.pill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("announcements.screen").font(.subheadline.weight(.semibold))
-                        Text("announcements.entry.detail").font(Brand.TypeStyle.caption).foregroundStyle(Brand.soft)
-                    }
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Brand.soft)
-                        .accessibilityHidden(true)
-                }
-                .foregroundStyle(Brand.white)
-                .padding(Brand.Space.md)
-                .background(Brand.raised, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Brand.hairline))
-                .accessibilityElement(children: .combine)
-            }
-            .buttonStyle(.plain)
+            adminLink(.announcements, icon: "megaphone", title: "announcements.screen", detail: "announcements.entry.detail")
+            adminLink(.highlights, icon: "play.rectangle", title: "home.reels", detail: "highlights.entry")
         }
+    }
+
+    private func adminLink(_ route: Route, icon: String, title: LocalizedStringKey, detail: LocalizedStringKey) -> some View {
+        NavigationLink(value: route) {
+            HStack(spacing: Brand.Space.md) {
+                Image(systemName: icon)
+                    .foregroundStyle(Brand.action)
+                    .frame(width: 40, height: 40)
+                    .background(Brand.pill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.subheadline.weight(.semibold))
+                    Text(detail).font(Brand.TypeStyle.caption).foregroundStyle(Brand.soft)
+                }
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Brand.soft)
+                    .accessibilityHidden(true)
+            }
+            .foregroundStyle(Brand.white)
+            .padding(Brand.Space.md)
+            .background(Brand.raised, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Brand.hairline))
+            .accessibilityElement(children: .combine)
+        }
+        .buttonStyle(.plain)
     }
 
     private var accountGroup: some View {
@@ -202,7 +225,6 @@ struct MyProfileView: View {
                 }
         }
         .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-        .padding(.horizontal, Brand.Space.lg)
     }
 
     private var heroTitle: LocalizedStringKey {

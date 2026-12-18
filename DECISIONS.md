@@ -76,3 +76,7 @@ Le propriétaire fixe l’unité à 10 $, cinq analyses à 10,99 $ par mois et l
 ## Mise à jour iPhone 2.0 · 2026-12-17
 
 Le propriétaire conserve la fiche BCR et son identifiant `com.badmintoncanada.bcr` pour déployer le nouveau code. La version commerciale passe à 2.0. Le numéro de build reste 1 pour cette première compilation. La cible iPhone utilise iOS 17 au minimum, comme dans la configuration locale déjà testée. La publication reste une étape séparée.
+
+## Fiche et publications de l’accueil · 2026-12-17
+
+Le logo ouvre la fiche associée et le bouton ☰ regroupe les fonctions du compte. Le recadrage est confirmé avant envoi. Les liens d’annonce sont choisis par nom avec sélection explicite de la fiche ou du tournoi, identifiant conservé. La photo reste indépendante du lien. Les administrateurs peuvent ajouter une vidéo depuis Photos et gérer les extraits BCR. Le traitement et le consentement conditionnent la diffusion. Le propriétaire a autorisé uniquement la préparation et les essais locaux du complément serveur, conservé à part dans BCR-home-media.

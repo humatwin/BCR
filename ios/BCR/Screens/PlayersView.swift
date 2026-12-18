@@ -28,6 +28,7 @@ struct PlayersView: View {
 struct PlayerSearchResults: View {
     let query: String
     var idleHint = true
+    var select: ((ProfileHit) -> Void)?
     @StateObject private var store = PlayersStore()
 
     var body: some View {
@@ -59,10 +60,20 @@ struct PlayerSearchResults: View {
         case .loaded:
             LazyVStack(spacing: 0) {
                 ForEach(store.items) { hit in
-                    NavigationLink(value: Route.player(id: hit.idBcr)) {
-                        PlayerRow(hit: hit)
+                    if let select {
+                        Button { select(hit) } label: {
+                            VStack(alignment: .leading, spacing: Brand.Space.xs) {
+                                PlayerRow(hit: hit)
+                                Text(verbatim: hit.idBcr).font(.caption).foregroundStyle(Brand.soft)
+                            }.padding(.bottom, Brand.Space.sm)
+                        }
+                        .buttonStyle(.plain)
+                    } else {
+                        NavigationLink(value: Route.player(id: hit.idBcr)) {
+                            PlayerRow(hit: hit)
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                     Divider().overlay(Brand.hairline)
                 }
                 if store.canLoadMore {
@@ -133,7 +144,10 @@ struct PlayerProfileView: View {
     /// Discipline choisie en touchant une cote ; par défaut, celle qui a le plus de matchs.
     @State private var chosenPool: RatingPool?
 
-    init(playerID: String) {
+    private let personal: Bool
+
+    init(playerID: String, personal: Bool = false) {
+        self.personal = personal
         _store = StateObject(wrappedValue: ProfileStore(playerID: playerID))
         #if DEBUG
         // Captures de contrôle : `-BCRProfileTab timeline`, `h2h`, `position` ou `photos` ouvre cet onglet.
@@ -180,8 +194,11 @@ struct PlayerProfileView: View {
             }
         }
         .scrollIndicators(.hidden)
-        .refreshable { await store.load() }
-        .bcrPushedScreen("player.screen")
+        .refreshable {
+            if personal { await account.refreshMe() }
+            await store.load()
+        }
+        .bcrPushedScreen(personal ? "tab.me" : "player.screen")
         .toolbar {
             // En haut à droite, sur la ligne de la flèche de retour (demande de JN, 2026-12-16).
             ToolbarItem(placement: .topBarTrailing) {
@@ -403,6 +420,7 @@ private struct AvatarEditor: View {
     @ObservedObject private var avatars = AvatarCache.shared
     @State private var item: PhotosPickerItem?
     @State private var picking = false
+    @State private var photo: AvatarPhoto?
     @State private var busy = false
     @State private var failure: String?
 
@@ -433,7 +451,13 @@ private struct AvatarEditor: View {
         .photosPicker(isPresented: $picking, selection: $item, matching: .images)
         .onChange(of: item) { _, selected in
             guard let selected else { return }
-            Task { await upload(selected) }
+            Task { await loadPhoto(selected) }
+        }
+        .sheet(item: $photo) { selected in
+            AvatarCropView(image: selected.image) { crop in
+                photo = nil
+                Task { await upload(selected.data, crop: crop) }
+            }
         }
         .alert(Text("avatar.error"), isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
             Button("ok", role: .cancel) { failure = nil }
@@ -442,14 +466,24 @@ private struct AvatarEditor: View {
         }
     }
 
-    private func upload(_ selected: PhotosPickerItem) async {
+    private func loadPhoto(_ selected: PhotosPickerItem) async {
         busy = true
         defer { busy = false; item = nil }
         do {
-            guard let data = try await selected.loadTransferable(type: Data.self) else {
+            guard let data = try await selected.loadTransferable(type: Data.self), let image = UIImage(data: data) else {
                 throw AvatarUploadError.unreadable
             }
-            _ = try await AvatarUploader.upload(data, player: player)
+            photo = AvatarPhoto(image: image, data: data)
+        } catch {
+            failure = String(localized: "avatar.unreadable")
+        }
+    }
+
+    private func upload(_ data: Data, crop: AvatarCrop) async {
+        busy = true
+        defer { busy = false }
+        do {
+            _ = try await AvatarUploader.upload(data, crop: crop, player: player)
             BCRHaptics.selection()
         } catch AvatarUploadError.unreadable {
             failure = String(localized: "avatar.unreadable")

@@ -1,5 +1,9 @@
 # BCR handoff • 2026-12-15
 
+## Fiche et publications · 2026-12-17
+
+Copie iPhone sur dev/frontend. La fiche associée s’ouvre par le logo, le menu ☰ donne accès à l’administration. Aide de la cote, cadrage, recherche des liens, photo des annonces et gestion des moments forts. Voir [les parcours](ios/README.md). 106 tests réussis sur iPhone 17 simulé. Dans le dossier voisin BCR-home-media, la migration de couverture et son retrait sont testés sur PostgreSQL en mémoire, et neuf tests d’import vidéo ont réussi avec les appels serveur simulés, dont la lecture locale de deux MP4 par ffprobe. Aucun déploiement ou changement de base distante. La publication des médias nécessite l’intégration du complément serveur et, pour les vidéos, le consentement à l’image.
+
 ## BCR 2.0 · 2026-12-17
 
 La mise à jour reprend la fiche Apple 6758222166, l’identifiant `com.badmintoncanada.bcr`, la version 2.0 et le build local 1. Les cibles iOS 17 conservent le projet de préproduction. [Réglages et validation](ios/README.md). La version 1.0 reste distribuée tant que la mise à jour n’est pas publiée.

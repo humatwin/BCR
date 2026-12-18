@@ -78,7 +78,7 @@ struct RankingsView: View {
     @State private var board: RankingBoard
     @State private var province: String?
     @State private var age: String?
-    /// Explication de la source, ouverte par le petit « i ».
+    /// Explication de la source sélectionnée.
     @State private var showNote = false
 
     init() {
@@ -112,20 +112,20 @@ struct RankingsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Brand.Space.lg) {
                     RankingsTitleMenu(source: $source, detail: detail)
-                        .overlay(alignment: .topTrailing) {
-                            // Petit « i » : d'où vient le classement choisi.
-                            Button { showNote = true } label: {
-                                Image(systemName: "info.circle")
-                                    .font(.body)
-                                    .foregroundStyle(Brand.soft)
-                                    .frame(width: 44, height: 44)
-                                    .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(Text("rankings.about"))
-                            .padding(.top, Brand.Space.lg)
-                            .padding(.trailing, -Brand.Space.sm)
-                        }
+                    Button { showNote = true } label: {
+                        Label(source == .bcr ? "rankings.explain" : "rankings.about",
+                              systemImage: source == .bcr ? "chart.line.uptrend.xyaxis" : "info.circle")
+                            .font(Brand.TypeStyle.label)
+                            .foregroundStyle(Brand.white)
+                            .padding(.horizontal, Brand.Space.md)
+                            .padding(.vertical, Brand.Space.sm)
+                            .background(Brand.raised, in: Capsule())
+                            .frame(minHeight: Brand.hitSize)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, -Brand.Space.sm)
                     filters
                     switch source {
                     case .bcr: bcrList
@@ -220,8 +220,7 @@ struct RankingsView: View {
 
     // MARK: Filtres
 
-    /// Une seule rangée de menus : discipline, province, âge (cote BCR seulement). Le petit « i »
-    /// du titre remplace la note qui était au-dessus du podium.
+    /// Une seule rangée de menus : discipline, province, âge (cote BCR seulement).
     private var filters: some View {
         HStack(spacing: Brand.Space.sm) {
             ScrollView(.horizontal) {

@@ -9,6 +9,9 @@ struct HomeView: View {
     let openTab: (AppTab) -> Void
     /// Moment fort ouvert en plein écran.
     @State private var openedReel: Reel?
+    @State private var reels = Reel.placeholders
+    @State private var viewerReels = Reel.placeholders
+    private var hasReels: Bool { reels.first?.highlight != nil }
     @ObservedObject private var lives = LiveDirectory.shared
     /// Cote du titulaire connecté, en une ligne sous le carrousel.
     @ObservedObject private var mine = MyRatingStore.shared
@@ -39,19 +42,23 @@ struct HomeView: View {
                     }
 
                     VStack(alignment: .leading, spacing: Brand.Space.md) {
-                        BCRSectionHeader(title: "home.reels", badge: "soon")
-                        Text("home.reels.body")
+                        BCRSectionHeader(title: "home.reels", badge: hasReels ? nil : "soon")
+                        Text(hasReels ? "reels.next" : "home.reels.body")
                             .font(Brand.TypeStyle.caption)
                             .foregroundStyle(Brand.soft)
                             .fixedSize(horizontal: false, vertical: true)
                         ScrollView(.horizontal) {
                             HStack(spacing: Brand.Space.md) {
-                                ForEach(Reel.placeholders) { reel in
-                                    Button { openedReel = reel } label: {
-                                        BCRReelPlaceholder(width: 132)
+                                ForEach(reels, id: \.self) { reel in
+                                    Button {
+                                        viewerReels = reels
+                                        openedReel = reel
+                                    } label: {
+                                        if let item = reel.highlight { HighlightPoster(item: item) }
+                                        else { BCRReelPlaceholder(width: 132) }
                                     }
                                     .buttonStyle(.plain)
-                                    .accessibilityLabel(Text("reels.open \(reel.id + 1)"))
+                                    .accessibilityLabel(reel.highlight.map { Text(verbatim: $0.title.text) } ?? Text("reels.open \(reel.id + 1)"))
                                 }
                             }
                             .padding(.horizontal, Brand.Space.lg)
@@ -72,7 +79,9 @@ struct HomeView: View {
                 .padding(.bottom, Brand.Space.section)
             }
             .scrollIndicators(.hidden)
+            .task { await loadReels() }
             .refreshable {
+                await loadReels()
                 await lives.refresh()
                 await announcements.refresh()
             }
@@ -93,7 +102,7 @@ struct HomeView: View {
             BCRWebView(url: page.url).ignoresSafeArea()
         }
         .fullScreenCover(item: $openedReel) { reel in
-            ReelsViewer(reels: Reel.placeholders, start: reel.id)
+            ReelsViewer(reels: viewerReels, start: reel.id)
         }
         #if DEBUG
         .task {
@@ -111,6 +120,16 @@ struct HomeView: View {
 }
 
 extension HomeView {
+    fileprivate func loadReels() async {
+        guard HighlightMedia.base != nil else { return }
+        let page: ItemsResponse<PublishedHighlight>? = try? await BCRClient.shared.call(
+            "bcr_highlights_v1", ["p_limit": 4])
+        guard !Task.isCancelled else { return }
+        let visible = (page?.items ?? []).enumerated().map { Reel(id: $0.offset, highlight: $0.element) }
+        reels = visible.isEmpty ? Reel.placeholders : visible
+    }
+
+
     /// Ouvre le lien d'une annonce : page web dans le navigateur intégré, fiche joueur ou tournoi
     /// poussés sur la pile de l'accueil.
     fileprivate func openAnnouncement(_ destination: AnnouncementDestination) {
@@ -224,7 +243,7 @@ private struct HeroCarousel: View {
     @ViewBuilder
     private func announcementCard(_ item: HomeAnnouncement) -> some View {
         let destination = item.destination
-        let card = cardFrame(tag: item.label.map { Text(verbatim: $0) }) {
+        let card = cardFrame(tag: item.label.map { Text(verbatim: $0) }, photoId: item.photoId) {
             Text(verbatim: item.title)
                 .font(Brand.TypeStyle.sectionDisplay)
                 .textCase(.uppercase)
@@ -255,7 +274,7 @@ private struct HeroCarousel: View {
     }
 
     /// Cadre commun des cartes : étiquette en capsule et logo en haut, textes en bas.
-    private func cardFrame<Tag: View, Content: View>(tag: Tag?, @ViewBuilder content: () -> Content) -> some View {
+    private func cardFrame<Tag: View, Content: View>(tag: Tag?, photoId: String? = nil, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: Brand.Space.sm) {
             HStack {
                 if let tag {
@@ -277,10 +296,7 @@ private struct HeroCarousel: View {
         .padding(Brand.Space.xl)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .background {
-            Brand.heroGradient
-                .overlay(alignment: .topTrailing) {
-                    BCRCourtMotif(opacity: 0.12, width: 190).offset(x: 60, y: -40)
-                }
+            AnnouncementBackdrop(photoId: photoId)
         }
         .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(Brand.white.opacity(0.12)))

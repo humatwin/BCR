@@ -269,6 +269,7 @@ struct AnnouncementEditorView: View {
     @State private var failure: AnnouncementFailure?
     @State private var busy = false
     @State private var confirming: AnnouncementAction?
+    @State private var loadingPhoto = false
     @Environment(\.dismiss) private var dismiss
 
     init(store: AdminAnnouncementsStore, original: AdminAnnouncement?) {
@@ -306,6 +307,10 @@ struct AnnouncementEditorView: View {
                 }
 
                 Section {
+                    AnnouncementPhotoPicker(draft: $draft, loading: $loadingPhoto)
+                    problem(for: .photo)
+                }
+                Section {
                     field(.titleFr, "announcement.field.title", text: $draft.titleFr)
                     field(.bodyFr, "announcement.field.body", text: $draft.bodyFr, multiline: true)
                     field(.labelFr, "announcement.field.label", text: $draft.labelFr)
@@ -329,19 +334,25 @@ struct AnnouncementEditorView: View {
                 }
 
                 Section {
-                    Picker("announcement.link", selection: $draft.linkKind) {
+                    Picker("announcement.link", selection: Binding(get: { draft.linkKind }, set: {
+                        if draft.linkKind != $0 { draft.linkTarget = "" }
+                        draft.linkKind = $0
+                    })) {
                         Text("announcement.link.none").tag(AnnouncementLinkKind?.none)
                         Text("announcement.link.url").tag(AnnouncementLinkKind?.some(.url))
                         Text("announcement.link.player").tag(AnnouncementLinkKind?.some(.player))
                         Text("announcement.link.event").tag(AnnouncementLinkKind?.some(.event))
                     }
                     if let kind = draft.linkKind {
-                        TextField(text: $draft.linkTarget, prompt: Text(kind.promptKey)) {
-                            Text("announcement.link.target")
+                        if kind == .url {
+                            TextField("announcement.link.url.prompt", text: $draft.linkTarget)
+                                .keyboardType(.URL)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                        } else {
+                            AnnouncementTarget(kind: kind, target: $draft.linkTarget)
+                                .id(kind)
                         }
-                        .keyboardType(kind == .url ? .URL : .asciiCapable)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
                         problem(for: .linkTarget)
                     }
                 } header: {
@@ -402,8 +413,9 @@ struct AnnouncementEditorView: View {
                         Text("announcement.delete.denied")
                     }
                 }
-                .disabled(busy)
+                .disabled(busy || loadingPhoto)
             }
+            .disabled(busy)
             .scrollContentBackground(.hidden)
             .background(Brand.night.ignoresSafeArea())
             .navigationTitle(Text(original == nil ? LocalizedStringKey("announcements.new") : LocalizedStringKey("announcement.edit")))
@@ -417,7 +429,7 @@ struct AnnouncementEditorView: View {
                         ProgressView()
                     } else {
                         Button("announcement.save") { Task { await save() } }
-                            .disabled(!dirty)
+                            .disabled(!dirty || loadingPhoto)
                     }
                 }
             }
@@ -584,12 +596,89 @@ extension AnnouncementAction {
     }
 }
 
-extension AnnouncementLinkKind {
-    var promptKey: LocalizedStringKey {
-        switch self {
-        case .url: "announcement.link.url.prompt"
-        case .player: "announcement.link.player.prompt"
-        case .event: "announcement.link.event.prompt"
+/// L'identifiant est toujours choisi explicitement, y compris pour les homonymes.
+private struct AnnouncementTarget: View {
+    let kind: AnnouncementLinkKind
+    @Binding var target: String
+    @State private var name: String?
+
+    var body: some View {
+        NavigationLink {
+            TargetSearch(kind: kind) { id, title in
+                target = id
+                name = title
+            }
+        } label: {
+            VStack(alignment: .leading, spacing: Brand.Space.xs) {
+                Label(kind == .player ? "announcement.link.player.prompt" : "announcement.link.event.prompt",
+                      systemImage: "magnifyingglass")
+                if !target.isEmpty {
+                    Text(verbatim: name ?? target).font(.subheadline).foregroundStyle(Brand.soft)
+                }
+            }
+        }
+        .task(id: target) {
+            guard !target.isEmpty else { name = nil; return }
+            let id = target
+            let resolved: String?
+            if kind == .player {
+                let player: PlayerProfile? = try? await BCRClient.shared.call("bcr_profile_v1", ["p_player": .string(id)])
+                resolved = player?.name
+            } else {
+                let event: EventStatus? = try? await BCRClient.shared.call("bcr_event_status_v1", ["p_event": .string(id)])
+                resolved = event?.event.title
+            }
+            if target == id { name = resolved }
+        }
+    }
+}
+
+struct TargetSearch: View {
+    let kind: AnnouncementLinkKind
+    let choose: (String, String) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var query = ""
+    @State private var scope = EventScope.main
+    @StateObject private var events = EventsStore()
+
+    var body: some View {
+        ScrollView {
+            LazyVStack(spacing: Brand.Space.md) {
+                if kind == .player {
+                    PlayerSearchResults(query: query, select: { hit in
+                        choose(hit.idBcr, hit.name)
+                        dismiss()
+                    })
+                } else {
+                    BCRSegmented(items: EventScope.allCases, selected: $scope) { $0.title }
+                    switch events.phase {
+                    case .idle, .loading: BCRLoading()
+                    case .failed(let message):
+                        BCRErrorState(message: message) { Task { await events.load(query: query, scope: scope) } }
+                    case .loaded where events.items.isEmpty:
+                        BCREmptyState(icon: "magnifyingglass", title: "events.none.title", message: "events.none.message")
+                    case .loaded:
+                        ForEach(events.items) { event in
+                            Button {
+                                choose(event.id, event.title)
+                                dismiss()
+                            } label: { TournamentCard(event: event) }
+                            .buttonStyle(.plain)
+                        }
+                        if events.canLoadMore {
+                            BCRLoadMore(loading: events.loadingMore) { Task { await events.loadMore() } }
+                        }
+                    }
+                }
+            }.padding(Brand.Space.lg)
+        }
+        .navigationTitle(Text(kind == .player ? "players.title" : "events.title"))
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
+                    prompt: Text(kind == .player ? "players.search" : "events.search"))
+        .task(id: scope.rawValue + query) {
+            guard kind == .event else { return }
+            try? await Task.sleep(for: .milliseconds(300))
+            if !Task.isCancelled { await events.load(query: query, scope: scope) }
         }
     }
 }
@@ -641,7 +730,8 @@ private struct AnnouncementPreview: View {
         .foregroundStyle(Brand.white)
         .padding(Brand.Space.xl)
         .frame(maxWidth: .infinity, minHeight: 230, alignment: .leading)
-        .background(Brand.heroGradient)
+        .background { AnnouncementBackdrop(photoId: draft.photoId, jpeg: draft.photoJPEG) }
+        .clipped()
         .accessibilityElement(children: .combine)
     }
 }

@@ -69,3 +69,9 @@ P0 remains open. Production project `lzqcugneykyvfzttbjdm` was verified read-onl
 
 - [x] Configurer la version 2.0 et l’identifiant de la fiche existante en Debug et Release.
 - [ ] Valider la migration depuis la 1.0 sur appareil de test, la signature et les services de production avant diffusion.
+
+## Fiche et médias · 2026-12-17
+
+- [x] Logo vers la fiche, menu ☰, aide de la cote, recadrage, choix des liens, photo des annonces et gestion des moments forts dans la copie iPhone.
+- [x] Préparation et tests locaux du complément serveur BCR-home-media.
+- [ ] Après accord séparé, intégrer la migration de couverture et le service vidéo, configurer BCR_MEDIA_URL, tester le parcours administrateur → invité, la purge et les consentements avec la chaîne complète.

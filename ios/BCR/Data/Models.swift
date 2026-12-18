@@ -487,9 +487,11 @@ enum Route: Hashable {
     case eventLink(id: String)
     /// Administration des annonces de l'accueil (compte administrateur).
     case announcements
+    case highlights
     case match(event: String, day: String, match: String)
     case photographer
     case claim
+    case accountMenu
     case settings
     case styleGuide
 }

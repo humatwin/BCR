@@ -25,7 +25,7 @@ Mise à jour le 2026-12-16, d'après les droits d'exécution relevés sur le sta
 | `bcr_profile_timeline_v1` | Fiche joueur : chronologie des matchs et des cotes, paginée ; lue par lots de 50 pour le bilan de l'année, la courbe de l'onglet Progression et l'effet de chaque semaine de tournoi | Branchée |
 | `bcr_head_to_head_v1` | Fiche joueur, onglet H2H : adversaires rencontrés et bilan ; écran Face-à-face : victoires, taux de victoire en carrière, matchs l'un contre l'autre (migration 23) | Branchée |
 | `bcr_avatars_v1` | Photo de profil partout où un avatar s'affiche, lue par lots de 100 (migration 24) | Branchée |
-| `bcr_set_avatar_v1` | Ma fiche : toucher l'avatar, choisir ou retirer sa photo de profil (après dépôt direct dans Storage) | Branchée |
+| `bcr_set_avatar_v1` | Ma fiche : toucher l'avatar, choisir, cadrer ou retirer sa photo de profil (après dépôt direct dans Storage) | Branchée |
 | `bcr_player_milestones_v1` | Fiche joueur, onglet Progression : jalons de la discipline choisie (migration 22) | Branchée |
 | `bcr_home_announcements_v1` | Accueil : carrousel « à la une », 10 annonces au plus dans la langue de l'app (`p_locale`), épinglées d'abord ; toucher une annonce ouvre son lien (page web dans le navigateur intégré, fiche joueur, tournoi). Liste vide ou sans réseau : les trois cartes BCR (migration 27) | Branchée |
 | `bcr_divisions_v1` | Échelle des divisions et nombre de joueurs par palier | Pas encore utilisée : la division arrive déjà avec la fiche, les classements et la position |
@@ -45,7 +45,7 @@ Mise à jour le 2026-12-16, d'après les droits d'exécution relevés sur le sta
 | Fonction | Écran et élément | État |
 | --- | --- | --- |
 | `bcr_onboard_v1` | Accueil : après la première connexion, avec l'âge, la province et le rôle du mode | Branchée |
-| `bcr_add_role_v1`, `bcr_switch_role_v1` | Accueil : choix du mode d'un compte existant (Ma fiche › « Changer de mode ») | Branchée |
+| `bcr_add_role_v1`, `bcr_switch_role_v1` | Accueil : choix du mode d'un compte existant (Ma fiche › ☰ › « Changer de mode ») | Branchée |
 | `bcr_roles_v1` | Couverte par `bcr_me_v1`, qui donne les rôles et le rôle actif | Couverte |
 | `bcr_account_suspension_v1` | Ma fiche : bandeau de suspension, affiché seulement pour un compte suspendu | Bientôt, sans entrée tant qu'aucun compte n'est connecté |
 | `bcr_claim_profile_v1` | Accueil, mode Joueur : « Associe ta fiche ». Ma fiche et fiche joueur : « Associer ma fiche » | Branchée |
@@ -78,7 +78,7 @@ Mise à jour le 2026-12-16, d'après les droits d'exécution relevés sur le sta
 | `bcr_admin_rating_events_v1`, `bcr_admin_set_rating_event_v1` | Tournois reconnus pour la cote | Hors app |
 | `bcr_admin_ranking_genders_v1`, `bcr_admin_set_ranking_gender_v1` | Sexe retenu pour les classements | Hors app |
 | `bcr_admin_metrics_v1`, `bcr_admin_growth_v1`, `bcr_admin_retention_v1` | Usage, croissance, rétention | Hors app |
-| `bcr_admin_announcements_v1`, `bcr_admin_announcement_save_v1`, `bcr_admin_announcement_state_v1` | **Dans l'app** : Ma fiche › Administration › Annonces de l'accueil, visible seulement si `bcr_me_v1` donne le rôle `admin`. Liste filtrée (En ligne, Brouillons, Publiées, Archivées, Toutes), formulaire FR/EN avec aperçu, lien, épingle, début et fin ; publier, remettre en brouillon, archiver, supprimer un brouillon jamais publié (migration 27) | Branchée |
+| `bcr_admin_announcements_v1`, `bcr_admin_announcement_save_v1`, `bcr_admin_announcement_state_v1` | **Dans l'app** : Ma fiche › ☰ › Administration › Annonces de l'accueil, visible seulement si `bcr_me_v1` donne le rôle `admin`. Liste filtrée (En ligne, Brouillons, Publiées, Archivées, Toutes), formulaire FR/EN avec aperçu, lien, épingle, début et fin ; publier, remettre en brouillon, archiver, supprimer un brouillon jamais publié (migration 27) | Branchée |
 | `bcr_admin_announcement_log_v1` | Annonces : relecture de l'annonce après un conflit de révision (dernière copie de l'historique) | Branchée |
 
 ## Internes (7), sans écran
@@ -99,7 +99,9 @@ Mise à jour le 2026-12-16, d'après les droits d'exécution relevés sur le sta
 | Écran | Ce qui manque | Affichage actuel |
 | --- | --- | --- |
 | Ma fiche, mode Coach / Parent : « Mes favoris » et étoile sur la fiche d'un joueur | Aucune fonction ne lit ni n'écrit encore `bcr_app.favorites` | Favoris gardés sur l'appareil, effacés à la déconnexion |
-| Accueil : « Moments forts » | Aucune fonction ne sert encore les extraits vidéo des lives | Quatre emplacements vides. Un toucher ouvre le lecteur plein écran (glisser vers le haut pour le suivant), avec « Moment fort à venir » |
+| Accueil · Moments forts | `bcr_highlights_v1` et `bcr_highlight_url_v1` | Quatre cartes et lecteur vertical. En attente du service média et des consentements. |
+| Administration · Moments forts | `bcr_admin_video_recordings_v1`, `bcr_admin_video_clips_v1`, `bcr_highlight_submit_v1`, `bcr_admin_highlights_v1`, `bcr_admin_highlight_review_v1` | Extraits, légende, type, approbation, suspension et retrait. Import Photos via `bcr_admin_video_import_v1` et aperçu via `bcr_video_url_v1` après configuration du service. |
+| Annonces · Photo | `photo_jpeg` et `bcr_announcement_photo_v1` | Extension serveur locale, photo facultative distincte du lien. |
 | Accueil : notification « En direct ». Tournois : section « En direct », étiquette sur la carte, direct dominant en tête de la fiche du tournoi, plein écran spectateur | Aucune fonction ne sert encore de diffusion en direct ; le fournisseur vidéo n'est pas choisi | Rien n'apparaît : jamais « En direct » sans diffusion réelle. Les écrans sont prêts et vérifiés avec un mode démo réservé au développement (`-BCRLiveDemo`) |
 
 ## Vérifications (2026-12-15, staging, rôle invité, transaction en lecture seule)

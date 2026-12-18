@@ -11,6 +11,7 @@ enum AppTab: Hashable, CaseIterable {
 struct RootView: View {
     @ObservedObject private var account = AccountStore.shared
     @State private var tab: AppTab
+    @State private var profilePath: [Route] = []
     /// Hauteur mesurée de la barre du bas (hors zone de l'indicateur d'accueil).
     @State private var barHeight: CGFloat = 90
     /// Clavier ouvert : la barre du bas se retire, comme dans les recherches d'iOS, au lieu de
@@ -63,7 +64,7 @@ struct RootView: View {
         .background(Brand.night.ignoresSafeArea())
         .overlay(alignment: .bottom) {
             if !keyboardShown {
-                BCRTabBar(selected: $tab)
+                BCRTabBar(selected: $tab) { profilePath.removeAll() }
                     .background {
                         GeometryReader { proxy in
                             Color.clear.preference(key: TabBarHeightKey.self, value: proxy.size.height)
@@ -117,7 +118,7 @@ struct RootView: View {
         switch item {
         case .home: HomeView(openTab: { tab = $0 })
         case .rankings: RankingsView()
-        case .me: MyProfileView()
+        case .me: MyProfileView(path: $profilePath)
         case .tournaments: TournamentsView()
         case .more: MoreView(openTab: { tab = $0 })
         }
@@ -128,6 +129,7 @@ struct RootView: View {
 /// BCR en rouge. Entrée active : icône pleine rouge et point sous le libellé.
 struct BCRTabBar: View {
     @Binding var selected: AppTab
+    let returnToProfile: () -> Void
 
     var body: some View {
         HStack(alignment: .center, spacing: 0) {
@@ -186,6 +188,7 @@ struct BCRTabBar: View {
         let active = selected == .me
         return Button {
             if selected != .me { BCRHaptics.selection() }
+            returnToProfile()
             selected = .me
         } label: {
             ZStack {
@@ -218,9 +221,11 @@ extension View {
             case .event(let event): TournamentDetailView(event: event)
             case .eventLink(let id): EventLinkView(eventID: id)
             case .announcements: AdminAnnouncementsView()
+            case .highlights: AdminHighlightsView()
             case .match(let event, let day, let match): MatchView(event: event, day: day, match: match)
             case .photographer: PhotographerView()
             case .claim: ClaimRouteView()
+            case .accountMenu: AccountMenuView()
             case .settings: SettingsView()
             case .styleGuide: StyleGuide().navigationTitle(Text("guide"))
             }
