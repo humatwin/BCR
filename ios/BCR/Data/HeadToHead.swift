@@ -156,6 +156,8 @@ final class H2HDetailStore: ObservableObject {
             async let player: PlayerProfile = BCRClient.shared.call("bcr_profile_v1", ["p_player": .string(playerID)])
             async let opponent: PlayerProfile = BCRClient.shared.call("bcr_profile_v1", ["p_player": .string(opponentID)])
             let (loaded, left, right) = try await (detail, player, opponent)
+            EliteDirectory.shared.record(left)
+            EliteDirectory.shared.record(right)
             self.detail = loaded
             self.player = left
             self.opponent = right

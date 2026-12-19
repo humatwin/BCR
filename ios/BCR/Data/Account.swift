@@ -72,6 +72,7 @@ final class AccountStore: ObservableObject {
     @Published private(set) var mode: AccountMode?
     @Published private(set) var follower: FollowerRole?
 
+    private var localUserID: UUID?
     private let defaults = UserDefaults.standard
     private enum Key {
         static let entry = "bcr.entry"
@@ -94,7 +95,6 @@ final class AccountStore: ObservableObject {
     // MARK: Ce que l'app montre
 
     var isPhotographer: Bool { signedIn && mode == .photographer }
-    var isFollower: Bool { signedIn && mode == .follower }
     var isAthlete: Bool { signedIn && mode == .athlete }
     /// Compte administrateur (rôle `admin` donné par le serveur), quel que soit le mode affiché :
     /// ouvre l'administration des annonces. Le serveur revérifie le rôle à chaque appel.
@@ -107,18 +107,26 @@ final class AccountStore: ObservableObject {
 
     /// Au lancement : session du trousseau, puis état du compte.
     func start() async {
-        signedIn = await AuthVault.shared.isSignedIn
-        if !signedIn, entry == .account { entry = nil }
+        localUserID = await AuthVault.shared.localUserID
+        signedIn = localUserID != nil
+        if !signedIn, entry == .account { resetAccount() }
+        if entry == .account, let localUserID {
+            FavoritesStore.shared.activate(.account(localUserID), restoreLegacy: true)
+        } else if entry == .guest {
+            FavoritesStore.shared.activate(.guest)
+        }
         await refreshMe()
     }
 
     func refreshMe() async {
+        let user = localUserID
         do {
             let state: SessionState = try await BCRClient.shared.call("bcr_me_v1")
+            guard user == localUserID else { return }
             me = state
             if signedIn, state.state == "guest" { sessionEnded() }
         } catch let error as BCRError where error.code == "session_required" || error == .http(401) {
-            sessionEnded()
+            if user == localUserID { sessionEnded() }
         } catch {
             // Sans réponse, l'écran garde le dernier état connu.
         }
@@ -127,16 +135,19 @@ final class AccountStore: ObservableObject {
     // MARK: Accueil
 
     func continueAsGuest() {
+        FavoritesStore.shared.activate(.guest)
         setEntry(.guest)
     }
 
-    /// Rouvre l'accueil, par exemple depuis Ma fiche pour un invité.
+    /// Rouvre l'accueil, par exemple depuis les réglages.
     func showWelcome() {
         setEntry(nil)
     }
 
     /// Fin de l'accueil pour un compte.
     func finish() {
+        guard let localUserID else { return }
+        FavoritesStore.shared.activate(.account(localUserID))
         setEntry(.account)
     }
 
@@ -155,7 +166,9 @@ final class AccountStore: ObservableObject {
     func signIn(email: String, password: String, mode: AccountMode,
                 follower: FollowerRole) async throws -> AccountNextStep {
         let session = try await AuthAPI.shared.signIn(email: email, password: password)
+        guard let user = AuthSession.subject(in: session.accessToken) else { throw AuthFailure.unavailable }
         await AuthVault.shared.store(session)
+        localUserID = user
         signedIn = true
         setMode(mode, follower: follower)
         let state: SessionState = try await BCRClient.shared.call("bcr_me_v1")
@@ -250,8 +263,17 @@ final class AccountStore: ObservableObject {
         me = state
     }
 
-    func signOut() async {
-        await AuthVault.shared.clear()
+    /// Quitter le compte conserve ses favoris et rapports, sauf demande explicite d'effacement.
+    func signOut(eraseLocalData: Bool) async throws {
+        let user = localUserID
+        if eraseLocalData, let user { try AnalystWallet.eraseReports(subject: user) }
+        try await AuthVault.shared.clear()
+        if eraseLocalData {
+            FavoritesStore.shared.erase()
+            UsageTracker.shared.erase()
+            URLCache.shared.removeAllCachedResponses()
+        }
+        defaults.removeObject(forKey: Key.pending)
         resetAccount()
     }
 
@@ -270,7 +292,9 @@ final class AccountStore: ObservableObject {
         signedIn = false
         me = nil
         setMode(nil, follower: nil)
-        FavoritesStore.shared.clear()
+        localUserID = nil
+        FavoritesStore.shared.deactivate()
+        MyRatingStore.shared.reset()
         setEntry(nil)
     }
 
@@ -284,46 +308,6 @@ final class AccountStore: ObservableObject {
     private func setEntry(_ entry: Entry?) {
         self.entry = entry
         defaults.set(entry?.rawValue, forKey: Key.entry)
-    }
-}
-
-/// Favoris des coachs et des parents, gardés sur cet appareil. Le backend a la table des
-/// favoris mais pas encore de fonction pour les lire ou les écrire depuis l'app.
-@MainActor
-final class FavoritesStore: ObservableObject {
-    static let shared = FavoritesStore()
-
-    struct Player: Codable, Hashable, Identifiable, Sendable {
-        let id: String
-        let name: String
-    }
-
-    @Published private(set) var players: [Player] = []
-    private let key = "bcr.favorites"
-
-    private init() {
-        players = UserDefaults.standard.data(forKey: key)
-            .flatMap { try? JSONDecoder().decode([Player].self, from: $0) } ?? []
-    }
-
-    func contains(_ id: String) -> Bool { players.contains { $0.id == id } }
-
-    func toggle(id: String, name: String) {
-        if contains(id) {
-            players.removeAll { $0.id == id }
-        } else {
-            players.append(Player(id: id, name: name))
-        }
-        save()
-    }
-
-    func clear() {
-        players = []
-        UserDefaults.standard.removeObject(forKey: key)
-    }
-
-    private func save() {
-        UserDefaults.standard.set(try? JSONEncoder().encode(players), forKey: key)
     }
 }
 

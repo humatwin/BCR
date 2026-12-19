@@ -45,7 +45,7 @@ Mise à jour le 2026-12-16, d'après les droits d'exécution relevés sur le sta
 | Fonction | Écran et élément | État |
 | --- | --- | --- |
 | `bcr_onboard_v1` | Accueil : après la première connexion, avec l'âge, la province et le rôle du mode | Branchée |
-| `bcr_add_role_v1`, `bcr_switch_role_v1` | Accueil : choix du mode d'un compte existant (Ma fiche › ☰ › « Changer de mode ») | Branchée |
+| `bcr_add_role_v1`, `bcr_switch_role_v1` | Accueil : choix du mode d'un compte existant (Réglages › Compte › « Changer de mode ») | Branchée |
 | `bcr_roles_v1` | Couverte par `bcr_me_v1`, qui donne les rôles et le rôle actif | Couverte |
 | `bcr_account_suspension_v1` | Ma fiche : bandeau de suspension, affiché seulement pour un compte suspendu | Bientôt, sans entrée tant qu'aucun compte n'est connecté |
 | `bcr_claim_profile_v1` | Accueil, mode Joueur : « Associe ta fiche ». Ma fiche et fiche joueur : « Associer ma fiche » | Branchée |
@@ -91,7 +91,7 @@ Mise à jour le 2026-12-16, d'après les droits d'exécution relevés sur le sta
 | --- | --- | --- |
 | `POST /auth/v1/signup` | Accueil : « Créer mon compte », après l'âge, la province et « J'ai compris » | Branchée (staging) |
 | `POST /auth/v1/token` (mot de passe, renouvellement) | Accueil : « Me connecter » ; renouvellement automatique | Branchée (staging) |
-| `POST /auth/v1/logout` | Ma fiche : « Me déconnecter » | Branchée (staging) |
+| `POST /auth/v1/logout` | Réglages › Compte › Changer de compte ou Supprimer mes données | Branchée (staging) |
 | `POST /auth/v1/recover` | Connexion : « Mot de passe oublié » | Bientôt (adresse de retour à configurer) |
 
 ## Médias de l’accueil sur BCR-staging · 2026-12-18
@@ -106,7 +106,7 @@ Mise à jour le 2026-12-16, d'après les droits d'exécution relevés sur le sta
 
 | Écran | Ce qui manque | Affichage actuel |
 | --- | --- | --- |
-| Ma fiche, mode Coach / Parent : « Mes favoris » et étoile sur la fiche d'un joueur | Aucune fonction ne lit ni n'écrit encore `bcr_app.favorites` | Favoris gardés sur l'appareil, effacés à la déconnexion |
+| Joueurs et fiche · Étoile de favori | Stockage sur cet iPhone, sans synchronisation | Liste distincte par compte et pour les invités. Réglages permet d’effacer les données locales. |
 | Accueil : notification « En direct ». Tournois : section « En direct », étiquette sur la carte, direct dominant en tête de la fiche du tournoi, plein écran spectateur | Aucune fonction ne sert encore de diffusion en direct ; le fournisseur vidéo n'est pas choisi | Rien n'apparaît : jamais « En direct » sans diffusion réelle. Les écrans sont prêts et vérifiés avec un mode démo réservé au développement (`-BCRLiveDemo`) |
 
 ## Vérifications (2026-12-15, staging, rôle invité, transaction en lecture seule)

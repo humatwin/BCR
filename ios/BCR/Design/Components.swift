@@ -183,6 +183,7 @@ struct BCRAvatar: View {
 /// Nom de joueur sur deux poids : prénom fin, nom de famille gras, en majuscules.
 struct BCRPlayerName: View {
     let name: String
+    let id: String?
     var large = false
 
     var body: some View {
@@ -200,6 +201,7 @@ struct BCRPlayerName: View {
         .minimumScaleFactor(0.7)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: name))
+        .bcrPlayerHighlight(id)
     }
 }
 

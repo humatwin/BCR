@@ -92,7 +92,6 @@
 "event.screen" = "Tournament";
 "event.nomatches.title" = "No matches";
 "event.nomatches.message" = "No matches have been received for this day.";
-"collection.ok" = "Source read";
 "collection.error" = "Read failed, retry scheduled";
 "collection.stopped" = "Reading stopped";
 "collection.notread" = "Not read yet";
@@ -151,16 +150,13 @@
 "me.body" = "Link your profile with your name and Badminton Canada number to find your full history.";
 
 /* More and settings */
-"more.rankings" = "Rankings";
-"more.me" = "My profile";
-"more.events" = "Tournaments";
 "more.players" = "Players";
 "more.settings" = "Settings";
 "settings.language" = "App language";
 "settings.language.footer" = "Choose French or English in BCR's iOS settings.";
 "settings.source" = "Data";
 "settings.source.value" = "Pre-production";
-"settings.source.footer" = "Development build. Data comes from the BCR pre-production environment, read-only.";
+"settings.source.footer" = "Development build connected to BCR staging.";
 "settings.version" = "Version";
 
 /* Design v2 · moments forts, classements, compte */
@@ -216,8 +212,6 @@
 "photos.error" = "Photos are unavailable right now.";
 "player.claim" = "Link this profile to my account";
 "player.claim.short" = "This is me";
-"player.follow" = "Follow";
-"player.following" = "Following";
 "match.mistake" = "Something wrong?";
 "match.report" = "Report a mistake";
 "match.report.detail" = "For the signed-in owner of a profile in this match.";
@@ -301,7 +295,7 @@
 "welcome.body" = "Choose how you use BCR. Each mode unlocks slightly different features.";
 "welcome.guest" = "Guest";
 "welcome.guest.detail" = "Rankings, tournaments and player profiles, no account.";
-"welcome.footer" = "You can switch modes later in My profile.";
+"welcome.footer" = "You can switch modes later in Settings.";
 "mode.athlete" = "Player";
 "mode.follower" = "Coach / Parent";
 "mode.photographer" = "Photographer";
@@ -376,18 +370,17 @@
 "me.photographer" = "Photographer space";
 "me.mode" = "Mode";
 "me.switch" = "Switch mode";
-"me.signout" = "Sign out";
 "me.follower.title" = "Your players";
 "me.photographer.title" = "Your photos";
 "me.athlete.body" = "Your profile is linked to your account. Find your rating, ranking and results.";
-"me.follower.body" = "Tap Follow on a player's profile to find them here.";
+"me.follower.body" = "Tap the star beside a name to see the player here and in Players.";
 "me.photographer.body" = "Only photographers can publish photos on player profiles.";
-"me.guest.body" = "Create an account to find your profile, follow your players or publish your photos.";
+"me.guest.body" = "Open Settings to sign in and link your profile. You can already add players to your favourites.";
 "favorites.title" = "My favourites";
-"favorites.empty" = "No favourites yet. Tap Follow on a player's profile to add them.";
+"favorites.empty" = "Type at least two letters, then tap the star next to a player to see them here.";
 "favorites.add" = "Add to favourites";
 "favorites.remove" = "Remove from favourites";
-"more.account.body" = "Signed in. Switch modes or sign out in My profile.";
+"more.account.body" = "Signed in. Switch modes or sign out in Settings.";
 "welcome.back" = "Back";
 "welcome.use" = "Use this mode";
 
@@ -395,8 +388,6 @@
 "rankings.board.choose" = "Choose the list";
 "rankings.age.choose" = "Choose the age group";
 "rankings.about" = "About this ranking";
-"season.wins %@ %lld %lld" = "wins in %1$@ (%2$lld of %3$lld matches)";
-"season.none %@" = "No matches in %@";
 "timeline.tournament" = "Tournament";
 "timeline.record %lld %lld" = "%1$lld W · %2$lld L";
 "rankings.age.short" = "Age";
@@ -793,7 +784,7 @@
 "analyst.unavailablePlan" = "Purchase unavailable";
 "analyst.paid.detail" = "See your shots, winners, errors and court coverage.";
 "rankings.explain" = "How my rating works";
-"me.menu" = "Account menu";
+"me.menu" = "Menu";
 "avatar.crop" = "Crop photo";
 "avatar.crop.help" = "Drag and zoom to position your face inside the circle.";
 "avatar.zoom" = "Zoom";
@@ -848,3 +839,12 @@
 "highlights.deleteTitle" = "Delete this highlight?";
 "highlights.deleteWarning" = "The video and thumbnail will be permanently deleted. To keep them, use Suspend instead.";
 "highlights.liveEdit" = "Changes will appear on Home as soon as you save.";
+
+"settings.switchAccount" = "Switch accounts";
+"settings.erase" = "Delete my data";
+"settings.erase.confirm" = "Delete my data from this iPhone?";
+"settings.erase.account" = "This deletes your favourites and analysis reports on this iPhone, resets usage tracking and signs you out. Your online account and server data are kept.";
+"settings.erase.guest" = "This deletes guest favourites on this iPhone, resets usage tracking and returns you to the sign-in screen.";
+"settings.account.error" = "Couldn’t complete this action. Try again.";
+"season.rate %lld %@" = "%1$lld%% wins in %2$@";
+"player.elite" = "Elite division player";

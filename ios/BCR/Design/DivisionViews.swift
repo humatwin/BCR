@@ -74,3 +74,44 @@ struct BCRProgressBar: View {
         .accessibilityHidden(true)
     }
 }
+
+extension Brand {
+    /// Distingue les noms Élite du rouge des favoris et des scores.
+    static let eliteName = Color(.sRGB, red: 1, green: 0.85, blue: 0.43)
+}
+
+extension View {
+    @ViewBuilder
+    func bcrElite(_ active: Bool) -> some View {
+        if active {
+            self.foregroundStyle(Brand.eliteName)
+                .background {
+                    RoundedRectangle(cornerRadius: 5, style: .continuous)
+                        .fill(Brand.eliteName.opacity(0.13))
+                        .padding(.horizontal, -Brand.Space.xs)
+                }
+                .accessibilityHint(Text("player.elite"))
+        } else {
+            self
+        }
+    }
+
+    func bcrPlayerHighlight(_ id: String?) -> some View {
+        modifier(PlayerHighlight(playerID: id))
+    }
+}
+
+private struct PlayerHighlight: ViewModifier {
+    let playerID: String?
+    @Environment(\.scenePhase) private var scenePhase
+
+    func body(content: Content) -> some View {
+        let directory = EliteDirectory.shared
+        let active = playerID.map { directory.status(for: $0).isElite } ?? false
+        content.bcrElite(active)
+            .task(id: scenePhase == .active ? playerID : nil) {
+                guard let playerID, scenePhase == .active else { return }
+                await directory.watch(playerID)
+            }
+    }
+}

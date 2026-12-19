@@ -206,6 +206,7 @@ final class ProfileStore: ObservableObject {
             async let profile: PlayerProfile = BCRClient.shared.call("bcr_profile_v1", ["p_player": .string(player)])
             async let page = fetchTimeline(offset: 0, snapshot: nil)
             let (loadedProfile, firstPage) = try await (profile, page)
+            EliteDirectory.shared.record(loadedProfile)
             self.profile = loadedProfile
             timeline = firstPage.items
             snapshot = firstPage.snapshot
@@ -553,6 +554,7 @@ final class RankingsStore: ObservableObject {
             }
             let page = try await fetch(query, offset: 0, snapshot: nil)
             guard current == generation else { return }
+            EliteDirectory.shared.record(rankings: page.items)
             header = page
             items = page.items
             snapshot = page.snapshot
@@ -574,6 +576,7 @@ final class RankingsStore: ObservableObject {
         do {
             let page = try await fetch(query, offset: offset, snapshot: snapshot)
             guard current == generation else { return }
+            EliteDirectory.shared.record(rankings: page.items)
             items += page.items
             nextOffset = page.nextOffset
         } catch BCRError.refused(code: "conflict", _, _) {

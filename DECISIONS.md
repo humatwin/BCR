@@ -96,3 +96,8 @@ La modification porte sur le type et la légende. Elle conserve la vidéo, les a
 ## Lancement Xcode · 18 décembre 2026
 
 Le projet BCR en Debug et les deux configurations de BCR-Staging utilisent le même fichier de réglages de préproduction. Les anciennes entrées de Xcode sur le Mac de développement pointent sur les dossiers synchronisés actuels. Une modification enregistrée dans ces dossiers est prise en compte au prochain ⌘R. Les réglages locaux de signature restent en dehors de Git. La configuration Release du projet BCR conserve son identité de distribution.
+
+## iPhone · Favoris et division Élite · 18 décembre 2026
+
+- Les favoris locaux sont associés à l’identifiant du compte ou au mode invité. La déconnexion les conserve. L’effacement sur cet iPhone demande confirmation et ne supprime aucun compte sur le serveur.
+- La surbrillance dépend du palier 6 actuel, toutes disciplines confondues. Elle repose sur l’identifiant BCR, indépendamment du rang et des homonymes.

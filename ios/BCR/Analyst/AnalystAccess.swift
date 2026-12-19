@@ -54,13 +54,7 @@ struct AnalystAPI: Sendable {
     // Le champ sub sert au rangement local seulement. L'identité est vérifiée par Supabase
     // à chaque appel du service de facturation.
     static func scope(_ jwt: String) throws -> UUID {
-        let fields = jwt.split(separator: ".")
-        guard fields.count == 3 else { throw AnalystError.account }
-        var encoded = String(fields[1]).replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
-        while !encoded.count.isMultiple(of: 4) { encoded.append("=") }
-        guard let data = Data(base64Encoded: encoded),
-              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let sub = json["sub"] as? String, let id = UUID(uuidString: sub) else { throw AnalystError.account }
+        guard let id = AuthSession.subject(in: jwt) else { throw AnalystError.account }
         return id
     }
 
@@ -119,10 +113,22 @@ struct AnalystArchive: Codable {
     var pending: AnalystReport?
 
     static func file(_ api: AnalystAPI) throws -> URL {
+        try file(subject: api.subject, prefix: api.base == nil ? "staging" : "service")
+    }
+
+    private static func file(subject: UUID, prefix: String) throws -> URL {
         let directory = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
                                                     appropriateFor: nil, create: true)
-        let prefix = api.base == nil ? "staging" : "service"
-        return directory.appendingPathComponent("analyst-\(prefix)-\(api.subject).json")
+        return directory.appendingPathComponent("analyst-\(prefix)-\(subject).json")
+    }
+
+    /// Efface aussi l'ancienne archive après une transition vers la facturation.
+    static func erase(subject: UUID) throws {
+        for prefix in ["staging", "service"] {
+            let url = try file(subject: subject, prefix: prefix)
+            do { try FileManager.default.removeItem(at: url) }
+            catch CocoaError.fileNoSuchFile { continue }
+        }
     }
 
     static func load(_ api: AnalystAPI) throws -> Self {
@@ -155,6 +161,14 @@ final class AnalystWallet: ObservableObject {
                product.subscription?.subscriptionPeriod.value == 1
     }
 
+    // Une suppression demandée dans Réglages doit aussi couvrir un rapport en cours de débit.
+    private static var erased: [UUID: UUID] = [:]
+
+    static func eraseReports(subject: UUID) throws {
+        try AnalystArchive.erase(subject: subject)
+        erased[subject] = UUID()
+    }
+
     @Published private(set) var access: AnalystAccess?
     @Published private(set) var products: [Product] = []
     @Published private(set) var archive = AnalystArchive()
@@ -185,8 +199,11 @@ final class AnalystWallet: ObservableObject {
     }
 
     func unlock(_ report: AnalystReport) async throws {
-        guard let api, let active = try await AuthVault.shared.accessToken(),
-              try AnalystAPI.scope(active) == api.subject else { throw AnalystError.account }
+        guard let api else { throw AnalystError.account }
+        let initial = Self.erased[api.subject]
+        guard let active = try await AuthVault.shared.accessToken(),
+              try AnalystAPI.scope(active) == api.subject,
+              initial == Self.erased[api.subject] else { throw AnalystError.account }
         var updated = archive
         // Écriture avant débit. Après une coupure, renvoyer exactement le même UUID.
         updated.pending = report
@@ -195,12 +212,14 @@ final class AnalystWallet: ObservableObject {
         do {
             access = try await api.post("consume", ["report":report.id.uuidString, "source":access?.source ?? "included"])
         } catch AnalystError.exhausted {
+            guard initial == Self.erased[api.subject] else { throw AnalystError.account }
             updated.pending = nil
             try updated.save(api)
             archive = updated
             access = try await api.post("access")
             throw AnalystError.exhausted
         }
+        guard initial == Self.erased[api.subject] else { throw AnalystError.account }
         updated.pending = nil
         updated.reports.insert(report,at:0)
         try updated.save(api)

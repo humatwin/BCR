@@ -26,18 +26,17 @@ final class MyRatingStore: ObservableObject {
         return own
     }
 
+    func reset() {
+        playerID = nil
+        profile = nil
+        position = nil
+        clearNearby()
+        loadedAt = nil
+    }
+
     /// Recharge si la fiche associée change, ou après cinq minutes.
     func refresh(for id: String?) async {
-        guard let id else {
-            playerID = nil
-            profile = nil
-            position = nil
-            nearby = []
-            nearbyBoard = nil
-            nearbyProvince = nil
-            loadedAt = nil
-            return
-        }
+        guard let id else { reset(); return }
         if id == playerID, let loadedAt, Date().timeIntervalSince(loadedAt) < 300 { return }
         playerID = id
         do {
@@ -45,6 +44,7 @@ final class MyRatingStore: ObservableObject {
             async let positionRead: RankingPosition = BCRClient.shared.call("bcr_ranking_position_v1", ["p_player": .string(id)])
             let (loadedProfile, loadedPosition) = try await (profileRead, positionRead)
             guard playerID == id else { return }
+            EliteDirectory.shared.record(loadedProfile)
             profile = loadedProfile
             position = loadedPosition
             loadedAt = Date()
@@ -52,7 +52,7 @@ final class MyRatingStore: ObservableObject {
             // Lecture d'agrément : en cas d'échec, les écrans s'affichent sans elle.
             return
         }
-        await loadNearby()
+        await loadNearby(for: id)
     }
 
     /// Discipline mise en avant : celle qui a le plus de matchs (une division d'abord).
@@ -76,7 +76,7 @@ final class MyRatingStore: ObservableObject {
 
     /// Trois joueurs au-dessus et trois au-dessous dans la liste de la discipline principale : celle
     /// de sa province s'il y est classé (même niveau, mêmes tournois), sinon celle du Canada.
-    private func loadNearby() async {
+    private func loadNearby(for id: String) async {
         guard let pool, let position, let list = Self.nearbyList(position, pool: pool) else {
             clearNearby()
             return
@@ -91,11 +91,13 @@ final class MyRatingStore: ObservableObject {
                 // Obligatoire dès que l'offset dépasse 0 : la page doit venir du même instantané que le rang.
                 "p_snapshot": .optional(list.snapshot),
             ])
+            guard playerID == id else { return }
+            EliteDirectory.shared.record(rankings: page.items)
             nearby = page.items
             nearbyBoard = list.board
             nearbyProvince = list.province
         } catch {
-            clearNearby()
+            if playerID == id { clearNearby() }
         }
     }
 

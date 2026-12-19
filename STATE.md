@@ -6,6 +6,10 @@ Sur iPhone, Tournois s’ouvre sur Tous. Huit tournois à venir étaient absents
 
 Avec accord du propriétaire sur BCR-staging uniquement, pg_cron est actif et la tâche `bcr-staging-upcoming-14d` exécute `select bcr_sync.upcoming_refresh(14);` tous les jours à 10 h 40 UTC. Première exécution manuelle réussie, lot 61, trois lectures et 13 tournois du 18 décembre au 1ᵉʳ janvier inclus, dont huit à venir. La tâche ne lit pas les matchs. Pour la retirer sur staging, utiliser `select cron.unschedule('bcr-staging-upcoming-14d');`. Aucun changement en production.
 
+## Favoris et noms Élite · 18 décembre 2026
+
+Dans l’app iPhone, les favoris locaux sont accessibles sans recherche dans Joueurs. Le palier 6 actuel d’une discipline suffit pour la surbrillance. La fiche affiche uniquement le pourcentage pour le bilan annuel. Les raccourcis en double et la mention « Source lue » ont été retirés. La gestion du compte et l’effacement local avec confirmation se trouvent dans Réglages. Voir [les parcours](ios/README.md).
+
 ## Lancement depuis Xcode · 18 décembre 2026
 
 Les projets BCR et BCR-Staging partagent le même dossier iOS et les réglages de lancement [documentés ici](ios/README.md). Sur le Mac de développement, les anciens projets BCR-frontend et l’export du 14 décembre ciblent les mêmes sources par chemins relatifs. Leurs fichiers de configuration sont locaux et sauvegardés dans le dossier voisin BCR-Sauvegarde-Xcode-20261218. Les quatre compilations iPhone ont inclus les 56 mêmes fichiers Swift. Les applications issues de BCR-frontend et BCR-Staging ont été installées et lancées à tour de rôle sur iPhone 15 Plus, version 2.0, build 121803. La configuration Release du projet BCR conserve son identifiant de distribution.

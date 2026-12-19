@@ -92,7 +92,6 @@
 "event.screen" = "Tournoi";
 "event.nomatches.title" = "Aucune rencontre";
 "event.nomatches.message" = "Aucune rencontre n'a été reçue pour cette journée.";
-"collection.ok" = "Source lue";
 "collection.error" = "Lecture en échec, nouvel essai prévu";
 "collection.stopped" = "Lecture arrêtée";
 "collection.notread" = "Pas encore lue";
@@ -151,16 +150,13 @@
 "me.body" = "Associe ta fiche avec ton nom et ton numéro Badminton Canada pour retrouver tout ton historique.";
 
 /* Plus et réglages */
-"more.rankings" = "Classements";
-"more.me" = "Ma fiche";
-"more.events" = "Tournois";
 "more.players" = "Joueurs";
 "more.settings" = "Réglages";
 "settings.language" = "Langue de l'app";
 "settings.language.footer" = "Choisis français ou anglais dans les réglages iOS de BCR.";
 "settings.source" = "Données";
 "settings.source.value" = "Préproduction";
-"settings.source.footer" = "Version de développement. Les données viennent de l'environnement de préproduction BCR, en lecture seule.";
+"settings.source.footer" = "Version de développement reliée à la préproduction BCR.";
 "settings.version" = "Version";
 
 /* Design v2 · moments forts, classements, compte */
@@ -216,8 +212,6 @@
 "photos.error" = "Photos indisponibles pour l'instant.";
 "player.claim" = "Associer cette fiche à mon compte";
 "player.claim.short" = "C'est ma fiche";
-"player.follow" = "Suivre";
-"player.following" = "Suivi";
 "match.mistake" = "Une erreur ?";
 "match.report" = "Signaler une erreur";
 "match.report.detail" = "Réservé au titulaire connecté d'une fiche de ce match.";
@@ -301,7 +295,7 @@
 "welcome.body" = "Choisis comment tu utilises BCR. Chaque mode donne accès à des fonctions un peu différentes.";
 "welcome.guest" = "Invité";
 "welcome.guest.detail" = "Classements, tournois et fiches des joueurs, sans compte.";
-"welcome.footer" = "Tu pourras changer de mode plus tard dans Ma fiche.";
+"welcome.footer" = "Tu pourras changer de mode dans Réglages.";
 "mode.athlete" = "Joueur";
 "mode.follower" = "Coach / Parent";
 "mode.photographer" = "Photographe";
@@ -376,18 +370,17 @@
 "me.photographer" = "Espace photographe";
 "me.mode" = "Mode";
 "me.switch" = "Changer de mode";
-"me.signout" = "Me déconnecter";
 "me.follower.title" = "Tes joueurs";
 "me.photographer.title" = "Tes photos";
 "me.athlete.body" = "Ta fiche est associée à ton compte. Retrouve ta cote, ton classement et tes résultats.";
-"me.follower.body" = "Touche « Suivre » sur la fiche d'un joueur pour le retrouver ici.";
+"me.follower.body" = "Touche l’étoile à côté d’un nom pour retrouver le joueur ici et dans Joueurs.";
 "me.photographer.body" = "Seuls les photographes peuvent publier des photos sur les fiches des joueurs.";
-"me.guest.body" = "Crée un compte pour retrouver ta fiche, suivre tes joueurs ou publier tes photos.";
+"me.guest.body" = "Ouvre Réglages pour te connecter et associer ta fiche. Tu peux déjà ajouter des joueurs à tes favoris.";
 "favorites.title" = "Mes favoris";
-"favorites.empty" = "Aucun favori pour l'instant. Touche « Suivre » sur la fiche d'un joueur pour l'ajouter.";
+"favorites.empty" = "Tape au moins deux lettres, puis touche l’étoile à côté d’un joueur pour le retrouver ici.";
 "favorites.add" = "Ajouter aux favoris";
 "favorites.remove" = "Retirer des favoris";
-"more.account.body" = "Compte connecté. Change de mode ou déconnecte-toi dans Ma fiche.";
+"more.account.body" = "Compte connecté. Change de mode ou déconnecte-toi dans Réglages.";
 "welcome.back" = "Retour";
 "welcome.use" = "Utiliser ce mode";
 
@@ -395,8 +388,6 @@
 "rankings.board.choose" = "Choisir la liste";
 "rankings.age.choose" = "Choisir la catégorie d'âge";
 "rankings.about" = "À propos de ce classement";
-"season.wins %@ %lld %lld" = "de victoires en %1$@ (%2$lld sur %3$lld matchs)";
-"season.none %@" = "Aucun match en %@";
 "timeline.tournament" = "Tournoi";
 "timeline.record %lld %lld" = "%1$lld V · %2$lld D";
 "rankings.age.short" = "Âge";
@@ -793,7 +784,7 @@
 "analyst.unavailablePlan" = "Achat indisponible";
 "analyst.paid.detail" = "Découvre tes coups, tes gagnants, tes fautes et tes déplacements.";
 "rankings.explain" = "Comprendre ma cote";
-"me.menu" = "Menu du compte";
+"me.menu" = "Menu";
 "avatar.crop" = "Cadrer la photo";
 "avatar.crop.help" = "Déplace et agrandis ta photo pour placer ton visage dans le cercle.";
 "avatar.zoom" = "Zoom";
@@ -848,3 +839,12 @@
 "highlights.deleteTitle" = "Supprimer ce moment fort ?";
 "highlights.deleteWarning" = "La vidéo et sa miniature seront supprimées définitivement. Pour les conserver, utilise plutôt « Suspendre ».";
 "highlights.liveEdit" = "Les modifications seront visibles sur l’accueil dès l’enregistrement.";
+
+"settings.switchAccount" = "Changer de compte";
+"settings.erase" = "Supprimer mes données";
+"settings.erase.confirm" = "Supprimer mes données de cet iPhone ?";
+"settings.erase.account" = "La suppression efface tes favoris et tes rapports d’analyse sur cet iPhone, réinitialise les statistiques d’utilisation et te déconnecte. Ton compte en ligne et tes données sur le serveur sont conservés.";
+"settings.erase.guest" = "La suppression efface les favoris du mode invité sur cet iPhone, réinitialise les statistiques d’utilisation et te ramène à l’accueil de connexion.";
+"settings.account.error" = "Impossible de terminer l’opération. Réessaie.";
+"season.rate %lld %@" = "%1$lld %% de victoires en %2$@";
+"player.elite" = "Joueur de division Élite";

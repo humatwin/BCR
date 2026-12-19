@@ -44,6 +44,12 @@ struct RootView: View {
         }
         .animation(.easeInOut(duration: 0.25), value: account.entry)
         .task { await account.start() }
+        .onChange(of: account.entry) { _, entry in
+            if entry == nil {
+                profilePath.removeAll()
+                tab = .home
+            }
+        }
     }
 
     private var tabs: some View {
@@ -120,7 +126,7 @@ struct RootView: View {
         case .rankings: RankingsView()
         case .me: MyProfileView(path: $profilePath)
         case .tournaments: TournamentsView()
-        case .more: MoreView(openTab: { tab = $0 })
+        case .more: MoreView()
         }
     }
 }

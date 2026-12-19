@@ -12,7 +12,11 @@ struct PlayersView: View {
             VStack(alignment: .leading, spacing: Brand.Space.lg) {
                 BCRSearchField(hint: "players.search", text: $query)
                     .padding(.top, Brand.Space.md)
-                PlayerSearchResults(query: query)
+                if query.trimmingCharacters(in: .whitespacesAndNewlines).count < 2 {
+                    FavoritesSection()
+                } else {
+                    PlayerSearchResults(query: query, idleHint: false)
+                }
             }
             .padding(.horizontal, Brand.Space.lg)
             .padding(.bottom, Brand.Space.section)
@@ -69,10 +73,7 @@ struct PlayerSearchResults: View {
                         }
                         .buttonStyle(.plain)
                     } else {
-                        NavigationLink(value: Route.player(id: hit.idBcr)) {
-                            PlayerRow(hit: hit)
-                        }
-                        .buttonStyle(.plain)
+                        PlayerLinkRow(hit: hit)
                     }
                     Divider().overlay(Brand.hairline)
                 }
@@ -107,7 +108,7 @@ struct PlayerRow: View {
         HStack(spacing: Brand.Space.lg) {
             BCRAvatar(size: 56, player: hit.idBcr)
             VStack(alignment: .leading, spacing: Brand.Space.xs) {
-                BCRPlayerName(name: hit.name)
+                BCRPlayerName(name: hit.name, id: hit.idBcr)
                 if hit.isAmateur {
                     Text("player.amateur")
                         .font(Brand.TypeStyle.caption)
@@ -120,10 +121,6 @@ struct PlayerRow: View {
                 }
             }
             Spacer(minLength: Brand.Space.sm)
-            Image(systemName: "chevron.right")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(Brand.soft)
-                .accessibilityHidden(true)
         }
         .padding(.vertical, Brand.Space.md)
         .contentShape(Rectangle())
@@ -138,7 +135,6 @@ struct PlayerRow: View {
 struct PlayerProfileView: View {
     @StateObject private var store: ProfileStore
     @ObservedObject private var account = AccountStore.shared
-    @ObservedObject private var favorites = FavoritesStore.shared
     /// Les photos s'ouvrent d'abord : c'est ce qu'on regarde en premier sur une fiche.
     @State private var tab: ProfileTab = .photos
     /// Discipline choisie en touchant une cote ; par défaut, celle qui a le plus de matchs.
@@ -176,7 +172,7 @@ struct PlayerProfileView: View {
                         DivisionSummary(pool: pool(profile), rating: profile.rating(for: pool(profile)))
                             .padding(.horizontal, Brand.Space.lg)
                             .padding(.top, Brand.Space.lg)
-                        actions(profile)
+                        claimAction
                             .padding(.horizontal, Brand.Space.lg)
                             .padding(.top, Brand.Space.lg)
                         Section {
@@ -200,8 +196,10 @@ struct PlayerProfileView: View {
         }
         .bcrPushedScreen(personal ? "tab.me" : "player.screen")
         .toolbar {
-            // En haut à droite, sur la ligne de la flèche de retour (demande de JN, 2026-12-16).
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                if let profile = store.profile, store.phase == .loaded {
+                    FavoriteButton(id: profile.idBcr, name: profile.name)
+                }
                 ProfileShareButton(playerID: store.playerID)
             }
         }
@@ -232,27 +230,16 @@ struct PlayerProfileView: View {
         return best?.0 ?? .singles
     }
 
-    /// Un seul bouton gris, comme « Suivre » sur Instagram : suivre (coach ou parent) ou
-    /// associer la fiche (joueur connecté sans fiche, ou invité). Rien pour les autres.
     @ViewBuilder
-    private func actions(_ profile: PlayerProfile) -> some View {
-        if account.isFollower {
-            let followed = favorites.contains(store.playerID)
-            Button {
-                favorites.toggle(id: store.playerID, name: profile.name)
-            } label: {
-                Text(LocalizedStringKey(followed ? "player.following" : "player.follow"))
-            }
-            .buttonStyle(ProfileActionStyle(prominent: !followed))
-            .accessibilityHint(Text(LocalizedStringKey(followed ? "favorites.remove" : "favorites.add")))
-        } else if account.isAthlete, account.ownProfile == nil {
+    private var claimAction: some View {
+        if account.isAthlete, account.ownProfile == nil {
             NavigationLink(value: Route.claim) { Text("player.claim.short") }
-                .buttonStyle(ProfileActionStyle(prominent: false))
+                .buttonStyle(ProfileActionStyle())
                 .accessibilityHint(Text("player.claim"))
         } else if !account.signedIn {
             // Invité : la connexion passe par l'accueil, en mode Joueur.
             Button { account.showWelcome() } label: { Text("player.claim.short") }
-                .buttonStyle(ProfileActionStyle(prominent: false))
+                .buttonStyle(ProfileActionStyle())
                 .accessibilityHint(Text("player.claim"))
         }
     }
@@ -368,6 +355,7 @@ private struct ProfileHeader: View {
                 Text(verbatim: profile.name)
                     .font(.headline.weight(.bold))
                     .lineLimit(2)
+                    .bcrPlayerHighlight(profile.idBcr)
                 if profile.isAmateur {
                     Text("player.amateur")
                         .font(Brand.TypeStyle.caption)
@@ -379,18 +367,11 @@ private struct ProfileHeader: View {
                         .foregroundStyle(Brand.soft)
                 }
                 if let season, let rate = season.winRate {
-                    // Bilan simple de l'année, avec le nombre de matchs (jamais un pourcentage seul).
-                    (Text(verbatim: "\(rate) %").fontWeight(.bold).foregroundColor(Brand.white)
-                        + Text(verbatim: " ")
-                        + Text("season.wins \(String(season.year)) \(season.wins) \(season.matches)"))
-                        .font(.subheadline)
-                        .foregroundStyle(Brand.soft)
+                    Text(verbatim: "\(rate) %")
+                        .font(.subheadline.bold())
+                        .foregroundStyle(Brand.white)
                         .padding(.top, 2)
-                } else if let season {
-                    Text("season.none \(String(season.year))")
-                        .font(.subheadline)
-                        .foregroundStyle(Brand.soft)
-                        .padding(.top, 2)
+                        .accessibilityLabel(Text("season.rate \(rate) \(String(season.year))"))
                 }
                 if let bio = profile.fields?.bio, !bio.isEmpty {
                     Text(verbatim: bio)
@@ -872,18 +853,15 @@ private struct MilestoneRow: View {
     }
 }
 
-/// Bouton d'action de la fiche : pleine largeur, compact, coins arrondis. Rouge pour « Suivre »,
-/// gris sinon.
+/// Bouton d'association de la fiche.
 private struct ProfileActionStyle: ButtonStyle {
-    let prominent: Bool
-
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.subheadline.weight(.semibold))
             .lineLimit(1)
             .frame(maxWidth: .infinity, minHeight: 36)
             .foregroundStyle(Brand.white)
-            .background(prominent ? Brand.action : Brand.pill,
+            .background(Brand.pill,
                         in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             .opacity(configuration.isPressed ? 0.7 : 1)
             .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))

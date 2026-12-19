@@ -313,6 +313,7 @@ struct TournamentDetailView: View {
                             NavigationLink(value: Route.player(id: player.idBcr)) {
                                 HStack {
                                     Text(verbatim: player.name).font(Brand.TypeStyle.label)
+                                        .bcrPlayerHighlight(player.idBcr)
                                     Spacer()
                                     Image(systemName: "chevron.right")
                                         .font(.footnote).foregroundStyle(Brand.soft).accessibilityHidden(true)
@@ -424,19 +425,18 @@ struct TournamentDetailView: View {
     }
 }
 
-/// Dernière lecture de la source. Jamais présentée comme du direct.
+/// Seules les lectures incomplètes demandent une explication.
 private struct CollectionLine: View {
     let collection: CollectionState?
 
     var body: some View {
-        if let collection {
+        if let collection, collection.state != "ok" {
             HStack(spacing: Brand.Space.sm) {
-                Image(systemName: collection.state == "ok" ? "checkmark.circle" : "exclamationmark.circle")
-                    .foregroundStyle(collection.state == "ok" ? Brand.gain : Brand.action)
+                Image(systemName: "exclamationmark.circle")
+                    .foregroundStyle(Brand.action)
                     .accessibilityHidden(true)
                 Group {
                     switch collection.state {
-                    case "ok": Text("collection.ok")
                     case "error": Text("collection.error")
                     case "stopped": Text("collection.stopped")
                     default: Text("collection.notread")
@@ -578,7 +578,7 @@ private struct SideCard: View {
                         NavigationLink(value: Route.player(id: id)) {
                             HStack(spacing: Brand.Space.md) {
                                 BCRAvatar(size: 40, player: id)
-                                BCRPlayerName(name: name)
+                                BCRPlayerName(name: name, id: id)
                             }
                         }
                         .buttonStyle(.plain)

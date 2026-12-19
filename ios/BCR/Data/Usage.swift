@@ -46,6 +46,12 @@ final class UsageTracker: ObservableObject {
         }
     }
 
+    func erase() {
+        consent = false
+        sent.removeAll()
+        for key in [Key.consent, Key.guest, Key.since] { defaults.removeObject(forKey: key) }
+    }
+
     private func consentChanged() {
         defaults.set(consent, forKey: Key.consent)
         sent = []

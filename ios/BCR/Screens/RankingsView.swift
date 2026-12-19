@@ -400,7 +400,7 @@ struct NationalRow: View {
         HStack(spacing: Brand.Space.sm) {
             BCRAvatar(size: 34, player: player.idBcr)
             VStack(alignment: .leading, spacing: 1) {
-                BCRPlayerName(name: player.name)
+                BCRPlayerName(name: player.name, id: player.idBcr)
                 if let province = player.province {
                     Text(verbatim: province).font(Brand.TypeStyle.caption).foregroundStyle(Brand.soft)
                 }
@@ -518,6 +518,7 @@ struct RankingPodium: View {
                     .textCase(.uppercase)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
+                    .bcrPlayerHighlight(entry.idBcr)
                 BCRMovement(movement: entry.movement, rank: entry.rank, previous: entry.previousRank)
                 VStack(spacing: 2) {
                     Text(verbatim: "\(entry.rank)").font(Brand.TypeStyle.rank)
@@ -576,7 +577,7 @@ struct RankingRow: View {
             .frame(width: 44)
             BCRAvatar(size: 46, player: item.idBcr)
             VStack(alignment: .leading, spacing: 2) {
-                BCRPlayerName(name: item.name)
+                BCRPlayerName(name: item.name, id: item.idBcr)
                 Text(verbatim: [item.province, item.matches.map { String(localized: "rankings.matches \($0)") }]
                     .compactMap { $0 }.joined(separator: " · "))
                     .font(Brand.TypeStyle.caption)

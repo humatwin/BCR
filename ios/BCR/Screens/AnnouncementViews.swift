@@ -615,7 +615,10 @@ private struct AnnouncementTarget: View {
                 Label(kind == .player ? "announcement.link.player.prompt" : "announcement.link.event.prompt",
                       systemImage: "magnifyingglass")
                 if !target.isEmpty {
-                    Text(verbatim: name ?? target).font(.subheadline).foregroundStyle(Brand.soft)
+                    Text(verbatim: name ?? target)
+                        .font(.subheadline)
+                        .bcrPlayerHighlight(kind == .player && name != nil ? target : nil)
+                        .foregroundStyle(Brand.soft)
                 }
             }
         }
@@ -625,6 +628,7 @@ private struct AnnouncementTarget: View {
             let resolved: String?
             if kind == .player {
                 let player: PlayerProfile? = try? await BCRClient.shared.call("bcr_profile_v1", ["p_player": .string(id)])
+                if let player { EliteDirectory.shared.record(player) }
                 resolved = player?.name
             } else {
                 let event: EventStatus? = try? await BCRClient.shared.call("bcr_event_status_v1", ["p_event": .string(id)])

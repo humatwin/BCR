@@ -10,6 +10,18 @@ struct AuthSession: Codable, Sendable, Equatable {
     var accessToken: String
     var refreshToken: String
     var expiresAt: Date
+
+    /// Clé du rangement local uniquement. Les droits sont toujours vérifiés par le serveur.
+    static func subject(in jwt: String) -> UUID? {
+        let fields = jwt.split(separator: ".")
+        guard fields.count == 3 else { return nil }
+        var encoded = String(fields[1]).replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
+        while !encoded.count.isMultiple(of: 4) { encoded.append("=") }
+        guard let data = Data(base64Encoded: encoded),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let sub = json["sub"] as? String, let id = UUID(uuidString: sub) else { return nil }
+        return id
+    }
 }
 
 /// Refus de Supabase Auth, traduits pour l'écran. Les messages techniques ne s'affichent jamais.
@@ -184,8 +196,10 @@ enum SessionKeychain {
         }
     }
 
-    static func delete() {
-        SecItemDelete(query as CFDictionary)
+    @discardableResult
+    static func delete() -> Bool {
+        let result = SecItemDelete(query as CFDictionary)
+        return result == errSecSuccess || result == errSecItemNotFound
     }
 }
 
@@ -197,7 +211,7 @@ actor AuthVault {
     private var session: AuthSession? = SessionKeychain.read()
     private var refreshing: Task<AuthSession, Error>?
 
-    var isSignedIn: Bool { session != nil }
+    var localUserID: UUID? { session.flatMap { AuthSession.subject(in: $0.accessToken) } }
 
     func store(_ new: AuthSession) {
         session = new
@@ -205,12 +219,13 @@ actor AuthVault {
     }
 
     /// Efface la session locale et la ferme côté serveur si possible.
-    func clear() async {
+    func clear() throws {
+        guard SessionKeychain.delete() else { throw AuthFailure.unavailable }
         let token = session?.accessToken
         session = nil
+        refreshing?.cancel()
         refreshing = nil
-        SessionKeychain.delete()
-        if let token { await AuthAPI.shared.signOut(token) }
+        if let token { Task { await AuthAPI.shared.signOut(token) } }
     }
 
     /// Jeton à joindre aux appels. `nil` sans session. Si la session est refusée au
@@ -220,12 +235,15 @@ actor AuthVault {
         if current.expiresAt.timeIntervalSinceNow > 60 { return current.accessToken }
         let task = refreshing ?? Task { try await AuthAPI.shared.refresh(current.refreshToken) }
         refreshing = task
-        defer { refreshing = nil }
+        defer { if refreshing == task { refreshing = nil } }
         do {
             let renewed = try await task.value
+            // Un renouvellement tardif ne doit pas rouvrir le compte qu'on vient de quitter.
+            guard session == current || session == renewed else { throw CancellationError() }
             store(renewed)
             return renewed.accessToken
         } catch AuthFailure.sessionEnded, AuthFailure.invalidCredentials {
+            guard session == current else { throw CancellationError() }
             // Session révoquée ou expirée côté serveur : on l'efface, sans réessayer.
             session = nil
             SessionKeychain.delete()
