@@ -38,7 +38,7 @@ P0 remains open. Production project `lzqcugneykyvfzttbjdm` was verified read-onl
 - [x] 1/18 · iOS design system and local component guide (2026-12-14). Pending owner validation.
 - [x] Navigation sombre et écrans publics inspirés des captures du propriétaire, branchés en lecture sur le staging (2026-12-15). En attente de validation. Voir STATE.md.
 - [x] Accueil de connexion avec quatre modes, inscription avec contrôle d'âge, connexion réelle sur le staging, onboarding, association de fiche et contrat photographe (2026-12-16). En attente d'essai avec un vrai courriel. Voir STATE.md.
-- [x] 2026-12-18 · Favoris locaux pour tous, noms Élite, bilan en pourcentage, simplification de Plus et des tournois, compte et suppression des données locales dans Réglages.
+- [x] 2026-12-18 · Favoris locaux pour tous, noms Élite en cristal bleu argenté, bilan en pourcentage, simplification de Plus et des tournois, compte et suppression des données locales dans Réglages.
 - [ ] Si souhaité, synchroniser les favoris des comptes via les fonctions de l’étape 15.
 - [ ] Mot de passe oublié et retour dans l'app après confirmation : configurer l'adresse de retour du staging (tableau de bord Supabase), puis brancher `recover`.
 - [ ] Demande d'examen et fiche amateur (`bcr_request_profile_v1`, `bcr_amateur_create_v1`) pour les joueurs sans numéro ou en conflit.

@@ -100,4 +100,4 @@ Le projet BCR en Debug et les deux configurations de BCR-Staging utilisent le m�
 ## iPhone · Favoris et division Élite · 18 décembre 2026
 
 - Les favoris locaux sont associés à l’identifiant du compte ou au mode invité. La déconnexion les conserve. L’effacement sur cet iPhone demande confirmation et ne supprime aucun compte sur le serveur.
-- La surbrillance dépend du palier 6 actuel, toutes disciplines confondues. Elle repose sur l’identifiant BCR, indépendamment du rang et des homonymes.
+- L’effet cristal colore uniquement les lettres du nom et dépend du palier 6 actuel, toutes disciplines confondues. Elle repose sur l’identifiant BCR, indépendamment du rang et des homonymes.

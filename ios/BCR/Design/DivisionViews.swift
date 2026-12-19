@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 // Identité visuelle des divisions : un même écusson, une couleur sobre par palier, toujours
 // accompagnée du nom écrit (la couleur n'est jamais le seul indice). Palier 1 Bronze à 6 Élite.
@@ -76,20 +77,58 @@ struct BCRProgressBar: View {
 }
 
 extension Brand {
-    /// Distingue les noms Élite du rouge des favoris et des scores.
-    static let eliteName = Color(.sRGB, red: 1, green: 0.85, blue: 0.43)
+    /// Texture calculée une seule fois. Le style de premier plan limite les facettes aux glyphes.
+    @MainActor static let eliteCrystal: ImagePaint = {
+        let size = CGSize(width: 60, height: 24)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 3
+        format.opaque = true
+        let image = UIGraphicsImageRenderer(size: size, format: format).image { renderer in
+            let context = renderer.cgContext
+            let ice = UIColor(red: 0.73, green: 0.80, blue: 0.94, alpha: 1)
+            context.setFillColor(ice.cgColor)
+            context.fill(CGRect(origin: .zero, size: size))
+
+            // Une graine fixe conserve les mêmes reflets au défilement et au partage.
+            var seed: UInt32 = 42
+            func sample() -> CGFloat {
+                seed = seed &* 1664525 &+ 1013904223
+                return CGFloat(seed >> 16) / 65535
+            }
+            func facet(_ a: CGPoint, _ b: CGPoint, _ c: CGPoint) {
+                let light = sample()
+                let color = UIColor(red: 0.54 + 0.44 * light, green: 0.63 + 0.36 * light,
+                                    blue: 0.84 + 0.16 * light, alpha: 1)
+                context.setFillColor(color.cgColor)
+                context.addLines(between: [a, b, c])
+                context.fillPath()
+            }
+            func row(_ y: CGFloat) -> [CGPoint] {
+                (0...20).map { i in
+                    let x = CGFloat(i) * 3
+                    return CGPoint(x: x == 0 || x == size.width ? x : x + sample() * 2 - 1,
+                                   y: y == 0 || y == size.height ? y : y + sample() * 2 - 1)
+                }
+            }
+            var top = row(0)
+            for y in stride(from: CGFloat(3), through: size.height, by: 3) {
+                let bottom = row(y)
+                for i in 0..<20 {
+                    facet(top[i], top[i + 1], bottom[i])
+                    facet(bottom[i], top[i + 1], bottom[i + 1])
+                }
+                top = bottom
+            }
+        }
+        return ImagePaint(image: Image(uiImage: image))
+    }()
 }
 
 extension View {
     @ViewBuilder
     func bcrElite(_ active: Bool) -> some View {
         if active {
-            self.foregroundStyle(Brand.eliteName)
-                .background {
-                    RoundedRectangle(cornerRadius: 5, style: .continuous)
-                        .fill(Brand.eliteName.opacity(0.13))
-                        .padding(.horizontal, -Brand.Space.xs)
-                }
+            self.foregroundStyle(Brand.eliteCrystal)
                 .accessibilityHint(Text("player.elite"))
         } else {
             self

@@ -15,7 +15,7 @@ Le code utilise encore la préproduction. Utiliser un simulateur ou un appareil 
 ## Joueurs, favoris et réglages · 18 décembre 2026
 
 - Dans Joueurs ou Explorer, toucher l’étoile d’un résultat ou celle en haut de la fiche. L’étoile pleine rouge indique un favori. Effacer la recherche dans Joueurs pour les retrouver. Chaque compte et le mode invité ont leur liste sur cet appareil.
-- Un nom doré indique la division Élite dans au moins une discipline. Les listes sans division utilisent la fiche publique par identifiant BCR. La surbrillance disparaît quand la dernière division Élite est perdue et que la fiche est actualisée.
+- Un nom en lettres de cristal bleu argenté indique la division Élite dans au moins une discipline. Les listes sans division utilisent la fiche publique par identifiant BCR. La surbrillance disparaît quand la dernière division Élite est perdue et que la fiche est actualisée.
 - Plus → Réglages → Compte permet de changer de mode ou de compte. « Supprimer mes données » demande confirmation, efface les favoris de la session et les rapports locaux du compte, réinitialise les statistiques d’utilisation et ferme la session. Le compte et les données sur le serveur restent en place.
 
 ## Fiche et médias de l’accueil · 18 décembre 2026

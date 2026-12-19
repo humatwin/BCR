@@ -8,7 +8,7 @@ Avec accord du propriétaire sur BCR-staging uniquement, pg_cron est actif et la
 
 ## Favoris et noms Élite · 18 décembre 2026
 
-Dans l’app iPhone, les favoris locaux sont accessibles sans recherche dans Joueurs. Le palier 6 actuel d’une discipline suffit pour la surbrillance. La fiche affiche uniquement le pourcentage pour le bilan annuel. Les raccourcis en double et la mention « Source lue » ont été retirés. La gestion du compte et l’effacement local avec confirmation se trouvent dans Réglages. Voir [les parcours](ios/README.md).
+Dans l’app iPhone, les favoris locaux sont accessibles sans recherche dans Joueurs. Le palier 6 actuel d’une discipline suffit pour l’effet cristal bleu argenté sur les lettres seules. La fiche affiche uniquement le pourcentage pour le bilan annuel. Les raccourcis en double et la mention « Source lue » ont été retirés. La gestion du compte et l’effacement local avec confirmation se trouvent dans Réglages. Voir [les parcours](ios/README.md).
 
 ## Lancement depuis Xcode · 18 décembre 2026
 
