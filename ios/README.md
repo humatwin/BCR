@@ -38,7 +38,12 @@ Photo de profil (2026-12-16) : sur sa propre fiche, toucher l'avatar pour choisi
 
 Fiche, recherche et tournois (2026-12-16) : onglet Photos à gauche et ouvert par défaut ; bouton de partage en haut à droite (`Screens/ProfileShare.swift`, image story depuis `bcr_profile_card_v1`) ; recherche classée par cote et activité, avec la meilleure cote et les tournois de l'année ; Tournois en deux listes, Principaux et Autres (`bcr_find_events_v3`, migration 25).
 
-Tournois à venir (2026-12-16) : les tournois des 14 prochains jours sont en tête de chaque liste, avec « À venir » (migration 26, aucun changement dans l'app).
+### Tournois et tableaux · 18 décembre 2026
+
+- Ouvrir Tournois → Tous. Les 14 prochains jours regroupent les circuits par date de début croissante, jusqu’à J+14 inclus à Montréal. Les filtres Principaux et Autres restent disponibles, y compris avec la recherche.
+- Sur la fiche d’un tournoi récent, en cours ou à venir, « Voir les tableaux » ouvre la page Draws de Badminton Canada dans le navigateur intégré. Le lien repose sur l’UUID du tournoi. Si BCR a reçu des rencontres, choisir le jour puis le tableau. Un match en attente reste sans pastille, sans fiche et sans gagnant.
+- Dès le 15ᵉ jour après la fin, la fiche montre les gagnants des finales publiées et le lien « Voir le palmarès officiel ». BCR croise les rencontres par tournoi, journée, clé de match et catégorie. Les catégories sans finale unique validée ou sans équipe gagnante complète restent consultables à la source, selon la publication de l’organisateur. Aucun historique n’est effacé.
+- Le calendrier sur BCR-staging est actualisé chaque jour à 10 h 40 UTC. Cette tâche lit le calendrier uniquement. Elle ne collecte ni les tableaux ni les matchs.
 
 Vidéo d'ouverture et icône (2026-12-17) : au lancement, `BCR/BCRSplash.mp4` (3 s, sans son, 0,7 Mo) passe en plein écran par-dessus l'accueil qui démarre dessous, puis s'efface en fondu sur le logo (`App/SplashVideo.swift`). Toucher l'écran la passe ; elle ne coupe pas la musique en cours ; filet de sécurité à 5 s. Elle est sautée avec « Réduire les animations », pendant les tests, et en Debug avec `-BCRNoSplash` pour les captures. L'écran de lancement est noir (`BCR-Info.plist`, couleur `LaunchBackground`) pour enchaîner sans flash avec la première image. Icône de l'app : feuille et volant blancs avec « BCR » sur le rouge de la vidéo (#C71518), `Assets.xcassets/AppIcon`.
 

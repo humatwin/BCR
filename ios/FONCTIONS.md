@@ -14,11 +14,11 @@ Mise à jour le 2026-12-16, d'après les droits d'exécution relevés sur le sta
 
 | Fonction | Écran et élément | État |
 | --- | --- | --- |
-| `bcr_find_events_v3` | Tournois : listes « Principaux » (ABC, RSEQ universitaire, canadiens) et « Autres », recherche, étiquette du circuit (migration 25) | Branchée |
+| `bcr_find_events_v3` | Tournois · Tous, Principaux et Autres, recherche et 14 prochains jours (migration 26) | Branchée |
 | `bcr_find_events_v1` | Remplacée par v3 dans l'app | Plus utilisée |
 | `bcr_profile_card_v1` | Fiche joueur : bouton de partage en haut à droite, image story (étape 15) ; le classement en gros vient de `headline` (migration 29), la meilleure cote sans rang | Branchée |
 | `bcr_event_status_v1` | Tournoi : journées, état de la collecte | Branchée |
-| `bcr_event_day_v1` | Tournoi : rencontres de la journée choisie, avec leur statut | Branchée |
+| `bcr_event_day_v1` | Tournoi · Rencontres par tableau et par jour, finales des éditions passées | Branchée |
 | `bcr_match_v1` | Match : joueurs, manches, gagnant, correction en cours | Branchée |
 | `bcr_find_profiles_v1` | Joueurs : recherche (deux lettres minimum), les mieux cotés et les plus actifs d'abord, meilleure cote et tournois de l'année sur chaque ligne (migration 25) | Branchée |
 | `bcr_profile_v1` | Fiche joueur : bandeau, lieu déclaré, bio, trois cotes avec leur division (`division`, `matches_to_division`), prochain palier de la discipline choisie. Aussi « Ta cote » sur l'accueil pour le titulaire connecté | Branchée |
@@ -37,7 +37,7 @@ Mise à jour le 2026-12-16, d'après les droits d'exécution relevés sur le sta
 | `bcr_me_v1` | Lancement et Ma fiche : invité ou compte, mode, fiche associée | Branchée |
 | `bcr_track_event_v1` | Réglages : « Statistiques d'utilisation », désactivées par défaut. Signaux : ouverture, classements, tournois, fiche, match, recherche (jamais les termes) | Branchée, avec accord |
 | `bcr_matches_v1` | Fiche joueur : chronologie | Couverte par `bcr_profile_timeline_v1`, qui donne aussi le nom du tournoi |
-| `bcr_event_matches_v1` | Espace photographe : « Identifier les joueurs » (choisir la rencontre) | Bientôt |
+| `bcr_event_matches_v1` | Tournoi · Gagnants publics des finales validées, par catégorie | Branchée |
 | `bcr_media_public_v1` | Appelée par le service photo pour signer le lien d'une image publiée | Couverte, interne au service photo |
 
 ## Fonctions du compte (26)

@@ -82,3 +82,9 @@ P0 remains open. Production project `lzqcugneykyvfzttbjdm` was verified read-onl
 ## Lancement iPhone · 18 décembre 2026
 
 - [x] Relier les anciens projets aux sources actuelles, vérifier les quatre compilations et lancer sur iPhone les versions issues de BCR-frontend et de BCR-Staging.
+
+## Tournois · 18 décembre 2026
+
+- [x] Afficher par défaut les 14 prochains jours tous circuits confondus, relier les tableaux officiels et retirer la pastille de vérification.
+- [x] Après 14 jours, afficher les gagnants par catégorie et le palmarès officiel sans supprimer l’historique.
+- [x] Sur BCR-staging seulement, actualiser le calendrier et activer la tâche quotidienne à 10 h 40 UTC avec l’accord du propriétaire.
