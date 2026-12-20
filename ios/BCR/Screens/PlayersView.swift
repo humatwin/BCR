@@ -185,6 +185,11 @@ struct PlayerProfileView: View {
                                 .padding(.top, Brand.Space.lg)
                                 .background(Brand.night)
                         }
+                        // « À propos » en bas de la fiche, visible par tous en faisant défiler.
+                        ProfileAboutSection(fields: profile.fields,
+                                            editablePlayer: account.ownProfile == store.playerID ? store.playerID : nil)
+                            .padding(.horizontal, Brand.Space.lg)
+                            .padding(.bottom, Brand.Space.section)
                     }
                 }
             }
@@ -206,6 +211,11 @@ struct PlayerProfileView: View {
         .task {
             await store.loadIfNeeded()
             if store.profile != nil { UsageTracker.shared.track(.profile, player: store.playerID) }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: AboutMeStore.saved)) { note in
+            // Questionnaire enregistré : la fiche relit ses champs.
+            guard note.object as? String == store.playerID else { return }
+            Task { await store.load() }
         }
     }
 
@@ -367,7 +377,7 @@ private struct ProfileHeader: View {
                         .foregroundStyle(Brand.soft)
                 }
                 if let season, let rate = season.winRate {
-                    Text(verbatim: "\(rate) %")
+                    Text("player.winrate \(rate)")
                         .font(.subheadline.bold())
                         .foregroundStyle(Brand.white)
                         .padding(.top, 2)
@@ -1375,5 +1385,102 @@ private struct WeekEffectLine: View {
         .padding(.bottom, Brand.Space.xs)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("week.effect.a11y \(BCRFormat.pool(effect.pool.rawValue)) \(BCRFormat.rating(effect.before)) \(BCRFormat.rating(effect.after))"))
+    }
+}
+
+/// « À propos » d'une fiche (migration 41) : âge, ville, début au badminton, idole et style de jeu,
+/// déclarés par le titulaire. Sans réponse, rien n'est montré aux autres ; le titulaire voit une
+/// invitation à se présenter.
+struct ProfileAboutSection: View {
+    let fields: ProfileFields?
+    /// Identifiant de la fiche si c'est la sienne : bouton « Modifier ».
+    let editablePlayer: String?
+
+    struct Row: Identifiable, Equatable {
+        let id: String
+        let icon: String
+        let title: LocalizedStringKey
+        let value: String
+        static func == (l: Row, r: Row) -> Bool { l.id == r.id && l.value == r.value }
+    }
+
+    /// Lignes remplies, dans l'ordre du questionnaire.
+    static func rows(_ fields: ProfileFields?, now: Date = Date()) -> [Row] {
+        let about = AboutMe(fields, now: now)
+        var rows: [Row] = []
+        if let age = about.age, age > 0 {
+            rows.append(Row(id: "age", icon: "birthday.cake", title: "about.age",
+                            value: String(localized: "about.age.value \(age)")))
+        }
+        let city = AboutMe.clean(about.city)
+        if !city.isEmpty { rows.append(Row(id: "city", icon: "mappin.and.ellipse", title: "about.city", value: city)) }
+        if let since = about.playingSince {
+            rows.append(Row(id: "since", icon: "calendar", title: "about.since", value: String(since)))
+        }
+        let idol = AboutMe.clean(about.idol)
+        if !idol.isEmpty { rows.append(Row(id: "idol", icon: "star", title: "about.idol", value: idol)) }
+        let style = AboutMe.clean(about.playStyle)
+        if !style.isEmpty { rows.append(Row(id: "style", icon: "figure.badminton", title: "about.style", value: style)) }
+        return rows
+    }
+
+    var body: some View {
+        let rows = Self.rows(fields)
+        if !rows.isEmpty || editablePlayer != nil {
+            VStack(alignment: .leading, spacing: Brand.Space.md) {
+                HStack {
+                    Text("about.section")
+                        .font(Brand.TypeStyle.sectionDisplay)
+                        .textCase(.uppercase)
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer()
+                    if let editablePlayer, !rows.isEmpty {
+                        NavigationLink(value: Route.aboutMe(player: editablePlayer)) {
+                            Text("about.edit").font(.subheadline.weight(.semibold))
+                        }
+                        .tint(Brand.action)
+                    }
+                }
+                if rows.isEmpty, let editablePlayer {
+                    VStack(alignment: .leading, spacing: Brand.Space.md) {
+                        Text("about.empty.own")
+                            .font(.subheadline)
+                            .foregroundStyle(Brand.soft)
+                            .fixedSize(horizontal: false, vertical: true)
+                        NavigationLink(value: Route.aboutMe(player: editablePlayer)) { Text("about.fill") }
+                            .buttonStyle(ProfileActionStyle())
+                    }
+                    .padding(Brand.Space.lg)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Brand.raised, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                } else {
+                    VStack(spacing: 0) {
+                        ForEach(rows) { row in
+                            HStack(alignment: .firstTextBaseline, spacing: Brand.Space.md) {
+                                Image(systemName: row.icon)
+                                    .foregroundStyle(Brand.action)
+                                    .frame(width: 22)
+                                    .accessibilityHidden(true)
+                                Text(row.title)
+                                    .font(.subheadline)
+                                    .foregroundStyle(Brand.soft)
+                                Spacer(minLength: Brand.Space.md)
+                                Text(verbatim: row.value)
+                                    .font(.subheadline.weight(.semibold))
+                                    .multilineTextAlignment(.trailing)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            .padding(.vertical, Brand.Space.md)
+                            .accessibilityElement(children: .combine)
+                            if row != rows.last { Divider().overlay(Brand.hairline) }
+                        }
+                    }
+                    .padding(.horizontal, Brand.Space.lg)
+                    .background(Brand.raised, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                }
+            }
+            .foregroundStyle(Brand.white)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 }

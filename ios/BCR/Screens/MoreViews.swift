@@ -154,13 +154,35 @@ struct AccountMenuView: View {
     }
 }
 
-/// Association de la fiche depuis Ma fiche : revient en arrière une fois faite.
+/// Association de la fiche depuis Ma fiche : le questionnaire « À propos » suit l'association,
+/// puis l'écran revient en arrière.
 struct ClaimRouteView: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var claimedPlayer: String?
+
+    var body: some View {
+        Group {
+            if let claimedPlayer {
+                AboutMeView(playerID: claimedPlayer) { dismiss() }
+            } else {
+                ClaimProfileView(done: { dismiss() }, claimed: {
+                    if let player = AccountStore.shared.ownProfile { claimedPlayer = player } else { dismiss() }
+                })
+            }
+        }
+        // Poussée depuis un onglet à barre masquée : flèche de retour visible.
+        .toolbar(.visible, for: .navigationBar)
+        .bcrTabBarSpace()
+    }
+}
+
+/// Questionnaire « À propos » ouvert depuis sa fiche : revient en arrière une fois enregistré.
+struct AboutMeRouteView: View {
+    let playerID: String
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        ClaimProfileView { dismiss() }
-            // Poussée depuis un onglet à barre masquée : flèche de retour visible.
+        AboutMeView(playerID: playerID) { dismiss() }
             .toolbar(.visible, for: .navigationBar)
             .bcrTabBarSpace()
     }
@@ -317,10 +339,10 @@ struct PhotographerView: View {
     }
 }
 
-/// Réglages : compte, langue (réglage iOS de l'app), mesure d'usage, source des données, guide, version.
+/// Réglages : compte, langue (réglage iOS de l'app), source des données, version. Les boutons
+/// « Statistiques d'utilisation » et « Guide de style » sont retirés (demande du 2026-12-20).
 struct SettingsView: View {
     @Environment(\.openURL) private var openURL
-    @ObservedObject private var usage = UsageTracker.shared
     @ObservedObject private var account = AccountStore.shared
     @State private var confirmingErase = false
     @State private var working = false
@@ -361,16 +383,6 @@ struct SettingsView: View {
                 Text("settings.language.footer")
             }
 
-            // Accord explicite exigé par le backend avant toute mesure (`bcr_track_event_v1`).
-            Section {
-                Toggle(isOn: $usage.consent) {
-                    Label("settings.usage", systemImage: "chart.bar")
-                }
-                .tint(Brand.action)
-            } footer: {
-                Text("settings.usage.footer")
-            }
-
             Section {
                 LabeledContent {
                     Text("settings.source.value")
@@ -384,12 +396,6 @@ struct SettingsView: View {
                 }
             } footer: {
                 Text("settings.source.footer")
-            }
-
-            Section {
-                NavigationLink(value: Route.styleGuide) {
-                    Label("guide", systemImage: "paintpalette")
-                }
             }
         }
         .scrollContentBackground(.hidden)

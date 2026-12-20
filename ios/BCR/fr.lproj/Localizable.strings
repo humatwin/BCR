@@ -251,8 +251,6 @@
 "photographer.publish.detail" = "Les photos publiées apparaissent sur la fiche des joueurs.";
 "photographer.mine" = "Suivi de mes photos";
 "photographer.mine.detail" = "État du traitement et suppression.";
-"settings.usage" = "Statistiques d'utilisation";
-"settings.usage.footer" = "Désactivées par défaut. Si tu les actives, l'app compte les ouvertures et les écrans consultés sous un identifiant aléatoire gardé 90 jours sur cet appareil. Jamais tes recherches ni ta position. Désactive-les pour effacer cet identifiant.";
 "reels.close" = "Fermer les moments forts";
 "reels.next" = "Glisse vers le haut";
 "reels.open %lld" = "Moment fort %lld, bientôt";
@@ -442,7 +440,6 @@
 "h2h.screen" = "Face-à-face";
 "h2h.empty.title" = "Aucun adversaire";
 "h2h.empty.message" = "Les adversaires apparaissent ici dès qu'un match validé est publié.";
-"h2h.count %lld" = "%lld adversaires rencontrés";
 "h2h.matches %lld" = "%lld matchs ensemble";
 "h2h.record.a11y %lld %lld" = "%1$lld victoires, %2$lld défaites";
 "h2h.vs" = "VS";
@@ -472,7 +469,6 @@
 "circuit.rseq_university" = "RSEQ universitaire";
 "circuit.canada" = "Badminton Canada";
 "share.tagline" = "La cote du badminton au Canada";
-"share.rank.of %lld" = "sur %lld joueurs classés";
 "share.rating.best" = "Meilleure cote BCR";
 "share.cta.title" = "Rejoins BCR sur l'App Store";
 "share.cta.message" = "et découvre ton classement au Canada.";
@@ -738,3 +734,27 @@
 "settings.account.error" = "Impossible de terminer l’opération. Réessaie.";
 "season.rate %lld %@" = "%1$lld %% de victoires en %2$@";
 "player.elite" = "Joueur de division Élite";
+
+/* À propos de la fiche (migration 41) */
+"player.winrate %lld" = "%lld %% de victoires";
+"share.winrate" = "de victoires";
+"about.title" = "Présente-toi";
+"about.lead" = "Quelques réponses pour que les autres joueurs te connaissent. Tout est facultatif et modifiable plus tard depuis ta fiche.";
+"about.section" = "À propos";
+"about.age" = "Âge";
+"about.age.value %lld" = "%lld ans";
+"about.city" = "Ville";
+"about.city.hint" = "Ex. : Sherbrooke";
+"about.since" = "Joue au badminton depuis";
+"about.idol" = "Idole";
+"about.idol.hint" = "Ex. : Viktor Axelsen";
+"about.style" = "Style de jeu";
+"about.style.hint" = "Ex. : offensif, gros smash, jeu au filet";
+"about.none" = "Ne pas indiquer";
+"about.choose" = "Choisir";
+"about.save" = "Enregistrer";
+"about.edit" = "Modifier";
+"about.fill" = "Me présenter";
+"about.empty.own" = "Ajoute ton âge, ta ville, depuis quand tu joues, ton idole et ton style de jeu. Tout le monde les verra en bas de ta fiche.";
+"about.visibility" = "Visible par tous en bas de ta fiche. Pour un compte de moins de 18 ans (19 dans certaines provinces), seul toi le vois.";
+"about.invalid" = "Vérifie tes réponses : 80 caractères au plus pour l'idole, 120 pour la ville et le style, sans les signes < et >.";

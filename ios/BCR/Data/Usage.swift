@@ -28,9 +28,14 @@ final class UsageTracker: ObservableObject {
         static let since = "bcr.usage.since"
     }
 
+    /// Faux tant que l'interrupteur des Réglages est retiré (demande du 2026-12-20) : sans lui,
+    /// un accord ne pourrait plus être retiré, donc aucun n'est gardé.
+    static let switchAvailable = false
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         consent = defaults.bool(forKey: Key.consent)
+        if !Self.switchAvailable && consent { erase() }
     }
 
     func track(_ event: Event, player: String? = nil) {

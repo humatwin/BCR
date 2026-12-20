@@ -48,8 +48,16 @@ struct ProfileFields: Decodable, Sendable {
     let club: String?
     let hand: String?
     let disciplines: [String]?
+    /// Questionnaire « À propos » (migration 41) : année de naissance, début au badminton,
+    /// idole et style de jeu, déclarés par le titulaire.
+    let birthYear: Int?
+    let playingSince: Int?
+    let idol: String?
+    let playStyle: String?
 
-    private enum Keys: String, CodingKey { case bio, city, province, club, hand, disciplines }
+    private enum Keys: String, CodingKey {
+        case bio, city, province, club, hand, disciplines, birthYear, playingSince, idol, playStyle
+    }
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: Keys.self)
@@ -59,6 +67,10 @@ struct ProfileFields: Decodable, Sendable {
         club = try? container.decodeIfPresent(String.self, forKey: .club)
         hand = try? container.decodeIfPresent(String.self, forKey: .hand)
         disciplines = try? container.decodeIfPresent([String].self, forKey: .disciplines)
+        birthYear = try? container.decodeIfPresent(Int.self, forKey: .birthYear)
+        playingSince = try? container.decodeIfPresent(Int.self, forKey: .playingSince)
+        idol = try? container.decodeIfPresent(String.self, forKey: .idol)
+        playStyle = try? container.decodeIfPresent(String.self, forKey: .playStyle)
     }
 }
 
@@ -492,5 +504,6 @@ enum Route: Hashable {
     case claim
     case accountMenu
     case settings
-    case styleGuide
+    /// Questionnaire « À propos » de sa propre fiche.
+    case aboutMe(player: String)
 }

@@ -1,5 +1,9 @@
 # BCR handoff • 2026-12-18
 
+## Fiche joueur « À propos » · 20 décembre 2026
+
+Migration 41 appliquée sur BCR-staging seulement : `valid_profile_patch` accepte `birth_year`, `playing_since` (entiers), `idol` (80 caractères) et `play_style` (120) ; `city` existait. 20 vérifications SQL réussies ([test](db/tests/41_profile_about.sql)), retrait dans [rollback](db/rollback/41_profile_about.down.sql). Dans l'app, le questionnaire suit l'association de la fiche (facultatif, « Plus tard ») et la section « À propos » s'affiche en bas de chaque fiche ; les champs d'un compte mineur restent visibles du seul titulaire (règle de l'étape 5). Retirés : « N adversaires rencontrés » (H2H), « sur N joueurs classés » (image partagée), les boutons Guide de style et Statistiques d'utilisation. « de victoires » / « win rate » suit le pourcentage sur la fiche et l'image partagée. Aucun changement en production.
+
 ## Tournois · 18 décembre 2026
 
 Sur iPhone, Tournois s’ouvre sur Tous. Huit tournois à venir étaient absents du filtre Principaux au moment de la vérification. Les liens par UUID ont ouvert les tableaux d’ABC 4 Québec et le palmarès d’ABC 1 Sherbrooke dans le navigateur. Après 14 jours révolus depuis la fin, seules les catégories avec une finale unique validée et un côté gagnant public complet figurent dans BCR. Les autres restent à consulter à la source. Voir [le parcours](ios/README.md).

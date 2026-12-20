@@ -251,8 +251,6 @@
 "photographer.publish.detail" = "Published photos appear on players' profiles.";
 "photographer.mine" = "Track my photos";
 "photographer.mine.detail" = "Processing status and deletion.";
-"settings.usage" = "Usage statistics";
-"settings.usage.footer" = "Off by default. If you turn them on, the app counts launches and screens viewed under a random identifier kept for 90 days on this device. Never your searches or location. Turn them off to erase this identifier.";
 "reels.close" = "Close highlights";
 "reels.next" = "Swipe up";
 "reels.open %lld" = "Highlight %lld, coming soon";
@@ -442,7 +440,6 @@
 "h2h.screen" = "Head to head";
 "h2h.empty.title" = "No opponents yet";
 "h2h.empty.message" = "Opponents appear here as soon as a validated match is published.";
-"h2h.count %lld" = "%lld opponents faced";
 "h2h.matches %lld" = "%lld matches against each other";
 "h2h.record.a11y %lld %lld" = "%1$lld wins, %2$lld losses";
 "h2h.vs" = "VS";
@@ -472,7 +469,6 @@
 "circuit.rseq_university" = "RSEQ university";
 "circuit.canada" = "Badminton Canada";
 "share.tagline" = "Canada's badminton rating";
-"share.rank.of %lld" = "of %lld ranked players";
 "share.rating.best" = "Best BCR rating";
 "share.cta.title" = "Join BCR on the App Store";
 "share.cta.message" = "and find out your ranking in Canada.";
@@ -738,3 +734,27 @@
 "settings.account.error" = "Couldn’t complete this action. Try again.";
 "season.rate %lld %@" = "%1$lld%% wins in %2$@";
 "player.elite" = "Elite division player";
+
+/* Profile "About" (migration 41) */
+"player.winrate %lld" = "%lld%% win rate";
+"share.winrate" = "win rate";
+"about.title" = "Introduce yourself";
+"about.lead" = "A few answers so other players get to know you. Everything is optional and can be changed later from your profile.";
+"about.section" = "About";
+"about.age" = "Age";
+"about.age.value %lld" = "%lld years old";
+"about.city" = "City";
+"about.city.hint" = "E.g. Sherbrooke";
+"about.since" = "Playing badminton since";
+"about.idol" = "Idol";
+"about.idol.hint" = "E.g. Viktor Axelsen";
+"about.style" = "Playing style";
+"about.style.hint" = "E.g. attacking, big smash, net play";
+"about.none" = "Prefer not to say";
+"about.choose" = "Choose";
+"about.save" = "Save";
+"about.edit" = "Edit";
+"about.fill" = "Introduce myself";
+"about.empty.own" = "Add your age, city, how long you've played, your idol and your playing style. Everyone will see them at the bottom of your profile.";
+"about.visibility" = "Visible to everyone at the bottom of your profile. For accounts under 18 (19 in some provinces), only you can see it.";
+"about.invalid" = "Check your answers: at most 80 characters for the idol and 120 for the city and style, without < or >.";

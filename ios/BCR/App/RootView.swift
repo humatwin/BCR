@@ -231,7 +231,7 @@ extension View {
             case .claim: ClaimRouteView()
             case .accountMenu: AccountMenuView()
             case .settings: SettingsView()
-            case .styleGuide: StyleGuide().navigationTitle(Text("guide"))
+            case .aboutMe(let player): AboutMeRouteView(playerID: player)
             }
         }
     }

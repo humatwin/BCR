@@ -35,7 +35,7 @@ Mise à jour le 2026-12-16, d'après les droits d'exécution relevés sur le sta
 | `bcr_ranking_position_v1` | Fiche joueur : section « Classement », rang au Général, par discipline (Canada, province, âge) ou raison de l'absence, et rang national Badminton Canada. Aussi la ligne « Toi » des classements pour le titulaire connecté | Branchée |
 | `bcr_player_media_v1` | Fiche joueur : section « Photos », nombre de photos publiées (affichage des images : Bientôt) | Branchée |
 | `bcr_me_v1` | Lancement et Ma fiche : invité ou compte, mode, fiche associée | Branchée |
-| `bcr_track_event_v1` | Réglages : « Statistiques d'utilisation », désactivées par défaut. Signaux : ouverture, classements, tournois, fiche, match, recherche (jamais les termes) | Branchée, avec accord |
+| `bcr_track_event_v1` | Interrupteur « Statistiques d'utilisation » retiré des Réglages le 2026-12-20 : aucun signal envoyé, un accord déjà donné est effacé au lancement | Débranchée |
 | `bcr_matches_v1` | Fiche joueur : chronologie | Couverte par `bcr_profile_timeline_v1`, qui donne aussi le nom du tournoi |
 | `bcr_event_matches_v1` | Tournoi · Gagnants publics des finales validées, par catégorie | Branchée |
 | `bcr_media_public_v1` | Appelée par le service photo pour signer le lien d'une image publiée | Couverte, interne au service photo |
@@ -51,7 +51,7 @@ Mise à jour le 2026-12-16, d'après les droits d'exécution relevés sur le sta
 | `bcr_claim_profile_v1` | Accueil, mode Joueur : « Associe ta fiche ». Ma fiche et fiche joueur : « Associer ma fiche » | Branchée |
 | `bcr_request_profile_v1` | Ma fiche : « Demander un examen » | Bientôt |
 | `bcr_amateur_create_v1` | Ma fiche : « Créer une fiche amateur » | Bientôt |
-| `bcr_update_profile_v1` | Ma fiche : « Modifier ma fiche » | Bientôt |
+| `bcr_update_profile_v1` | Questionnaire « À propos » (migration 41) : après l'association de la fiche, et « Modifier » en bas de sa fiche. Âge (`birth_year`), ville, début (`playing_since`), idole, style de jeu | Branchée |
 | `bcr_media_upload_v1`, `bcr_media_confirm_v1` (avatar, couverture) | Bannière seulement ; la photo de profil passe par `bcr_set_avatar_v1` | Bientôt |
 | `bcr_player_stats_v1` | Ma fiche, Mes données : « Mes statistiques » | Bientôt |
 | `bcr_ratings_v2`, `bcr_ratings_v1` | Ma fiche, Mes données : « Historique de ma cote » | Bientôt |

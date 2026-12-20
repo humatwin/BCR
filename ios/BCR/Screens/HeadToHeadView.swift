@@ -20,12 +20,6 @@ struct H2HOpponentsList: View {
                 BCREmptyState(icon: "person.2", title: "h2h.empty.title", message: "h2h.empty.message")
             case .loaded:
                 LazyVStack(alignment: .leading, spacing: 0) {
-                    if let total = store.total {
-                        Text("h2h.count \(total)")
-                            .font(Brand.TypeStyle.caption)
-                            .foregroundStyle(Brand.soft)
-                            .padding(.bottom, Brand.Space.xs)
-                    }
                     ForEach(store.items) { opponent in
                         NavigationLink(value: Route.headToHead(player: store.playerID, opponent: opponent.idBcr)) {
                             H2HOpponentRow(opponent: opponent)
