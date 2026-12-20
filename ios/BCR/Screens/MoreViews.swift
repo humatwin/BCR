@@ -354,6 +354,15 @@ struct SettingsView: View {
                 }
             }
 
+            // « À propos » de sa propre fiche, modifiable ici aussi (demande du 2026-12-20).
+            if let player = account.ownProfile {
+                Section {
+                    NavigationLink(value: Route.aboutMe(player: player)) {
+                        Label("about.section", systemImage: "person.text.rectangle")
+                    }
+                }
+            }
+
             Section {
                 NavigationLink(value: Route.alerts) {
                     Label("alerts.title", systemImage: "bell.badge")
