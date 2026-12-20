@@ -49,6 +49,9 @@ Mise à jour le 2026-12-16, d'après les droits d'exécution relevés sur le sta
 
 | Fonction | Écran et élément | État |
 | --- | --- | --- |
+| `bcr_home_events_v1` | Accueil : rangée « Mes tournois » en haut, un rappel par tournoi jusqu'à sa fin (« Dans 5 jours », « En cours, jour 2 ») ; toucher ouvre la fiche du tournoi. Rien pour un invité ou sans tournoi (migration 46) | Branchée |
+| `bcr_event_plan_v1` | Fiche du tournoi à venir ou en cours : état du bouton « J'y participe » (migration 46) | Branchée |
+| `bcr_event_plan_set_v1` | Fiche du tournoi : « J'y participe » ajoute ou retire le tournoi de Mes tournois (migration 46) | Branchée |
 | `bcr_onboard_v1` | Accueil : après la première connexion, avec l'âge, la province et le rôle du mode | Branchée |
 | `bcr_add_role_v1`, `bcr_switch_role_v1` | Accueil : choix du mode d'un compte existant (Réglages › Compte › « Changer de mode ») | Branchée |
 | `bcr_roles_v1` | Couverte par `bcr_me_v1`, qui donne les rôles et le rôle actif | Couverte |

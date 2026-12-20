@@ -25,6 +25,11 @@ Utiliser le projet **BCR.xcodeproj** et le schéma **BCR**. Sa configuration Rel
 
 Le code utilise encore la préproduction. Utiliser un simulateur ou un appareil de test dédié, car une installation sous cet identifiant peut remplacer la version 1.0 sur cet appareil. Avant diffusion, vérifier la signature, la mise à jour depuis 1.0, les comptes et les données locales, le serveur de production et les achats Sandbox.
 
+## Mes tournois · 20 décembre 2026
+
+- Connecté, ouvrir un tournoi à venir ou en cours et toucher « J’y participe ». Le bouton devient « Dans Mes tournois » ; le retoucher retire le tournoi. Aucun bouton pour un invité ni pour un tournoi terminé. L’inscription officielle reste chez l’organisateur.
+- En haut de l’accueil, « Mes tournois » rappelle chaque tournoi jusqu’à sa fin, avec le libellé du serveur (« Dans 5 jours », « Demain », « Aujourd’hui », « En cours, jour 2 »). Un tournoi en cours où une fiche du compte a joué cette semaine s’y ajoute seul. Toucher une carte ouvre la fiche du tournoi.
+
 ## Journal BCR · 20 décembre 2026
 
 - Sur l’accueil, sous le carrousel : avant la parution, le compte à rebours rédigé par le serveur (« Le Journal de décembre paraît dans 3 jours ») et le lien vers les éditions précédentes. Pendant 48 h après la parution, une grande carte « Nouvelle édition » ; à la première arrivée sur l’accueil, l’édition s’ouvre d’elle-même une seule fois sur cet iPhone. Ensuite, une ligne sobre vers la dernière édition. Rien tant qu’aucune édition n’est programmée ou parue.

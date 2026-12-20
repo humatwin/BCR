@@ -887,3 +887,11 @@
 "alerts.journal.body %@" = "%@ 期已上线，快来阅读吧。";
 "alerts.journal.you" = "你登上了月刊";
 "alerts.journal.you.body %@" = "你登上了 %@ 的 BCR 月刊，抢先看看吧！";
+
+// Mes tournois (migration 46)
+"home.myevents" = "我的赛事";
+"plan.join" = "我要参赛";
+"plan.going" = "已加入我的赛事";
+"plan.join.hint" = "将此赛事加入首页的“我的赛事”。";
+"plan.going.hint" = "从“我的赛事”中移除此赛事。";
+"plan.going.note" = "首页会提醒你直到赛事结束。正式报名请联系主办方。";

@@ -829,3 +829,11 @@
 "alerts.journal.body %@" = "The %@ edition is online. Read it in the app.";
 "alerts.journal.you" = "You’re in the Journal";
 "alerts.journal.you.body %@" = "You’re in the %@ BCR Journal. See it before everyone else!";
+
+// Mes tournois (migration 46)
+"home.myevents" = "My tournaments";
+"plan.join" = "I’m playing";
+"plan.going" = "In My tournaments";
+"plan.join.hint" = "Adds this tournament to My tournaments on the home screen.";
+"plan.going.hint" = "Removes this tournament from My tournaments.";
+"plan.going.note" = "Reminder on the home screen until the tournament ends. Register officially with the organizer.";

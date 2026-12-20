@@ -27,6 +27,8 @@ struct HomeView: View {
     @ObservedObject private var announcements = HomeAnnouncementsStore.shared
     /// Journal BCR : compte à rebours avant la parution, puis la nouvelle édition.
     @ObservedObject private var journal = JournalHomeStore.shared
+    /// Mes tournois : « J'y participe » et tournois où une fiche du compte joue (comptes connectés).
+    @ObservedObject private var myEvents = HomeEventsStore.shared
     @State private var path = NavigationPath()
     @State private var webPage: WebPage?
 
@@ -39,6 +41,7 @@ struct HomeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Brand.Space.section) {
                     TopBar()
+                    MyEventsRow(items: myEvents.items)
                     HeroCarousel(announcements: announcements.items, open: openAnnouncement,
                                  preferred: target?.topic == .news ? target?.item : nil)
 
@@ -103,10 +106,12 @@ struct HomeView: View {
                 await lives.refresh()
                 await announcements.refresh()
                 await journal.refresh()
+                await myEvents.refresh()
                 await PlayerAlerts.shared.refresh(force: true)
             }
             .task { await announcements.refreshIfStale() }
             .task { await openJournal() }
+            .task { await myEvents.refreshIfStale(maxAge: 60) }
             // Le live YouTube de BCR peut commencer ou finir pendant que l'accueil est ouvert.
             .task {
                 while !Task.isCancelled {

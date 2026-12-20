@@ -59,6 +59,8 @@ struct RootView: View {
             await account.start()
             guard !Task.isCancelled else { return }
             openAlert()
+            // Connexion, changement de compte ou déconnexion : la rangée « Mes tournois » suit le compte.
+            Task { await HomeEventsStore.shared.refresh() }
             await alerts.refresh(force: true)
         }
         .onChange(of: phase) { _, new in
@@ -67,6 +69,7 @@ struct RootView: View {
                 Task {
                     await account.start()
                     if account.entry == .account { await account.refreshMe() }
+                    await HomeEventsStore.shared.refreshIfStale(maxAge: 60)
                     await alerts.refresh()
                 }
             }

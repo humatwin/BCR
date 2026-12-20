@@ -263,6 +263,7 @@ struct TournamentDetailView: View {
                         .padding(.top, Brand.Space.md)
                 }
                 header
+                EventPlanButton(event: store.event)
                 if let url = store.event.sourceURL(winners: store.winnersOnly) {
                     sourceButton(url)
                 }

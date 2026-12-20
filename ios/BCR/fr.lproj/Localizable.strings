@@ -829,3 +829,11 @@
 "alerts.journal.body %@" = "L’édition de %@ est en ligne. Découvre-la dans l’app.";
 "alerts.journal.you" = "Tu es dans le Journal";
 "alerts.journal.you.body %@" = "Tu figures dans le Journal BCR de %@. Découvre-le avant tout le monde !";
+
+// Mes tournois (migration 46)
+"home.myevents" = "Mes tournois";
+"plan.join" = "J’y participe";
+"plan.going" = "Dans Mes tournois";
+"plan.join.hint" = "Ajoute ce tournoi à Mes tournois sur l’accueil.";
+"plan.going.hint" = "Retire ce tournoi de Mes tournois.";
+"plan.going.note" = "Rappel sur l’accueil jusqu’à la fin du tournoi. Ton inscription officielle se fait auprès de l’organisateur.";

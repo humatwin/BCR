@@ -1,5 +1,10 @@
 # Work queue
 
+## Mes tournois · 20 décembre 2026
+
+- [x] « J’y participe » sur la fiche du tournoi et rangée « Mes tournois » sur l’accueil.
+- [ ] Vérifier sur iPhone avec un compte connecté et un tournoi à venir de staging.
+
 ## Journal BCR dans l’app iPhone · 20 décembre 2026
 
 - [x] Carte de l’accueil (compte à rebours, nouvelle édition, dernière édition) et ouverture unique sur la couverture.
