@@ -38,7 +38,8 @@ P0 remains open. Production project `lzqcugneykyvfzttbjdm` was verified read-onl
 - [x] 1/18 · iOS design system and local component guide (2026-12-14). Pending owner validation.
 - [x] Navigation sombre et écrans publics inspirés des captures du propriétaire, branchés en lecture sur le staging (2026-12-15). En attente de validation. Voir STATE.md.
 - [x] Accueil de connexion avec quatre modes, inscription avec contrôle d'âge, connexion réelle sur le staging, onboarding, association de fiche et contrat photographe (2026-12-16). En attente d'essai avec un vrai courriel. Voir STATE.md.
-- [ ] Favoris des coachs et parents synchronisés entre appareils : fonction backend à créer sur la table `bcr_app.favorites` (aujourd'hui sur l'appareil seulement).
+- [x] 2026-12-18 · Favoris locaux pour tous, noms Élite en cristal bleu argenté, bilan en pourcentage, simplification de Plus et des tournois, compte et suppression des données locales dans Réglages.
+- [ ] Si souhaité, synchroniser les favoris des comptes via les fonctions de l’étape 15.
 - [ ] Mot de passe oublié et retour dans l'app après confirmation : configurer l'adresse de retour du staging (tableau de bord Supabase), puis brancher `recover`.
 - [ ] Demande d'examen et fiche amateur (`bcr_request_profile_v1`, `bcr_amateur_create_v1`) pour les joueurs sans numéro ou en conflit.
 - [ ] Affichage des photos publiées quand le service média sera hébergé (`bcr_media_url_v1`, vignette et grande version).
@@ -61,4 +62,30 @@ P0 remains open. Production project `lzqcugneykyvfzttbjdm` was verified read-onl
 
 - [x] 2026-12-17 · Rapport vidéo en premier, plein écran, défilement du résumé des deux côtés et relecture depuis Photos sans débit.
 - [x] 2026-12-17 · Intégration locale de l’analyste automatique et du lecteur dans l’application iPhone, avec conservation des réglages Xcode.
-- [ ] Traiter abonnements et paiements dans une séance distincte, une fois les modalités précisées.
+- [x] 2026-12-17 · Trois offres en CAD, solde par période, StoreKit et page web Stripe avec Apple Pay dans le service local.
+- [x] 2026-12-17 · Tester le catalogue canadien dans StoreKit Test sur simulateur avec les trois achats et les deux niveaux d’abonnement.
+- [x] 2026-12-18 · Préparer les trois produits canadiens dans App Store Connect, en français et en anglais. Prix vérifiés à 9,99 $, 10,99 $ et 29,99 $ CA.
+- [ ] Configurer le service HTTPS, la confidentialité, Stripe Test et les notifications. Tester sur appareil avec Apple Sandbox et Stripe Test, ajouter les captures pour validation puis soumettre les produits avec BCR 2.0 après accord.
+
+## BCR 2.0 · 2026-12-17
+
+- [x] Configurer la version 2.0 et l’identifiant de la fiche existante en Debug et Release.
+- [ ] Valider la migration depuis la 1.0 sur appareil de test, la signature et les services de production avant diffusion.
+
+## Fiche et médias · 2026-12-17
+
+- [x] Logo vers la fiche, menu ☰, aide de la cote, recadrage, choix des liens, photo des annonces et gestion des moments forts dans la copie iPhone.
+- [x] Préparation et tests locaux du complément serveur BCR-home-media.
+- [x] 18 décembre 2026 · Déployer les photos et le service vidéo sur BCR-staging. Vérifier depuis l’iPhone la sauvegarde du brouillon, l’import vidéo, la miniature, la lecture privée et le refus de diffusion sans consentement. Retirer les essais.
+- [x] Tester la publication avec confirmation des droits, la lecture invitée et la suspension sur BCR-staging.
+- [x] Modifier et supprimer un moment fort publié sur BCR-staging et vérifier la lecture invitée sur iPhone.
+
+## Lancement iPhone · 18 décembre 2026
+
+- [x] Relier les anciens projets aux sources actuelles, vérifier les quatre compilations et lancer sur iPhone les versions issues de BCR-frontend et de BCR-Staging.
+
+## Tournois · 18 décembre 2026
+
+- [x] Afficher par défaut les 14 prochains jours tous circuits confondus, relier les tableaux officiels et retirer la pastille de vérification.
+- [x] Après 14 jours, afficher les gagnants par catégorie et le palmarès officiel sans supprimer l’historique.
+- [x] Sur BCR-staging seulement, actualiser le calendrier et activer la tâche quotidienne à 10 h 40 UTC avec l’accord du propriétaire.

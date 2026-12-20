@@ -77,19 +77,27 @@
 "events.empty.message" = "Tournaments will appear here after the next calendar collection.";
 "events.none.title" = "No tournaments found";
 "events.none.message" = "Try another word from the title.";
+"events.scope.all" = "All";
+"events.next14" = "Next 14 days";
+"events.remaining" = "Current and past";
+"event.source.draws" = "View draws";
+"event.source.winners" = "View official winners";
+"event.winners" = "Winners by category";
+"event.winners.empty" = "No finals published in BCR";
+"event.winners.hint" = "See the official results for categories without a published final in BCR.";
+"event.draw" = "Draw";
+"event.draw.all" = "All draws";
+"event.nodays.title" = "No matches published in BCR";
+"event.nodays.message" = "Draws are available once the organizer publishes them on Badminton Canada.";
 "event.screen" = "Tournament";
-"event.nodays.title" = "No days tracked";
-"event.nodays.message" = "This tournament's days have not been read yet.";
 "event.nomatches.title" = "No matches";
 "event.nomatches.message" = "No matches have been received for this day.";
-"collection.ok" = "Source read";
 "collection.error" = "Read failed, retry scheduled";
 "collection.stopped" = "Reading stopped";
 "collection.notread" = "Not read yet";
 "status.validated" = "Validated";
 "status.correction" = "Being corrected";
 "status.correction.long" = "This result is being corrected at the source.";
-"status.pending" = "Under review";
 "status.noresult" = "No result yet";
 "status.special" = "Special status";
 "match.screen" = "Match";
@@ -142,16 +150,13 @@
 "me.body" = "Link your profile with your name and Badminton Canada number to find your full history.";
 
 /* More and settings */
-"more.rankings" = "Rankings";
-"more.me" = "My profile";
-"more.events" = "Tournaments";
 "more.players" = "Players";
 "more.settings" = "Settings";
 "settings.language" = "App language";
 "settings.language.footer" = "Choose French or English in BCR's iOS settings.";
 "settings.source" = "Data";
 "settings.source.value" = "Pre-production";
-"settings.source.footer" = "Development build. Data comes from the BCR pre-production environment, read-only.";
+"settings.source.footer" = "Development build connected to BCR staging.";
 "settings.version" = "Version";
 
 /* Design v2 · moments forts, classements, compte */
@@ -159,10 +164,8 @@
 "home.reels.body" = "The best rallies filmed during BCR live streams, in vertical format. They will appear here as soon as they are online.";
 "rankings.source.bcr" = "BCR rating";
 "rankings.source.canada" = "Badminton Canada";
-"rankings.note.bcr" = "Independent rating computed by BCR from validated matches in recognized tournaments, including Badminton Québec events. Overall is the average of a player's ranked ratings. Provisional ratings (fewer than 15 matches) are not ranked.";
+"rankings.note.bcr" = "See where you stand in singles, doubles and mixed doubles. Your BCR rating reflects your verified results and the strength of your opponents. Beating a higher-rated player can earn you more points.\n\nTo qualify, play 15 matches in the discipline, including at least one in the past 12 months. Overall averages your ranked ratings.";
 "rankings.note.canada" = "Official ranking published weekly by Badminton Canada, shown as is: ranks, points and tournaments are not recalculated by BCR.";
-"more.guest" = "Guest mode";
-"more.guest.body" = "All profiles and results can be viewed without an account.";
 
 /* Backend functions linked to the app */
 "soon" = "Soon";
@@ -207,8 +210,6 @@
 "photos.error" = "Photos are unavailable right now.";
 "player.claim" = "Link this profile to my account";
 "player.claim.short" = "This is me";
-"player.follow" = "Follow";
-"player.following" = "Following";
 "match.mistake" = "Something wrong?";
 "match.report" = "Report a mistake";
 "match.report.detail" = "For the signed-in owner of a profile in this match.";
@@ -292,7 +293,7 @@
 "welcome.body" = "Choose how you use BCR. Each mode unlocks slightly different features.";
 "welcome.guest" = "Guest";
 "welcome.guest.detail" = "Rankings, tournaments and player profiles, no account.";
-"welcome.footer" = "You can switch modes later in My profile.";
+"welcome.footer" = "You can switch modes later in Settings.";
 "mode.athlete" = "Player";
 "mode.follower" = "Coach / Parent";
 "mode.photographer" = "Photographer";
@@ -367,18 +368,16 @@
 "me.photographer" = "Photographer space";
 "me.mode" = "Mode";
 "me.switch" = "Switch mode";
-"me.signout" = "Sign out";
 "me.follower.title" = "Your players";
 "me.photographer.title" = "Your photos";
 "me.athlete.body" = "Your profile is linked to your account. Find your rating, ranking and results.";
-"me.follower.body" = "Tap Follow on a player's profile to find them here.";
+"me.follower.body" = "Tap the star beside a name to see the player here and in Players.";
 "me.photographer.body" = "Only photographers can publish photos on player profiles.";
-"me.guest.body" = "Create an account to find your profile, follow your players or publish your photos.";
+"me.guest.body" = "Open Settings to sign in and link your profile. You can already add players to your favourites.";
 "favorites.title" = "My favourites";
-"favorites.empty" = "No favourites yet. Tap Follow on a player's profile to add them.";
+"favorites.empty" = "Type at least two letters, then tap the star next to a player to see them here.";
 "favorites.add" = "Add to favourites";
 "favorites.remove" = "Remove from favourites";
-"more.account.body" = "Signed in. Switch modes or sign out in My profile.";
 "welcome.back" = "Back";
 "welcome.use" = "Use this mode";
 
@@ -386,8 +385,6 @@
 "rankings.board.choose" = "Choose the list";
 "rankings.age.choose" = "Choose the age group";
 "rankings.about" = "About this ranking";
-"season.wins %@ %lld %lld" = "wins in %1$@ (%2$lld of %3$lld matches)";
-"season.none %@" = "No matches in %@";
 "timeline.tournament" = "Tournament";
 "timeline.record %lld %lld" = "%1$lld W · %2$lld L";
 "rankings.age.short" = "Age";
@@ -487,10 +484,23 @@
 "analyst.sample.note" = "Sample from a public singles rally. These estimates show the two players in that clip.";
 "analyst.privacy" = "Video stays on this device. Reports are private to this account on this device. Use footage you have permission to analyze.";
 "analyst.plans" = "More analyses";
-"analyst.single" = "One analysis";
-"analyst.single.info" = "Review one more video whenever you like.";
-"analyst.monthly" = "BCR Premium";
-"analyst.monthly.info" = "Analyze as many videos as you like. Renews monthly until canceled.";
+"analyst.single" = "Pay as you go";
+"analyst.single.info" = "For one match, with no subscription.";
+"plan.one" = "1 video analysis";
+"plan.shots" = "Shots and court movement";
+"plan.replay" = "Rally replay";
+"plan.saved" = "Report saved on your iPhone";
+"plan.five" = "5 analyses per month";
+"plan.all" = "All pay-as-you-go features";
+"plan.reset" = "Monthly reset, no rollover";
+"plan.extra" = "Buy extra analyses individually";
+"plan.unlimited" = "Unlimited analyses";
+"plan.keep" = "Keep your single-use credits";
+"plan.everyone" = "Open to all accounts";
+"plan.cad" = "CAD";
+"plan.cad.month" = "CAD / month";
+"analyst.monthly" = "BCR Monthly";
+"analyst.monthly.info" = "For tracking your game from one match to the next.";
 "analyst.soon" = "Coming soon";
 "analyst.price %@" = "Buy for %@";
 "analyst.price.month %@" = "Subscribe for %@ per month";
@@ -686,3 +696,39 @@
 "analyst.recap.score" = "Points won";
 "analyst.recap.unknown %lld" = "Uncertain endings · %lld";
 "analyst.recap.rallies %lld" = "Rallies · %lld";
+
+"analyst.premium.included" = "Enjoy unlimited analyses. You keep your credits and any unused trial.";
+"analyst.valid %@" = "Access confirmed until %@.";
+"analyst.ends %@" = "Renewal canceled. Your access ends on %@.";
+"analyst.web.active" = "This subscription is managed on the web.";
+"analyst.web.pending" = "A billing update is pending on your account. Refresh your access before making another purchase.";
+"analyst.renewal" = "Apple charges your account monthly. You can cancel in your App Store subscriptions at least 24 hours before renewal.";
+"analyst.terms" = "Terms of use";
+"analyst.policy" = "Privacy policy";
+"analyst.premium.unavailable" = "Pricing is currently unavailable.";
+"analyst.coach" = "Coaches / Parents";
+"analyst.coach.info" = "For reviewing every match, at your own pace.";
+"analyst.balance %lld" = "%lld of 5 analyses left";
+"analyst.period" = "Your balance resets to 5 at each renewal.";
+"analyst.permonth %@" = "%@ per month";
+"analyst.unavailablePlan" = "Purchase unavailable";
+"analyst.paid.detail" = "See your shots, winners, errors and court coverage.";
+"rankings.explain" = "How my rating works";
+"me.menu" = "Menu";
+"avatar.crop" = "Crop photo";
+"avatar.crop.help" = "Drag and zoom to position your face inside the circle.";
+"avatar.zoom" = "Zoom";
+"action.cancel" = "Cancel";
+"highlights.unavailable" = "Video unavailable";
+
+
+
+
+"settings.switchAccount" = "Switch accounts";
+"settings.erase" = "Delete my data";
+"settings.erase.confirm" = "Delete my data from this iPhone?";
+"settings.erase.account" = "This deletes your favourites and analysis reports on this iPhone, resets usage tracking and signs you out. Your online account and server data are kept.";
+"settings.erase.guest" = "This deletes guest favourites on this iPhone, resets usage tracking and returns you to the sign-in screen.";
+"settings.account.error" = "Couldn’t complete this action. Try again.";
+"season.rate %lld %@" = "%1$lld%% wins in %2$@";
+"player.elite" = "Elite division player";

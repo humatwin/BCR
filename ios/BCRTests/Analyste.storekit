@@ -1,0 +1,114 @@
+{
+  "identifier": "91755B09",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "9.99",
+      "familyShareable": false,
+      "internalID": "8200000100",
+      "localizations": [
+        {
+          "description": "Un rapport pour une vidéo, sans abonnement.",
+          "displayName": "Analyse à l’unité",
+          "locale": "fr_CA"
+        },
+        {
+          "description": "One video report, no subscription required.",
+          "displayName": "Single analysis",
+          "locale": "en_CA"
+        },
+        {
+          "description": "One video report, no subscription required.",
+          "displayName": "Single analysis",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "ca.bcrapp.analyst.single",
+      "referenceName": "Analyse à l’unité",
+      "type": "Consumable"
+    }
+  ],
+  "settings": {
+    "_applicationInternalID": "8200000000",
+    "_locale": "fr_CA",
+    "_storefront": "CAN",
+    "_failTransactionsEnabled": false,
+    "_askToBuyEnabled": false,
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [
+    {
+      "id": "8200000001",
+      "localizations": [],
+      "name": "BCR Analyste IA",
+      "subscriptions": [
+        {
+          "displayPrice": "29.99",
+          "familyShareable": false,
+          "internalID": "8200000102",
+          "localizations": [
+            {
+              "description": "Analyses illimitées chaque mois, pour tous.",
+              "displayName": "Coachs / Parents",
+              "locale": "fr_CA"
+            },
+            {
+              "description": "Unlimited monthly analyses, open to everyone.",
+              "displayName": "Coaches / Parents",
+              "locale": "en_CA"
+            },
+            {
+              "description": "Unlimited monthly analyses, open to everyone.",
+              "displayName": "Coaches / Parents",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "ca.bcrapp.coach.monthly",
+          "referenceName": "Coachs / Parents",
+          "type": "RecurringSubscription",
+          "adHocOffers": [],
+          "codeOffers": [],
+          "groupNumber": 1,
+          "introductoryOffer": null,
+          "recurringSubscriptionPeriod": "P1M",
+          "subscriptionGroupID": "8200000001"
+        },
+        {
+          "displayPrice": "10.99",
+          "familyShareable": false,
+          "internalID": "8200000101",
+          "localizations": [
+            {
+              "description": "Cinq analyses par mois, sans report.",
+              "displayName": "BCR Mensuel",
+              "locale": "fr_CA"
+            },
+            {
+              "description": "Five analyses per month, no rollover.",
+              "displayName": "BCR Monthly",
+              "locale": "en_CA"
+            },
+            {
+              "description": "Five analyses per month, no rollover.",
+              "displayName": "BCR Monthly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "ca.bcrapp.premium.monthly",
+          "referenceName": "BCR Mensuel",
+          "type": "RecurringSubscription",
+          "adHocOffers": [],
+          "codeOffers": [],
+          "groupNumber": 2,
+          "introductoryOffer": null,
+          "recurringSubscriptionPeriod": "P1M",
+          "subscriptionGroupID": "8200000001"
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

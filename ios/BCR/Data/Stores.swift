@@ -39,9 +39,20 @@ final class EventsStore: ObservableObject {
         let current = generation
         phase = .loading
         do {
-            let page = try await fetch(offset: 0)
+            var page = try await fetch(offset: 0)
             guard current == generation else { return }
-            items = page
+            var loaded = page
+            let today = EventTiming.montrealToday()
+            // v3 place les favoris avant le calendrier décroissant. Atteindre la première date
+            // non prioritaire déjà commencée pour inclure même les fins de semaine très chargées.
+            while page.count == pageSize, loaded.count <= 10_000,
+                  EventCalendar.needsNextPage(page, today: today) {
+                try Task.checkCancellation()
+                page = try await fetch(offset: loaded.count)
+                guard current == generation else { return }
+                loaded += page
+            }
+            items = loaded
             canLoadMore = page.count == pageSize
             phase = .loaded
         } catch is CancellationError {
@@ -195,6 +206,7 @@ final class ProfileStore: ObservableObject {
             async let profile: PlayerProfile = BCRClient.shared.call("bcr_profile_v1", ["p_player": .string(player)])
             async let page = fetchTimeline(offset: 0, snapshot: nil)
             let (loadedProfile, firstPage) = try await (profile, page)
+            EliteDirectory.shared.record(loadedProfile)
             self.profile = loadedProfile
             timeline = firstPage.items
             snapshot = firstPage.snapshot
@@ -392,37 +404,55 @@ final class EventStore: ObservableObject {
     @Published private(set) var day: EventDay?
     @Published private(set) var dayPhase = LoadPhase.idle
 
+    @Published private(set) var winners: [DrawWinner] = []
+    @Published private(set) var winnersOnly: Bool
+    private var generation = 0
     let event: EventSummary
 
-    init(event: EventSummary) { self.event = event }
+    init(event: EventSummary) {
+        self.event = event
+        winnersOnly = event.winnersOnly(today: EventTiming.montrealToday())
+    }
 
     func loadIfNeeded() async {
-        if phase == .idle { await load() }
+        if phase == .idle || winnersOnly != event.winnersOnly(today: EventTiming.montrealToday()) {
+            await load()
+        } else if phase == .loaded, dayPhase == .idle {
+            await loadDay()
+        }
     }
 
     func load() async {
         #if DEBUG
-        // Le tournoi du direct de démonstration n'existe pas dans le backend.
         if event.id.hasPrefix("demo-") {
             phase = .loaded
             return
         }
         #endif
+        generation += 1
+        let current = generation
+        winnersOnly = event.winnersOnly(today: EventTiming.montrealToday())
         phase = .loading
+        day = nil
         do {
             let loaded: EventStatus = try await BCRClient.shared.call("bcr_event_status_v1", ["p_event": .string(event.id)])
+            guard current == generation else { return }
+            if winnersOnly {
+                let results = try await DrawWinner.fetch(event: event.id, status: loaded)
+                guard current == generation else { return }
+                winners = results
+                status = nil
+                phase = .loaded
+                return
+            }
             status = loaded
             phase = .loaded
-            // Par défaut, la dernière journée ayant des rencontres, sinon la première.
             let preferred = loaded.days.last { ($0.counts?.total ?? 0) > 0 } ?? loaded.days.first
-            if selectedDay == nil, let preferred {
-                selectedDay = preferred.day
-                await loadDay()
-            }
-        } catch is CancellationError {
-            return
+            if !loaded.days.contains(where: { $0.day == selectedDay }) { selectedDay = preferred?.day }
+            await loadDay()
         } catch {
-            phase = .failed(BCRError.from(error).text)
+            guard current == generation else { return }
+            phase = error is CancellationError ? .idle : .failed(BCRError.from(error).text)
         }
     }
 
@@ -433,21 +463,17 @@ final class EventStore: ObservableObject {
     }
 
     func loadDay() async {
-        guard let selected = selectedDay else { return }
+        guard !winnersOnly, let selected = selectedDay else { return }
+        let current = generation
         dayPhase = .loading
         do {
-            let loaded: EventDay = try await BCRClient.shared.call("bcr_event_day_v1", [
-                "p_event": .string(event.id), "p_day": .string(selected),
-                "p_status": .null, "p_limit": 100, "p_offset": 0,
-            ])
-            guard selected == selectedDay else { return }
+            let loaded = try await EventDay.fetch(event: event.id, day: selected, snapshot: status?.snapshot)
+            guard current == generation, selected == selectedDay else { return }
             day = loaded
             dayPhase = .loaded
-        } catch is CancellationError {
-            return
         } catch {
-            guard selected == selectedDay else { return }
-            dayPhase = .failed(BCRError.from(error).text)
+            guard current == generation, selected == selectedDay else { return }
+            dayPhase = error is CancellationError ? .idle : .failed(BCRError.from(error).text)
         }
     }
 }
@@ -528,6 +554,7 @@ final class RankingsStore: ObservableObject {
             }
             let page = try await fetch(query, offset: 0, snapshot: nil)
             guard current == generation else { return }
+            EliteDirectory.shared.record(rankings: page.items)
             header = page
             items = page.items
             snapshot = page.snapshot
@@ -549,6 +576,7 @@ final class RankingsStore: ObservableObject {
         do {
             let page = try await fetch(query, offset: offset, snapshot: snapshot)
             guard current == generation else { return }
+            EliteDirectory.shared.record(rankings: page.items)
             items += page.items
             nextOffset = page.nextOffset
         } catch BCRError.refused(code: "conflict", _, _) {

@@ -241,8 +241,8 @@ struct LiveStage: View {
             }
             .onAppear { update() }
             .onDisappear { playback.pause() }
-            .onValueChange(of: visible) { _ in update() }
-            .onValueChange(of: selected) { _ in update() }
+            .onChange(of: visible) { update() }
+            .onChange(of: selected) { update() }
         }
     }
 
@@ -345,8 +345,8 @@ struct LiveSpectatorView: View {
             update()
         }
         .onDisappear { playback.pause() }
-        .onValueChange(of: currentID) { _ in update() }
-        .onValueChange(of: muted) { _ in update() }
+        .onChange(of: currentID) { update() }
+        .onChange(of: muted) { update() }
     }
 
     private func update() {

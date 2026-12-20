@@ -78,20 +78,16 @@ enum AvatarUploader {
     static let side: CGFloat = 512
     static let maxBytes = 1_000_000
 
-    /// Recadre au centre en carré de 512 px et compresse en JPEG sous 1 Mo.
-    static func prepare(_ data: Data) throws -> Data {
+    /// Applique le cadrage choisi en carré de 512 px et compresse en JPEG sous 1 Mo.
+    static func prepare(_ data: Data, crop: AvatarCrop = AvatarCrop()) throws -> Data {
         guard let image = UIImage(data: data), image.size.width > 0, image.size.height > 0 else {
             throw AvatarUploadError.unreadable
         }
-        let edge = min(image.size.width, image.size.height)
-        let scale = side / edge
-        let drawn = CGSize(width: image.size.width * scale, height: image.size.height * scale)
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         format.opaque = true
         let square = UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).image { _ in
-            image.draw(in: CGRect(x: (side - drawn.width) / 2, y: (side - drawn.height) / 2,
-                                  width: drawn.width, height: drawn.height))
+            image.draw(in: crop.rect(image.size, side: side))
         }
         for quality in [0.85, 0.75, 0.6, 0.45] {
             if let jpeg = square.jpegData(compressionQuality: quality), jpeg.count <= maxBytes { return jpeg }
@@ -100,8 +96,8 @@ enum AvatarUploader {
     }
 
     /// Dépose la photo puis la publie sur la fiche. Renvoie le nouveau lien.
-    static func upload(_ data: Data, player: String) async throws -> URL? {
-        let jpeg = try prepare(data)
+    static func upload(_ data: Data, crop: AvatarCrop, player: String) async throws -> URL? {
+        let jpeg = try prepare(data, crop: crop)
         guard let token = try await AuthVault.shared.accessToken() else { throw BCRError.http(401) }
         var request = URLRequest(url: BCRConfig.baseURL
             .appendingPathComponent("storage/v1/object/bcr-avatars/\(player)/avatar.jpg"))

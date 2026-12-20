@@ -1,12 +1,38 @@
+## BCR 2.0 pour iPhone
+
+### Lancer sur iPhone
+
+Ouvrir [BCR-Staging.xcodeproj](BCR-Staging.xcodeproj), choisir le schéma **BCR-Staging**, sélectionner l’iPhone physique et lancer avec **⌘R**. Le schéma **BCR** du [projet principal](BCR.xcodeproj) utilise les mêmes réglages en Debug. Les deux compilent les sources enregistrées dans `ios/BCR` et utilisent les tests dans `ios/BCRTests`. Pour incorporer des modifications distantes, les intégrer d’abord à cette copie de travail.
+
+Le fichier [BCR-Staging.xcconfig](BCR-Staging.xcconfig) fixe le nom « BCR Staging », l’identifiant `ca.bcrapp.designpreview` et la version de préproduction. Le fichier facultatif `ios/BCR-Signing.local.xcconfig`, ignoré par Git, peut fournir `DEVELOPMENT_TEAM` sur chaque Mac. Le bouton Exécuter reconstruit les fichiers modifiés. La commande Exécuter sans compiler réutilise le binaire précédent.
+
+### Archiver pour l’App Store
+
+Utiliser le projet **BCR.xcodeproj** et le schéma **BCR**. Sa configuration Release conserve `com.badmintoncanada.bcr` pour la [fiche Apple existante](https://appstoreconnect.apple.com/apps/6758222166/distribution/info). Version commerciale 2.0, premier build local 1. Le projet BCR-Staging reste en préproduction dans les deux configurations. Les produits Analyste conservent leurs identifiants. Pour les notifications d’achat, le service doit vérifier `BCR_BUNDLE_ID=com.badmintoncanada.bcr` et en production `BCR_APP_ID=6758222166`.
+
+Le code utilise encore la préproduction. Utiliser un simulateur ou un appareil de test dédié, car une installation sous cet identifiant peut remplacer la version 1.0 sur cet appareil. Avant diffusion, vérifier la signature, la mise à jour depuis 1.0, les comptes et les données locales, le serveur de production et les achats Sandbox.
+
+## Joueurs, favoris et réglages · 18 décembre 2026
+
+- Dans Joueurs ou Explorer, toucher l’étoile d’un résultat ou celle en haut de la fiche. L’étoile pleine rouge indique un favori. Effacer la recherche dans Joueurs pour les retrouver. Chaque compte et le mode invité ont leur liste sur cet appareil.
+- Un nom en lettres de cristal bleu argenté indique la division Élite dans au moins une discipline. Les listes sans division utilisent la fiche publique par identifiant BCR. La surbrillance disparaît quand la dernière division Élite est perdue et que la fiche est actualisée.
+- Plus → Réglages → Compte permet de changer de mode ou de compte. « Supprimer mes données » demande confirmation, efface les favoris de la session et les rapports locaux du compte, réinitialise les statistiques d’utilisation et ferme la session. Le compte et les données sur le serveur restent en place.
+
+## Fiche et médias de l’accueil · 18 décembre 2026
+
+- Un toucher sur le logo de la barre du bas revient à la racine de Ma fiche. Un athlète associé y voit sa fiche et peut y déplacer et agrandir sa photo avant de confirmer le JPEG de 512 pixels. Les autres modes conservent l’accès à leur action principale. Dans Classements, « Comprendre ma cote » explique le calcul et les conditions de classement.
+- Annonces (photo de couverture et lien) : retirées de l'app le 2026-12-20, gérées sur le site d'administration. L'accueil affiche toujours la photo d'une annonce publiée (`bcr_announcement_photo_v1`).
+- Moments forts (import, revue, publication, retrait) : retirés de l'app le 2026-12-20, gérés sur le site d'administration. L'accueil et le lecteur lisent toujours les moments forts publiés (`bcr_highlights_v1`, `bcr_highlight_url_v1`). Le réglage `BCR_MEDIA_URL` désigne toujours la passerelle HTTPS du service vidéo ; vide sur BCR-staging, l'app utilise la fonction Edge `bcr-media`.
+
 # BCR sur iPhone
 
 ## App · navigation et écrans publics (2026-12-15)
 
-Titres des écrans principaux centrés. Fiche joueur épurée façon profil Instagram (2026-12-16) : avatar et trois cotes en tête, nom, lieu, bio, un bouton (« Suivre » pour coach ou parent, « C'est ma fiche » sinon), puis trois onglets à icônes : classement, chronologie, photos. Classements : discipline, province et âge dans des menus, et la note sur la source derrière un petit « i ». Fiche : un menu choisit la liste affichée (Général, discipline, Badminton Canada), les matchs sont regroupés par tournoi (nom lu avec `bcr_event_status_v1`) et le % de victoires de l'année est calculé sur la chronologie publique, avec le nombre de matchs. En Debug, `-BCRPlayer <id_bcr>` ouvre une fiche à la place de l'accueil et `-BCRProfileTab timeline` ou `photos` choisit l'onglet.
+Titres des écrans principaux centrés. Fiche joueur épurée façon profil Instagram (2026-12-16) : avatar et trois cotes en tête, nom, lieu, bio, une étoile de favori et l’action d’association si applicable, puis trois onglets à icônes : classement, chronologie, photos. Classements : discipline, province et âge dans des menus, et la note sur la source derrière un petit « i ». Fiche : un menu choisit la liste affichée (Général, discipline, Badminton Canada), les matchs sont regroupés par tournoi (nom lu avec `bcr_event_status_v1`) et le % de victoires de l'année est calculé sur la chronologie publique et affiché seul. En Debug, `-BCRPlayer <id_bcr>` ouvre une fiche à la place de l'accueil et `-BCRProfileTab timeline` ou `photos` choisit l'onglet.
 
 Refonte autour de la cote BCR, étape 1 sur 6 (2026-12-16) : fondations visuelles. Variation de rang sans tiret quand elle est nulle (flèche et nombre sinon, jamais la couleur seule), squelettes de chargement à la forme du contenu dans les listes (accueil, tournois, classements, joueurs), pulsation coupée par « Réduire les animations », retour haptique léger sur la barre du bas, les onglets de la fiche et les filtres des classements, cartes de tournoi et états vides sans dégradé ni filigrane.
 
-Étape 2 sur 6 (2026-12-16) : navigation. L'onglet « Plus » garde sa carte de compte et ses tuiles (Classements, Tournois, Joueurs, Ma fiche, Photographe, Réglages), à la demande du propriétaire, avec en plus une section « Explorer » : la recherche de joueurs en haut, dont les résultats remplacent le reste de l'écran pendant la saisie ; `-BCRTab more` l'ouvre en Debug (`explore` reste accepté). Les réglages sont aussi dans Ma fiche, derrière une roue dentée en haut à droite. Les huit fonctions « Bientôt » de Ma fiche sont repliées sous une seule ligne « À venir ». Les cartes de tournoi disent « En cours », « À venir » ou « Terminé » (jour de Montréal) au lieu de répéter la date du bloc calendrier. Accueil : carrousel d'actualités un peu moins haut, puis les moments forts en vidéo et l'accès aux joueurs. Pas de tournois récents sur l'accueil, à la demande du propriétaire : ils sont dans l'onglet Tournois.
+Étape 2 sur 6 (2026-12-16) : navigation. L’onglet Plus propose Explorer avec la recherche de joueurs en haut, dont les résultats remplacent le reste de l'écran pendant la saisie ; `-BCRTab more` l'ouvre en Debug (`explore` reste accepté). Le bouton central ouvre directement la fiche associée. Le menu ☰ en haut à gauche regroupe les réglages et les sept fonctions à venir. Les cartes de tournoi disent « En cours », « À venir » ou « Terminé » (jour de Montréal) au lieu de répéter la date du bloc calendrier. Accueil : carrousel d'actualités un peu moins haut, puis les moments forts en vidéo et l'accès aux joueurs. Pas de tournois récents sur l'accueil, à la demande du propriétaire : ils sont dans l'onglet Tournois.
 
 Étape 4 sur 6 (2026-12-16) : fiche centrée sur la cote. Les trois cotes de l'en-tête se touchent pour choisir la discipline (par défaut celle qui a le plus de matchs) et portent l'écusson de leur division. Sous le nom : division de la discipline choisie, incertitude, barre et « Platine dans 88 points », ou les matchs qui manquent avant la première division. Quatre onglets avec libellé : Progression (une courbe hebdomadaire, seuils du palier actuel et du suivant, record, puis les jalons), Matchs (chaque tournoi montre la cote avant et après sa semaine, jamais un gain par match), Classement, Photos. Divisions et jalons viennent du backend (migration 22, `docs/divisions.md`) ; l'app ne garde que le palier pour la couleur (`Design/DivisionViews.swift`).
 
@@ -14,11 +40,16 @@ Refonte autour de la cote BCR, étape 1 sur 6 (2026-12-16) : fondations visuelle
 
 Face-à-face (2026-12-16) : onglet H2H de la fiche (adversaires et bilan), écran Face-à-face (victoires, cote BCR, taux de victoire en carrière, résultats) avec `bcr_head_to_head_v1` (migration 23). Les chiffres des manches gagnées sont rouges partout où un score est affiché (`Design/ScoreViews.swift`). En Debug, `-BCRProfileTab h2h` ouvre l'onglet.
 
-Photo de profil (2026-12-16) : sur sa propre fiche, toucher l'avatar pour choisir ou retirer sa photo (`Data/Avatars.swift`, migration 24) ; `BCRAvatar(player:)` l'affiche partout, silhouette sinon.
+Photo de profil (2026-12-16) : sur sa propre fiche, toucher l'avatar pour choisir, cadrer par glissement et zoom ou retirer sa photo (`Data/Avatars.swift`, migration 24) ; `BCRAvatar(player:)` l'affiche partout, silhouette sinon.
 
 Fiche, recherche et tournois (2026-12-16) : onglet Photos à gauche et ouvert par défaut ; bouton de partage en haut à droite (`Screens/ProfileShare.swift`, image story depuis `bcr_profile_card_v1`) ; recherche classée par cote et activité, avec la meilleure cote et les tournois de l'année ; Tournois en deux listes, Principaux et Autres (`bcr_find_events_v3`, migration 25).
 
-Tournois à venir (2026-12-16) : les tournois des 14 prochains jours sont en tête de chaque liste, avec « À venir » (migration 26, aucun changement dans l'app).
+### Tournois et tableaux · 18 décembre 2026
+
+- Ouvrir Tournois → Tous. Les 14 prochains jours regroupent les circuits par date de début croissante, jusqu’à J+14 inclus à Montréal. Les filtres Principaux et Autres restent disponibles, y compris avec la recherche.
+- Sur la fiche d’un tournoi récent, en cours ou à venir, « Voir les tableaux » ouvre la page Draws de Badminton Canada dans le navigateur intégré. Le lien repose sur l’UUID du tournoi. Si BCR a reçu des rencontres, choisir le jour puis le tableau. Un match en attente reste sans pastille, sans fiche et sans gagnant.
+- Dès le 15ᵉ jour après la fin, la fiche montre les gagnants des finales publiées et le lien « Voir le palmarès officiel ». BCR croise les rencontres par tournoi, journée, clé de match et catégorie. Les catégories sans finale unique validée ou sans équipe gagnante complète restent consultables à la source, selon la publication de l’organisateur. Aucun historique n’est effacé.
+- Le calendrier sur BCR-staging est actualisé chaque jour à 10 h 40 UTC. Cette tâche lit le calendrier uniquement. Elle ne collecte ni les tableaux ni les matchs.
 
 Vidéo d'ouverture et icône (2026-12-17) : au lancement, `BCR/BCRSplash.mp4` (3 s, sans son, 0,7 Mo) passe en plein écran par-dessus l'accueil qui démarre dessous, puis s'efface en fondu sur le logo (`App/SplashVideo.swift`). Toucher l'écran la passe ; elle ne coupe pas la musique en cours ; filet de sécurité à 5 s. Elle est sautée avec « Réduire les animations », pendant les tests, et en Debug avec `-BCRNoSplash` pour les captures. L'écran de lancement est noir (`BCR-Info.plist`, couleur `LaunchBackground`) pour enchaîner sans flash avec la première image. Icône de l'app : feuille et volant blancs avec « BCR » sur le rouge de la vidéo (#C71518), `Assets.xcassets/AppIcon`.
 
@@ -35,7 +66,7 @@ Lancer avec ⌘R : l'app s'ouvre sur l'accueil sombre. Elle lit le staging BCR e
 - `BCR/Data` : client des RPC, modèles des contrats publics, mise en forme, états de chargement.
 - `BCR/Design/Theme.swift` et `Components.swift` : jetons sombres et composants (pastilles, en-têtes, avatar générique, cartes, états vides).
 
-Parcours manuel : chaque onglet, le bouton central, Explorer et une recherche de deux lettres, Ma fiche › roue dentée › Guide de style, puis le même parcours en anglais et avec texte agrandi.
+Parcours manuel : chaque onglet, le bouton central, Explorer et une recherche de deux lettres, Ma fiche › ☰ › Réglages › Guide de style, puis le même parcours en anglais et avec texte agrandi.
 
 Au premier lancement, l'accueil de connexion s'affiche : Joueur, Coach / Parent, Photographe ou Invité. Les comptes sont réels sur le staging (courriel de confirmation de Supabase). En Debug, `-BCRWelcome` ouvre l'accueil sur une étape (`athlete`, `follower`, `photographer`, `eligibility`, `signup`, `signin`, `email`, `claim`, `contract`) et `-BCRTab …` le saute en invité.
 
@@ -43,7 +74,7 @@ Chaque fonction du backend et son écran : [FONCTIONS.md](FONCTIONS.md). Moments
 
 # Guide de style · Étape 1/18
 
-Ouvrir `ios/BCR.xcodeproj` dans Xcode 16 ou plus récent, choisir le schéma BCR et un simulateur iPhone sous iOS 16 ou plus récent, puis lancer avec ⌘R. Aucune dépendance externe ni clé requise. L’identifiant de l’aperçu local est provisoire.
+Ouvrir `ios/BCR.xcodeproj` dans Xcode 16 ou plus récent, choisir le schéma BCR et un simulateur iPhone sous iOS 17 ou plus récent, puis lancer avec ⌘R. Aucune dépendance externe ni clé requise. La cible BCR utilise l’identifiant de la fiche existante.
 
 ## Vérification du guide
 

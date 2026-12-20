@@ -11,6 +11,7 @@ enum AppTab: Hashable, CaseIterable {
 struct RootView: View {
     @ObservedObject private var account = AccountStore.shared
     @State private var tab: AppTab
+    @State private var profilePath: [Route] = []
     /// Hauteur mesurée de la barre du bas (hors zone de l'indicateur d'accueil).
     @State private var barHeight: CGFloat = 90
     /// Clavier ouvert : la barre du bas se retire, comme dans les recherches d'iOS, au lieu de
@@ -43,6 +44,12 @@ struct RootView: View {
         }
         .animation(.easeInOut(duration: 0.25), value: account.entry)
         .task { await account.start() }
+        .onChange(of: account.entry) { _, entry in
+            if entry == nil {
+                profilePath.removeAll()
+                tab = .home
+            }
+        }
     }
 
     private var tabs: some View {
@@ -63,7 +70,7 @@ struct RootView: View {
         .background(Brand.night.ignoresSafeArea())
         .overlay(alignment: .bottom) {
             if !keyboardShown {
-                BCRTabBar(selected: $tab)
+                BCRTabBar(selected: $tab) { profilePath.removeAll() }
                     .background {
                         GeometryReader { proxy in
                             Color.clear.preference(key: TabBarHeightKey.self, value: proxy.size.height)
@@ -89,7 +96,7 @@ struct RootView: View {
             UsageTracker.shared.track(.open)
             await LiveDirectory.shared.refresh()
         }
-        .onValueChange(of: tab) { newTab in
+        .onChange(of: tab) { _, newTab in
             switch newTab {
             case .rankings: UsageTracker.shared.track(.rankings)
             case .tournaments: UsageTracker.shared.track(.tournaments)
@@ -117,9 +124,9 @@ struct RootView: View {
         switch item {
         case .home: HomeView(openTab: { tab = $0 })
         case .rankings: RankingsView()
-        case .me: MyProfileView()
+        case .me: MyProfileView(path: $profilePath)
         case .tournaments: TournamentsView()
-        case .more: MoreView(openTab: { tab = $0 })
+        case .more: MoreView()
         }
     }
 }
@@ -128,6 +135,7 @@ struct RootView: View {
 /// BCR en rouge. Entrée active : icône pleine rouge et point sous le libellé.
 struct BCRTabBar: View {
     @Binding var selected: AppTab
+    let returnToProfile: () -> Void
 
     var body: some View {
         HStack(alignment: .center, spacing: 0) {
@@ -186,6 +194,7 @@ struct BCRTabBar: View {
         let active = selected == .me
         return Button {
             if selected != .me { BCRHaptics.selection() }
+            returnToProfile()
             selected = .me
         } label: {
             ZStack {
@@ -220,6 +229,7 @@ extension View {
             case .match(let event, let day, let match): MatchView(event: event, day: day, match: match)
             case .photographer: PhotographerView()
             case .claim: ClaimRouteView()
+            case .accountMenu: AccountMenuView()
             case .settings: SettingsView()
             case .styleGuide: StyleGuide().navigationTitle(Text("guide"))
             }

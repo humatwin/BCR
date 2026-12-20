@@ -1,4 +1,42 @@
-# BCR handoff • 2026-12-15
+# BCR handoff • 2026-12-18
+
+## Tournois · 18 décembre 2026
+
+Sur iPhone, Tournois s’ouvre sur Tous. Huit tournois à venir étaient absents du filtre Principaux au moment de la vérification. Les liens par UUID ont ouvert les tableaux d’ABC 4 Québec et le palmarès d’ABC 1 Sherbrooke dans le navigateur. Après 14 jours révolus depuis la fin, seules les catégories avec une finale unique validée et un côté gagnant public complet figurent dans BCR. Les autres restent à consulter à la source. Voir [le parcours](ios/README.md).
+
+Avec accord du propriétaire sur BCR-staging uniquement, pg_cron est actif et la tâche `bcr-staging-upcoming-14d` exécute `select bcr_sync.upcoming_refresh(14);` tous les jours à 10 h 40 UTC. Première exécution manuelle réussie, lot 61, trois lectures et 13 tournois du 18 décembre au 1ᵉʳ janvier inclus, dont huit à venir. La tâche ne lit pas les matchs. Pour la retirer sur staging, utiliser `select cron.unschedule('bcr-staging-upcoming-14d');`. Aucun changement en production.
+
+## Favoris et noms Élite · 18 décembre 2026
+
+Dans l’app iPhone, les favoris locaux sont accessibles sans recherche dans Joueurs. Le palier 6 actuel d’une discipline suffit pour l’effet cristal bleu argenté sur les lettres seules. La fiche affiche uniquement le pourcentage pour le bilan annuel. Les raccourcis en double et la mention « Source lue » ont été retirés. La gestion du compte et l’effacement local avec confirmation se trouvent dans Réglages. Voir [les parcours](ios/README.md).
+
+## Lancement depuis Xcode · 18 décembre 2026
+
+Les projets BCR et BCR-Staging partagent le même dossier iOS et les réglages de lancement [documentés ici](ios/README.md). Sur le Mac de développement, les anciens projets BCR-frontend et l’export du 14 décembre ciblent les mêmes sources par chemins relatifs. Leurs fichiers de configuration sont locaux et sauvegardés dans le dossier voisin BCR-Sauvegarde-Xcode-20261218. Les quatre compilations iPhone ont inclus les 56 mêmes fichiers Swift. Les applications issues de BCR-frontend et BCR-Staging ont été installées et lancées à tour de rôle sur iPhone 15 Plus, version 2.0, build 121803. La configuration Release du projet BCR conserve son identifiant de distribution.
+
+## Modification et suppression · 18 décembre 2026
+
+BCR-staging et prévisualisation iPhone. Dans Moments forts → Gérer, la modification du type et de la légende est visible sans compte. La suppression confirmée retire le moment fort et les fichiers privés. Essai automatisé réussi sur iPhone 15 Plus, y compris le refus d’une modification périmée et la vérification côté invité. 107 tests réussis sur simulateur.
+
+## Publication publique · 18 décembre 2026
+
+Sur BCR-staging, ajouter un moment fort le garde privé. Après prévisualisation, toucher « Publier sur l’accueil » puis « Je confirme et je publie » après vérification des droits. Toute personne, même sans compte, peut alors le voir. Gérer → Suspendre bloque les nouveaux liens. Les liens déjà émis restent valides jusqu’à 60 secondes. Test iPhone 15 Plus réussi avec vidéo BCR de six secondes, accès anonyme au fil, au MP4 et à la miniature puis suspension. 107 tests simulateur réussis.
+
+## Médias sur BCR-staging · 2026-12-18
+
+La migration des photos et la fonction Edge `bcr-media` v2 sont actives en préproduction. Sur iPhone 15 Plus avec la session administrateur, les tests automatisés ont enregistré puis relu une photo de brouillon et vérifié un moment fort de six secondes, sa miniature et le refus de lecture publique. Les médias et entrées d’essai ont été supprimés. Le sélecteur Photos n’a pas été manipulé sur l’appareil. La version de développement sans tests a été installée sur la copie de prévisualisation. 107 tests réussis sur simulateur. Voir [les parcours](ios/README.md). Aucun changement en production.
+
+## Fiche et publications · 2026-12-17
+
+Copie iPhone sur dev/frontend. La fiche associée s’ouvre par le logo, le menu ☰ donne accès à l’administration. Aide de la cote, cadrage, recherche des liens, photo des annonces et gestion des moments forts. Voir [les parcours](ios/README.md). 106 tests réussis sur iPhone 17 simulé. Dans le dossier voisin BCR-home-media, la migration de couverture et son retrait sont testés sur PostgreSQL en mémoire, et neuf tests d’import vidéo ont réussi avec les appels serveur simulés, dont la lecture locale de deux MP4 par ffprobe. Aucun déploiement ou changement de base distante. La publication des médias nécessite l’intégration du complément serveur et, pour les vidéos, le consentement à l’image.
+
+## BCR 2.0 · 2026-12-17
+
+La mise à jour reprend la fiche Apple 6758222166, l’identifiant `com.badmintoncanada.bcr`, la version 2.0 et le build local 1. Les cibles iOS 17 conservent le projet de préproduction. [Réglages et validation](ios/README.md). La version 1.0 reste distribuée tant que la mise à jour n’est pas publiée.
+
+## Abonnements Analyste IA · 2026-12-18
+
+Trois tarifs en CAD dans l’iPhone et le service voisin BCR-analyst-service. Achat unitaire 9,99 $, cinq analyses par période mensuelle 10,99 $, Coachs / Parents illimité 29,99 $ par mois pour tous. Voir [le guide](ios/ANALYSTE.md). 107 tests iOS et 11 tests du service réussis localement. StoreKit Test a validé les trois produits du catalogue local, un renouvellement et une expiration sur simulateur. Dans App Store Connect, BCR 2.0 et les trois produits sont en préparation. Prix en CAD vérifiés, Canada seul, trois localisations par produit et pour le groupe. Aucun envoi en validation ni déploiement de facturation. Le prototype frontend reste séparé de la page de facturation. Configurer les URL HTTPS, les notifications et les essais Apple Sandbox et Stripe Test avant toute vente.
 
 ## Administration retirée de l'app · 2026-12-20 (Montréal)
 

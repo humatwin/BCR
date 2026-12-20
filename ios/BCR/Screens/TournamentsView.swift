@@ -1,12 +1,12 @@
 import SwiftUI
 
-/// Liste des tournois : les circuits principaux (ABC, RSEQ universitaire, tournois canadiens) ou
-/// tous les autres. Valeurs de `p_scope` de `bcr_find_events_v3`.
+/// Tous les tournois, circuits principaux ou autres selon `p_scope` de `bcr_find_events_v3`.
 enum EventScope: String, CaseIterable, Hashable, Sendable {
-    case main, other
+    case all, main, other
 
     var title: LocalizedStringKey {
         switch self {
+        case .all: "events.scope.all"
         case .main: "events.scope.main"
         case .other: "events.scope.other"
         }
@@ -15,11 +15,13 @@ enum EventScope: String, CaseIterable, Hashable, Sendable {
 
 /// Calendrier collecté : recherche et cartes de tournois génériques, sans image.
 struct TournamentsView: View {
-    @StateObject private var store = EventsStore()
+    @StateObject private var store = EventsStore(pageSize: 50)
     @ObservedObject private var lives = LiveDirectory.shared
     @State private var query = ""
-    @State private var scope = EventScope.main
+    @State private var scope = EventScope.all
     @State private var path = NavigationPath()
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var today = EventTiming.montrealToday()
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -51,7 +53,13 @@ struct TournamentsView: View {
             if path.isEmpty, let event = lives.liveEvents.first { path.append(Route.event(event)) }
         }
         #endif
-        .task(id: Reload(query: query, scope: scope)) {
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { today = EventTiming.montrealToday() }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
+            today = EventTiming.montrealToday()
+        }
+        .task(id: Reload(query: query, scope: scope, today: today)) {
             // Petite pause pour ne pas interroger le serveur à chaque lettre.
             if !query.isEmpty { try? await Task.sleep(nanoseconds: 350_000_000) }
             guard !Task.isCancelled else { return }
@@ -63,6 +71,7 @@ struct TournamentsView: View {
     private struct Reload: Hashable {
         let query: String
         let scope: EventScope
+        let today: String
     }
 
     /// Tournois qui ont un direct en cours, au-dessus du calendrier.
@@ -92,17 +101,29 @@ struct TournamentsView: View {
                 BCREmptyState(icon: "calendar", title: "events.empty.title", message: "events.empty.message")
             }
         case .loaded:
+            let calendar = EventCalendar(store.items, today: today)
             LazyVStack(spacing: Brand.Space.sm) {
-                ForEach(store.items) { event in
-                    NavigationLink(value: Route.event(event)) {
-                        TournamentCard(event: event, live: lives.isLive(event.id))
+                if !calendar.upcoming.isEmpty {
+                    BCRSectionHeader(title: "events.next14")
+                    cards(calendar.upcoming)
+                    if !calendar.remaining.isEmpty {
+                        BCRSectionHeader(title: "events.remaining").padding(.top, Brand.Space.md)
                     }
-                    .buttonStyle(.plain)
                 }
+                cards(calendar.remaining)
                 if store.canLoadMore {
                     BCRLoadMore(loading: store.loadingMore) { Task { await store.loadMore() } }
                 }
             }
+        }
+    }
+
+    private func cards(_ events: [EventSummary]) -> some View {
+        ForEach(events) { event in
+            NavigationLink(value: Route.event(event)) {
+                TournamentCard(event: event, live: lives.isLive(event.id))
+            }
+            .buttonStyle(.plain)
         }
     }
 }
@@ -187,12 +208,14 @@ struct CircuitLabel: View {
     }
 }
 
-/// Un tournoi : le direct en tête s'il y en a un, puis journées, état de la collecte et
-/// rencontres de la journée choisie.
+/// Le direct éventuel précède le tableau du tournoi ou le palmarès des éditions passées.
 struct TournamentDetailView: View {
     @StateObject private var store: EventStore
     @ObservedObject private var lives = LiveDirectory.shared
     @State private var watching: LiveBroadcast?
+    @State private var source: WebPage?
+    @State private var draw: String?
+    @Environment(\.scenePhase) private var scenePhase
 
     init(event: EventSummary) {
         _store = StateObject(wrappedValue: EventStore(event: event))
@@ -207,13 +230,18 @@ struct TournamentDetailView: View {
                         .padding(.top, Brand.Space.md)
                 }
                 header
+                if let url = store.event.sourceURL(winners: store.winnersOnly) {
+                    sourceButton(url)
+                }
                 switch store.phase {
                 case .idle, .loading:
                     BCRLoading()
                 case .failed(let message):
                     BCRErrorState(message: message) { Task { await store.load() } }
                 case .loaded:
-                    if let status = store.status, !status.days.isEmpty {
+                    if store.winnersOnly {
+                        winnerList
+                    } else if let status = store.status, !status.days.isEmpty {
                         dayPicker(status.days)
                         dayContent
                     } else {
@@ -229,12 +257,78 @@ struct TournamentDetailView: View {
         .refreshable {
             await lives.refresh()
             await store.load()
-            await store.loadDay()
         }
         .bcrPushedScreen("event.screen")
         .task { await store.loadIfNeeded() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await store.loadIfNeeded() } }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
+            Task { await store.loadIfNeeded() }
+        }
+        .sheet(item: $source) { BCRWebView(url: $0.url).ignoresSafeArea() }
         .fullScreenCover(item: $watching) { broadcast in
             LiveSpectatorView(broadcasts: lives.broadcasts(for: store.event.id), start: broadcast)
+        }
+    }
+
+    private func sourceButton(_ url: URL) -> some View {
+        Button {
+            source = WebPage(url: url)
+        } label: {
+            HStack(spacing: Brand.Space.md) {
+                Image(systemName: store.winnersOnly ? "trophy.fill" : "list.bullet.indent")
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: Brand.Space.xs) {
+                    Text(store.winnersOnly ? LocalizedStringKey("event.source.winners") : "event.source.draws")
+                        .font(.headline)
+                    Text(verbatim: "Badminton Canada · Tournament Software")
+                        .font(Brand.TypeStyle.caption)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "arrow.up.right").accessibilityHidden(true)
+            }
+            .multilineTextAlignment(.leading)
+            .foregroundStyle(Brand.white)
+            .padding(Brand.Space.md)
+            .background(Brand.maple, in: RoundedRectangle(cornerRadius: Brand.controlRadius))
+        }
+        .buttonStyle(.plain)
+    }
+
+    @ViewBuilder
+    private var winnerList: some View {
+        if store.winners.isEmpty {
+            BCREmptyState(icon: "trophy", title: "event.winners.empty", message: "event.winners.hint")
+        } else {
+            BCRSectionHeader(title: "event.winners")
+            LazyVStack(spacing: Brand.Space.sm) {
+                ForEach(store.winners) { winner in
+                    VStack(alignment: .leading, spacing: Brand.Space.sm) {
+                        Label(winner.category, systemImage: "trophy.fill")
+                            .font(.headline)
+                            .foregroundStyle(Brand.action)
+                            .accessibilityAddTraits(.isHeader)
+                        ForEach(winner.players) { player in
+                            NavigationLink(value: Route.player(id: player.idBcr)) {
+                                HStack {
+                                    Text(verbatim: player.name).font(Brand.TypeStyle.label)
+                                        .bcrPlayerHighlight(player.idBcr)
+                                    Spacer()
+                                    Image(systemName: "chevron.right")
+                                        .font(.footnote).foregroundStyle(Brand.soft).accessibilityHidden(true)
+                                }
+                                .frame(minHeight: 44)
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(Brand.Space.md)
+                    .background(Brand.raised, in: RoundedRectangle(cornerRadius: Brand.controlRadius))
+                }
+            }
+            Text("event.winners.hint").font(Brand.TypeStyle.caption).foregroundStyle(Brand.soft)
         }
     }
 
@@ -261,6 +355,7 @@ struct TournamentDetailView: View {
             HStack(spacing: Brand.Space.sm) {
                 ForEach(days, id: \.day) { day in
                     Button {
+                        if store.selectedDay != day.day { draw = nil }
                         Task { await store.select(day.day) }
                     } label: {
                         VStack(spacing: 2) {
@@ -289,7 +384,7 @@ struct TournamentDetailView: View {
         case .idle, .loading:
             BCRLoading()
         case .failed(let message):
-            BCRErrorState(message: message) { Task { await store.loadDay() } }
+            BCRErrorState(message: message) { Task { await store.load() } }
         case .loaded:
             if let day = store.day {
                 VStack(alignment: .leading, spacing: Brand.Space.md) {
@@ -298,8 +393,20 @@ struct TournamentDetailView: View {
                         BCREmptyState(icon: "sportscourt", title: "event.nomatches.title",
                                       message: "event.nomatches.message")
                     } else {
-                        VStack(spacing: 0) {
-                            ForEach(day.items, id: \.match) { item in
+                        let categories = Set(day.items.compactMap(\.discipline)).filter { !$0.isEmpty }
+                            .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+                        let selected = draw.flatMap { categories.contains($0) ? $0 : nil }
+                        if !categories.isEmpty {
+                            Picker("event.draw", selection: $draw) {
+                                Text("event.draw.all").tag(String?.none)
+                                ForEach(categories, id: \.self) { Text(verbatim: $0).tag(Optional($0)) }
+                            }
+                            .pickerStyle(.menu)
+                            .tint(Brand.white)
+                            .background(Brand.pill, in: Capsule())
+                        }
+                        LazyVStack(spacing: 0) {
+                            ForEach(day.items.filter { selected == nil || $0.discipline == selected }, id: \.match) { item in
                                 if item.hasSheet {
                                     NavigationLink(value: Route.match(event: store.event.id, day: day.day, match: item.match)) {
                                         DayMatchRow(item: item, linked: true)
@@ -318,19 +425,18 @@ struct TournamentDetailView: View {
     }
 }
 
-/// Dernière lecture de la source. Jamais présentée comme du direct.
+/// Seules les lectures incomplètes demandent une explication.
 private struct CollectionLine: View {
     let collection: CollectionState?
 
     var body: some View {
-        if let collection {
+        if let collection, collection.state != "ok" {
             HStack(spacing: Brand.Space.sm) {
-                Image(systemName: collection.state == "ok" ? "checkmark.circle" : "exclamationmark.circle")
-                    .foregroundStyle(collection.state == "ok" ? Brand.gain : Brand.action)
+                Image(systemName: "exclamationmark.circle")
+                    .foregroundStyle(Brand.action)
                     .accessibilityHidden(true)
                 Group {
                     switch collection.state {
-                    case "ok": Text("collection.ok")
                     case "error": Text("collection.error")
                     case "stopped": Text("collection.stopped")
                     default: Text("collection.notread")
@@ -356,7 +462,7 @@ private struct DayMatchRow: View {
             VStack(alignment: .leading, spacing: Brand.Space.xs) {
                 Text(verbatim: BCRFormat.discipline(kind: item.kind, gender: item.gender, age: item.age, raw: item.discipline))
                     .font(.headline)
-                let details = [item.round, item.slot].compactMap { $0 }.filter { !$0.isEmpty }
+                let details = [item.discipline, item.round, item.slot].compactMap { $0 }.filter { !$0.isEmpty }
                 if !details.isEmpty {
                     Text(verbatim: details.joined(separator: " · "))
                         .font(Brand.TypeStyle.caption)
@@ -364,7 +470,7 @@ private struct DayMatchRow: View {
                 }
             }
             Spacer(minLength: Brand.Space.sm)
-            MatchStatusLabel(status: item.status)
+            if item.status != "pending" { MatchStatusLabel(status: item.status) }
             if linked {
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))
@@ -386,7 +492,6 @@ struct MatchStatusLabel: View {
             switch status {
             case "validated": Text("status.validated")
             case "correction_pending": Text("status.correction")
-            case "pending": Text("status.pending")
             case "no_result": Text("status.noresult")
             case "special": Text("status.special")
             default: Text(verbatim: status)
@@ -473,7 +578,7 @@ private struct SideCard: View {
                         NavigationLink(value: Route.player(id: id)) {
                             HStack(spacing: Brand.Space.md) {
                                 BCRAvatar(size: 40, player: id)
-                                BCRPlayerName(name: name)
+                                BCRPlayerName(name: name, id: id)
                             }
                         }
                         .buttonStyle(.plain)

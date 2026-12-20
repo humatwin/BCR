@@ -35,3 +35,56 @@ final class AnalystAllowanceTests: XCTestCase {
         XCTAssertEqual(access.credits,1)
     }
 }
+
+extension AnalystAllowanceTests {
+    func testWebSubscriptionDoesNotOfferAnotherPurchase() throws {
+        let payload = #"{"token":"02B6C201-8F11-4450-99CC-F6AAF16C9226","unlimited":false,"store":true,"credits":0,"member":true,"free":false,"appleMember":false,"webMember":true,"plan":"coach","expires":1800000000000,"ending":true}"#
+        let state = try JSONDecoder().decode(AnalystAccess.self, from: Data(payload.utf8))
+        XCTAssertTrue(state.available)
+        XCTAssertFalse(state.canPurchase)
+        XCTAssertFalse(state.managedByApple)
+        XCTAssertEqual(state.expiration, Date(timeIntervalSince1970: 1_800_000_000))
+        XCTAssertEqual(state.ending, true)
+    }
+
+    func testPendingOrDelinquentBillingBlocksNewPurchaseWithoutGrantingAccess() {
+        var state = AnalystAccess(token: UUID(), free: false, credits: 0, member: false, store: true)
+        XCTAssertTrue(state.canPurchase)
+        state.webPending = true
+        XCTAssertFalse(state.canPurchase)
+        XCTAssertFalse(state.available)
+        state.webPending = false
+        state.webBlocked = true
+        XCTAssertFalse(state.canPurchase)
+        XCTAssertFalse(state.available)
+        state.webBlocked = false
+        state.member = true
+        XCTAssertTrue(state.managedByApple)
+        XCTAssertFalse(state.canPurchase)
+        state.member = false
+        state.unlimited = true
+        XCTAssertFalse(state.canPurchase)
+    }
+}
+
+extension AnalystAllowanceTests {
+    func testFiveReportsThenAnExtraUnitOrTrial() {
+        var state = AnalystAccess(token: UUID(), free: false, credits: 0, member: true, store: true)
+        state.plan = "monthly"
+        state.remaining = 1
+        XCTAssertTrue(state.available)
+        XCTAssertEqual(state.source, "included")
+        state.remaining = 0
+        XCTAssertFalse(state.available)
+        XCTAssertTrue(state.canBuySingle)
+        XCTAssertFalse(state.canPurchase)
+        state.free = true
+        XCTAssertEqual(state.source, "trial")
+        state.free = false
+        state.credits = 1
+        XCTAssertEqual(state.source, "credit")
+        state.plan = "coach"
+        XCTAssertTrue(state.hasUnlimitedAccess)
+        XCTAssertFalse(state.canBuySingle)
+    }
+}

@@ -184,6 +184,8 @@ struct EventSummary: Decodable, Sendable, Hashable, Identifiable {
     let endsOn: String?
     /// Circuit principal : `abc`, `rseq_university` ou `canada` ; `nil` pour les autres tournois.
     var circuit: String? = nil
+    /// Les tournois liés au compte précèdent les dates à venir dans la réponse v3.
+    var relation: String? = nil
 }
 
 
@@ -488,6 +490,7 @@ enum Route: Hashable {
     case match(event: String, day: String, match: String)
     case photographer
     case claim
+    case accountMenu
     case settings
     case styleGuide
 }

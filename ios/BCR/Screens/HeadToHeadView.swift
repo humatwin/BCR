@@ -55,6 +55,7 @@ private struct H2HOpponentRow: View {
                     .font(.headline)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
+                    .bcrPlayerHighlight(opponent.idBcr)
                 Text("h2h.matches \(opponent.matches)")
                     .font(Brand.TypeStyle.caption)
                     .foregroundStyle(Brand.soft)
@@ -197,6 +198,7 @@ private struct H2HPlayersHeader: View {
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
                 .minimumScaleFactor(0.7)
+                .bcrPlayerHighlight(profile.idBcr)
             }
             .foregroundStyle(Brand.white)
             .frame(maxWidth: .infinity)
@@ -298,7 +300,7 @@ private struct H2HMatchCard: View {
                 ForEach(Array(players.enumerated()), id: \.offset) { _, player in
                     Group {
                         if let name = player.name, player.hidden != true {
-                            Text(verbatim: name)
+                            Text(verbatim: name).bcrPlayerHighlight(player.idBcr)
                         } else {
                             Text("match.hidden").foregroundStyle(Brand.soft)
                         }

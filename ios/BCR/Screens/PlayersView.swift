@@ -12,7 +12,11 @@ struct PlayersView: View {
             VStack(alignment: .leading, spacing: Brand.Space.lg) {
                 BCRSearchField(hint: "players.search", text: $query)
                     .padding(.top, Brand.Space.md)
-                PlayerSearchResults(query: query)
+                if query.trimmingCharacters(in: .whitespacesAndNewlines).count < 2 {
+                    FavoritesSection()
+                } else {
+                    PlayerSearchResults(query: query, idleHint: false)
+                }
             }
             .padding(.horizontal, Brand.Space.lg)
             .padding(.bottom, Brand.Space.section)
@@ -28,6 +32,7 @@ struct PlayersView: View {
 struct PlayerSearchResults: View {
     let query: String
     var idleHint = true
+    var select: ((ProfileHit) -> Void)?
     @StateObject private var store = PlayersStore()
 
     var body: some View {
@@ -59,10 +64,17 @@ struct PlayerSearchResults: View {
         case .loaded:
             LazyVStack(spacing: 0) {
                 ForEach(store.items) { hit in
-                    NavigationLink(value: Route.player(id: hit.idBcr)) {
-                        PlayerRow(hit: hit)
+                    if let select {
+                        Button { select(hit) } label: {
+                            VStack(alignment: .leading, spacing: Brand.Space.xs) {
+                                PlayerRow(hit: hit)
+                                Text(verbatim: hit.idBcr).font(.caption).foregroundStyle(Brand.soft)
+                            }.padding(.bottom, Brand.Space.sm)
+                        }
+                        .buttonStyle(.plain)
+                    } else {
+                        PlayerLinkRow(hit: hit)
                     }
-                    .buttonStyle(.plain)
                     Divider().overlay(Brand.hairline)
                 }
                 if store.canLoadMore {
@@ -96,7 +108,7 @@ struct PlayerRow: View {
         HStack(spacing: Brand.Space.lg) {
             BCRAvatar(size: 56, player: hit.idBcr)
             VStack(alignment: .leading, spacing: Brand.Space.xs) {
-                BCRPlayerName(name: hit.name)
+                BCRPlayerName(name: hit.name, id: hit.idBcr)
                 if hit.isAmateur {
                     Text("player.amateur")
                         .font(Brand.TypeStyle.caption)
@@ -109,10 +121,6 @@ struct PlayerRow: View {
                 }
             }
             Spacer(minLength: Brand.Space.sm)
-            Image(systemName: "chevron.right")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(Brand.soft)
-                .accessibilityHidden(true)
         }
         .padding(.vertical, Brand.Space.md)
         .contentShape(Rectangle())
@@ -127,13 +135,15 @@ struct PlayerRow: View {
 struct PlayerProfileView: View {
     @StateObject private var store: ProfileStore
     @ObservedObject private var account = AccountStore.shared
-    @ObservedObject private var favorites = FavoritesStore.shared
     /// Les photos s'ouvrent d'abord : c'est ce qu'on regarde en premier sur une fiche.
     @State private var tab: ProfileTab = .photos
     /// Discipline choisie en touchant une cote ; par défaut, celle qui a le plus de matchs.
     @State private var chosenPool: RatingPool?
 
-    init(playerID: String) {
+    private let personal: Bool
+
+    init(playerID: String, personal: Bool = false) {
+        self.personal = personal
         _store = StateObject(wrappedValue: ProfileStore(playerID: playerID))
         #if DEBUG
         // Captures de contrôle : `-BCRProfileTab timeline`, `h2h`, `position` ou `photos` ouvre cet onglet.
@@ -162,7 +172,7 @@ struct PlayerProfileView: View {
                         DivisionSummary(pool: pool(profile), rating: profile.rating(for: pool(profile)))
                             .padding(.horizontal, Brand.Space.lg)
                             .padding(.top, Brand.Space.lg)
-                        actions(profile)
+                        claimAction
                             .padding(.horizontal, Brand.Space.lg)
                             .padding(.top, Brand.Space.lg)
                         Section {
@@ -180,11 +190,16 @@ struct PlayerProfileView: View {
             }
         }
         .scrollIndicators(.hidden)
-        .refreshable { await store.load() }
-        .bcrPushedScreen("player.screen")
+        .refreshable {
+            if personal { await account.refreshMe() }
+            await store.load()
+        }
+        .bcrPushedScreen(personal ? "tab.me" : "player.screen")
         .toolbar {
-            // En haut à droite, sur la ligne de la flèche de retour (demande de JN, 2026-12-16).
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                if let profile = store.profile, store.phase == .loaded {
+                    FavoriteButton(id: profile.idBcr, name: profile.name)
+                }
                 ProfileShareButton(playerID: store.playerID)
             }
         }
@@ -215,27 +230,16 @@ struct PlayerProfileView: View {
         return best?.0 ?? .singles
     }
 
-    /// Un seul bouton gris, comme « Suivre » sur Instagram : suivre (coach ou parent) ou
-    /// associer la fiche (joueur connecté sans fiche, ou invité). Rien pour les autres.
     @ViewBuilder
-    private func actions(_ profile: PlayerProfile) -> some View {
-        if account.isFollower {
-            let followed = favorites.contains(store.playerID)
-            Button {
-                favorites.toggle(id: store.playerID, name: profile.name)
-            } label: {
-                Text(LocalizedStringKey(followed ? "player.following" : "player.follow"))
-            }
-            .buttonStyle(ProfileActionStyle(prominent: !followed))
-            .accessibilityHint(Text(LocalizedStringKey(followed ? "favorites.remove" : "favorites.add")))
-        } else if account.isAthlete, account.ownProfile == nil {
+    private var claimAction: some View {
+        if account.isAthlete, account.ownProfile == nil {
             NavigationLink(value: Route.claim) { Text("player.claim.short") }
-                .buttonStyle(ProfileActionStyle(prominent: false))
+                .buttonStyle(ProfileActionStyle())
                 .accessibilityHint(Text("player.claim"))
         } else if !account.signedIn {
             // Invité : la connexion passe par l'accueil, en mode Joueur.
             Button { account.showWelcome() } label: { Text("player.claim.short") }
-                .buttonStyle(ProfileActionStyle(prominent: false))
+                .buttonStyle(ProfileActionStyle())
                 .accessibilityHint(Text("player.claim"))
         }
     }
@@ -351,6 +355,7 @@ private struct ProfileHeader: View {
                 Text(verbatim: profile.name)
                     .font(.headline.weight(.bold))
                     .lineLimit(2)
+                    .bcrPlayerHighlight(profile.idBcr)
                 if profile.isAmateur {
                     Text("player.amateur")
                         .font(Brand.TypeStyle.caption)
@@ -362,18 +367,11 @@ private struct ProfileHeader: View {
                         .foregroundStyle(Brand.soft)
                 }
                 if let season, let rate = season.winRate {
-                    // Bilan simple de l'année, avec le nombre de matchs (jamais un pourcentage seul).
-                    (Text(verbatim: "\(rate) %").fontWeight(.bold).foregroundColor(Brand.white)
-                        + Text(verbatim: " ")
-                        + Text("season.wins \(String(season.year)) \(season.wins) \(season.matches)"))
-                        .font(.subheadline)
-                        .foregroundStyle(Brand.soft)
+                    Text(verbatim: "\(rate) %")
+                        .font(.subheadline.bold())
+                        .foregroundStyle(Brand.white)
                         .padding(.top, 2)
-                } else if let season {
-                    Text("season.none \(String(season.year))")
-                        .font(.subheadline)
-                        .foregroundStyle(Brand.soft)
-                        .padding(.top, 2)
+                        .accessibilityLabel(Text("season.rate \(rate) \(String(season.year))"))
                 }
                 if let bio = profile.fields?.bio, !bio.isEmpty {
                     Text(verbatim: bio)
@@ -403,6 +401,7 @@ private struct AvatarEditor: View {
     @ObservedObject private var avatars = AvatarCache.shared
     @State private var item: PhotosPickerItem?
     @State private var picking = false
+    @State private var photo: AvatarPhoto?
     @State private var busy = false
     @State private var failure: String?
 
@@ -431,9 +430,15 @@ private struct AvatarEditor: View {
         .disabled(busy)
         .accessibilityLabel(Text("avatar.edit"))
         .photosPicker(isPresented: $picking, selection: $item, matching: .images)
-        .onValueChange(of: item) { selected in
+        .onChange(of: item) { _, selected in
             guard let selected else { return }
-            Task { await upload(selected) }
+            Task { await loadPhoto(selected) }
+        }
+        .sheet(item: $photo) { selected in
+            AvatarCropView(image: selected.image) { crop in
+                photo = nil
+                Task { await upload(selected.data, crop: crop) }
+            }
         }
         .alert(Text("avatar.error"), isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
             Button("ok", role: .cancel) { failure = nil }
@@ -442,14 +447,24 @@ private struct AvatarEditor: View {
         }
     }
 
-    private func upload(_ selected: PhotosPickerItem) async {
+    private func loadPhoto(_ selected: PhotosPickerItem) async {
         busy = true
         defer { busy = false; item = nil }
         do {
-            guard let data = try await selected.loadTransferable(type: Data.self) else {
+            guard let data = try await selected.loadTransferable(type: Data.self), let image = UIImage(data: data) else {
                 throw AvatarUploadError.unreadable
             }
-            _ = try await AvatarUploader.upload(data, player: player)
+            photo = AvatarPhoto(image: image, data: data)
+        } catch {
+            failure = String(localized: "avatar.unreadable")
+        }
+    }
+
+    private func upload(_ data: Data, crop: AvatarCrop) async {
+        busy = true
+        defer { busy = false }
+        do {
+            _ = try await AvatarUploader.upload(data, crop: crop, player: player)
             BCRHaptics.selection()
         } catch AvatarUploadError.unreadable {
             failure = String(localized: "avatar.unreadable")
@@ -838,18 +853,15 @@ private struct MilestoneRow: View {
     }
 }
 
-/// Bouton d'action de la fiche : pleine largeur, compact, coins arrondis. Rouge pour « Suivre »,
-/// gris sinon.
+/// Bouton d'association de la fiche.
 private struct ProfileActionStyle: ButtonStyle {
-    let prominent: Bool
-
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.subheadline.weight(.semibold))
             .lineLimit(1)
             .frame(maxWidth: .infinity, minHeight: 36)
             .foregroundStyle(Brand.white)
-            .background(prominent ? Brand.action : Brand.pill,
+            .background(Brand.pill,
                         in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             .opacity(configuration.isPressed ? 0.7 : 1)
             .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))

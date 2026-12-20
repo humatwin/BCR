@@ -80,6 +80,8 @@ struct HomeAnnouncement: Decodable, Sendable, Hashable, Identifiable {
     let locale: String?
     /// `null` quand la fiche est devenue privée ou que le tournoi a disparu : l'annonce reste.
     let link: Link?
+    /// Photo de fond choisie sur le site d'administration, lue par `bcr_announcement_photo_v1`.
+    var photoId: String? = nil
     let pinned: Bool?
     let startsAt: String?
     let endsAt: String?

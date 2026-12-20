@@ -69,3 +69,36 @@ Le lecteur utilise un seul AVPlayer et la vidéo choisie dans Photos. L’histor
 ## Intégration locale de l’analyste · 2026-12-17
 
 Le propriétaire a validé l’intégration de l’analyste avec la relecture. Les abonnements, les paiements et les tarifs sont reportés à une autre séance. L’essai unique et les droits existants restent inchangés.
+
+## Tarifs Analyste IA · mise à jour du 2026-12-18
+
+Le propriétaire fixe l’unité à 9,99 $, cinq analyses à 10,99 $ par mois et le forfait illimité Coachs / Parents à 29,99 $ par mois. Ce nom n’impose aucune condition de rôle. Devise retenue pour le Canada, CAD. Le compteur suit chaque période payée, sans report. L’essai et les unités restent distincts. StoreKit gère les achats sur iPhone et Stripe Checkout accepte Apple Pay sur le web. Le registre commun appartient au service séparé BCR-analyst-service.
+
+## Mise à jour iPhone 2.0 · 2026-12-17
+
+Le propriétaire conserve la fiche BCR et son identifiant `com.badmintoncanada.bcr` pour déployer le nouveau code. La version commerciale passe à 2.0. Le numéro de build reste 1 pour cette première compilation. La cible iPhone utilise iOS 17 au minimum, comme dans la configuration locale déjà testée. La publication reste une étape séparée.
+
+## Fiche et publications de l’accueil · 2026-12-17
+
+Le logo ouvre la fiche associée et le bouton ☰ regroupe les fonctions du compte. Le recadrage est confirmé avant envoi. Les liens d’annonce sont choisis par nom avec sélection explicite de la fiche ou du tournoi, identifiant conservé. La photo reste indépendante du lien. Les administrateurs peuvent ajouter une vidéo depuis Photos et gérer les extraits BCR. Le traitement et le consentement conditionnent la diffusion. Le propriétaire a autorisé uniquement la préparation et les essais locaux du complément serveur, conservé à part dans BCR-home-media.
+
+## Médias sur BCR-staging · 2026-12-18
+
+Le propriétaire a autorisé le déploiement en préproduction et les essais sur son iPhone. La version de prévisualisation garde son identifiant distinct. Sans URL de média explicite, le client utilise la fonction Edge uniquement sur BCR-staging. L’iPhone prépare le MP4 et la vignette. Le serveur contrôle la session, les droits et les accès aux objets privés. Le consentement à l’image reste requis pour la diffusion publique.
+
+## Publication des moments forts · 18 décembre 2026
+
+Sur BCR-staging, ajouter un moment fort le garde privé. Après prévisualisation, toucher « Publier sur l’accueil » puis « Je confirme et je publie » après vérification des droits. Toute personne, même sans compte, peut alors le voir. Gérer → Suspendre bloque les nouveaux liens. Les liens déjà émis restent valides jusqu’à 60 secondes. L’attestation manuelle est conservée par extrait avec le compte et la date. Une nouvelle approbation après rejet requiert une nouvelle confirmation.
+
+## Gestion des moments forts · 18 décembre 2026
+
+La modification porte sur le type et la légende. Elle conserve la vidéo, les attributions, l’attestation et la visibilité. Le serveur compare les anciennes valeurs pour éviter d’écraser une modification concurrente. La suppression exige une confirmation explicite qui précise le retrait définitif des fichiers. La suspension reste réversible.
+
+## Lancement Xcode · 18 décembre 2026
+
+Le projet BCR en Debug et les deux configurations de BCR-Staging utilisent le même fichier de réglages de préproduction. Les anciennes entrées de Xcode sur le Mac de développement pointent sur les dossiers synchronisés actuels. Une modification enregistrée dans ces dossiers est prise en compte au prochain ⌘R. Les réglages locaux de signature restent en dehors de Git. La configuration Release du projet BCR conserve son identité de distribution.
+
+## iPhone · Favoris et division Élite · 18 décembre 2026
+
+- Les favoris locaux sont associés à l’identifiant du compte ou au mode invité. La déconnexion les conserve. L’effacement sur cet iPhone demande confirmation et ne supprime aucun compte sur le serveur.
+- L’effet cristal colore uniquement les lettres du nom et dépend du palier 6 actuel, toutes disciplines confondues. Elle repose sur l’identifiant BCR, indépendamment du rang et des homonymes.

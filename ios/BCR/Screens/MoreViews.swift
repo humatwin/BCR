@@ -5,42 +5,57 @@ import UIKit
 /// joueur (sa fiche), coach ou parent (ses favoris), photographe (son espace).
 struct MyProfileView: View {
     @ObservedObject private var account = AccountStore.shared
-    @ObservedObject private var favorites = FavoritesStore.shared
+    @Binding var path: [Route]
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    BCRScreenHeader(title: "tab.me")
-                        .overlay(alignment: .topTrailing) {
-                            // Réglages : une roue dentée, comme sur un profil Instagram.
-                            NavigationLink(value: Route.settings) {
-                                Image(systemName: "gearshape")
-                                    .font(.title3)
-                                    .foregroundStyle(Brand.white)
-                                    .frame(width: 44, height: 44)
-                                    .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(Text("more.settings"))
-                            .padding(.top, Brand.Space.lg)
-                            .padding(.trailing, -Brand.Space.sm)
-                        }
-                        .padding(.horizontal, Brand.Space.lg)
-                    hero
-                    VStack(alignment: .leading, spacing: Brand.Space.xl) {
-                        content
-                        if account.signedIn { accountGroup }
-                    }
-                    .padding(Brand.Space.lg)
-                    .padding(.bottom, Brand.Space.section)
+        NavigationStack(path: $path) {
+            Group {
+                if let id = MyRatingStore.profileID(own: account.ownProfile) {
+                    PlayerProfileView(playerID: id, personal: true)
+                        .id(id)
+                } else {
+                    AccountMenuView(landing: true)
                 }
             }
-            .scrollIndicators(.hidden)
-            .refreshable { await account.refreshMe() }
-            .bcrRootScreen()
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    NavigationLink(value: account.isAthlete ? Route.accountMenu : Route.settings) {
+                        Label("me.menu", systemImage: "line.3.horizontal")
+                    }
+                    .foregroundStyle(Brand.white)
+                }
+            }
+            .bcrDestinations()
         }
         .task { await account.refreshMe() }
+    }
+}
+
+/// Sans fiche associée, conserver l'action principale du mode et les favoris.
+struct AccountMenuView: View {
+    var landing = false
+    @ObservedObject private var account = AccountStore.shared
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Brand.Space.xl) {
+                if landing {
+                    hero
+                    content
+                } else {
+                    NavigationLink(value: Route.settings) {
+                        Label("more.settings", systemImage: "gearshape")
+                            .frame(maxWidth: .infinity, minHeight: Brand.hitSize, alignment: .leading)
+                    }
+                    .buttonStyle(.plain)
+                    if account.isAthlete { upcoming }
+                }
+            }
+            .padding(Brand.Space.lg)
+            .padding(.bottom, Brand.Space.section)
+        }
+        .refreshable { await account.refreshMe() }
+        .bcrPushedScreen(landing ? "tab.me" : "me.menu")
     }
 
     @ViewBuilder
@@ -52,71 +67,25 @@ struct MyProfileView: View {
             } else {
                 primaryLink("me.claim", value: .claim)
             }
-            // Huit fonctions encore en préparation, repliées sur une seule ligne.
-            BCRSoonFold(count: 8) {
-                BCRSoonRow(icon: "square.and.pencil", title: "me.edit", detail: "me.edit.detail")
-                BCRSoonRow(icon: "person.crop.square", title: "me.avatar", detail: "me.avatar.detail")
-                BCRSoonRow(icon: "doc.text.magnifyingglass", title: "me.review", detail: "me.review.detail")
-                BCRSoonRow(icon: "figure.badminton", title: "me.amateur", detail: "me.amateur.detail")
-                BCRSoonRow(icon: "chart.bar.xaxis", title: "me.stats", detail: "me.stats.detail")
-                BCRSoonRow(icon: "chart.line.uptrend.xyaxis", title: "me.history", detail: "me.history.detail")
-                BCRSoonRow(icon: "exclamationmark.bubble", title: "me.reports", detail: "me.reports.detail")
-                BCRSoonRow(icon: "tag.slash", title: "me.untag", detail: "me.untag.detail")
-            }
         case .follower?:
             primaryLink("me.find.player", value: .players)
-            FavoritesSection(players: favorites.players)
+            FavoritesSection()
         case .photographer?:
             primaryLink("me.photographer", value: .photographer)
         case nil:
-            Button { account.showWelcome() } label: { Text("me.signin") }
-                .buttonStyle(BCRButtonStyle(.important))
+            primaryLink("me.find.player", value: .players)
         }
     }
 
-    private var accountGroup: some View {
-        VStack(alignment: .leading, spacing: Brand.Space.sm) {
-            Text("me.group.account")
-                .font(Brand.TypeStyle.eyebrow)
-                .tracking(1.2)
-                .textCase(.uppercase)
-                .foregroundStyle(Brand.soft)
-                .accessibilityAddTraits(.isHeader)
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: Brand.Space.md) {
-                    Image(systemName: account.mode?.icon ?? "person")
-                        .foregroundStyle(Brand.action)
-                        .frame(width: 40, height: 40)
-                        .background(Brand.pill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("me.mode").font(Brand.TypeStyle.caption).foregroundStyle(Brand.soft)
-                        modeLabel.font(.subheadline.weight(.semibold))
-                    }
-                    Spacer()
-                }
-                .padding(.vertical, Brand.Space.sm)
-                .accessibilityElement(children: .combine)
-                Divider().overlay(Brand.hairline)
-                Button { account.showWelcome() } label: {
-                    Label("me.switch", systemImage: "arrow.left.arrow.right")
-                        .frame(maxWidth: .infinity, minHeight: Brand.hitSize, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                Divider().overlay(Brand.hairline)
-                Button(role: .destructive) { Task { await account.signOut() } } label: {
-                    Label("me.signout", systemImage: "rectangle.portrait.and.arrow.right")
-                        .frame(maxWidth: .infinity, minHeight: Brand.hitSize, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(Brand.accent)
-            }
-            .padding(.horizontal, Brand.Space.md)
-            .padding(.vertical, Brand.Space.xs)
-            .background(Brand.raised, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Brand.hairline))
+    private var upcoming: some View {
+        BCRSoonFold(count: 7) {
+            BCRSoonRow(icon: "square.and.pencil", title: "me.edit", detail: "me.edit.detail")
+            BCRSoonRow(icon: "doc.text.magnifyingglass", title: "me.review", detail: "me.review.detail")
+            BCRSoonRow(icon: "figure.badminton", title: "me.amateur", detail: "me.amateur.detail")
+            BCRSoonRow(icon: "chart.bar.xaxis", title: "me.stats", detail: "me.stats.detail")
+            BCRSoonRow(icon: "chart.line.uptrend.xyaxis", title: "me.history", detail: "me.history.detail")
+            BCRSoonRow(icon: "exclamationmark.bubble", title: "me.reports", detail: "me.reports.detail")
+            BCRSoonRow(icon: "tag.slash", title: "me.untag", detail: "me.untag.detail")
         }
     }
 
@@ -165,7 +134,6 @@ struct MyProfileView: View {
                 }
         }
         .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-        .padding(.horizontal, Brand.Space.lg)
     }
 
     private var heroTitle: LocalizedStringKey {
@@ -186,57 +154,6 @@ struct MyProfileView: View {
     }
 }
 
-/// Favoris d'un coach ou d'un parent : liste des joueurs suivis, vers leur fiche.
-private struct FavoritesSection: View {
-    let players: [FavoritesStore.Player]
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Brand.Space.sm) {
-            Text("favorites.title")
-                .font(Brand.TypeStyle.eyebrow)
-                .tracking(1.2)
-                .textCase(.uppercase)
-                .foregroundStyle(Brand.soft)
-                .accessibilityAddTraits(.isHeader)
-            if players.isEmpty {
-                HStack(alignment: .top, spacing: Brand.Space.md) {
-                    Image(systemName: "star").foregroundStyle(Brand.action).accessibilityHidden(true)
-                    Text("favorites.empty")
-                        .font(Brand.TypeStyle.caption)
-                        .foregroundStyle(Brand.white.opacity(0.85))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(Brand.Space.lg)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Brand.raised, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            } else {
-                VStack(spacing: 0) {
-                    ForEach(players) { player in
-                        NavigationLink(value: Route.player(id: player.id)) {
-                            HStack(spacing: Brand.Space.md) {
-                                BCRAvatar(size: 40, player: player.id)
-                                BCRPlayerName(name: player.name)
-                                Spacer()
-                                Image(systemName: "chevron.right")
-                                    .font(.footnote.weight(.bold))
-                                    .foregroundStyle(Brand.soft)
-                            }
-                            .padding(.vertical, Brand.Space.sm)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        if player.id != players.last?.id { Divider().overlay(Brand.hairline) }
-                    }
-                }
-                .padding(.horizontal, Brand.Space.md)
-                .padding(.vertical, Brand.Space.xs)
-                .background(Brand.raised, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Brand.hairline))
-            }
-        }
-    }
-}
-
 /// Association de la fiche depuis Ma fiche : revient en arrière une fois faite.
 struct ClaimRouteView: View {
     @Environment(\.dismiss) private var dismiss
@@ -249,12 +166,8 @@ struct ClaimRouteView: View {
     }
 }
 
-/// Onglet « Plus » : carte du compte, Explorer (recherche de joueurs) en section, puis les tuiles
-/// d'avant (classements, tournois, joueurs, ma fiche, espace photographe, réglages). Pour un
-/// titulaire avec fiche associée, « Joueurs de ton niveau » en bas. Pendant une recherche, seuls
-/// les résultats restent.
+/// Recherche, outils complémentaires et joueurs de ton niveau.
 struct MoreView: View {
-    let openTab: (AppTab) -> Void
     @State private var query = ""
     @ObservedObject private var account = AccountStore.shared
     @ObservedObject private var mine = MyRatingStore.shared
@@ -269,7 +182,6 @@ struct MoreView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Brand.Space.lg) {
                     BCRScreenHeader(title: "tab.more")
-                    if !searching { AccountCard() }
                     VStack(alignment: .leading, spacing: Brand.Space.sm) {
                         Text("more.explore")
                             .font(Brand.TypeStyle.section)
@@ -295,28 +207,17 @@ struct MoreView: View {
 
     private var tiles: some View {
         LazyVGrid(columns: columns, spacing: Brand.Space.md) {
-            tabTile("more.rankings", icon: "trophy.fill", tab: .rankings)
-            tabTile("more.events", icon: "calendar", tab: .tournaments)
             NavigationLink { AnalystView() } label: {
                 tile("analyst.title", icon: "figure.badminton")
             }
             .buttonStyle(.plain)
             linkTile("more.players", icon: "person.2.fill", route: .players)
-            tabTile("more.me", icon: "person.crop.square.fill", tab: .me)
             // Seul un photographe peut déposer des photos : l'espace n'apparaît que pour lui.
             if account.isPhotographer {
                 linkTile("more.photographer", icon: "camera.fill", route: .photographer)
             }
             linkTile("more.settings", icon: "gearshape.fill", route: .settings)
         }
-    }
-
-    private func tabTile(_ title: LocalizedStringKey, icon: String, tab: AppTab) -> some View {
-        Button {
-            BCRHaptics.selection()
-            openTab(tab)
-        } label: { tile(title, icon: icon) }
-            .buttonStyle(.plain)
     }
 
     private func linkTile(_ title: LocalizedStringKey, icon: String, route: Route) -> some View {
@@ -381,38 +282,6 @@ struct MoreView: View {
     }
 }
 
-/// Carte du compte : mode choisi, ou invité. Surface unie (étape 1 : plus de dégradé ni de filigrane).
-private struct AccountCard: View {
-    @ObservedObject private var account = AccountStore.shared
-
-    private var title: LocalizedStringKey {
-        guard account.signedIn, let mode = account.mode else { return "more.guest" }
-        switch mode {
-        case .athlete: return "mode.athlete"
-        case .follower: return account.follower == .coach ? LocalizedStringKey("mode.coach") : LocalizedStringKey("mode.parent")
-        case .photographer: return "mode.photographer"
-        }
-    }
-
-    var body: some View {
-        HStack(spacing: Brand.Space.lg) {
-            BCRAvatar(size: 56, player: account.ownProfile)
-            VStack(alignment: .leading, spacing: Brand.Space.xs) {
-                Text(title).font(.headline)
-                Text(account.signedIn ? LocalizedStringKey("more.account.body") : LocalizedStringKey("more.guest.body"))
-                    .font(Brand.TypeStyle.caption)
-                    .foregroundStyle(Brand.soft)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(Brand.Space.lg)
-        .background(Brand.raised, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Brand.hairline))
-        .accessibilityElement(children: .combine)
-    }
-}
-
 /// Espace photographe. Les fonctions existent dans le backend (étapes 3, 6 et 7) mais exigent
 /// un compte photographe et le service photo, qui n'est pas encore en ligne.
 struct PhotographerView: View {
@@ -448,13 +317,40 @@ struct PhotographerView: View {
     }
 }
 
-/// Réglages : langue (réglage iOS de l'app), mesure d'usage, source des données, guide, version.
+/// Réglages : compte, langue (réglage iOS de l'app), mesure d'usage, source des données, guide, version.
 struct SettingsView: View {
     @Environment(\.openURL) private var openURL
     @ObservedObject private var usage = UsageTracker.shared
+    @ObservedObject private var account = AccountStore.shared
+    @State private var confirmingErase = false
+    @State private var working = false
+    @State private var failed = false
 
     var body: some View {
         List {
+            Section {
+                if account.signedIn {
+                    Button { account.showWelcome() } label: {
+                        Label("me.switch", systemImage: "arrow.left.arrow.right")
+                    }
+                    Button { leave(erase: false) } label: {
+                        Label("settings.switchAccount", systemImage: "rectangle.portrait.and.arrow.right")
+                    }
+                } else {
+                    Button { account.showWelcome() } label: {
+                        Label("me.signin", systemImage: "person.crop.circle")
+                    }
+                }
+                Button(role: .destructive) { confirmingErase = true } label: {
+                    Label("settings.erase", systemImage: "trash")
+                }
+            } header: {
+                Text("me.group.account")
+            } footer: {
+                Text(LocalizedStringKey(account.signedIn ? "settings.erase.account" : "settings.erase.guest"))
+            }
+            .disabled(working)
+
             Section {
                 Button {
                     if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
@@ -498,6 +394,25 @@ struct SettingsView: View {
         }
         .scrollContentBackground(.hidden)
         .bcrPushedScreen("more.settings")
+        .alert("settings.erase.confirm", isPresented: $confirmingErase) {
+            Button("action.cancel", role: .cancel) {}
+            Button("settings.erase", role: .destructive) { leave(erase: true) }
+        } message: {
+            Text(LocalizedStringKey(account.signedIn ? "settings.erase.account" : "settings.erase.guest"))
+        }
+        .alert("settings.account.error", isPresented: $failed) {
+            Button("OK", role: .cancel) {}
+        }
+    }
+
+    private func leave(erase: Bool) {
+        guard !working else { return }
+        working = true
+        Task {
+            defer { working = false }
+            do { try await account.signOut(eraseLocalData: erase) }
+            catch { failed = true }
+        }
     }
 
     private var version: String {

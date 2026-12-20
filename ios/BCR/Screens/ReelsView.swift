@@ -2,14 +2,35 @@ import AVFoundation
 import SwiftUI
 import UIKit
 
-/// Un moment fort tiré d'un live de match. Aucune fonction du backend ne sert encore de vidéo :
-/// les emplacements restent vides (`videoURL` nil), jamais une vidéo ou un titre inventé.
+/// Seul le fil public décide des vidéos diffusables.
 struct Reel: Identifiable, Hashable {
     let id: Int
-    let videoURL: URL?
+    let highlight: PublishedHighlight?
+    static let placeholders = (0..<4).map { Reel(id: $0, highlight: nil) }
+}
 
-    /// Emplacements affichés tant que le backend des moments forts n'est pas livré.
-    static let placeholders = (0..<4).map { Reel(id: $0, videoURL: nil) }
+struct HighlightPoster: View {
+    let item: PublishedHighlight
+    @State private var url: URL?
+
+    var body: some View {
+        ZStack {
+            Brand.heroGradient
+            AsyncImage(url: url) { image in image.resizable().scaledToFill() } placeholder: { Color.clear }
+            LinearGradient(colors: [.clear, .black.opacity(0.85)], startPoint: .center, endPoint: .bottom)
+            Image(systemName: "play.circle.fill").font(.largeTitle)
+            VStack {
+                Spacer()
+                Text(verbatim: item.title.text)
+                    .font(.caption.bold()).lineLimit(3)
+                    .frame(width: 108, alignment: .leading).padding(.bottom, Brand.Space.md)
+            }
+        }
+        .foregroundStyle(Brand.white)
+        .frame(width: 132, height: 235)
+        .clipShape(RoundedRectangle(cornerRadius: Brand.radius))
+        .task(id: item.id) { url = try? await HighlightMedia.signedURL(item.id, poster: true) }
+    }
 }
 
 /// Lecteur plein écran façon Reels : une vidéo par écran, glisser vers le haut pour la suivante,
@@ -124,22 +145,27 @@ private struct ReelPage: View {
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
-            if let url = reel.videoURL {
-                ReelVideo(url: url, active: active)
+            if let item = reel.highlight {
+                SignedHighlightVideo(clip: item.id, active: active)
             } else {
                 placeholder
             }
             LinearGradient(colors: [.clear, Brand.night.opacity(0.75)], startPoint: .center, endPoint: .bottom)
                 .allowsHitTesting(false)
             VStack(alignment: .leading, spacing: Brand.Space.sm) {
-                Text("reels.placeholder.title")
-                    .font(Brand.TypeStyle.screenDisplay)
-                    .textCase(.uppercase)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text("reels.placeholder.body")
-                    .font(.callout)
-                    .foregroundStyle(Brand.white.opacity(0.85))
-                    .fixedSize(horizontal: false, vertical: true)
+                if let item = reel.highlight {
+                    Text(verbatim: item.title.text).font(.headline)
+                    if let caption = item.caption { Text(verbatim: caption).font(.callout) }
+                } else {
+                    Text("reels.placeholder.title")
+                        .font(Brand.TypeStyle.screenDisplay)
+                        .textCase(.uppercase)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text("reels.placeholder.body")
+                        .font(.callout)
+                        .foregroundStyle(Brand.white.opacity(0.85))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 HStack(spacing: Brand.Space.sm) {
                     if position < count - 1 {
                         Label("reels.next", systemImage: "chevron.up")
@@ -155,7 +181,7 @@ private struct ReelPage: View {
             .foregroundStyle(Brand.white)
             .padding(.horizontal, Brand.Space.lg)
             .padding(.bottom, 48)
-            .opacity(reel.videoURL == nil ? 1 : 0)
+            .allowsHitTesting(false)
         }
         .clipped()
         .accessibilityElement(children: .combine)
@@ -171,6 +197,37 @@ private struct ReelPage: View {
                 .frame(width: 88, height: 88)
                 .background(Brand.white.opacity(0.14), in: Circle())
                 .accessibilityHidden(true)
+        }
+    }
+}
+
+private struct SignedHighlightVideo: View {
+    let clip: String
+    let active: Bool
+    @State private var url: URL?
+    @State private var failed = false
+    @State private var attempt = 0
+
+    var body: some View {
+        ZStack {
+            Brand.night
+            if let url {
+                ReelVideo(url: url, active: active).id(url)
+            } else if failed {
+                VStack {
+                    Text("highlights.unavailable")
+                    Button("retry") { attempt += 1 }
+                }
+            } else { ProgressView() }
+        }
+        .task(id: active ? attempt : -1) {
+            url = nil
+            failed = false
+            guard active else { return }
+            do {
+                let signed = try await HighlightMedia.signedURL(clip)
+                if !Task.isCancelled { url = signed }
+            } catch { if !Task.isCancelled { failed = true } }
         }
     }
 }
@@ -198,8 +255,8 @@ private struct ReelVideo: View {
                 }
             }
             .onAppear { playback.load(url) }
-            .onValueChange(of: active) { _ in update() }
-            .onValueChange(of: paused) { _ in update() }
+            .onChange(of: active) { update() }
+            .onChange(of: paused) { update() }
             .task { update() }
             .onDisappear { playback.player.pause() }
     }

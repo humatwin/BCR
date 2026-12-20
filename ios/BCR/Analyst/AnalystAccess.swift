@@ -8,7 +8,29 @@ struct AnalystAccess: Codable, Sendable {
     var member: Bool
     var store: Bool
     var unlimited = false
-    var available: Bool { unlimited || free || member || credits > 0 }
+    var plan: String?
+    var remaining: Int?
+    var hasUnlimitedAccess: Bool { unlimited || (member && plan == "coach") }
+    var hasAllowance: Bool { member && (plan == "coach" || (plan == "monthly" && (remaining ?? 0) > 0)) }
+    var source: String { unlimited || hasAllowance ? "included" : free ? "trial" : "credit" }
+    var appleMember: Bool?
+    var webMember: Bool?
+    var webBlocked: Bool?
+    var webPending: Bool?
+    var ending: Bool?
+    var expires: Int64?
+    var expiration: Date? {
+        guard member, let expires else { return nil }
+        return Date(timeIntervalSince1970: Double(expires) / 1000)
+    }
+    var managedByApple: Bool { appleMember ?? (member && webMember != true) }
+    var canPurchase: Bool {
+        store && !unlimited && !member && webBlocked != true && webPending != true
+    }
+    var canBuySingle: Bool {
+        canPurchase || (store && !unlimited && member && plan == "monthly" && !hasAllowance && webPending != true)
+    }
+    var available: Bool { unlimited || free || hasAllowance || credits > 0 }
 }
 
 /// La base vérifie la session et le compte à chaque appel. Aucun courriel ni rôle
@@ -32,14 +54,18 @@ struct AnalystAPI: Sendable {
     // Le champ sub sert au rangement local seulement. L'identité est vérifiée par Supabase
     // à chaque appel du service de facturation.
     static func scope(_ jwt: String) throws -> UUID {
-        let fields = jwt.split(separator: ".")
-        guard fields.count == 3 else { throw AnalystError.account }
-        var encoded = String(fields[1]).replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
-        while !encoded.count.isMultiple(of: 4) { encoded.append("=") }
-        guard let data = Data(base64Encoded: encoded),
-              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let sub = json["sub"] as? String, let id = UUID(uuidString: sub) else { throw AnalystError.account }
+        guard let id = AuthSession.subject(in: jwt) else { throw AnalystError.account }
         return id
+    }
+
+    static var privacy: URL? {
+        var value = Bundle.main.object(forInfoDictionaryKey: "BCRPrivacyURL") as? String
+        #if DEBUG
+        value = ProcessInfo.processInfo.environment["BCR_PRIVACY_URL"] ?? value
+        #endif
+        guard let value, let url = URL(string: value), url.scheme == "https", url.host != nil,
+              url.user == nil, url.password == nil else { return nil }
+        return url
     }
 
     static func current() async throws -> Self {
@@ -48,8 +74,8 @@ struct AnalystAPI: Sendable {
         #if DEBUG
         host = ProcessInfo.processInfo.environment["BCR_ANALYST_URL"] ?? host
         #endif
-        if host == nil { return Self(subject: try scope(jwt), base: nil) }
-        guard let host, let url = URL(string: host), url.host != nil,
+        guard let host, !host.isEmpty else { return Self(subject: try scope(jwt), base: nil) }
+        guard let url = URL(string: host), url.host != nil,
               url.scheme == "https", url.user == nil, url.password == nil else { throw AnalystError.unavailable }
         return Self(subject: try scope(jwt), base: url)
     }
@@ -87,14 +113,30 @@ struct AnalystArchive: Codable {
     var pending: AnalystReport?
 
     static func file(_ api: AnalystAPI) throws -> URL {
+        try file(subject: api.subject, prefix: api.base == nil ? "staging" : "service")
+    }
+
+    private static func file(subject: UUID, prefix: String) throws -> URL {
         let directory = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
                                                     appropriateFor: nil, create: true)
-        let prefix = api.base == nil ? "staging" : "service"
-        return directory.appendingPathComponent("analyst-\(prefix)-\(api.subject).json")
+        return directory.appendingPathComponent("analyst-\(prefix)-\(subject).json")
+    }
+
+    /// Efface aussi l'ancienne archive après une transition vers la facturation.
+    static func erase(subject: UUID) throws {
+        for prefix in ["staging", "service"] {
+            let url = try file(subject: subject, prefix: prefix)
+            do { try FileManager.default.removeItem(at: url) }
+            catch CocoaError.fileNoSuchFile { continue }
+        }
     }
 
     static func load(_ api: AnalystAPI) throws -> Self {
-        let url = try file(api)
+        var url = try file(api)
+        // Conserver les rapports produits avant l'activation de la facturation pour ce compte.
+        if api.base != nil && !FileManager.default.fileExists(atPath: url.path) {
+            url = try file(AnalystAPI(subject: api.subject, base: nil))
+        }
         guard FileManager.default.fileExists(atPath: url.path) else { return Self() }
         return try JSONDecoder().decode(Self.self, from: Data(contentsOf: url))
     }
@@ -108,6 +150,25 @@ struct AnalystArchive: Codable {
 final class AnalystWallet: ObservableObject {
     static let single = "ca.bcrapp.analyst.single"
     static let monthly = "ca.bcrapp.premium.monthly"
+    static let coach = "ca.bcrapp.coach.monthly"
+    static let offers = [monthly, coach, single]
+    static let prices = [monthly: 1099, coach: 2999, single: 999]
+    static func matchesCatalog(_ product: Product) -> Bool {
+        guard let price = Self.prices[product.id], product.priceFormatStyle.currencyCode == "CAD",
+              product.price == Decimal(price) / 100 else { return false }
+        if product.id == Self.single { return product.type == .consumable }
+        return product.type == .autoRenewable && product.subscription?.subscriptionPeriod.unit == .month &&
+               product.subscription?.subscriptionPeriod.value == 1
+    }
+
+    // Une suppression demandée dans Réglages doit aussi couvrir un rapport en cours de débit.
+    private static var erased: [UUID: UUID] = [:]
+
+    static func eraseReports(subject: UUID) throws {
+        try AnalystArchive.erase(subject: subject)
+        erased[subject] = UUID()
+    }
+
     @Published private(set) var access: AnalystAccess?
     @Published private(set) var products: [Product] = []
     @Published private(set) var archive = AnalystArchive()
@@ -122,36 +183,43 @@ final class AnalystWallet: ObservableObject {
         issue = nil
         do {
             let client = try await AnalystAPI.current()
+            if api?.subject != client.subject {
+                access = nil
+                archive = AnalystArchive()
+            }
+            products = []
             api = client
             archive = try AnalystArchive.load(client)
             access = try await client.post("access")
             guard access?.store == true, access?.unlimited != true else { return }
             try await sync()
-            products = try await Product.products(for: [Self.single, Self.monthly]).filter {
-                ($0.id == Self.single && $0.type == .consumable) ||
-                ($0.id == Self.monthly && $0.type == .autoRenewable &&
-                 $0.subscription?.subscriptionPeriod.unit == .month && $0.subscription?.subscriptionPeriod.value == 1)
-            }
+            guard AnalystAPI.privacy != nil else { return }
+            products = try await Product.products(for: Self.offers).filter(Self.matchesCatalog)
         } catch { issue = error as? AnalystError ?? .unavailable }
     }
 
     func unlock(_ report: AnalystReport) async throws {
-        guard let api, let active = try await AuthVault.shared.accessToken(),
-              try AnalystAPI.scope(active) == api.subject else { throw AnalystError.account }
+        guard let api else { throw AnalystError.account }
+        let initial = Self.erased[api.subject]
+        guard let active = try await AuthVault.shared.accessToken(),
+              try AnalystAPI.scope(active) == api.subject,
+              initial == Self.erased[api.subject] else { throw AnalystError.account }
         var updated = archive
         // Écriture avant débit. Après une coupure, renvoyer exactement le même UUID.
         updated.pending = report
         try updated.save(api)
         archive = updated
         do {
-            access = try await api.post("consume", ["report":report.id.uuidString])
+            access = try await api.post("consume", ["report":report.id.uuidString, "source":access?.source ?? "included"])
         } catch AnalystError.exhausted {
+            guard initial == Self.erased[api.subject] else { throw AnalystError.account }
             updated.pending = nil
             try updated.save(api)
             archive = updated
             access = try await api.post("access")
             throw AnalystError.exhausted
         }
+        guard initial == Self.erased[api.subject] else { throw AnalystError.account }
         updated.pending = nil
         updated.reports.insert(report,at:0)
         try updated.save(api)
@@ -173,6 +241,12 @@ final class AnalystWallet: ObservableObject {
         defer { busy = false }
         do {
             if let product {
+                guard let api, access.canBuySingle, AnalystAPI.privacy != nil,
+                      products.contains(where: { $0.id == product.id }) else { return }
+                // Relire les droits après un achat web éventuel sur un autre appareil.
+                let fresh = try await api.post("access")
+                self.access = fresh
+                guard (product.id == Self.single ? fresh.canBuySingle : fresh.canPurchase), fresh.token == access.token else { return }
                 switch try await product.purchase(options: [.appAccountToken(access.token)]) {
                 case .success(let signed): try await deliver(signed)
                 case .userCancelled: return
@@ -201,7 +275,7 @@ final class AnalystWallet: ObservableObject {
 
     private func deliver(_ signed: VerificationResult<StoreKit.Transaction>, restoring: Bool = false) async throws {
         guard case .verified(let tx) = signed else { throw AnalystError.verification }
-        guard [Self.single,Self.monthly].contains(tx.productID) else { return }
+        guard Self.offers.contains(tx.productID) else { return }
         guard let api, let token = access?.token, tx.appAccountToken == token else {
             if restoring { return }
             throw AnalystError.account

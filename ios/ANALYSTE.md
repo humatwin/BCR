@@ -24,7 +24,9 @@ Ouvrir `ios/BCR.xcodeproj` et lancer le schéma BCR en Debug sur iPhone. Dans **
 
 - **Sans URL de paiement**, l’app en Debug et Release appelle directement `bcr_analyst_access_v1` sur BCR-staging. Un essai par compte confirmé, y compris après réinstallation et changement d’appareil. Le serveur revérifie le compte connecté et, pour l’exemption privée, le rôle admin et l’empreinte du courriel confirmé. L’autre administrateur garde son propre solde. La vidéo reste sur l’appareil.
 - Le premier appel lit les droits, puis seul un rapport utilisable envoie son UUID. Si la connexion se coupe après le débit, « Récupérer » envoie le même identifiant. Aucune consommation en cas d’annulation avant enregistrement.
-- Pour tester les paiements, ajouter l’URL HTTPS du service séparé `BCR-analyst-service` dans Info.plist (`BCRAnalystURL`) ou dans l’environnement de lancement Debug (`BCR_ANALYST_URL`). Le service consulte le même registre d’essai et d’exemption. Il n’est pas déployé. Les prix, App Store Connect, les conditions et les tests Sandbox restent à faire. Le forfait mensuel Premium illimité est provisoire.
+- L’achat unitaire coûte 9,99 $ CA. Le forfait à 10,99 $ CA donne cinq analyses par période de facturation, sans report. Coachs / Parents à 29,99 $ CA par mois est illimité et ouvert à tous les comptes. Le forfait est utilisé avant l’essai restant, puis les unités. Les relectures ne consomment rien. Le compteur revient à cinq au renouvellement.
+- Définir les réglages Xcode `BCR_ANALYST_URL` et `BCR_PRIVACY_URL` en HTTPS ou les variables Debug équivalentes. Le service voisin `BCR-analyst-service` centralise les droits, conserve l’essai Supabase et sert la page web autonome `/premium`. Les achats intégrés passent par StoreKit. Les achats web passent par Stripe Checkout avec Apple Pay si admissible. Voir le README de ce service pour les produits et les notifications. La facturation reste désactivée sans configuration.
+- La vidéo de 45 minutes ne génère aucuns frais d’inférence ou de stockage vidéo sur serveur. Le traitement reste sur iPhone. Les coûts de compte, d’hébergement et de paiement sont distincts. Le temps de traitement sur appareil reste à mesurer.
 - Le raccourci Administration dans Plus et la section Administration de Ma fiche dépendent du rôle `admin` retourné par `bcr_me_v1`. Tirer vers le bas pour actualiser. Aucun privilège fondé sur le texte d’un courriel dans l’app.
 
 ## Sources et vérifications
@@ -69,3 +71,19 @@ Après l’analyse, la vidéo reste en haut du rapport en portrait pendant le d�
 Sous la vidéo, choisir **Mon côté** ou **Autre côté** si les deux sont observables. Le résumé présente les frappes estimées, la distance, la vitesse moyenne, les gagnants, les fautes au filet ou dehors et les points remportés sur les échanges dont la fin a pu être estimée. Les fins indéterminées sont comptées séparément. En double, la distance couvre l’équipe et la vitesse moyenne est donnée par joueur. Les anciens rapports sans données de volant conservent le résumé des déplacements. Les résultats restent des estimations privées.
 
 Dans l’historique, **Revoir avec la vidéo d’origine** invite à choisir le même fichier dans Photos. Seule la durée est comparée, deux vidéos de même durée peuvent être confondues. Les horodatages et les statistiques sont réutilisés sans débit ni nouvel envoi. Le tracé image par image reste limité à la première séance, car le rapport ne contient ni la vidéo ni la trajectoire brute. L’exemple inclus avec l’app reste accessible sans vidéo.
+
+### Essai des achats iPhone
+
+Le catalogue local `BCRTests/Analyste.storekit` appartient uniquement aux tests. Le test `AnalystStoreKitTests` utilise le filtre de prix de l’app, simule les trois achats au Canada avec un identifiant de compte aléatoire, puis vérifie le renouvellement et l’expiration. Le schéma normal n’active pas ce catalogue. Ne pas transférer ses identifiants internes fictifs à Apple.
+
+| Référence | Identifiant du produit | Type | Canada |
+|---|---|---|---|
+| Analyse à l’unité | `ca.bcrapp.analyst.single` | Consommable | 9,99 $ |
+| BCR Mensuel | `ca.bcrapp.premium.monthly` | 1 mois, niveau 2 | 10,99 $ |
+| Coachs / Parents | `ca.bcrapp.coach.monthly` | 1 mois, niveau 1 | 29,99 $ |
+
+Les trois produits existent dans la [fiche BCR 2.0](https://appstoreconnect.apple.com/apps/6758222166/distribution/ios/version/inflight) pour le Canada. Les fiches sont en préparation, avec les textes français Canada, anglais Canada et anglais États-Unis. Réutiliser [le consommable](https://appstoreconnect.apple.com/apps/6758222166/distribution/iaps/6848894342) et le [groupe BCR Analyste IA](https://appstoreconnect.apple.com/apps/6758222166/distribution/subscription-groups/22723735). Le groupe comporte Coachs / Parents (6849230134) et BCR Mensuel (6849230640). Aucun achat réel activé.
+
+Avant soumission, configurer le service et la confidentialité, vérifier les notifications V2 et ajouter les captures de l’écran d’achat de la version signée pour l’équipe de validation. Joindre les premiers produits à la version 2.0 au moment de la soumission.
+
+Le service refuse les reçus locaux Xcode. Pour le [Sandbox Apple](https://developer.apple.com/help/app-store-connect/test-in-app-purchases/overview-of-testing-in-sandbox/), utiliser un iPhone avec le compte Sandbox canadien, une version signée en développement et le service HTTPS configuré pour Sandbox. Contrôler les droits après chaque achat, puis après fermeture et réouverture de BCR, renouvellement et remboursement.

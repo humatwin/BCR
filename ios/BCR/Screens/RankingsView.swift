@@ -78,7 +78,7 @@ struct RankingsView: View {
     @State private var board: RankingBoard
     @State private var province: String?
     @State private var age: String?
-    /// Explication de la source, ouverte par le petit « i ».
+    /// Explication de la source sélectionnée.
     @State private var showNote = false
 
     init() {
@@ -112,20 +112,20 @@ struct RankingsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Brand.Space.lg) {
                     RankingsTitleMenu(source: $source, detail: detail)
-                        .overlay(alignment: .topTrailing) {
-                            // Petit « i » : d'où vient le classement choisi.
-                            Button { showNote = true } label: {
-                                Image(systemName: "info.circle")
-                                    .font(.body)
-                                    .foregroundStyle(Brand.soft)
-                                    .frame(width: 44, height: 44)
-                                    .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(Text("rankings.about"))
-                            .padding(.top, Brand.Space.lg)
-                            .padding(.trailing, -Brand.Space.sm)
-                        }
+                    Button { showNote = true } label: {
+                        Label(source == .bcr ? "rankings.explain" : "rankings.about",
+                              systemImage: source == .bcr ? "chart.line.uptrend.xyaxis" : "info.circle")
+                            .font(Brand.TypeStyle.label)
+                            .foregroundStyle(Brand.white)
+                            .padding(.horizontal, Brand.Space.md)
+                            .padding(.vertical, Brand.Space.sm)
+                            .background(Brand.raised, in: Capsule())
+                            .frame(minHeight: Brand.hitSize)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, -Brand.Space.sm)
                     filters
                     switch source {
                     case .bcr: bcrList
@@ -141,14 +141,14 @@ struct RankingsView: View {
             .safeAreaInset(edge: .bottom, spacing: 0) { meBar }
             .bcrRootScreen()
         }
-        .onValueChange(of: load) { _ in BCRHaptics.selection() }
-        .onValueChange(of: source) { newSource in
+        .onChange(of: load) { BCRHaptics.selection() }
+        .onChange(of: source) { _, newSource in
             // Le Général n'existe que pour la cote BCR ; les filtres changent avec la source.
             if !newSource.boards.contains(board) { board = .ms }
             province = nil
             age = nil
         }
-        .onValueChange(of: board) { _ in
+        .onChange(of: board) {
             // Les provinces et catégories de la cote BCR dépendent de la liste choisie.
             if source == .bcr {
                 province = nil
@@ -220,8 +220,7 @@ struct RankingsView: View {
 
     // MARK: Filtres
 
-    /// Une seule rangée de menus : discipline, province, âge (cote BCR seulement). Le petit « i »
-    /// du titre remplace la note qui était au-dessus du podium.
+    /// Une seule rangée de menus : discipline, province, âge (cote BCR seulement).
     private var filters: some View {
         HStack(spacing: Brand.Space.sm) {
             ScrollView(.horizontal) {
@@ -401,7 +400,7 @@ struct NationalRow: View {
         HStack(spacing: Brand.Space.sm) {
             BCRAvatar(size: 34, player: player.idBcr)
             VStack(alignment: .leading, spacing: 1) {
-                BCRPlayerName(name: player.name)
+                BCRPlayerName(name: player.name, id: player.idBcr)
                 if let province = player.province {
                     Text(verbatim: province).font(Brand.TypeStyle.caption).foregroundStyle(Brand.soft)
                 }
@@ -519,6 +518,7 @@ struct RankingPodium: View {
                     .textCase(.uppercase)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
+                    .bcrPlayerHighlight(entry.idBcr)
                 BCRMovement(movement: entry.movement, rank: entry.rank, previous: entry.previousRank)
                 VStack(spacing: 2) {
                     Text(verbatim: "\(entry.rank)").font(Brand.TypeStyle.rank)
@@ -577,7 +577,7 @@ struct RankingRow: View {
             .frame(width: 44)
             BCRAvatar(size: 46, player: item.idBcr)
             VStack(alignment: .leading, spacing: 2) {
-                BCRPlayerName(name: item.name)
+                BCRPlayerName(name: item.name, id: item.idBcr)
                 Text(verbatim: [item.province, item.matches.map { String(localized: "rankings.matches \($0)") }]
                     .compactMap { $0 }.joined(separator: " · "))
                     .font(Brand.TypeStyle.caption)

@@ -77,19 +77,27 @@
 "events.empty.message" = "Les tournois apparaîtront ici dès la prochaine collecte du calendrier.";
 "events.none.title" = "Aucun tournoi trouvé";
 "events.none.message" = "Essaie un autre mot du titre.";
+"events.scope.all" = "Tous";
+"events.next14" = "Les 14 prochains jours";
+"events.remaining" = "En cours et passés";
+"event.source.draws" = "Voir les tableaux";
+"event.source.winners" = "Voir le palmarès officiel";
+"event.winners" = "Gagnants par catégorie";
+"event.winners.empty" = "Aucune finale publiée dans BCR";
+"event.winners.hint" = "Consulte le palmarès officiel pour les catégories sans finale publiée dans BCR.";
+"event.draw" = "Tableau";
+"event.draw.all" = "Tous les tableaux";
+"event.nodays.title" = "Aucun match publié dans BCR";
+"event.nodays.message" = "Les tableaux sont accessibles dès que l’organisateur les publie chez Badminton Canada.";
 "event.screen" = "Tournoi";
-"event.nodays.title" = "Aucune journée suivie";
-"event.nodays.message" = "Les journées de ce tournoi n'ont pas encore été lues.";
 "event.nomatches.title" = "Aucune rencontre";
 "event.nomatches.message" = "Aucune rencontre n'a été reçue pour cette journée.";
-"collection.ok" = "Source lue";
 "collection.error" = "Lecture en échec, nouvel essai prévu";
 "collection.stopped" = "Lecture arrêtée";
 "collection.notread" = "Pas encore lue";
 "status.validated" = "Validé";
 "status.correction" = "En correction";
 "status.correction.long" = "Résultat en cours de correction à la source.";
-"status.pending" = "En vérification";
 "status.noresult" = "Pas encore de résultat";
 "status.special" = "Statut particulier";
 "match.screen" = "Match";
@@ -142,16 +150,13 @@
 "me.body" = "Associe ta fiche avec ton nom et ton numéro Badminton Canada pour retrouver tout ton historique.";
 
 /* Plus et réglages */
-"more.rankings" = "Classements";
-"more.me" = "Ma fiche";
-"more.events" = "Tournois";
 "more.players" = "Joueurs";
 "more.settings" = "Réglages";
 "settings.language" = "Langue de l'app";
 "settings.language.footer" = "Choisis français ou anglais dans les réglages iOS de BCR.";
 "settings.source" = "Données";
 "settings.source.value" = "Préproduction";
-"settings.source.footer" = "Version de développement. Les données viennent de l'environnement de préproduction BCR, en lecture seule.";
+"settings.source.footer" = "Version de développement reliée à la préproduction BCR.";
 "settings.version" = "Version";
 
 /* Design v2 · moments forts, classements, compte */
@@ -159,10 +164,8 @@
 "home.reels.body" = "Les meilleurs échanges filmés pendant les lives BCR, en format vertical. Ils apparaîtront ici dès leur mise en ligne.";
 "rankings.source.bcr" = "Cote BCR";
 "rankings.source.canada" = "Badminton Canada";
-"rankings.note.bcr" = "Cote indépendante calculée par BCR sur les matchs validés des tournois reconnus, dont ceux de Badminton Québec. Le Général est la moyenne des cotes classées du joueur. Les cotes provisoires (moins de 15 matchs) ne sont pas classées.";
+"rankings.note.bcr" = "Où te situes-tu en simple, en double et en mixte ? Ta cote BCR évolue selon tes résultats validés et le niveau de tes adversaires. Une victoire contre un joueur mieux coté peut te faire gagner plus de points.\n\nPour entrer au classement, joue 15 matchs dans la discipline, dont au moins un dans les 12 derniers mois. Le Général fait la moyenne de tes cotes classées.";
 "rankings.note.canada" = "Classement officiel publié chaque semaine par Badminton Canada, repris tel quel : rangs, points et tournois ne sont pas recalculés par BCR.";
-"more.guest" = "Mode invité";
-"more.guest.body" = "Toutes les fiches et tous les résultats sont consultables sans compte.";
 
 /* Fonctions du backend reliées à l'app */
 "soon" = "Bientôt";
@@ -207,8 +210,6 @@
 "photos.error" = "Photos indisponibles pour l'instant.";
 "player.claim" = "Associer cette fiche à mon compte";
 "player.claim.short" = "C'est ma fiche";
-"player.follow" = "Suivre";
-"player.following" = "Suivi";
 "match.mistake" = "Une erreur ?";
 "match.report" = "Signaler une erreur";
 "match.report.detail" = "Réservé au titulaire connecté d'une fiche de ce match.";
@@ -292,7 +293,7 @@
 "welcome.body" = "Choisis comment tu utilises BCR. Chaque mode donne accès à des fonctions un peu différentes.";
 "welcome.guest" = "Invité";
 "welcome.guest.detail" = "Classements, tournois et fiches des joueurs, sans compte.";
-"welcome.footer" = "Tu pourras changer de mode plus tard dans Ma fiche.";
+"welcome.footer" = "Tu pourras changer de mode dans Réglages.";
 "mode.athlete" = "Joueur";
 "mode.follower" = "Coach / Parent";
 "mode.photographer" = "Photographe";
@@ -367,18 +368,16 @@
 "me.photographer" = "Espace photographe";
 "me.mode" = "Mode";
 "me.switch" = "Changer de mode";
-"me.signout" = "Me déconnecter";
 "me.follower.title" = "Tes joueurs";
 "me.photographer.title" = "Tes photos";
 "me.athlete.body" = "Ta fiche est associée à ton compte. Retrouve ta cote, ton classement et tes résultats.";
-"me.follower.body" = "Touche « Suivre » sur la fiche d'un joueur pour le retrouver ici.";
+"me.follower.body" = "Touche l’étoile à côté d’un nom pour retrouver le joueur ici et dans Joueurs.";
 "me.photographer.body" = "Seuls les photographes peuvent publier des photos sur les fiches des joueurs.";
-"me.guest.body" = "Crée un compte pour retrouver ta fiche, suivre tes joueurs ou publier tes photos.";
+"me.guest.body" = "Ouvre Réglages pour te connecter et associer ta fiche. Tu peux déjà ajouter des joueurs à tes favoris.";
 "favorites.title" = "Mes favoris";
-"favorites.empty" = "Aucun favori pour l'instant. Touche « Suivre » sur la fiche d'un joueur pour l'ajouter.";
+"favorites.empty" = "Tape au moins deux lettres, puis touche l’étoile à côté d’un joueur pour le retrouver ici.";
 "favorites.add" = "Ajouter aux favoris";
 "favorites.remove" = "Retirer des favoris";
-"more.account.body" = "Compte connecté. Change de mode ou déconnecte-toi dans Ma fiche.";
 "welcome.back" = "Retour";
 "welcome.use" = "Utiliser ce mode";
 
@@ -386,8 +385,6 @@
 "rankings.board.choose" = "Choisir la liste";
 "rankings.age.choose" = "Choisir la catégorie d'âge";
 "rankings.about" = "À propos de ce classement";
-"season.wins %@ %lld %lld" = "de victoires en %1$@ (%2$lld sur %3$lld matchs)";
-"season.none %@" = "Aucun match en %@";
 "timeline.tournament" = "Tournoi";
 "timeline.record %lld %lld" = "%1$lld V · %2$lld D";
 "rankings.age.short" = "Âge";
@@ -487,10 +484,23 @@
 "analyst.sample.note" = "Exemple tiré d’un échange public en simple. Les estimations concernent les deux joueurs de cet extrait.";
 "analyst.privacy" = "La vidéo reste sur cet appareil. Tes rapports sont réservés à ton compte sur cet appareil. Utilise une vidéo que tu as le droit d’analyser.";
 "analyst.plans" = "Plus d’analyses";
-"analyst.single" = "Une analyse";
-"analyst.single.info" = "Analyse une autre vidéo quand tu veux.";
-"analyst.monthly" = "BCR Premium";
-"analyst.monthly.info" = "Analyses illimitées. Renouvellement mensuel jusqu’à l’annulation.";
+"analyst.single" = "À l’unité";
+"analyst.single.info" = "Pour revoir un match en détail, sans abonnement.";
+"plan.one" = "1 vidéo à analyser";
+"plan.shots" = "Frappes et déplacements";
+"plan.replay" = "Relecture des échanges";
+"plan.saved" = "Rapport conservé sur l’iPhone";
+"plan.five" = "5 analyses par mois";
+"plan.all" = "Toutes les fonctions à l’unité";
+"plan.reset" = "Nouveau solde chaque mois, sans report";
+"plan.extra" = "Analyses en plus à l’unité";
+"plan.unlimited" = "Analyses illimitées";
+"plan.keep" = "Crédits à l’unité conservés";
+"plan.everyone" = "Ouvert à tous les comptes";
+"plan.cad" = "CAD";
+"plan.cad.month" = "CAD / mois";
+"analyst.monthly" = "BCR Mensuel";
+"analyst.monthly.info" = "Pour suivre ton jeu d’un match à l’autre.";
 "analyst.soon" = "Bientôt";
 "analyst.price %@" = "Acheter pour %@";
 "analyst.price.month %@" = "S’abonner pour %@ par mois";
@@ -686,3 +696,39 @@
 "analyst.recap.score" = "Points gagnés";
 "analyst.recap.unknown %lld" = "Fins incertaines · %lld";
 "analyst.recap.rallies %lld" = "Échanges · %lld";
+
+"analyst.premium.included" = "Tes analyses sont illimitées. Tu conserves tes crédits et tout essai inutilisé.";
+"analyst.valid %@" = "Accès confirmé jusqu’au %@.";
+"analyst.ends %@" = "Renouvellement annulé. Ton accès prend fin le %@.";
+"analyst.web.active" = "Cet abonnement est géré sur le Web.";
+"analyst.web.pending" = "Une opération de facturation est en attente sur ton compte. Actualise ton accès avant tout autre achat.";
+"analyst.renewal" = "Apple facture ton compte chaque mois. Tu peux annuler dans tes abonnements App Store au moins 24 heures avant le renouvellement.";
+"analyst.terms" = "Conditions d’utilisation";
+"analyst.policy" = "Confidentialité";
+"analyst.premium.unavailable" = "Tarif indisponible pour le moment.";
+"analyst.coach" = "Coachs / Parents";
+"analyst.coach.info" = "Pour analyser chaque rencontre, à ton rythme.";
+"analyst.balance %lld" = "Analyses restantes · %lld sur 5";
+"analyst.period" = "Le solde revient à 5 à chaque renouvellement.";
+"analyst.permonth %@" = "%@ par mois";
+"analyst.unavailablePlan" = "Achat indisponible";
+"analyst.paid.detail" = "Découvre tes coups, tes gagnants, tes fautes et tes déplacements.";
+"rankings.explain" = "Comprendre ma cote";
+"me.menu" = "Menu";
+"avatar.crop" = "Cadrer la photo";
+"avatar.crop.help" = "Déplace et agrandis ta photo pour placer ton visage dans le cercle.";
+"avatar.zoom" = "Zoom";
+"action.cancel" = "Annuler";
+"highlights.unavailable" = "Vidéo indisponible";
+
+
+
+
+"settings.switchAccount" = "Changer de compte";
+"settings.erase" = "Supprimer mes données";
+"settings.erase.confirm" = "Supprimer mes données de cet iPhone ?";
+"settings.erase.account" = "La suppression efface tes favoris et tes rapports d’analyse sur cet iPhone, réinitialise les statistiques d’utilisation et te déconnecte. Ton compte en ligne et tes données sur le serveur sont conservés.";
+"settings.erase.guest" = "La suppression efface les favoris du mode invité sur cet iPhone, réinitialise les statistiques d’utilisation et te ramène à l’accueil de connexion.";
+"settings.account.error" = "Impossible de terminer l’opération. Réessaie.";
+"season.rate %lld %@" = "%1$lld %% de victoires en %2$@";
+"player.elite" = "Joueur de division Élite";

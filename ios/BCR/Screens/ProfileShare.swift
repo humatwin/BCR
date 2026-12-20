@@ -15,6 +15,7 @@ struct ProfileCard: Decodable, Sendable {
         let rating: Double
         let matches: Int?
         let provisional: Bool?
+        let division: Division?
     }
 
     struct Rank: Decodable, Sendable, Hashable {
@@ -194,6 +195,7 @@ struct ProfileStoryCard: View {
 
     var body: some View {
         let parts = BCRFormat.nameParts(card.name)
+        let elite = card.ratings?.contains { $0.division?.tier == 6 } == true
         VStack(spacing: 0) {
             HStack(spacing: 20) {
                 BCRMiniLogo(size: 76)
@@ -212,10 +214,12 @@ struct ProfileStoryCard: View {
                         Text(verbatim: parts.given.uppercased())
                             .font(.system(size: 54, weight: .light))
                             .lineLimit(1).minimumScaleFactor(0.5)
+                            .bcrElite(elite)
                     }
                     Text(verbatim: parts.family.uppercased())
                         .font(.system(size: 80, weight: .black))
                         .lineLimit(2).minimumScaleFactor(0.5)
+                        .bcrElite(elite)
                     if let place = card.place {
                         Text(verbatim: place)
                             .font(.system(size: 30, weight: .medium))
@@ -231,9 +235,10 @@ struct ProfileStoryCard: View {
             Spacer(minLength: 24)
 
             ratings
-            if let season = card.season, let matches = season.matches, matches > 0 {
+            if let season = card.season, let matches = season.matches, let wins = season.wins,
+               let rate = GameScore.winRate(wins: wins, matches: matches) {
                 HStack(spacing: 16) {
-                    Text(verbatim: "\(season.wins ?? 0)-\(season.losses ?? 0)")
+                    Text(verbatim: "\(rate) %")
                         .font(.system(size: 52, weight: .heavy).monospacedDigit())
                     Text("share.season")
                         .font(.system(size: 30, weight: .semibold))

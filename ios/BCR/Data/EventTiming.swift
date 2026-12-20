@@ -34,3 +34,56 @@ enum EventTiming: Equatable, Sendable {
         return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
     }
 }
+
+extension EventTiming {
+    /// Décalage en jours civils, y compris lors des changements d'heure.
+    static func offset(_ days: Int, from today: String) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "America/Toronto") ?? .current
+        let parts = today.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3,
+              let start = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])),
+              let result = calendar.date(byAdding: .day, value: days, to: start) else { return today }
+        return montrealToday(result)
+    }
+}
+
+extension EventSummary {
+    /// Le tableau reste disponible jusqu'au 14e jour inclus après la fin du tournoi.
+    func winnersOnly(today: String) -> Bool {
+        EventTiming(start: startsOn, end: endsOn, today: EventTiming.offset(-14, from: today)) == .finished
+    }
+
+    /// Identifiant du calendrier Tournament Software. Aucun rapprochement par titre.
+    func sourceURL(winners: Bool) -> URL? {
+        guard let uuid = UUID(uuidString: id) else { return nil }
+        let page = winners ? "winners" : "draws"
+        return URL(string: "https://badmintoncanada.tournamentsoftware.com/sport/\(page).aspx?id=\(uuid.uuidString.lowercased())")
+    }
+}
+
+/// Les dates à venir sont servies par ordre décroissant. Présenter d'abord le prochain départ.
+struct EventCalendar {
+    let upcoming: [EventSummary]
+    let remaining: [EventSummary]
+
+    static func needsNextPage(_ page: [EventSummary], today: String) -> Bool {
+        guard let last = page.last else { return false }
+        return last.relation != nil || (last.startsOn.map { String($0.prefix(10)) > today } ?? false)
+    }
+
+    init(_ items: [EventSummary], today: String) {
+        let horizon = EventTiming.offset(14, from: today)
+        var upcoming: [EventSummary] = []
+        var remaining: [EventSummary] = []
+        for item in items {
+            if let day = item.startsOn.map({ String($0.prefix(10)) }), day.count == 10, day > today {
+                if day <= horizon { upcoming.append(item) }
+            } else {
+                remaining.append(item)
+            }
+        }
+        self.upcoming = upcoming.sorted { ($0.startsOn ?? "") < ($1.startsOn ?? "") }
+        self.remaining = remaining
+    }
+}
