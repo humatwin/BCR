@@ -1,14 +1,14 @@
 import SwiftUI
 
-/// Circuits principaux (à gauche, ouverts par défaut), tous ou autres, selon `p_scope` de `bcr_find_events_v3`.
+/// Circuits principaux (à gauche, ouverts par défaut) ou tous les tournois, selon `p_scope` de `bcr_find_events_v3`.
+/// L'onglet « Autres » a été retiré à la demande du propriétaire (2026-12-20).
 enum EventScope: String, CaseIterable, Hashable, Sendable {
-    case main, all, other
+    case main, all
 
     var title: LocalizedStringKey {
         switch self {
         case .all: "events.scope.all"
         case .main: "events.scope.main"
-        case .other: "events.scope.other"
         }
     }
 }
