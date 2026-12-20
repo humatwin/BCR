@@ -210,6 +210,7 @@ Staging : suite 20 réussie dans la même transaction que la migration puis annu
 [Guide](docs/divisions.md). Plan validé par le propriétaire avec le tampon de descente de 25 points : Divisions v1 (Bronze < 1400, Argent, Or 1550, Platine 1700, Diamant 1850, Élite ≥ 2000) par discipline, sur la cote v2 arrondie, aucune division sous 15 matchs, noms dans une table, pas de division sur le Général BCR. Jalons : première division, promotion, record personnel, top 100 / 50 / 10 / N° 1 au Canada. Migration 22 (21 réservée aux notifications, numérotation convenue avec ce fil).
 
 Staging : migration et suite 22 exécutées dans une même transaction puis annulées, toutes les vérifications réussies (règle du tampon, arrondi au seuil, aucune division sous 15 matchs, correction tardive qui déplace les jalons, rejeu idempotent, jalons de rang sans doublon, fiche masquée, refus, privilèges, renommage, garde des paliers incohérents). Sur les vraies cotes du staging, l'installation calcule 6 440 semaines de division et 4 027 jalons (805 de rang, 353 promotions, 1 604 records). Seuils contrôlés sur 491 joueurs en simple, 492 en double, 282 en mixte (voir le guide). Installée sur staging le 2026-12-16 avec l'accord du propriétaire (`bcr_divisions_v1`) : 6 440 semaines de division, 4 027 jalons, aucune table bcr_app ou bcr_stats sans RLS. Actualisation des divisions seule : 612 ms sur les données réelles. Sur l'état installé, en transaction annulée : garde du retrait vérifiée (refus avec jalons de rang), puis retrait des objets de 22 et restauration de l'actualisation de 17 sans dépendance restante. Échelle actuelle en simple : 69 Bronze, 111 Argent, 162 Or, 97 Platine, 39 Diamant, 13 Élite. Noms des divisions (métaux) confirmés par le propriétaire le 2026-12-16. Aucun test HTTP. Production inchangée.
+
 ## Étape 14/20 • Notifications • 2026-12-16
 
 [Guide](docs/etape-14-notifications.md). Plan validé par le propriétaire avec toutes les recommandations : seul le titulaire de la fiche est prévenu ; événements retenus : photo publiée où il est identifié (regroupées par heure), moment fort diffusé (muet jusqu'à l'étape 17), changement de cote après une actualisation (une seule notification), décision sur un signalement de match ou un dossier d'association ; push direct par APNs sans Firebase ; courriel par un pilote journal, coupé par défaut, choisi par catégorie, avec lien de désabonnement (LCAP) ; aucun push entre 22 h et 8 h, heure de Montréal ; aucun nom d'une autre personne ni lieu dans les textes.
@@ -321,6 +322,10 @@ Staging : suite 43 réussie avec la migration dans la même transaction, annulé
 Première actualisation planifiée (16 h 30 UTC) : 95 s, l'ABC 4 a ensuite 108 tableaux avec les noms (`bcr_event_v1`). Non vérifié : tenue sur une journée complète de tournoi (rythme, erreurs).
 
 Validé par le propriétaire le 2026-12-20 à 14 h 20, heure de Montréal (PR 31, fusionnée dans dev/backend à sa demande).
+
+## Fusion des PR en attente • 2026-12-20
+
+À la demande du propriétaire : PR 11 (divisions, 22), 29 (paires, 42), 24 (suite 33) et 27 (site admin, 38 à 40) fusionnées dans `dev/backend`, conflits de documentation résolus en gardant les deux côtés. Le SQL des migrations 23 (face-à-face), 24, 25, 26 et 41, écrit avec l'app et resté sur `dev/frontend`, est versé dans `dev/backend` tel quel. Vérifié sur staging : toutes ces migrations figurent dans `supabase_migrations.schema_migrations`, `bcr_head_to_head_v1` compte le simple seulement et `valid_profile_patch` accepte `idol`. Aucune migration rejouée, production inchangée.
 
 ## Journal BCR v1 • 2026-12-20
 

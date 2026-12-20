@@ -49,7 +49,7 @@
 - [ ] 31 à 35 — suites comportementales en transaction annulée sur staging ; rejouer les retraits.
 - [ ] Offre analyste — choisir le fournisseur d'IA et le paiement (accord du propriétaire, coût) ; stockage des rapports.
 - [ ] App — photo des annonces (`photo_id`, `bcr_announcement_photo_v1`), publication et édition des moments forts, offre analyste.
-- [ ] Fusionner les PR ouvertes dont dépendent 31 et 36 : 30 (PR 23) et 26 (PR 16).
+- [x] Fusionner les PR ouvertes dont dépendent 31 et 36 : 30 (PR 23) et 26 (PR 16). Fait le 2026-12-20 : le SQL des migrations 23 (face-à-face), 24, 25, 26 et 41, resté sur la branche de l'app, est versé dans dev/backend.
 - [x] Étape 16/20 — [Outils des photographes](docs/etape-16-photographes.md). Migration 28 installée et testée en staging : séances de dépôt par tournoi, réservation de 20 photos par appel, attribution et publication en lot (50), recherche de rencontre par nom de joueur, demandes de retrait d'une photo par le titulaire avec file admin et notifications, masquage immédiat si le demandeur est mineur. Parents écartés jusqu'à l'étape 17 par le propriétaire. Validée par le propriétaire le 2026-12-20 (PR 22).
 - [ ] Avant ouverture — relire les textes des notifications de retrait avec le propriétaire ; essai d'un lot réel depuis l'app (TUS) avec un vrai JWT.
 - [ ] Étape 17 — Consentement, autorisations parentales (droit de retrait et de demande pour la fiche sous tutelle) et modération.
