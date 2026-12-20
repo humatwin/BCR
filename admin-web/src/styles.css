@@ -75,3 +75,25 @@ th { font-size: .8rem; color: var(--muted); font-weight: 500; }
   .who { margin-top: 0; }
   .content { padding: 1rem; }
 }
+
+/* Live : tableau de score (OBS et aperçu). Tailles fixes en px pour une vidéo 1920×1080. */
+html.overlay-page, html.overlay-page body { background: transparent !important; }
+.overlay-wrap { position: fixed; top: 40px; left: 48px; }
+.board { display: inline-flex; align-items: stretch; font-family: "Arial Narrow", "Roboto Condensed", Arial, sans-serif;
+  font-weight: 700; text-transform: uppercase; box-shadow: 0 4px 16px rgba(0,0,0,.35); border-radius: 6px; overflow: hidden; }
+.board-logo { background: #fff; display: flex; align-items: center; justify-content: center; width: 92px; border-right: 3px solid var(--red); }
+.board-logo img { width: 76px; height: 76px; object-fit: contain; }
+.board-rows { display: flex; flex-direction: column; }
+.board-row { display: flex; align-items: stretch; height: 46px; font-size: 26px; }
+.board-row + .board-row { border-top: 2px solid #d9dcdf; }
+.board-name { background: #f4f5f6; color: #15171a; min-width: 300px; max-width: 520px; padding: 0 14px; display: flex; align-items: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: .01em; }
+.board-serve { background: #f4f5f6; color: var(--red); width: 30px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+.board-games { background: #2a2d31; color: #fff; width: 40px; display: flex; align-items: center; justify-content: center; }
+.board-score { background: var(--red); color: #fff; width: 58px; display: flex; align-items: center; justify-content: center; font-size: 30px; }
+.live-preview { background: repeating-conic-gradient(#222 0 25%, #2b2b2b 0 50%) 0 0/20px 20px; padding: 16px; border-radius: var(--radius);
+  overflow-x: auto; }
+.score-pad { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.score-pad .side-box { background: var(--panel2); border: 1px solid var(--line); border-radius: var(--radius); padding: .75rem; display: flex; flex-direction: column; gap: .5rem; }
+.score-pad .big { font-size: 3rem; font-weight: 800; text-align: center; line-height: 1; }
+.score-pad button.plus { font-size: 1.4rem; padding: .9rem; }

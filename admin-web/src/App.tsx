@@ -3,6 +3,7 @@ import { AuthGate } from './auth/AuthGate';
 import { Layout } from './components/Layout';
 import { Dashboard } from './pages/Dashboard';
 import { Videos } from './pages/Videos';
+import { Live } from './pages/Live';
 import { Announcements } from './pages/Announcements';
 import { Journal } from './pages/Journal';
 import { Profiles } from './pages/Profiles';
@@ -21,6 +22,7 @@ export function App() {
           <Route element={<Layout />}>
             <Route index element={<Dashboard />} />
             <Route path="videos" element={<Videos />} />
+            <Route path="live" element={<Live />} />
             <Route path="annonces" element={<Announcements />} />
             <Route path="journal" element={<Journal />} />
             <Route path="fiches" element={<Profiles />} />

@@ -4,6 +4,7 @@ import { useAdmin } from '../auth/AuthGate';
 export const SECTIONS: [string, string][] = [
   ['/', 'Tableau de bord'],
   ['/videos', 'Courtes vidéos'],
+  ['/live', 'Live YouTube'],
   ['/annonces', 'Annonces'],
   ['/journal', 'Journal BCR'],
   ['/fiches', 'Fiches et usurpation'],

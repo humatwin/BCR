@@ -56,6 +56,8 @@
 - [ ] Site admin — créer le compte Cloudflare (propriétaire), projet Pages (`admin-web`, branche `dev/backend`), application Access limitée aux courriels admin, puis `BCR_ADMIN_ORIGINS` dans les secrets de `bcr-media` ; essai de bout en bout avec 2FA et import d'une vraie vidéo.
 - [ ] Site admin — brancher la section Journal BCR quand son backend existera (groupe E) ; aperçu des photos quand le service média sera hébergé.
 - [ ] App iPhone — retirer les écrans d'administration (fil iPhone) ; côté serveur, ils sont déjà fermés aux sessions sans 2FA.
+- [x] Live YouTube — migration 40, section Live du site et tableau `/overlay` pour OBS. En attente de validation.
+- [ ] Live YouTube — remplacer le logo provisoire par le logo BCR ; essai réel avec OBS ; afficher la vidéo YouTube du live dans l'app (fil iPhone, `bcr_live_v1`).
 
 ## Nouvelles demandes du 2026-12-17 (à planifier, rien de commencé)
 

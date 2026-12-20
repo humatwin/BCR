@@ -283,6 +283,12 @@ Staging : suite 38-39 réussie dans la transaction des migrations puis après in
 
 Non vérifié : connexion réelle avec 2FA et écrans dans un navigateur, import vidéo réel, préflight CORS réel (environnement sans accès à `supabase.co`), aperçu des photos (service média Node non hébergé). Site pas encore en ligne : compte Cloudflare à créer par le propriétaire.
 
+## Live YouTube et tableau de score • 2026-12-20
+
+Demande du propriétaire : contrôler le live depuis le site admin (noms, score, logo) ; diffusion sur la chaîne YouTube de BCR avec OBS (choix du propriétaire), vidéo retransmise dans l'app. Migration 40 (`bcr_live_v1`) installée sur staging. Site : section « Live YouTube » (préparer, démarrer, +1 / −1, service, annuler, masquer le tableau, terminer) et page publique `/overlay` (tableau transparent pour OBS, relecture toutes les 1,5 s). Logo provisoire (`admin-web/public/logo.svg`) en attendant le vrai logo.
+
+Tests : suite 40 réussie sur staging dans la transaction de la migration, annulée ; après installation, `bcr_live_v1` renvoie `live: null`, 0 ligne. `npm test` 34/34 (règles de score et liens YouTube), build réussi, rendu du tableau vérifié en navigateur (fond transparent). Non vérifié : OBS réel, connexion admin réelle, lecture dans l'app (à faire dans le fil iPhone avec `bcr_live_v1`).
+
 ## Fiche de tournoi et tableaux • 2026-12-20
 
 Groupe A de TASKS.md, go du propriétaire le 2026-12-20. [Guide](docs/tournois-tableaux.md). Migration 37 (`bcr_event_draws_v1`) installée sur staging : `bcr_event_v1` (infos, état, liens tournamentsoftware, tableaux avec tours et vainqueurs) et `bcr_event_draw_v1` (rencontres validées d'un tableau, tour par tour). La fiche joueur mène déjà au tournoi et au tableau par `tournament` et `discipline` de la chronologie. Sans match validé, `has_draws:false` et le lien Badminton Canada.

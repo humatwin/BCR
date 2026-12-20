@@ -77,6 +77,18 @@ En local : `cd admin-web && cp .env.example .env.local` (clé publiable), `npm i
 - Import d'une vraie vidéo depuis le navigateur et préflight CORS réel (l'environnement de développement n'atteint pas `supabase.co`).
 - Aperçu des photos : le service média Node (`backend/media`) n'est pas hébergé ; la section Photos traite les demandes sans afficher l'image.
 
+## Live YouTube
+
+Section « Live YouTube » du site, [migration 40](../db/backend/40_live.sql). Un seul live programmé ou en cours à la fois.
+
+1. Préparer : titre, joueur ou équipe A et B (texte libre, « Dupont / Roy » pour un double), lien du live YouTube (facultatif au départ).
+2. OBS : source **Navigateur** avec l'adresse `https://bcr.makebettertrade.workers.dev/overlay`, 1920 × 1080, au-dessus de la caméra. Fond transparent. Le tableau se met à jour en 1 à 2 secondes.
+3. « Démarrer le live » : statut en direct ; l'app peut afficher la vidéo par `bcr_live_v1`.
+4. Pendant le match : « +1 point » (donne aussi le service ; la manche se ferme seule à 21 avec 2 points d'écart, 30 au plus), « −1 », « Au service », « Annuler la dernière action », « Masquer le tableau », « Remettre à zéro ».
+5. « Terminer le live » : il disparaît de l'app et du tableau, et ne peut plus être modifié.
+
+Logo : `admin-web/public/logo.svg` est provisoire. Si Cloudflare Access est activé plus tard, ajouter une règle « Bypass » pour le chemin `/overlay`, sinon OBS verra la page de connexion de Cloudflare.
+
 ## Configuration du build
 
 `admin-web/.env.production` (versionné) contient l'URL du staging et sa clé publiable, qui sont publiques et figurent de toute façon dans le JavaScript servi. Sans ce fichier, le build Cloudflare produisait une page vide. `.env.local` reste ignoré par git. Si la configuration est invalide, le site affiche un message au lieu d'une page vide.

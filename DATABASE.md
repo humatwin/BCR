@@ -188,5 +188,9 @@ player_claims accepte linked et withdrawn sans preuve. approved et revoked exige
 
 ## Administration web 38 et 39
 
+## Live YouTube 40
+
+[Migration 40](db/backend/40_live.sql), [retrait](db/rollback/40_live.down.sql), [tests](db/tests/40_live.sql), [guide](docs/site-admin.md#live-youtube). Installée sur staging le 2026-12-20 (`bcr_live_v1`). Table privée `bcr_app.lives` (titre, identifiant YouTube, statut programmé / en direct / terminé, noms des côtés A et B en texte libre, score de la manche 0–30, manches 0–3, serveur, tableau affiché, révision) ; un seul live ouvert à la fois (index unique partiel). RPC admin `bcr_admin_lives_v1`, `bcr_admin_live_save_v1` (2FA, révision obligatoire) ; RPC publique `bcr_live_v1` (anon et authenticated) qui renvoie le live ouvert ou `null`. Les scores saisis ne sont pas des résultats validés : ils n'alimentent ni la cote, ni les statistiques, ni les fiches.
+
 [Migration 38](db/backend/38_admin_mfa.sql) et [39](db/backend/39_admin_console.sql), [retraits](db/rollback/38_admin_mfa.down.sql) ([39](db/rollback/39_admin_console.down.sql)), [tests](db/tests/38_admin_mfa.sql), [guide](docs/site-admin.md). Installées sur staging le 2026-12-20 (`bcr_admin_mfa_v1`, `bcr_admin_console_v1`). 38 redéfinit `bcr_app.usage_admin()` (rôle admin en base et JWT `aal2`) et ajoute `bcr_admin_session_v1`. 39 ajoute trois RPC en lecture seule : `bcr_admin_accounts_v1`, `bcr_admin_activity_v1`, `bcr_admin_collection_health_v1`. Aucune table. Retrait de 38 : `usage_admin` de 09 rétabli.
 
