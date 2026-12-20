@@ -272,3 +272,13 @@ Staging : suite 28 réussie dans une transaction annulée (droits, séances, lot
 Non vérifié : suites 11 à 13 (elles exigent un staging vide), appel HTTP avec un vrai JWT, transfert TUS réel d'un lot vers Storage.
 
 Étape validée par le propriétaire le 2026-12-20 (PR 22).
+
+## Site web d'administration • 2026-12-20
+
+[Guide](docs/site-admin.md). Demande du propriétaire : contrôler l'app depuis un site web séparé et retirer l'administration de l'app iPhone (le compte reste administrateur en base et s'utilise comme athlète dans l'app ; le retrait des écrans se fait dans le fil iPhone). Hébergement choisi : Cloudflare Pages + Cloudflare Access, gratuits. Site `admin-web/` (React, TypeScript, Vite) : connexion, 2FA TOTP, tableau de bord, courtes vidéos (import, attribution, publication avec attestation des droits), annonces, fiches et usurpation, signalements, photos, comptes, réglages sportifs, santé de la collecte, journal des actions, section Journal BCR en attente de son backend.
+
+Migration 38 (`bcr_admin_mfa_v1`) installée sur staging : `bcr_app.usage_admin()` exige une session `aal2`, donc toute l'administration exige la 2FA ; une session de l'app (`aal1`) n'a plus aucun droit administrateur. Nouvelle RPC `bcr_admin_session_v1`. Migration 39 (`bcr_admin_console_v1`) installée : `bcr_admin_accounts_v1`, `bcr_admin_activity_v1`, `bcr_admin_collection_health_v1`, lecture seule. Fonction Edge `bcr-media` version 3 : CORS limité à `http://localhost:5173` et à `BCR_ADMIN_ORIGINS` (pas encore définie). Suites SQL existantes : JWT de test avec `aal2`.
+
+Staging : suite 38-39 réussie dans la transaction des migrations puis après installation, annulée ; mesure ponctuelle des trois lectures de 39 : 80 ms ensemble. Après coup : aucun compte de test, 2 administrateurs, 0 facteur 2FA. `npm test` 25/25, `npm run build` réussi. Production inchangée, aucun cron, aucun coût.
+
+Non vérifié : connexion réelle avec 2FA et écrans dans un navigateur, import vidéo réel, préflight CORS réel (environnement sans accès à `supabase.co`), aperçu des photos (service média Node non hébergé). Site pas encore en ligne : compte Cloudflare à créer par le propriétaire.

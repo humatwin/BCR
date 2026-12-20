@@ -14,7 +14,7 @@ Chaque fichier `db/backend/31` à `36` contient, sous la ligne `-- ---- SQL appl
 | 34 | [34_highlight_publish.sql](../db/backend/34_highlight_publish.sql) | `bcr_highlight_publish` | 2026-12-18 16:55 |
 | 35 | [35_highlight_update.sql](../db/backend/35_highlight_update.sql) | `bcr_highlight_update` | 2026-12-18 17:00 |
 | 36 | [36_staging_cron_upcoming.sql](../db/backend/36_staging_cron_upcoming.sql) | `enable_cron_for_staging_upcoming_events` | 2026-12-19 02:31 |
-| — | [supabase/functions/bcr-media](../supabase/functions/bcr-media/index.ts) | fonction Edge `bcr-media`, version 2 | 2026-12-18 16:46 |
+| — | [supabase/functions/bcr-media](../supabase/functions/bcr-media/index.ts) | fonction Edge `bcr-media`, version 2 (version 3 le 2026-12-20 : CORS du site admin, voir [site admin](site-admin.md)) | 2026-12-18 16:46 |
 
 Ordre d'installation : 31 exige la fonction de liaison telle qu'après 30 (PR 23, plusieurs administrateurs). 33 suit 27. 34 et 35 suivent 19 et 20. La tâche de 36 appelle `bcr_sync.upcoming_refresh` de 26 (PR 16). Les migrations 22, 24 à 26, 28 et 30 sont installées sur staging mais restent dans des PR ouvertes.
 

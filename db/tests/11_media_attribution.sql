@@ -18,7 +18,7 @@ create function pg_temp.pid(i int) returns text language sql immutable as $$ sel
 create function pg_temp.sha(i int) returns text language sql immutable as $$ select encode(sha256(('photo'||i)::bytea),'hex') $$;
 create function pg_temp.login(i int) returns void language plpgsql as $$
 begin
- perform set_config('request.jwt.claims',jsonb_build_object('sub',pg_temp.u(i),'role','authenticated',
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',pg_temp.u(i),'role','authenticated','aal','aal2',
    'session_id',pg_temp.u(i+100),'user_metadata',jsonb_build_object('admin',true))::text,true);
 end $$;
 -- Comptes : 1 et 4 photographes, 2 athlète majeur, 5 athlète déclaré mineur, 3 administrateur, 6 athlète tiers.

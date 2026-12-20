@@ -52,6 +52,11 @@
 - [ ] Étape 17 — Consentement, autorisations parentales (droit de retrait et de demande pour la fiche sous tutelle) et modération.
 - [ ] Étapes 18–20 — Abonnements, reprise des profils BCR existants, validation et documentation de lancement.
 
+- [x] Site web d'administration — [Guide](docs/site-admin.md). `admin-web/`, migrations 38 (2FA obligatoire pour l'admin) et 39 (comptes, journal des actions, santé de la collecte) installées sur staging, `bcr-media` v3 (CORS). En attente de validation.
+- [ ] Site admin — créer le compte Cloudflare (propriétaire), projet Pages (`admin-web`, branche `dev/backend`), application Access limitée aux courriels admin, puis `BCR_ADMIN_ORIGINS` dans les secrets de `bcr-media` ; essai de bout en bout avec 2FA et import d'une vraie vidéo.
+- [ ] Site admin — brancher la section Journal BCR quand son backend existera (groupe E) ; aperçu des photos quand le service média sera hébergé.
+- [ ] App iPhone — retirer les écrans d'administration (fil iPhone) ; côté serveur, ils sont déjà fermés aux sessions sans 2FA.
+
 ## Nouvelles demandes du 2026-12-17 (à planifier, rien de commencé)
 
 Demandées par le propriétaire le 2026-12-17. Inscrites seulement : aucun développement autorisé sans son accord, étape par étape. Les points d'affichage relèvent de l'app ; le backend fournit les données. Regroupées selon ce qui se fait ensemble.

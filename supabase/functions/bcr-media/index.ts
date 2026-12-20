@@ -104,7 +104,7 @@ async function upload(req:Request,auth:string,size:number) {
     await rpc('bcr_video_recording_close_v1',{p_recording:id},auth).catch(()=>console.warn('close_pending'));
   }
 }
-Deno.serve(async req=>{
+async function handle(req:Request):Promise<Response> {
   const name=new URL(req.url).pathname.split('/').pop();
   const size=Number(req.headers.get('content-length'));
   if(base!=='https://tfhofsevbgrdeypryuqk.supabase.co'||!publicKey||!secret) return error('configuration',503);
@@ -134,4 +134,21 @@ Deno.serve(async req=>{
     console.warn(/^(rpc:[a-z0-9_]+|storage):[0-9]+$/.test(reason)?reason:'processing_error');
     return error('media_unavailable',503);
   }
+}
+// Site web admin (navigateur) : CORS limité aux origines listées dans BCR_ADMIN_ORIGINS (séparées par des virgules),
+// plus le serveur de développement local. Les droits restent ceux du JWT, vérifiés par les RPC.
+const origins=new Set(['http://localhost:5173',...(Deno.env.get('BCR_ADMIN_ORIGINS')||'').split(',').map(o=>o.trim())
+  .filter(o=>/^https:\/\/[a-z0-9.-]+$/.test(o))]);
+function cors(origin:string):Record<string,string>|null {
+  if(!origins.has(origin)) return null;
+  return {'Access-Control-Allow-Origin':origin,'Vary':'Origin','Access-Control-Allow-Methods':'POST, OPTIONS',
+    'Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info, x-bcr-event, x-bcr-poster',
+    'Access-Control-Max-Age':'600'};
+}
+Deno.serve(async req=>{
+  const allow=cors(req.headers.get('origin')||'');
+  if(req.method==='OPTIONS') return new Response(null,{status:allow?204:403,headers:allow??{}});
+  const res=await handle(req);
+  if(allow) for(const [k,v] of Object.entries(allow)) res.headers.set(k,v);
+  return res;
 });

@@ -18,7 +18,7 @@ create function pg_temp.pid(i int) returns text language sql immutable as $$ sel
 create function pg_temp.ev() returns uuid language sql immutable as $$ select md5('t15')::uuid $$;
 create function pg_temp.login(i int) returns void language plpgsql as $$
 begin
- perform set_config('request.jwt.claims',jsonb_build_object('sub',pg_temp.u(i),'role','authenticated',
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',pg_temp.u(i),'role','authenticated','aal','aal2',
    'session_id',pg_temp.u(i+100))::text,true);
 end $$;
 
