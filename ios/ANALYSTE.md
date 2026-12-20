@@ -1,0 +1,99 @@
+# Analyste IA · suivi automatique du volant
+
+Ouvrir `ios/BCR.xcodeproj` et lancer le schéma BCR en Debug sur iPhone. Dans **Plus → Analyste IA → Voir un exemple**, le rapport est accessible en invité, sans débit. Pour analyser une vidéo personnelle, se connecter, choisir la vidéo et vérifier le cadre proposé. Aucun coup ni point à saisir. Débuter par un court échange en simple et comparer les horodatages à la lecture.
+
+## Périmètre
+
+- Utiliser un plan fixe depuis le fond, avec les pieds visibles. De 2 secondes à 3 heures. Repérer les intersections des lignes arrière et des lignes de double dans le sens horaire à partir du coin éloigné à gauche. Le curseur choisit une image pour le réglage et permet de marquer chaque changement de côté. Sélectionner simple ou double et le côté initial. L’analyse couvre la vidéo entière avec les pauses. Garder l’écran ouvert.
+- [Vision](https://developer.apple.com/documentation/vision/vndetecthumanbodyposerequest) détecte les chevilles sur l’iPhone, avec un second cadrage pour le côté éloigné si nécessaire. Échantillonnage toutes les 0,19 s au minimum, 0,30 s après 15 minutes de durée totale. Les deux chevilles doivent atteindre 0,30 de confiance. Projection du milieu des chevilles au sol sur 6,10 × 13,40 m. Ces coordonnées sont approximatives, notamment en saut et pendant les fentes. Sur la première image, AnalystCourtLines cherche les lignes de fond blanches puis vérifie les quatre lignes latérales. Si la détection échoue, ajuster le cadre à la main puis confirmer. Toujours vérifier les coins avant de lancer l’analyse.
+- Comptage seulement avec un joueur par côté en simple ou deux en double sur le côté considéré. Reprise du suivi après une absence, un changement de côté, un saut supérieur à 12 m/s ou un intervalle supérieur à 0,55 s. Filtre 1€ et seuil de 8 cm par intervalle. Distance minimale de 0,65 m et au moins 25 % de la durée observée, avec un seuil supplémentaire de 60 % pour les petits extraits, plafonné à 5 secondes et plancher de 1,5 seconde. Avertissement sous 65 %. Ces seuils restent à étalonner.
+- Carte de présence en neuf zones orientées face au filet. Les petits dépassements de lignes se rangent dans la cellule limitrophe. Distance totale, cumuls par axe, vitesses moyennes et meilleure fenêtre proche d’une seconde, périodes rapides selon deux groupes de vitesse propres à ce côté, comparaison des deux moitiés de la vidéo. Le pourcentage de visibilité mesure le temps retenu, jamais l’exactitude des mesures.
+- Simple, entrées à moins de 1,98 m du filet et au-delà de 4,5 m, écart maximal au centre et retours de 2 m ou plus à 1 m ou moins. Le centre géométrique sert de repère, sans jugement sur la meilleure position tactique. Double, appariement de déplacement minimal, distance cumulée, vitesse moyenne par joueur, espacement et formation selon l’axe dominant entre partenaires. Aucune identification personnelle.
+- Le sélecteur de côté compare les déplacements et les frappes. Les séquences détectées se déplient pour voir les coups des deux côtés et revenir au moment du contact. La trajectoire se superpose à la vidéo et disparaît pendant les pertes de suivi. Les anciens rapports avec annotations restent lisibles.
+- Photos fournit une copie temporaire retirée à la fin de la revue. Aucun transfert vidéo au service. Un rapport protégé reste sur cet appareil par compte, peut être relu sans frais ou supprimé. L’enregistrement contient les agrégats, les frappes et les issues estimées, sans vidéo ni trajectoires brutes. La lecture des moments nécessite la copie temporaire.
+
+## Reconnaissance des échanges
+
+1. [TrackNetV3](https://github.com/qaz812345/TrackNetV3/tree/6eda442ada1740573f200f836d93edc9a541ee86) fournit le réseau de détection TrackNet. Les auteurs incluent explicitement les poids dans la licence MIT. Conversion en Core ML FP16 à partir de \`TrackNet_best.pt\`, SHA-256 \`df867641a02712b021f04548ff4b1208ddfdb47f629ab2094ceb978667e83b1a\`. Le fond médian de neuf images et huit images vidéo successives sont ramenés à 512 × 288 pixels. Une image au maximum tous les 1/32 s. Centre local du maximum dès 0,40. Pas de remplissage des absences par InpaintNet.
+2. Les variations de vitesse et de direction dans l’image sont rapprochées des pieds des joueurs. Les lancements depuis une position stable sont des services probables. Les pauses et les pertes de vue séparent les séquences. De brèves sorties en hauteur peuvent être réunies. Une séquence peut donc être incomplète ou un échange se trouver scindé. Le temps d’une frappe reste approximatif.
+3. Le classifieur BCR embarqué \`AnalystShots.json\` est entraîné avec [ShuttleSet](https://github.com/wywyWang/CoachAI-Projects/tree/45517f7d4cb936b03f3eabf939cc7959d39226fe/ShuttleSet) de Wang et coll., KDD 2023. Les six entrées sont le temps de vol, la profondeur de chaque joueur au moment de sa frappe, leur écart latéral, le temps de vol précédent et la profondeur du frappeur précédent. Les familles comprennent le jeu au filet, le bloc, le lob, le dégagé, l’amorti, le smash ou l’attaque au filet et le drive ou la poussée. Le seuil du réseau est de 0,60 et monte à 0,73 pour le drive. Une trajectoire très haute et longue et les coups terminaux sans retour utilisent des règles géométriques distinctes. Une frappe ambiguë reste non classée. Le double est expérimental, sans distinction individuelle des partenaires.
+4. Pour qualifier la fin, le moteur cherche une descente puis un arrêt ou un petit rebond. Il projette au sol la position de l’impact. Un volant nettement dans le camp opposé sans reprise détectée indique un coup gagnant probable. Une sortie indique une faute du dernier frappeur. Une décélération brusque près du ruban suivie d’une chute au pied du filet indique une faute au filet probable. Sans autre indice, les marges sont de 22 cm autour des limites et de 46 cm autour du filet. Le service suivant peut préciser le résultat selon les critères ci-dessous. Aucune inférence de faute directe ou provoquée, de vitesse réelle de smash, de blessure ni de score officiel.
+5. Un rapport nécessite les critères de déplacement, au moins douze détections de volant et une séquence exploitable d’au moins deux frappes. Si ces conditions échouent, aucun appel de consommation. Les coordonnées brutes restent en mémoire pendant la séance. Aucun changement aux services de compte ou de paiement pour cette évolution.
+
+### Vérifier le point avec le service suivant · 20 décembre 2026
+
+Dans **Fil des échanges**, la mention « Mon côté sert ensuite » ou « L’autre côté sert ensuite » indique que le moteur s’est servi de ce service pour attribuer le point précédent. Déplier l’échange puis toucher **Revoir le service suivant** pour vérifier la décision avec la vidéo. En double, le point revient à l’équipe. Les rapports antérieurs restent lisibles et conservent leurs estimations d’origine.
+
+- Seul le premier coup de la séquence suivante peut servir à cette vérification. Le moteur exige un départ stable près d’un serveur en position plausible, un déplacement visible du volant puis un retour adverse ou une chute. Il écarte les intervalles hors de 0,75 à 35 secondes, les changements de côté signalés et les trajectoires intermédiaires en mouvement sans contacts reconnus. Le dernier échange garde l’estimation issue de la vidéo seule.
+- Si le service contredit la chute, le côté au service reçoit le point et la cause reste incertaine. Un point peut aussi être attribué quand la fin est coupée. Dans ces deux cas, le bilan ne compte ni faute ni coup gagnant. Seuls les points sans côté gagnant sont exclus du dénominateur de « Points gagnés ».
+- Si la chute et le service concordent, une marge supérieure à 8 cm par rapport aux lignes, un arrêt très peu mobile de 0,12 à 0,18 seconde ou une décélération moins forte suivie d’une chute à moins de 25 cm du filet peuvent suffire à qualifier la fin. Un service seul ne distingue jamais une sortie d’une faute au filet.
+
+Les seuils restent à étalonner. Dans les fichiers locaux de ShuttleSet, 2 176 des 2 178 paires d’échanges consécutifs d’une même manche avec gagnant renseigné et service court ou long identifié donnent le même côté gagnant et serveur. Ce contrôle porte sur les annotations humaines. La précision sur des vidéos de club reste à mesurer, notamment en cas de montage, de point rejoué ou d’échange entièrement manqué.
+
+## Accès et paiement
+
+- **Sans URL de paiement**, l’app en Debug et Release appelle directement `bcr_analyst_access_v1` sur BCR-staging. Un essai par compte confirmé, y compris après réinstallation et changement d’appareil. Le serveur revérifie le compte connecté et, pour l’exemption privée, le rôle admin et l’empreinte du courriel confirmé. L’autre administrateur garde son propre solde. La vidéo reste sur l’appareil.
+- Le premier appel lit les droits, puis seul un rapport utilisable envoie son UUID. Si la connexion se coupe après le débit, « Récupérer » envoie le même identifiant. Aucune consommation en cas d’annulation avant enregistrement.
+- L’achat unitaire coûte 9,99 $ CA. Le forfait à 10,99 $ CA donne cinq analyses par période de facturation, sans report. Coachs / Parents à 29,99 $ CA par mois est illimité et ouvert à tous les comptes. Le forfait est utilisé avant l’essai restant, puis les unités. Les relectures ne consomment rien. Le compteur revient à cinq au renouvellement.
+- Définir les réglages Xcode `BCR_ANALYST_URL` et `BCR_PRIVACY_URL` en HTTPS ou les variables Debug équivalentes. Le service voisin `BCR-analyst-service` centralise les droits, conserve l’essai Supabase et sert la page web autonome `/premium`. Les achats intégrés passent par StoreKit. Les achats web passent par Stripe Checkout avec Apple Pay si admissible. Voir le README de ce service pour les produits et les notifications. La facturation reste désactivée sans configuration.
+- La vidéo de 45 minutes ne génère aucuns frais d’inférence ou de stockage vidéo sur serveur. Le traitement reste sur iPhone. Les coûts de compte, d’hébergement et de paiement sont distincts. Le temps de traitement sur appareil reste à mesurer.
+- Le raccourci Administration dans Plus et la section Administration de Ma fiche dépendent du rôle `admin` retourné par `bcr_me_v1`. Tirer vers le bas pour actualiser. Aucun privilège fondé sur le texte d’un courriel dans l’app.
+
+## Sources et vérifications
+
+Les trois adaptations Swift suivantes concernent le déplacement. Mentions et licences dans `BCR/Analyst/AnalystLicenses.txt` dans l’app.
+
+- [Badminton-Tracker](https://github.com/m11ahmed/Badminton-Tracker/tree/34eeaea56ff336cae94a6bffbed73be1a749250f), repère des quatre coins extérieurs, zones, filtrage et métriques de suivi.
+- [OneEuroFilter](https://github.com/jaantollander/OneEuroFilter/tree/f96d1e75226bf169a0b298b2a2b301c2e1cc5f42), filtre adaptatif vectoriel.
+- [SwiftKMeansPlusPlus](https://github.com/daprice/SwiftKMeansPlusPlus/tree/5f82335f004e3882c860da5b8f4a0d86bba1d7f5), adaptation à deux groupes de vitesse, initialisation déterministe et limite d’itérations.
+
+Le simulateur iOS 26.2 ne contient pas les poids de la pose Vision. Le [MobileNetV2 + SSDLite de TensorFlow converti par Matthijs Hollemans](https://github.com/hollance/coreml-survival-guide/tree/4dfcbb97c065726a3da240c55d90b2075959801d/MobileNetV2%2BSSDLite) est donc inclus dans `AnalystPerson.mlmodel` (8,8 Mio, SHA-256 `63bf091fe5ca85a7bb88b73b1c4f2a88cdcbf4d5252dca695d933aafdc362ab7`). En simulateur ou si la pose système échoue, ce modèle projette le milieu du bas des silhouettes détectées avec au moins 45 % de confiance. L’écran indique alors la précision réduite. Les licences du convertisseur et de TensorFlow Models figurent dans les mentions de l’app.
+
+Les essais locaux sur Mac utilisent deux vidéos publiques de simple, sans redistribution des vidéos. [TrackNetV3](https://github.com/alenzenx/TrackNetV3/blob/d1d96f39d275970d3597a45926f4f46e6ee85e2c/raw_data2/00013.mp4), 2,7 s, avec les [coins fournis](https://github.com/m11ahmed/Badminton-Tracker/blob/34eeaea56ff336cae94a6bffbed73be1a749250f/configs/sample_court.json). [Good-Badminton](https://github.com/dybtom/Good-Badminton/blob/f53e0b8f7bbeda10ba7848cba7a19fa91406861c/videos/demo.mp4), 14,2 s, coins (437,269), (844,268), (981,645), (306,645) sur 1280 × 720. Les deux sommes SHA-256 concordent avec les références de Badminton-Tracker. Le second extrait a fourni le rapport d’exemple. Sur Mac, quatorze contacts dont douze classés et une faute au filet du côté proche. Sur le premier extrait, deux contacts et un gagnant du côté proche. Vérification visuelle des deux fins. Aucun de ces deux essais ne mesure la fiabilité générale des issues.
+
+Le classifieur seul a été entraîné sur 23 247 coups filtrés, hors services et coups terminaux. Sur les 4 857 exemples admissibles des huit matchs réservés (identifiants divisibles par cinq), il a donné 4 001 bonnes familles en prenant la première prédiction sans seuil, soit 82,4 %. Ce test utilise les temps et les pieds annotés. Il n’évalue ni la détection des contacts dans la vidéo, ni les services, ni les gagnants ou les fautes. Les erreurs peuvent se cumuler dans l’app.
+
+Vérifier sur appareil physique le sélecteur Photos, la température et les interruptions pendant un match long, la rotation des vidéos, les deux côtés, les changements de côté et le double avec occultations. Comparer aux mesures annotées avant de fixer les seuils ou de vendre une analyse.
+
+### Contrôle du suivi du volant · 17 décembre 2026
+
+Essai local de la conversion Core ML sur Mac. Les neuf autres vidéos annotées du dossier [raw_data2](https://github.com/alenzenx/TrackNetV3/tree/d1d96f39d275970d3597a45926f4f46e6ee85e2c/raw_data2) ont été utilisées après réglage sur 00013. Les fichiers ont été vérifiés par identifiant de contenu Git. Le sous-ensemble de neuf vidéos est distinct du réglage de l’app. Un recoupement avec les données d’entraînement de TrackNet reste possible.
+
+| Vidéo | Images | Volants visibles annotés | Détections | À moins de 12 px |
+|---|---:|---:|---:|---:|
+| 00001 | 1394 | 1246 | 1237 | 1222 |
+| 00003 | 283 | 258 | 250 | 246 |
+| 00004 | 234 | 225 | 230 | 225 |
+| 00005 | 228 | 202 | 146 | 144 |
+| 00006 | 179 | 164 | 142 | 139 |
+| 00007 | 295 | 248 | 228 | 226 |
+| 00009 | 502 | 451 | 452 | 443 |
+| 00011 | 251 | 251 | 232 | 227 |
+| 00012 | 289 | 240 | 223 | 210 |
+| **Total** | **3655** | **3285** | **3140** | **3082** |
+
+Seuil strict de 12 pixels après mise à l’échelle sur 1280 × 720. Le rappel est de 93,8 % des positions visibles annotées et la précision de 98,2 % des détections. Sur 00005, seules 144 des 202 positions annotées sont retrouvées. Le cadre automatique est proposé dans huit vidéos sur neuf, sans validation indépendante de sa précision dans ce lot. Cette évaluation porte sur la position du volant uniquement. Les images de clubs, mobiles ou mal éclairées peuvent donner des résultats très différents.
+
+## Lecture et résumé du match · 17 décembre 2026
+
+Après l’analyse, la vidéo reste en haut du rapport en portrait pendant le défilement des statistiques. En paysage et avec les très grandes tailles de texte d’accessibilité, le lecteur défile avec le reste de la page. Les flèches agrandissent la vidéo, un toucher affiche les commandes. La position, la vitesse, le son et le tracé du volant suivent le même lecteur. Le bouton de vitesse permet de ralentir une frappe jusqu’à 0,25×. Les raccourcis de relecture reviennent une seconde avant l’action.
+
+Sous la vidéo, choisir **Mon côté** ou **Autre côté** si les deux sont observables. Le résumé présente les frappes estimées, la distance, la vitesse moyenne, les coups gagnants, les fautes au filet ou dehors et les points remportés sur les échanges attribués. Les points non attribués sont comptés séparément. En double, la distance couvre l’équipe et la vitesse moyenne est donnée par joueur. Les anciens rapports sans données de volant conservent le résumé des déplacements. Les résultats restent des estimations privées.
+
+Dans l’historique, **Revoir avec la vidéo d’origine** invite à choisir le même fichier dans Photos. Seule la durée est comparée, deux vidéos de même durée peuvent être confondues. Les horodatages et les statistiques sont réutilisés sans débit ni nouvel envoi. Le tracé image par image reste limité à la première séance, car le rapport ne contient ni la vidéo ni la trajectoire brute. L’exemple inclus avec l’app reste accessible sans vidéo.
+
+### Essai des achats iPhone
+
+Le catalogue local `BCRTests/Analyste.storekit` appartient uniquement aux tests. Le test `AnalystStoreKitTests` utilise le filtre de prix de l’app, simule les trois achats au Canada avec un identifiant de compte aléatoire, puis vérifie le renouvellement et l’expiration. Le schéma normal n’active pas ce catalogue. Ne pas transférer ses identifiants internes fictifs à Apple.
+
+| Référence | Identifiant du produit | Type | Canada |
+|---|---|---|---|
+| Analyse à l’unité | `ca.bcrapp.analyst.single` | Consommable | 9,99 $ |
+| BCR Mensuel | `ca.bcrapp.premium.monthly` | 1 mois, niveau 2 | 10,99 $ |
+| Coachs / Parents | `ca.bcrapp.coach.monthly` | 1 mois, niveau 1 | 29,99 $ |
+
+Les trois produits existent dans la [fiche BCR 2.0](https://appstoreconnect.apple.com/apps/6758222166/distribution/ios/version/inflight) pour le Canada. Les fiches sont en préparation, avec les textes français Canada, anglais Canada et anglais États-Unis. Réutiliser [le consommable](https://appstoreconnect.apple.com/apps/6758222166/distribution/iaps/6848894342) et le [groupe BCR Analyste IA](https://appstoreconnect.apple.com/apps/6758222166/distribution/subscription-groups/22723735). Le groupe comporte Coachs / Parents (6849230134) et BCR Mensuel (6849230640). Aucun achat réel activé.
+
+Avant soumission, configurer le service et la confidentialité, vérifier les notifications V2 et ajouter les captures de l’écran d’achat de la version signée pour l’équipe de validation. Joindre les premiers produits à la version 2.0 au moment de la soumission.
+
+Le service refuse les reçus locaux Xcode. Pour le [Sandbox Apple](https://developer.apple.com/help/app-store-connect/test-in-app-purchases/overview-of-testing-in-sandbox/), utiliser un iPhone avec le compte Sandbox canadien, une version signée en développement et le service HTTPS configuré pour Sandbox. Contrôler les droits après chaque achat, puis après fermeture et réouverture de BCR, renouvellement et remboursement.

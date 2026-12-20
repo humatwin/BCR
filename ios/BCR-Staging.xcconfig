@@ -1,0 +1,9 @@
+// Réglages des lancements sur iPhone. Le projet BCR garde ses réglages Release.
+PRODUCT_BUNDLE_IDENTIFIER = ca.bcrapp.designpreview
+INFOPLIST_KEY_CFBundleDisplayName = BCR Staging
+MARKETING_VERSION = 2.0
+CURRENT_PROJECT_VERSION = 121803
+IPHONEOS_DEPLOYMENT_TARGET = 17.0
+
+// L’équipe de signature est propre au Mac.
+#include? "BCR-Signing.local.xcconfig"

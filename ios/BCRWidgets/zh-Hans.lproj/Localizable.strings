@@ -1,0 +1,10 @@
+
+/* Classements et alertes */
+"widget.canada" = "我的加拿大积分";
+"widget.bcr" = "我的 BCR 排名";
+"widget.canada.detail" = "加拿大羽毛球协会公布的排名和积分。";
+"widget.bcr.detail" = "各单项的排名、评分和变化。";
+"widget.connect" = "打开 BCR 并关联球员档案。";
+"widget.empty" = "你的档案暂无已公布排名。";
+"widget.points %@" = "%@ 分";
+"widget.rating %@" = "评分 %@";

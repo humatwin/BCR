@@ -5,3 +5,4 @@ build/
 .env*
 *.mobileprovision
 *.p12
+BCR-Signing.local.xcconfig

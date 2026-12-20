@@ -1,0 +1,155 @@
+{
+  "date": 0,
+  "doubles": false,
+  "duration": 14.2,
+  "id": "E9F75C08-400C-4E2C-BAD9-5D57F7A53562",
+  "mine": {
+    "depth": 16.431480405120695,
+    "distance": 21.379163851599174,
+    "fastRuns": 4,
+    "fastShare": 0.32857142857142857,
+    "firstDistance": 8.416093963417524,
+    "firstTime": 7,
+    "lateral": 10.907725988900161,
+    "netVisits": 1,
+    "parallel": 0,
+    "peak": 3.425974848938411,
+    "peakTime": 6.4,
+    "reach": 3.505516861062056,
+    "rearVisits": 3,
+    "recoveries": [
+      1.5999999999999996
+    ],
+    "seconds": 14,
+    "spacing": 0,
+    "widestTime": 13,
+    "zones": [
+      0,
+      1.2,
+      0,
+      0.5999999999999996,
+      9,
+      0,
+      2.3999999999999995,
+      0.7999999999999998,
+      0
+    ]
+  },
+  "opponent": {
+    "depth": 17.25689025745955,
+    "distance": 23.448744886574058,
+    "fastRuns": 4,
+    "fastShare": 0.3285714285714283,
+    "firstDistance": 10.871112617277406,
+    "firstTime": 7,
+    "lateral": 12.762946288151884,
+    "netVisits": 0,
+    "parallel": 0,
+    "peak": 3.0638237545564477,
+    "peakTime": 9,
+    "reach": 3.8671506997585627,
+    "rearVisits": 5,
+    "recoveries": [
+      3.1999999999999997,
+      3
+    ],
+    "seconds": 14,
+    "spacing": 0,
+    "widestTime": 3.4,
+    "zones": [
+      0,
+      0,
+      0,
+      0,
+      4.799999999999998,
+      0,
+      0.40000000000000036,
+      6.600000000000002,
+      2.1999999999999993
+    ]
+  },
+  "rallies": [],
+  "shuttle": {
+    "sampled": 426,
+    "sequences": [
+      {
+        "end": 13.466666666666667,
+        "finish": "net",
+        "strokes": [
+          {
+            "mine": false,
+            "shot": "serve",
+            "time": 0.4666666666666667
+          },
+          {
+            "mine": true,
+            "shot": "lift",
+            "time": 1.5666666666666667
+          },
+          {
+            "mine": false,
+            "shot": "smash",
+            "time": 3.033333333333333
+          },
+          {
+            "mine": true,
+            "shot": "unknown",
+            "time": 3.433333333333333
+          },
+          {
+            "mine": false,
+            "shot": "unknown",
+            "time": 4.2
+          },
+          {
+            "mine": true,
+            "shot": "net",
+            "time": 4.866666666666666
+          },
+          {
+            "mine": false,
+            "shot": "lift",
+            "time": 5.666666666666667
+          },
+          {
+            "mine": true,
+            "shot": "clear",
+            "time": 7.2
+          },
+          {
+            "mine": false,
+            "shot": "smash",
+            "time": 8.4
+          },
+          {
+            "mine": true,
+            "shot": "drive",
+            "time": 8.9
+          },
+          {
+            "mine": false,
+            "shot": "block",
+            "time": 9.5
+          },
+          {
+            "mine": true,
+            "shot": "net",
+            "time": 10.333333333333334
+          },
+          {
+            "mine": false,
+            "shot": "lift",
+            "time": 11.233333333333333
+          },
+          {
+            "mine": true,
+            "shot": "smash",
+            "time": 12.6
+          }
+        ]
+      }
+    ],
+    "visible": 383
+  },
+  "usedBoxes": false
+}

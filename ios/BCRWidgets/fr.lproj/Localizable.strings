@@ -1,0 +1,10 @@
+
+/* Classements et alertes */
+"widget.canada" = "Mes points au Canada";
+"widget.bcr" = "Mon classement BCR";
+"widget.canada.detail" = "Tes rangs et points publiés par Badminton Canada.";
+"widget.bcr.detail" = "Ton rang, ta cote et ta progression par discipline.";
+"widget.connect" = "Ouvre BCR et associe ta fiche de joueur.";
+"widget.empty" = "Aucun classement publié pour ta fiche.";
+"widget.points %@" = "%@ pts";
+"widget.rating %@" = "Cote %@";

@@ -1,0 +1,234 @@
+import XCTest
+import simd
+@testable import BCR
+
+final class AnalystShuttleTests: XCTestCase {
+    private let setup = AnalystSetup()
+    private func screen(_ x: Double, _ y: Double) -> FloorPoint {
+        let m = CourtMap(setup.corners)!.inverse.inverse
+        let h = m * SIMD3(x/6.1,y/13.4,1)
+        return FloorPoint(h.x,h.y)/h.z
+    }
+
+    private func analysis(doubles: Bool = false, players: [PlayerFrame] = []) throws -> ShuttleAnalysis {
+        var config = setup
+        config.doubles = doubles
+        return ShuttleAnalysis(map:try XCTUnwrap(CourtMap(setup.corners)),setup:config,players:players,
+                               classifier:try StrokeClassifier.load())
+    }
+
+    private func descent(_ x: Double, _ y: Double) -> [ShuttleDot] {
+        let end = screen(x,y)
+        return (0...19).map { i in
+            let p = end - FloorPoint(0.015,0.022)*Double(max(0,10-i))
+            return ShuttleDot(time:Double(i)/30,image:p,confidence:0.8)
+        }
+    }
+
+    func testLineCallsRequireAMarginAndUseTheCorrectDiscipline() throws {
+        let singles = try analysis(), doubles = try analysis(doubles:true)
+        let alley = descent(0.23,4)
+        XCTAssertEqual(singles.outcome(alley,hit:0,end:10,near:true),.out)
+        XCTAssertEqual(doubles.outcome(alley,hit:0,end:10,near:true),.winner)
+        XCTAssertEqual(singles.outcome(descent(0.46,4),hit:0,end:10,near:true),.unknown)
+        XCTAssertEqual(singles.outcome(descent(3,9),hit:0,end:10,near:false),.winner)
+        XCTAssertEqual(singles.outcome(descent(3,9),hit:0,end:10,near:true),.unknown)
+        XCTAssertEqual(singles.outcome(descent(3,13.8),hit:0,end:10,near:false),.out)
+    }
+
+    func testNoPointFromACutTrackingLossOrUnclearNetLanding() throws {
+        let model = try analysis()
+        var fall = descent(3,2)
+        XCTAssertEqual(model.outcome(Array(fall.prefix(11)),hit:0,end:10,near:true),.unknown)
+        fall[9] = ShuttleDot(time:0.30,image:fall[9].image,confidence:0.45)
+        XCTAssertEqual(model.outcome(fall,hit:0,end:10,near:true),.unknown)
+        XCTAssertEqual(model.outcome(descent(3,6.7),hit:0,end:10,near:true),.unknown)
+        XCTAssertFalse(try model.review([],sampled:100).usable)
+        XCTAssertFalse(try model.review(fall,sampled:20).usable)
+    }
+
+    func testAbruptImpactAndDropAtTheNet() throws {
+        let model = try analysis()
+        var fall = descent(3,6.7)
+        let base = screen(3,6.7)
+        for i in 0...10 {
+            let t = Double(i)/30
+            let p = i == 0 ? base-FloorPoint(0.11,0.15) : base-FloorPoint(0,0.016*Double(10-i))
+            fall[i] = ShuttleDot(time:t,image:p,confidence:0.84)
+        }
+        XCTAssertEqual(model.outcome(fall,hit:0,end:10,near:true),.net)
+        // Impact plus lent, suivi d'une chute presque verticale au pied du filet.
+        fall[0] = ShuttleDot(time:0,image:base-FloorPoint(0.010,0.15),confidence:0.84)
+        for i in 2...4 {
+            let p = base-FloorPoint(0,0.144-Double(i-1)*0.004)
+            fall[i] = ShuttleDot(time:Double(i)/30,image:p,confidence:0.84)
+        }
+        XCTAssertEqual(model.outcome(fall,hit:0,end:10,near:true),.unknown)
+        XCTAssertEqual(model.outcome(fall,hit:0,end:10,near:true,withServe:true),.net)
+        XCTAssertEqual(model.outcome(descent(3,6.7),hit:0,end:10,near:true,withServe:true),.unknown)
+    }
+
+    func testPointOwnershipAndUnresolvedResults() {
+        let stroke = AutoStroke(time:0.3,mine:false,shot:.smash)
+        XCTAssertEqual(AutoRally(strokes:[stroke],end:1,finish:.out).won,true)
+        XCTAssertEqual(AutoRally(strokes:[stroke],end:1,finish:.net).won,true)
+        XCTAssertEqual(AutoRally(strokes:[stroke],end:1,finish:.winner).won,false)
+        XCTAssertNil(AutoRally(strokes:[stroke],end:1,finish:.unknown).won)
+    }
+
+    func testBundledClassifiersExampleAndTranslations() throws {
+        XCTAssertNotNil(Bundle.main.url(forResource:"AnalystTrackNet",withExtension:"mlmodelc"))
+        let classifier = try StrokeClassifier.load()
+        XCTAssertEqual(classifier.predict(flight:1.7,from:FloorPoint(3,12.8),to:FloorPoint(2,0.5),
+                                          incoming:1.5,previous:FloorPoint(4,1)),.clear)
+        XCTAssertEqual(classifier.predict(flight:0.05,from:.zero,to:.zero,incoming:nil,previous:nil),.unknown)
+        let sample = try XCTUnwrap(Bundle.main.url(forResource:"AnalystSample",withExtension:"json"))
+        let report = try JSONDecoder().decode(AnalystReport.self,from:Data(contentsOf:sample))
+        let review = try XCTUnwrap(report.shuttle)
+        XCTAssertTrue(review.usable)
+        XCTAssertLessThanOrEqual(review.visible,review.sampled)
+        XCTAssertEqual(review.sequences.first?.finish,.net)
+        XCTAssertNil(review.sequences.first?.nextServe)
+        for locale in ["fr","en","zh-Hans"] {
+            let path = try XCTUnwrap(Bundle.main.path(forResource:locale,ofType:"lproj"))
+            let bundle = try XCTUnwrap(Bundle(path:path))
+            for k in ["title","count %lld","unknown","mix","visibility","trail","help","lost",
+                      "finish.winner","finish.out","finish.net","finish.unknown","nextMine","nextOther","replayServe"] {
+                let key = "analyst.shuttle."+k
+                XCTAssertNotEqual(bundle.localizedString(forKey:key,value:nil,table:nil),key)
+            }
+        }
+    }
+
+    func testOldReportsDecodeWithoutNewPredictions() throws {
+        let entry = RallyTag(start:0,end:1,served:true,won:false,shot:.drive)
+        let report = AnalystReport(id:UUID(),date:Date(),duration:2,doubles:false,mine:Movement(),
+                                   opponent:nil,rallies:[entry])
+        let archived = try JSONEncoder().encode(report)
+        let old = try JSONDecoder().decode(AnalystReport.self,from:archived)
+        XCTAssertNil(old.shuttle)
+        XCTAssertEqual(old.rallies.first?.shot,.drive)
+    }
+
+    private func rally(at start: Double = 0, nearServe: Bool = false, landing: FloorPoint? = nil) -> [ShuttleDot] {
+        let initial = nearServe ? FloorPoint(0.56,0.47) : FloorPoint(0.5,0.34)
+        let second = nearServe ? FloorPoint(0.5,0.34) : FloorPoint(0.56,0.43)
+        let last = landing ?? (nearServe ? FloorPoint(0.55,0.65) : FloorPoint(0.41,0.455))
+        var dots = [ShuttleDot]()
+        for i in 0..<65 {
+            let q: FloorPoint
+            if i < 9 { q = initial }
+            else if i < 28 {
+                let u = Double(i-9)/19
+                let arc = nearServe ? 0.45 : 0.25
+                q = initial + u*(second-initial) - FloorPoint(0,arc*u*(1-u))
+            } else if i < 52 {
+                let u = Double(i-28)/24
+                let arc = nearServe ? 0.56 : 0.32
+                q = second + u*(last-second) - FloorPoint(0,arc*u*(1-u))
+            } else { q = last - FloorPoint(Double(i-52)*0.0019,0) }
+            dots.append(ShuttleDot(time:start+Double(i)/30,image:q,confidence:0.8))
+        }
+        return dots
+    }
+
+    private func match(_ dots: [ShuttleDot], setup: AnalystSetup = AnalystSetup()) throws -> ShuttleReview {
+        let players = (0...Int(ceil((dots.last?.time ?? 0)*5))).map {
+            PlayerFrame(time:Double($0)*0.2,feet:[FloorPoint(3.0,3.15),FloorPoint(3.75,9.0)])
+        }
+        let engine = ShuttleAnalysis(map:try XCTUnwrap(CourtMap(setup.corners)),setup:setup,players:players,
+                                     classifier:try StrokeClassifier.load())
+        return try engine.review(dots,sampled:dots.count)
+    }
+
+    func testContactsSlidingLandingAndCutFromTheSameTrajectory() throws {
+        let dots = rally()
+        let full = try match(dots)
+        XCTAssertTrue(full.usable)
+        XCTAssertEqual(full.sequences.count,1)
+        let winner = try XCTUnwrap(full.sequences.first)
+        XCTAssertEqual(winner.strokes.map(\.shot),[.serve,.net])
+        XCTAssertEqual(winner.strokes.map(\.mine),[false,true])
+        XCTAssertEqual(winner.finish,.winner)
+        XCTAssertEqual(winner.won,true)
+        let cut = try match(Array(dots.prefix(50)))
+        XCTAssertEqual(cut.sequences.first?.finish,.unknown)
+        XCTAssertNil(cut.sequences.first?.won)
+    }
+
+    func testNextServeDecidesOnlyThePreviousPointWithoutInventingAFault() throws {
+        let dots = rally().prefix(50) + rally(at:8,nearServe:true).prefix(50) + rally(at:14).prefix(50)
+        let review = try match(Array(dots))
+        XCTAssertEqual(review.sequences.map(\.won),[true,false,nil])
+        XCTAssertEqual(review.sequences.map(\.finish),[.unknown,.unknown,.unknown])
+        let mine = AnalystRallyHighlights(review,opponent:false)
+        let other = AnalystRallyHighlights(review,opponent:true)
+        XCTAssertEqual(mine.decided,2)
+        XCTAssertEqual(mine.won,1)
+        XCTAssertEqual(other.won,1)
+        XCTAssertEqual(mine.faults + other.faults + mine.winners + other.winners,0)
+        let copy = try JSONDecoder().decode(ShuttleReview.self,from:JSONEncoder().encode(review))
+        XCTAssertEqual(copy.sequences.map(\.won),review.sequences.map(\.won))
+        XCTAssertEqual(copy.sequences.first?.nextServe?.time,copy.sequences.dropFirst().first?.strokes.first?.time)
+    }
+
+    func testServeConfirmsOrContradictsTheLanding() throws {
+        let agreed = try match(rally() + rally(at:7,nearServe:true))
+        XCTAssertEqual(agreed.sequences.first?.nextServe?.mine,true)
+        XCTAssertEqual(agreed.sequences.first?.finish,.winner)
+        XCTAssertEqual(AnalystRallyHighlights(agreed,opponent:false).winners,1)
+        let corrected = try match(rally() + rally(at:7))
+        XCTAssertEqual(corrected.sequences.map(\.won),[false,true])
+        XCTAssertEqual(corrected.sequences.map(\.finish),[.unknown,.winner])
+        let mine = AnalystRallyHighlights(corrected,opponent:false)
+        XCTAssertEqual(mine.winners,1)
+        XCTAssertEqual(mine.faults,0)
+        XCTAssertEqual(mine.won,1)
+    }
+
+    func testCloseLinesAndBriefStopsRequireConsistentServiceEvidence() throws {
+        let outside = rally(landing:screen(0.32,4))
+        let inside = rally(landing:screen(0.60,4))
+        let brief = Array(rally().prefix(57))
+        for track in [outside,inside,brief] {
+            let alone = try XCTUnwrap(match(track).sequences.first)
+            XCTAssertEqual(alone.finish,.unknown)
+            XCTAssertNil(alone.won)
+        }
+        XCTAssertEqual(try match(outside + rally(at:8)).sequences.first?.finish,.out)
+        XCTAssertEqual(try match(inside + rally(at:8,nearServe:true)).sequences.first?.finish,.winner)
+        XCTAssertEqual(try match(brief + rally(at:8,nearServe:true)).sequences.first?.finish,.winner)
+        XCTAssertEqual(try match(outside + rally(at:8,nearServe:true)).sequences.first?.finish,.unknown)
+        XCTAssertEqual(try match(rally(landing:screen(0.46,4)) + rally(at:8)).sequences.first?.finish,.unknown)
+    }
+
+    func testUnreliableServiceLongPauseAndSideChangesBreakTheLink() throws {
+        let cut = Array(rally().prefix(50))
+        let weak = rally(at:7).map { ShuttleDot(time:$0.time,image:$0.image,confidence:0.41) }
+        let fragment = Array(rally(at:4).dropFirst(11))
+        for next in [weak,rally(at:45),fragment + rally(at:10)] {
+            let first = try XCTUnwrap(match(cut + next).sequences.first)
+            XCTAssertNil(first.won)
+            XCTAssertNil(first.nextServe)
+        }
+        var config = setup
+        config.changes = [4]
+        config.doubles = true
+        let teams = try match(cut + rally(at:7) + rally(at:12),setup:config)
+        XCTAssertEqual(teams.sequences.map(\.won),[nil,true,false])
+        XCTAssertNil(teams.sequences.first?.nextServe)
+    }
+
+    func testUntrackedFlightBlocksTheNextServeButStationaryDotsDoNot() throws {
+        let cut = Array(rally().prefix(50))
+        let next = rally(at:10)
+        let flight = (0...15).map {
+            ShuttleDot(time:4+Double($0)/30,image:FloorPoint(0.2+Double($0)*0.012,0.3),confidence:0.75)
+        }
+        let still = flight.map { ShuttleDot(time:$0.time,image:FloorPoint(0.5,0.55),confidence:0.75) }
+        let blocked = try match(cut + flight + next)
+        XCTAssertEqual(blocked.sequences.map(\.won),[nil,true])
+        let linked = try match(cut + still + next)
+        XCTAssertEqual(linked.sequences.map(\.won),[false,true])
+    }
+}

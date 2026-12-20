@@ -1,4 +1,179 @@
-# BCR handoff • 2026-12-14
+# BCR handoff • 2026-12-20
+
+## Analyste IA · 20 décembre 2026
+
+Le rapport vérifie le gagnant avec le service suivant et propose de le revoir. Les fins incertaines peuvent donner un point sans ajouter de faute ni de coup gagnant. Les 139 tests de BCR-Staging ont réussi sur iPhone 17 Pro simulé. Les deux extraits de référence ont conservé leur résultat sur Mac. Les essais de plusieurs échanges utilisent des trajectoires assemblées ou simulées. La validation sur des matchs entiers de club reste à faire. Voir [le guide](ios/ANALYSTE.md).
+
+## Widgets et notifications iPhone · 19 décembre 2026
+
+Les projets BCR et BCR-Staging intègrent la variante sombre fournie et deux widgets WidgetKit. Les alertes locales facultatives utilisent les classements, l’essai Analyste IA, les moments forts et les annonces de l’accueil. Les 132 tests de BCR-Staging ont réussi sur iPhone 17 Pro simulé. Écran des notifications vérifié en français en mode invité. Aucun envoi APNs, changement du serveur ou déploiement. Voir [les parcours iPhone](ios/README.md).
+
+## Connexion et fiche joueur · 19 décembre 2026
+
+Avant le choix du mode, l’app propose le français, l’anglais et le mandarin en chinois simplifié. La langue est modifiable dans Réglages. Les contenus du serveur en mandarin utilisent le repli anglais. Une seule entrée regroupe le changement de compte et de mode. Les favoris de tournois sont locaux et séparés par compte, avec une liste pour les invités. Les en-têtes de Matchs ouvrent les tournois par UUID. Classement affiche la division de chaque discipline. Les 125 tests de BCR-Staging ont réussi sur iPhone 17 simulé. Voir [les parcours](ios/README.md).
+
+## Analyste IA · 19 décembre 2026
+
+Dans Plus → Analyste IA, les invités voient l’invitation à créer un compte ou à se connecter pour profiter de la première analyse gratuite. L’exemple reste accessible. Le compte connecté conserve ses droits existants.
+
+## Tournois · 18 décembre 2026
+
+Sur iPhone, Tournois s’ouvre sur Tous. Huit tournois à venir étaient absents du filtre Principaux au moment de la vérification. Les liens par UUID ont ouvert les tableaux d’ABC 4 Québec et le palmarès d’ABC 1 Sherbrooke dans le navigateur. Après 14 jours révolus depuis la fin, seules les catégories avec une finale unique validée et un côté gagnant public complet figurent dans BCR. Les autres restent à consulter à la source. Voir [le parcours](ios/README.md).
+
+Avec accord du propriétaire sur BCR-staging uniquement, pg_cron est actif et la tâche `bcr-staging-upcoming-14d` exécute `select bcr_sync.upcoming_refresh(14);` tous les jours à 10 h 40 UTC. Première exécution manuelle réussie, lot 61, trois lectures et 13 tournois du 18 décembre au 1ᵉʳ janvier inclus, dont huit à venir. La tâche ne lit pas les matchs. Pour la retirer sur staging, utiliser `select cron.unschedule('bcr-staging-upcoming-14d');`. Aucun changement en production.
+
+## Favoris et noms Élite · 18 décembre 2026
+
+Dans l’app iPhone, les favoris locaux sont accessibles sans recherche dans Joueurs. Le palier 6 actuel d’une discipline suffit pour l’effet cristal bleu argenté sur les lettres seules. La fiche affiche uniquement le pourcentage pour le bilan annuel. Les raccourcis en double et la mention « Source lue » ont été retirés. La gestion du compte et l’effacement local avec confirmation se trouvent dans Réglages. Voir [les parcours](ios/README.md).
+
+## Lancement depuis Xcode · 18 décembre 2026
+
+Les projets BCR et BCR-Staging partagent le même dossier iOS et les réglages de lancement [documentés ici](ios/README.md). Sur le Mac de développement, les anciens projets BCR-frontend et l’export du 14 décembre ciblent les mêmes sources par chemins relatifs. Leurs fichiers de configuration sont locaux et sauvegardés dans le dossier voisin BCR-Sauvegarde-Xcode-20261218. Les quatre compilations iPhone ont inclus les 56 mêmes fichiers Swift. Les applications issues de BCR-frontend et BCR-Staging ont été installées et lancées à tour de rôle sur iPhone 15 Plus, version 2.0, build 121803. La configuration Release du projet BCR conserve son identifiant de distribution.
+
+## Modification et suppression · 18 décembre 2026
+
+BCR-staging et prévisualisation iPhone. Dans Moments forts → Gérer, la modification du type et de la légende est visible sans compte. La suppression confirmée retire le moment fort et les fichiers privés. Essai automatisé réussi sur iPhone 15 Plus, y compris le refus d’une modification périmée et la vérification côté invité. 107 tests réussis sur simulateur.
+
+## Publication publique · 18 décembre 2026
+
+Sur BCR-staging, ajouter un moment fort le garde privé. Après prévisualisation, toucher « Publier sur l’accueil » puis « Je confirme et je publie » après vérification des droits. Toute personne, même sans compte, peut alors le voir. Gérer → Suspendre bloque les nouveaux liens. Les liens déjà émis restent valides jusqu’à 60 secondes. Test iPhone 15 Plus réussi avec vidéo BCR de six secondes, accès anonyme au fil, au MP4 et à la miniature puis suspension. 107 tests simulateur réussis.
+
+## Médias sur BCR-staging · 2026-12-18
+
+La migration des photos et la fonction Edge `bcr-media` v2 sont actives en préproduction. Sur iPhone 15 Plus avec la session administrateur, les tests automatisés ont enregistré puis relu une photo de brouillon et vérifié un moment fort de six secondes, sa miniature et le refus de lecture publique. Les médias et entrées d’essai ont été supprimés. Le sélecteur Photos n’a pas été manipulé sur l’appareil. La version de développement sans tests a été installée sur la copie de prévisualisation. 107 tests réussis sur simulateur. Voir [les parcours](ios/README.md). Aucun changement en production.
+
+## Fiche et publications · 2026-12-17
+
+Copie iPhone sur dev/frontend. La fiche associée s’ouvre par le logo, le menu ☰ donne accès à l’administration. Aide de la cote, cadrage, recherche des liens, photo des annonces et gestion des moments forts. Voir [les parcours](ios/README.md). 106 tests réussis sur iPhone 17 simulé. Dans le dossier voisin BCR-home-media, la migration de couverture et son retrait sont testés sur PostgreSQL en mémoire, et neuf tests d’import vidéo ont réussi avec les appels serveur simulés, dont la lecture locale de deux MP4 par ffprobe. Aucun déploiement ou changement de base distante. La publication des médias nécessite l’intégration du complément serveur et, pour les vidéos, le consentement à l’image.
+
+## BCR 2.0 · 2026-12-17
+
+La mise à jour reprend la fiche Apple 6758222166, l’identifiant `com.badmintoncanada.bcr`, la version 2.0 et le build local 1. Les cibles iOS 17 conservent le projet de préproduction. [Réglages et validation](ios/README.md). La version 1.0 reste distribuée tant que la mise à jour n’est pas publiée.
+
+## Abonnements Analyste IA · 2026-12-18
+
+Trois tarifs en CAD dans l’iPhone et le service voisin BCR-analyst-service. Achat unitaire 9,99 $, cinq analyses par période mensuelle 10,99 $, Coachs / Parents illimité 29,99 $ par mois pour tous. Voir [le guide](ios/ANALYSTE.md). 107 tests iOS et 11 tests du service réussis localement. StoreKit Test a validé les trois produits du catalogue local, un renouvellement et une expiration sur simulateur. Dans App Store Connect, BCR 2.0 et les trois produits sont en préparation. Prix en CAD vérifiés, Canada seul, trois localisations par produit et pour le groupe. Aucun envoi en validation ni déploiement de facturation. Le prototype frontend reste séparé de la page de facturation. Configurer les URL HTTPS, les notifications et les essais Apple Sandbox et Stripe Test avant toute vente.
+
+## Administration retirée de l'app · 2026-12-20 (Montréal)
+
+L'app iPhone n'a plus d'écran d'administration : plus de groupe Administration dans Ma fiche, plus de tuile dans Plus, plus d'écran Annonces de l'accueil. Un compte admin se connecte comme athlète. L'accueil lit toujours les annonces publiées. La publication passera par le site d'administration séparé. Compilation sans avertissement, 120 tests réussis.
+
+## Analyste IA intégré localement · 2026-12-17 (Montréal)
+
+L’application iPhone dans `BCR-frontend` et la copie de travail `BCR` intègrent les quatre commits de `248dae5` à `eee8dff`, dont le moteur automatique `7313b80` et la relecture plein écran. Ne pas réappliquer les correctifs Analyste ou Relecture à ces copies. Les réglages Xcode locaux restent séparés. Aucun envoi distant, changement de base de données ou paiement activé lors de l’intégration.
+
+Les 96 tests iOS ont réussi depuis la copie principale sur iPhone 17 simulé. Parcours de contrôle dans **Plus → Analyste IA → Voir un exemple**. Pour une vidéo personnelle, se connecter puis sélectionner le fichier dans Photos. Voir [le guide](ios/ANALYSTE.md) pour les limites et les essais. L’offre commerciale reste à définir séparément.
+
+## Analyste IA · détection automatique · 2026-12-17 (Montréal)
+
+Évolution limitée à la copie isolée. L’écran vérifie le cadre suggéré et le côté. Le téléphone suit le volant et les joueurs, estime les coups, gagnants, sorties et fautes au filet puis affiche le fil des échanges et la trajectoire. Les issues douteuses restent indécises. Aucun changement de rôle, de score, d’essai ou de paiement. Les modèles, limites et essais sont détaillés dans [le guide](ios/ANALYSTE.md). L’évaluation sur matchs entiers de club reste à faire avant la vente.
+
+## Compte et accès Analyste IA · 2026-12-16 (Montréal)
+
+BCR-staging uniquement. `bcr_claim_abc_order_v1` corrige la comparaison ABC « Nom, Prénom » sans assouplir le contrôle du numéro, des candidats ou des liens. Rôle admin accordé au deuxième compte confirmé avec l’accord du propriétaire, compte initial conservé. La fiche demandée est associée au niveau `linked`. `bcr_analyst_access_v1` centralise l’essai unique et l’exemption du seul compte désigné. Tests SQL d’accès sur données fictives annulés après succès. Les fichiers SQL et de retrait sont dans le dossier voisin BCR-account-fix. Aucun changement en production. Voir [le guide](ios/ANALYSTE.md).
+
+## Tournois · Les deux prochaines semaines · 2026-12-16
+
+Demande du propriétaire : « dans tournoi mets les tournois 2 semaines dans le futur ».
+
+- Constat : le staging n'avait aucun tournoi après le 13 décembre (la reprise de l'historique lisait le calendrier jusqu'au jour de la reprise). L'app savait déjà afficher « À venir » ; il manquait les données.
+- Backend : migration 26 (`db/backend/26_upcoming_events.sql`), installée sur le staging le 2026-12-16. `bcr_sync.upcoming_refresh(p_days)` lit la recherche de tournamentsoftware d'aujourd'hui à aujourd'hui + 14 jours (plages de 7 jours, une seconde de pause, arrêt sur toute réponse autre que 200), dans un lot « ts » publié seulement s'il est complet. Aucun match lu. `bcr_find_events_v3` remplacée (même signature, même ordre) : rien qui commence plus de 14 jours après aujourd'hui (Montréal) ; champ `horizon_days`.
+- Staging rempli le 2026-12-16 : 13 tournois du 16 au 30 décembre, dont ABC 4 - Québec SJE (18 décembre) en tête des Principaux. Ils apparaissent en haut de chaque liste (les plus récents d'abord), avec « À venir » ou « En cours ».
+- Suite `db/tests/26_upcoming_events.sql` réussie sur le staging (sans réseau, tout annulé). Retrait : `db/rollback/26_upcoming_events.down.sql`.
+- Reste à faire : relancer `select bcr_sync.upcoming_refresh();` chaque jour. Le staging n'a pas pg_cron ; la planification (par exemple 10 h 40 UTC, après les collecteurs) attend l'accord du propriétaire.
+
+## iPhone · Photo de profil des athlètes · 2026-12-16
+
+Demande du propriétaire : chaque athlète peut mettre une photo de profil, visible par tous. Choix du propriétaire (carte de décision) : envoi direct depuis l'iPhone, sans attendre l'hébergement du service photo.
+
+- Sur sa propre fiche (compte athlète associé), toucher l'avatar ouvre un menu : « Choisir une photo » (photothèque, sans autorisation à donner) ou « Retirer la photo ». L'iPhone recadre au centre en 512×512, compresse en JPEG sous 1 Mo, dépose dans Supabase Storage puis publie.
+- La photo remplace la silhouette partout : en-tête de la fiche, classements et podium, classement national quand la fiche est reliée, recherche, fiche de match, onglet H2H et face-à-face, Ma fiche, « Joueurs de ton niveau ». Les liens sont lus par lots de 100 et gardés en mémoire.
+- Backend : migration 24 (`db/backend/24_avatars.sql`). Compartiment public `bcr-avatars` (JPEG, 1 Mio au plus), un seul chemin permis `<id_bcr>/avatar.jpg`, écriture réservée au titulaire athlète de la fiche (politiques Storage), `bcr_set_avatar_v1` pour publier ou retirer, `bcr_avatars_v1` pour tous, invités compris ; une fiche masquée de l'annuaire n'a plus de photo servie. Installée sur staging le 2026-12-16, suite `db/tests/24_avatars.sql` réussie. Les photos de photographes gardent leur circuit privé (étapes 3 et 7).
+- Reste à faire avant ouverture : modération (retrait d'une photo par l'administrateur), essai d'un vrai dépôt avec un compte athlète associé (aucune fiche associée sur le staging aujourd'hui).
+
+## iPhone · Fiche (photos d'abord, partage), recherche mise en avant, tournois par circuit · 2026-12-16
+
+Demande du propriétaire.
+
+- Fiche joueur : l'onglet Photos est tout à gauche de la barre d'onglets et s'ouvre par défaut. Bouton de partage en haut à droite, sur la ligne de la flèche de retour (choix confirmé par JN) : il lit `bcr_profile_card_v1` (étape 15), dessine une image story 1080 × 1920 (logo, nom, lieu, trois cotes avec « Provisoire », rang BCR au Canada, bilan sur 12 mois) et ouvre la feuille de partage d'iOS (Instagram, Messages, Enregistrer l'image). Pas d'envoi direct vers Instagram Stories : il faudrait un identifiant d'app Facebook.
+- Recherche de joueurs : à recherche égale, les mieux cotés et les plus actifs passent en premier. Un nom identique à la recherche reste en tête. Chaque ligne montre la meilleure cote et le nombre de tournois des 12 derniers mois.
+- Tournois : deux listes, « Principaux » (circuit ABC de Badminton Québec, RSEQ universitaire, tournois de Badminton Canada, Canadian International Challenge, nationaux CCAA) et « Autres » (tout le reste, dont RSEQ collégial et scolaire, séries provinciales, circuit junior québécois, internationaux à l'étranger). Étiquette du circuit sur chaque carte. Staging : 42 tournois principaux sur 848 (13 ABC, 1 RSEQ universitaire, 28 canadiens).
+- Backend : migration 25 (`db/backend/25_search_circuits.sql`, numérotée 25 car la photo de profil a pris le 24), installée sur le staging le 2026-12-16. `bcr_find_profiles_v1` remplacée (même signature, champs `best_rating`, `best_pool`, `tournaments` ajoutés) ; indice = meilleure cote prudente (cote − incertitude) + 10 points par tournoi des 365 derniers jours, plafonné à 10. `bcr_app.event_circuit` et `bcr_find_events_v3` (`p_scope` main, other ou all ; ordre de v2). Dépend de la migration 23 des favoris (PR 13). Suites `db/tests/25_search_circuits.sql` et `recherche.sql` réussies, retrait `db/rollback/25_search_circuits.down.sql` vérifié en transaction annulée. Temps mesurés : recherche « ma » 41 ms, « jean » 51 ms, tournois 21 ms.
+
+## iPhone · Face-à-face (H2H) et manches gagnées en rouge · 2026-12-16
+
+Demande du propriétaire (captures de référence à l'appui).
+
+- Fiche joueur : cinquième onglet « H2H », la liste de tous les adversaires rencontrés (simple, double et mixte), du plus fréquent au moins fréquent, avec le bilan « victoires – défaites ». Toucher un adversaire ouvre l'écran Face-à-face : les deux joueurs, leurs victoires l'un contre l'autre, leur cote BCR dans la discipline la plus jouée entre eux (les « points » de la référence), puis « Carrière » réduite au taux de victoire de chacun, et tous leurs matchs, du plus récent au plus ancien.
+- Partout où un score de match est affiché (matchs de la fiche, fiche de match, face-à-face), les chiffres des manches gagnées sont en rouge. Sur une ligne du point de vue d'un joueur (« 21-15 · 18-21 »), seuls ses points des manches qu'il a gagnées sont rouges. Sur la fiche de match, le côté gagnant perd son fond dégradé rouge (le rouge y serait illisible) au profit d'un liseré et d'une étiquette « Gagnant » rouges.
+- Backend : migration 23, `bcr_head_to_head_v1`, lecture seule ouverte aux invités comme les matchs eux-mêmes (rien de plus que ce que `bcr_matches_v1` et `bcr_match_v1` publient déjà, regroupé). Installée sur le staging le 2026-12-16, suite `db/tests/23_head_to_head.sql` réussie. Une fiche masquée n'apparaît jamais comme adversaire et reste « masquée » dans les matchs.
+
+## iPhone · Accueil de connexion et modes · 2026-12-16
+
+- Avant l'app, un accueil propose quatre modes (demande du propriétaire) : Joueur, Coach / Parent, Photographe et Invité. Le choix est gardé sur l'appareil ; un invité peut revenir à l'accueil depuis Ma fiche (« Créer un compte ou me connecter ») ; pas de bouton « Chercher ma fiche » (le joueur l'associe à l'inscription), un compte depuis Ma fiche › « Changer de mode ».
+- Inscription dans l'ordre du backend (étape 2) : âge (14 ans ou plus), province et « J'ai compris » d'abord, puis courriel et mot de passe (8 caractères ou plus), courriel de confirmation de Supabase, connexion. À la première connexion : `bcr_onboard_v1` avec le rôle du mode (`athlete`, `parent` ou `coach` ; aucun pour un photographe), puis l'étape du mode.
+- Joueur : association de la fiche par nom complet et numéro de membre Badminton Canada (`bcr_claim_profile_v1`, format vérifié comme le serveur), ou « Plus tard ». Ma fiche montre alors « Voir ma fiche ». Coach / Parent : favoris (étoile sur la fiche d'un joueur, liste dans Ma fiche), gardés sur l'appareil faute de fonction backend. Photographe : contrat (`bcr_contract_v1`, encore « non publié » sur le staging) ; l'espace photographe n'apparaît que dans ce mode.
+- Connexion réelle sur le staging autorisée par le propriétaire le 2026-12-16 (carte de décision). Appels REST `/auth/v1` sans SDK, jetons dans le trousseau de l'appareil, renouvelés une minute avant l'expiration, joints à chaque appel ; « Me déconnecter » ferme la session. Mot de passe oublié : « Bientôt » (le retour par lien n'est pas configuré). Google et Apple restent désactivés.
+- Sur le staging, l'adresse de retour de Supabase est encore `http://localhost:3000` : le lien de confirmation confirme bien l'adresse, mais la page qui s'ouvre ensuite ne charge pas. Revenir dans l'app et toucher « J'ai confirmé, me connecter ».
+
+## iPhone · Les deux classements affichés · 2026-12-15
+
+Demande du propriétaire : afficher dès maintenant les deux classements. Contrats de la PR backend 3 (étape 11), déjà installés sur le staging.
+
+- Choix du classement par le titre : « CLASSEMENTS ⌄ » ouvre un menu Cote BCR / Badminton Canada (demande du propriétaire, capture à l'appui) ; sous le titre, la source et sa date (mise à jour de la cote ou semaine publiée). Dans ce menu et dans la note de source, la Cote BCR est désignée par le mini logo BCR (feuille rouge sur fond blanc), plus par le symbole f(x). Le filtre de portée est une seule pastille « Canada ⌄ » qui ouvre la liste des provinces (noms complets, ordre alphabétique) ; elle devient rouge quand une province est choisie.
+- Cote BCR (`bcr_rankings_v1`) : Général hommes (`OM`) et Général femmes (`OW`), moyenne des cotes classées, puis SH SD DH DD DX. Général hommes par défaut. Provinces et catégories d'âge par `bcr_ranking_filters_v1`.
+- Badminton Canada (`bcr_national_rankings_v1`) : cinq listes, filtre par province (le rang reste national), rang et variation publiés, joueur ou paire relié à sa fiche BCR seulement quand le lien est sûr, points, nombre de tournois, « Source : Badminton Canada, semaine … ». Sans édition publiée (aucune collecte encore) : « Classement national à venir ».
+- Fiche joueur : rang au Général et rang national (`national` de `bcr_ranking_position_v1`).
+- Sur le staging, les deux classements sont vides au 2026-12-15 : aucune cote calculée, aucune collecte nationale.
+
+## iPhone · Diffusion en direct · 2026-12-15
+
+Demande du propriétaire : dans Tournois, le direct vidéo d'un tournoi doit dominer sa fiche ; sur l'accueil, une petite notification en haut permet de rejoindre le direct comme spectateur.
+
+- Fiche du tournoi : image du direct pleine largeur en tête (16:9, lecture muette), étiquette « En direct » et terrain, choix du terrain s'il y a plusieurs directs, bouton « Rejoindre en spectateur ». Un toucher ouvre le plein écran avec le son (image entière, son même en mode silencieux, changement de terrain, couper le son).
+- Accueil : notification compacte en verre dépoli en haut de l'écran (« En direct », tournoi, terrain, « Regarder »), masquable. Tournois : section « En direct » au-dessus du calendrier et étiquette sur la carte.
+- Aucune fonction du backend ne sert encore de direct et le fournisseur vidéo n'est pas choisi : `LiveDirectory` renvoie une liste vide, donc rien n'apparaît. Jamais « En direct » sans diffusion réelle.
+- Vérification : mode démo réservé aux compilations Debug, `-BCRLiveDemo 1` (notification), `detail` (fiche du tournoi), `spectator` (plein écran), avec le flux de test public d'Apple et un tournoi marqué « démo ».
+
+## iPhone · Chaque fonction du backend reliée à l'app · 2026-12-15
+
+Demande du propriétaire : chaque fonction du backend doit avoir une représentation visible dans l'app ; celles qui ne sont pas prêtes s'affichent « Bientôt ». Tableau complet : [ios/FONCTIONS.md](ios/FONCTIONS.md).
+
+- Classements branchés sur l'étape 11 (PR backend 3, installée sur le staging) : `bcr_rankings_v1` (podium, rangs, variation depuis la semaine précédente, pagination par instantané, `conflict` recharge la première page) et `bcr_ranking_filters_v1` (Canada, provinces, catégories d'âge, seulement les listes non vides). Pas de liste « Général » ni de lecture Badminton Canada côté backend : ces deux choix restent « Bientôt ».
+- Fiche joueur : place au classement (`bcr_ranking_position_v1`, avec la raison d'une absence : provisoire, inactif, sexe à vérifier…), nombre de photos publiées (`bcr_player_media_v1`, images à venir avec le service photo), entrée « Associer cette fiche ».
+- Ma fiche : étiquette « Invité » lue par `bcr_me_v1`, puis 11 entrées « Bientôt » pour les fonctions du compte. Match : « Signaler une erreur ». Plus : espace photographe avec 6 entrées « Bientôt ».
+- Réglages : statistiques d'utilisation (`bcr_track_event_v1`), désactivées par défaut. Après accord, identifiant aléatoire local gardé 90 jours, effacé au retrait ; signaux ouverture, classements, tournois, fiche, match, recherche (jamais les termes), une fois par lancement.
+- Les fonctions d'administration (17) restent hors de l'app publique ; les 7 fonctions internes n'ont pas d'écran.
+
+## iPhone · Retours visuels du propriétaire · 2026-12-15
+
+- Bouton central « Ma fiche » : fond blanc et feuille BCR rouge.
+- Accueil : le mot « BCR » seul en haut à gauche, sans logo.
+- Plus de surtitre rouge au-dessus des titres d'écran.
+- Moments forts façon Reels : un toucher sur une carte ouvre un lecteur plein écran ; on glisse vers le haut pour le suivant, vers le bas pour le précédent, un toucher met en pause. Seuls l'écran visible et ses voisins sont créés. Aucune vidéo n'existe encore : chaque écran affiche « Moment fort à venir ». La lecture vidéo (AVPlayer en boucle, plein cadre, sans commandes) est prête pour quand le backend servira les extraits.
+- 232 clés FR et EN identiques.
+
+## iPhone · Design v2 · 2026-12-15
+
+Demande du propriétaire : garder l'esprit, mais se différencier de l'inspiration et améliorer le design. Ajouter les moments forts (reels tirés des lives) à l'accueil et deux classements seulement : la cote BCR et le classement de Badminton Canada.
+
+- Identité propre : grands titres condensés, très gras et italiques, alignés à gauche sous un surtitre rouge. Dégradé érable vers noir au lieu d'aplats rouges. Motif de terrain vu de dessus au lieu des lettres géantes. Coins continus.
+- Barre du bas flottante en verre dépoli, point rouge sous l'entrée active, bouton central carré arrondi en dégradé avec la feuille BCR.
+- Accueil : cartes « à la une » arrondies avec indicateur en points, section « Moments forts » en cartes verticales 9:16 marquée « Bientôt » (aucune vidéo inventée), tournois en bloc calendrier, accès aux joueurs.
+- Classements : sélecteur Cote BCR / Badminton Canada, pastilles de disciplines (Général seulement pour la cote BCR), note sur la source, état vide par source. Podium et lignes prêts pour l'étape 11.
+- Plus : carte du mode invité et grille de tuiles. Ma fiche et fiche joueur en cartes héros arrondies.
+- 160 clés FR et EN identiques.
+
+## iPhone · Navigation et écrans publics · 2026-12-15
+
+Branche `claude/project-thread-rr72hs`, à fusionner dans `dev/frontend` après validation du propriétaire. Direction visuelle demandée le 2026-12-15 : très inspirée des captures fournies (structure et ambiance), simple et professionnelle, identité BCR, aucune photo.
+
+- L'app s'ouvre sur `RootView` : thème sombre forcé, barre du bas à cinq entrées (Accueil, Classements, **Ma fiche** au centre en disque rouge avec la feuille BCR, Tournois, Plus). Une pile de navigation par onglet, conservée au changement d'onglet. Le guide de l'étape 1 reste accessible dans Plus › Réglages.
+- Écrans : accueil en carrousel rouge (messages BCR, aucune actualité inventée) et tournois récents ; tournois avec recherche, journées, état de la collecte et rencontres ; fiche de match ; recherche de joueurs ; fiche joueur avec trois cotes BCR v2 (provisoire sous 15 matchs, jamais 1500 par défaut) et chronologie ; « Ma fiche » invité ; menu Plus ; réglages.
+- Lecture réelle du staging `tfhofsevbgrdeypryuqk` par `URLSession`, clé **publiable** seulement, aucune session : `bcr_find_events_v1`, `bcr_event_status_v1`, `bcr_event_day_v1`, `bcr_match_v1`, `bcr_find_profiles_v1`, `bcr_profile_v1`, `bcr_profile_timeline_v1`. Réponses `ok:false` affichées avec le message FR/EN du serveur. Le staging est vide au 2026-12-15 : les écrans affichent leurs états vides.
+- Non affiché faute de backend ou d'intégration : classements (étape 11), photos (service média non déployé), connexion et association de fiche (prochaine étape frontend). Aucun statut « en direct ».
+- Avatars et visuels génériques (silhouette, feuille BCR, lignes de terrain), décision du propriétaire du 2026-12-15. `BCRMark.png` reprend la feuille blanche du filigrane backend.
+- Vérifié sur le Mac du propriétaire, clone temporaire : `xcodebuild` pour simulateur réussi sans erreur ni avertissement Swift (mode Swift 6), lancement sur simulateur iPhone 17 sans plantage, accueil conforme. Les 149 clés FR et EN correspondent. Restent à vérifier à la main : navigation complète, VoiceOver, texte agrandi, et des données réelles une fois le staging alimenté.
 
 ## iPhone · Étape 1/18 · 2026-12-14
 
@@ -48,3 +223,17 @@ No complete historical coverage, national weekly refresh, real-time scoring, bra
 - Initialized frontend/ with React 19, TypeScript and Vite 8. Added a responsive application shell, CSS design tokens, reusable Panel and StatusBadge primitives, API contract types and a read-only GET client for existing legacy endpoints.
 - The preview defaults to local mock metadata and clearly states that no live rankings, player records or tournament status are shown. No backend or database files were changed.
 - npm install completed. oxlint and the TypeScript/Vite production build passed. The Vite development server started at http://127.0.0.1:5173; the page and transformed React module responded successfully over localhost.
+
+## Analyste IA · vidéo sur iPhone · 2026-12-16 (Montréal)
+
+Copie de travail isolée basée sur 28b963f. Plus → Analyste IA, analyse de vidéos choisies dans Photos, exemple en invité, estimations de déplacement, carte, comparaison et annotations privées. Voir [le guide](ios/ANALYSTE.md). Essai par compte sur staging. Module d’achat préparé, prix et vente désactivés. Aucune publication de cette copie.
+
+Vérification sur iPhone 17 simulé, 85 tests réussis. Deux contrôles temporaires supplémentaires réussis, captures d’écran et analyse de 14,2 s de simple. Le modèle de pose manque dans le simulateur iOS 26.2. MobileNetV2 + SSDLite a suivi 14,0 s du côté proche et 12,4 s du côté éloigné. Essai Vision sur deux extraits de simple sur Mac. Les durées de suivi ne valident pas la précision des distances. Le service séparé a réussi ses six tests locaux.
+
+## Relecture vidéo · 2026-12-17
+
+Dans le rapport Analyste IA, la vidéo garde sa position en passant du mode intégré au plein écran. Les statistiques défilent sous la vidéo en portrait. Les détails figurent dans [le guide](ios/ANALYSTE.md). Aucun changement du compte ni de la facturation.
+
+## Photos de tournoi · 20 décembre 2026
+
+Galerie SwiftUI paginée, aperçu agrandi et passage au site en Debug. Le dossier voisin BCR-photo-service contient le studio web, la galerie invitée, le paiement Connect et une démo locale. 134 tests iPhone et 13 tests du service réussis. Compilation iPhone Release sans signature réussie. Essais Chrome avec données fictives et Stripe simulé. Aucun déploiement. Préproduction vérifiée en lecture seule, contrat absent, dix photos par photographe. Voir le guide iPhone.

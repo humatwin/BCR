@@ -1,5 +1,12 @@
 # Work queue
 
+## Widgets et notifications iPhone · 19 décembre 2026
+
+- [x] Conserver l’icône claire et ajouter la variante sombre fournie.
+- [x] Séparer cote BCR et points de Badminton Canada dans deux widgets de la fiche connectée.
+- [x] Ajouter les préférences, les rappels d’essai et les alertes locales de progression, de numéro un, de vidéos et de publications.
+- [ ] Vérifier sur iPhone signé les groupes partagés, la livraison des alertes et les actualisations en arrière-plan.
+
 Backend P0 remains open and separate. Frontend work is authorized on dev/frontend.
 
 ## Backend P0 • historical reference
@@ -31,8 +38,69 @@ P0 remains open. Production project `lzqcugneykyvfzttbjdm` was verified read-onl
 
 ## Frontend
 
+- [x] 2026-12-16 · Liaison ABC corrigée sur staging, rôles et lien revérifiés, raccourci Plus et actualisation du compte. Essai et exemption Analyste IA centralisés sur staging. Voir ios/ANALYSTE.md.
+- [ ] Avant toute vente, valider le parcours sur appareil, les produits, les prix et la vérification des reçus Apple en Sandbox.
+
 - [x] Establish React + TypeScript + Vite shell, CSS tokens and UI primitives, typed legacy API boundary, mock preview, local live server and passing lint/build. See STATE.md.
 - [x] 1/18 · iOS design system and local component guide (2026-12-14). Pending owner validation.
-- [ ] 2/18 · After approval, add an in-app language selector and persistence over the system-based FR/EN resources.
+- [x] Navigation sombre et écrans publics inspirés des captures du propriétaire, branchés en lecture sur le staging (2026-12-15). En attente de validation. Voir STATE.md.
+- [x] Accueil de connexion avec quatre modes, inscription avec contrôle d'âge, connexion réelle sur le staging, onboarding, association de fiche et contrat photographe (2026-12-16). En attente d'essai avec un vrai courriel. Voir STATE.md.
+- [x] 2026-12-18 · Favoris locaux pour tous, noms Élite en cristal bleu argenté, bilan en pourcentage, simplification de Plus et des tournois, compte et suppression des données locales dans Réglages.
+- [ ] Si souhaité, synchroniser les favoris des comptes via les fonctions de l’étape 15.
+- [ ] Mot de passe oublié et retour dans l'app après confirmation : configurer l'adresse de retour du staging (tableau de bord Supabase), puis brancher `recover`.
+- [ ] Demande d'examen et fiche amateur (`bcr_request_profile_v1`, `bcr_amateur_create_v1`) pour les joueurs sans numéro ou en conflit.
+- [ ] Affichage des photos publiées quand le service média sera hébergé (`bcr_media_url_v1`, vignette et grande version).
+- [x] Chaque fonction du backend reliée à un élément visible, « Bientôt » sinon (2026-12-15). Voir ios/FONCTIONS.md. Classements de la cote BCR branchés sur l'étape 11.
+- [x] Retours visuels du 2026-12-15 : bouton central blanc, « BCR » en texte, sans surtitre, moments forts en plein écran façon Reels.
+- [x] Classement « Général » de la cote BCR (hommes, femmes) et classement Badminton Canada affichés (2026-12-15). Vides sur le staging jusqu'au calcul des cotes et à la première collecte nationale.
+- [ ] Moments forts : brancher les extraits des lives quand le backend les servira (le lecteur est prêt).
+- [x] Diffusion en direct : direct dominant dans la fiche du tournoi, notification sur l'accueil, plein écran spectateur (2026-12-15). Écrans prêts, mode démo Debug.
+- [ ] Brancher les directs sur la fonction backend des lives quand le fournisseur vidéo sera choisi (`LiveDirectory.refresh`).
+- [x] 2/18 · 19 décembre 2026 · Choix de langue à la connexion et dans Réglages, mémorisé sur l’iPhone. Français, anglais et mandarin en chinois simplifié.
+- [x] 19 décembre 2026 · Réunir les actions du compte, enregistrer les tournois favoris, ouvrir une fiche tournoi depuis Matchs et afficher les rangs par discipline dans Classement.
 - [ ] 3/18 · App navigation and session management, after step 2.
 - Later phases · 4–8 player profiles and photos, 9–11 matches and ratings, 12–14 highlights and notifications, 15–17 community and photographers, 18 subscriptions, consent, settings and release preparation.
+
+## Analyste IA · 2026-12-16
+
+- [x] 2026-12-20 · Vérifier le point avec le service suivant, distinguer le gagnant de la cause et permettre de revoir le service.
+- [x] 2026-12-19 · Inviter les visiteurs à se connecter avant l’analyse vidéo et présenter la première analyse gratuite en français et en anglais.
+- [x] Première version vidéo en FR et EN dans la copie isolée. Exemple, suivi des deux côtés, annotations, historique, essai par compte et intégration StoreKit désactivée en attente de configuration.
+- [x] 2026-12-17 · Suivi TrackNet sur l’appareil, classifieur de coups, décisions prudentes en fin d’échange, relecture et proposition de cadre. Aucune saisie de coup ou de résultat requise.
+- [ ] Mesurer séparément les contacts manqués, les familles de coups, les erreurs d’attribution et les fins indécises sur des matchs de club annotés. Inclure sorties, filet et changements de côté.
+- [ ] Valider sur iPhone physique, plusieurs angles et un match entier, notamment en double. Comparer les déplacements à une annotation indépendante avant de vendre des analyses.
+
+- [x] 2026-12-17 · Rapport vidéo en premier, plein écran, défilement du résumé des deux côtés et relecture depuis Photos sans débit.
+- [x] 2026-12-17 · Intégration locale de l’analyste automatique et du lecteur dans l’application iPhone, avec conservation des réglages Xcode.
+- [x] 2026-12-17 · Trois offres en CAD, solde par période, StoreKit et page web Stripe avec Apple Pay dans le service local.
+- [x] 2026-12-17 · Tester le catalogue canadien dans StoreKit Test sur simulateur avec les trois achats et les deux niveaux d’abonnement.
+- [x] 2026-12-18 · Préparer les trois produits canadiens dans App Store Connect, en français et en anglais. Prix vérifiés à 9,99 $, 10,99 $ et 29,99 $ CA.
+- [ ] Configurer le service HTTPS, la confidentialité, Stripe Test et les notifications. Tester sur appareil avec Apple Sandbox et Stripe Test, ajouter les captures pour validation puis soumettre les produits avec BCR 2.0 après accord.
+
+## BCR 2.0 · 2026-12-17
+
+- [x] Configurer la version 2.0 et l’identifiant de la fiche existante en Debug et Release.
+- [ ] Valider la migration depuis la 1.0 sur appareil de test, la signature et les services de production avant diffusion.
+
+## Fiche et médias · 2026-12-17
+
+- [x] Logo vers la fiche, menu ☰, aide de la cote, recadrage, choix des liens, photo des annonces et gestion des moments forts dans la copie iPhone.
+- [x] Préparation et tests locaux du complément serveur BCR-home-media.
+- [x] 18 décembre 2026 · Déployer les photos et le service vidéo sur BCR-staging. Vérifier depuis l’iPhone la sauvegarde du brouillon, l’import vidéo, la miniature, la lecture privée et le refus de diffusion sans consentement. Retirer les essais.
+- [x] Tester la publication avec confirmation des droits, la lecture invitée et la suspension sur BCR-staging.
+- [x] Modifier et supprimer un moment fort publié sur BCR-staging et vérifier la lecture invitée sur iPhone.
+
+## Lancement iPhone · 18 décembre 2026
+
+- [x] Relier les anciens projets aux sources actuelles, vérifier les quatre compilations et lancer sur iPhone les versions issues de BCR-frontend et de BCR-Staging.
+
+## Tournois · 18 décembre 2026
+
+- [x] Afficher par défaut les 14 prochains jours tous circuits confondus, relier les tableaux officiels et retirer la pastille de vérification.
+- [x] Après 14 jours, afficher les gagnants par catégorie et le palmarès officiel sans supprimer l’historique.
+- [x] Sur BCR-staging seulement, actualiser le calendrier et activer la tâche quotidienne à 10 h 40 UTC avec l’accord du propriétaire.
+
+## Photos de tournoi · 20 décembre 2026
+
+- [x] Galerie et studio local, recherche par tournoi, match et joueur, inscription sur les fiches et paiement simulé sans compte.
+- [ ] Héberger les deux services HTTPS, valider et publier le contrat de test, configurer Stripe Test et BCR_PHOTO_URL. Vérifier une vraie session, le filigrane, les deux commissions et les frais avant ouverture. Valider les liens externes par boutique.

@@ -1,0 +1,110 @@
+import XCTest
+@testable import BCR
+
+final class AnalystTests: XCTestCase {
+    func testProjectionAndMirroredEnds() throws {
+        let map = try XCTUnwrap(CourtMap(CourtMap.initial))
+        let expected = [FloorPoint(0,0),FloorPoint(6.1,0),FloorPoint(6.1,13.4),FloorPoint(0,13.4)]
+        for (image, floor) in zip(CourtMap.initial,expected) {
+            let point = try XCTUnwrap(map.floor(image))
+            XCTAssertEqual(point.x,floor.x,accuracy:0.0001)
+            XCTAssertEqual(point.y,floor.y,accuracy:0.0001)
+        }
+        XCTAssertNil(map.floor(FloorPoint(0,0)))
+        XCTAssertNil(CourtMap(Array(repeating:.zero,count:4)))
+        XCTAssertNil(CourtMap(CourtMap.initial.reversed()))
+        XCTAssertNil(CourtMap.half(FloorPoint(0,2),near:true))
+        XCTAssertEqual(CourtMap.half(FloorPoint(6.1,0),near:false),FloorPoint(0,6.7))
+        let setup = AnalystSetup(changes:[70,120])
+        XCTAssertTrue(setup.isNear(at:0))
+        XCTAssertFalse(setup.isNear(at:70))
+        XCTAssertTrue(setup.isNear(at:120))
+    }
+
+    func testGapsJumpsAndAmbiguousDetectionsAreNotBilledAsMovement() {
+        var track = MovementTracker(doubles:false,duration:10)
+        let a = FloorPoint(1,2), b = FloorPoint(5,5)
+        track.observe([a],at:0)
+        track.observe([b],at:0.1)
+        track.observe([a,b],at:0.2)
+        track.observe([a],at:0.3)
+        track.observe([b],at:3)
+        track.observe([b],at:3.2)
+        let result = track.finish()
+        XCTAssertEqual(result.distance,0)
+        XCTAssertEqual(result.seconds,0.2,accuracy:0.001)
+        XCTAssertFalse(result.reliable(10))
+    }
+
+    func testDoublesPartnersCanSwitchDetectionOrderWithoutAddingDistance() {
+        var track = MovementTracker(doubles:true,duration:4)
+        let a = FloorPoint(1,3), b = FloorPoint(5,3)
+        for i in 0...20 { track.observe(i.isMultiple(of:2) ? [a,b] : [b,a],at:Double(i)/5) }
+        let stats = track.finish()
+        XCTAssertEqual(stats.distance,0)
+        XCTAssertEqual(stats.parallel,4)
+        XCTAssertEqual(stats.spacing/stats.seconds,4)
+        XCTAssertEqual(stats.zones.reduce(0,+),stats.seconds,accuracy:0.0001)
+        XCTAssertEqual(stats.zones[3],2,accuracy:0.0001)
+        XCTAssertNil(stats.fastShare)
+        XCTAssertFalse(stats.reliable(4))
+    }
+
+    func testReturnPaceAndZones() {
+        var track = MovementTracker(doubles:false,duration:4)
+        for i in 0...20 {
+            track.observe([FloorPoint(3.05,i < 6 ? 3.35 : (i < 13 ? 1.0 : 3.35))],at:Double(i)/5)
+        }
+        let stats = track.finish()
+        XCTAssertTrue(stats.reliable(4))
+        XCTAssertEqual(stats.recoveries.count,1)
+        XCTAssertEqual(stats.netVisits,1)
+        XCTAssertGreaterThan(stats.peak,1)
+        XCTAssertEqual(stats.lateral,0)
+        XCTAssertEqual(stats.zones.reduce(0,+),4,accuracy:0.001)
+        XCTAssertNil(PaceGroups.threshold(Array(repeating:1.0,count:18)))
+        XCTAssertEqual(PaceGroups.threshold([0,0,0,0,4,4,4,4]),2)
+    }
+
+    func testRallyIntervalsCannotOverlapOrRunOffVideo() {
+        let existing = [RallyTag(start:1,end:3)]
+        XCTAssertFalse(RallyTag(start:2,end:4).fits(existing,duration:10))
+        XCTAssertFalse(RallyTag(start:4,end:3).fits(existing,duration:10))
+        XCTAssertFalse(RallyTag(start:3,end:12).fits(existing,duration:10))
+        XCTAssertTrue(RallyTag(start:3,end:10).fits(existing,duration:10))
+    }
+
+    func testBundledSampleAndKeys() throws {
+        XCTAssertNotNil(Bundle.main.url(forResource:"AnalystPerson",withExtension:"mlmodelc"))
+        let url = try XCTUnwrap(Bundle.main.url(forResource:"AnalystSample",withExtension:"json"))
+        let sample = try JSONDecoder().decode(AnalystReport.self,from:Data(contentsOf:url))
+        XCTAssertEqual(sample.duration,14.2)
+        XCTAssertTrue(sample.mine.reliable(sample.duration))
+        XCTAssertTrue(try XCTUnwrap(sample.opponent).reliable(sample.duration))
+        XCTAssertTrue(sample.rallies.isEmpty)
+        for language in ["fr","en"] {
+            let bundle = try XCTUnwrap(Bundle(path:XCTUnwrap(Bundle.main.path(forResource:language,ofType:"lproj"))))
+            for key in ["title","tag.end %@","credits %lld","price.month %@","zone %lld %lld %@"] +
+                RallyTag.Shot.allCases.map({ "shot." + $0.rawValue }) +
+                RallyTag.Ending.allCases.map({ "ending." + $0.rawValue }) {
+                let id = "analyst." + key
+                XCTAssertNotEqual(bundle.localizedString(forKey:id,value:nil,table:nil),id)
+            }
+        }
+    }
+
+    func testPendingReportSurvivesRelaunchWithSameIDAndSeparateAccounts() throws {
+        let user = UUID()
+        let body = Data("{\"sub\":\"\(user)\"}".utf8).base64EncodedString().replacingOccurrences(of:"=",with:"")
+        XCTAssertEqual(try AnalystAPI.scope("a."+body+".c"),user)
+        XCTAssertThrowsError(try AnalystAPI.scope("invalid"))
+        let api = AnalystAPI(subject:user,base:URL(string:"https://example.test"))
+        let file = try AnalystArchive.file(api)
+        defer { try? FileManager.default.removeItem(at:file) }
+        let report = AnalystReport(id:UUID(),date:Date(),duration:8,doubles:false,mine:Movement(),opponent:nil)
+        try AnalystArchive(pending:report).save(api)
+        XCTAssertEqual(try AnalystArchive.load(api).pending?.id,report.id)
+        XCTAssertNil(try AnalystArchive.load(AnalystAPI(subject:UUID(),base:api.base)).pending)
+        XCTAssertNil(try AnalystArchive.load(AnalystAPI(subject:user,base:nil)).pending)
+    }
+}

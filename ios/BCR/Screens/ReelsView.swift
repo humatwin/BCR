@@ -1,0 +1,305 @@
+import AVFoundation
+import SwiftUI
+import UIKit
+
+/// Seul le fil public décide des vidéos diffusables.
+struct Reel: Identifiable, Hashable {
+    let id: Int
+    let highlight: PublishedHighlight?
+    static let placeholders = (0..<4).map { Reel(id: $0, highlight: nil) }
+}
+
+struct HighlightPoster: View {
+    let item: PublishedHighlight
+    @State private var url: URL?
+
+    var body: some View {
+        ZStack {
+            Brand.heroGradient
+            AsyncImage(url: url) { image in image.resizable().scaledToFill() } placeholder: { Color.clear }
+            LinearGradient(colors: [.clear, .black.opacity(0.85)], startPoint: .center, endPoint: .bottom)
+            Image(systemName: "play.circle.fill").font(.largeTitle)
+            VStack {
+                Spacer()
+                Text(verbatim: item.title.text)
+                    .font(.caption.bold()).lineLimit(3)
+                    .frame(width: 108, alignment: .leading).padding(.bottom, Brand.Space.md)
+            }
+        }
+        .foregroundStyle(Brand.white)
+        .frame(width: 132, height: 235)
+        .clipShape(RoundedRectangle(cornerRadius: Brand.radius))
+        .task(id: item.id) { url = try? await HighlightMedia.signedURL(item.id, poster: true) }
+    }
+}
+
+/// Lecteur plein écran façon Reels : une vidéo par écran, glisser vers le haut pour la suivante,
+/// vers le bas pour la précédente, toucher pour mettre en pause.
+struct ReelsViewer: View {
+    let reels: [Reel]
+    @State private var index: Int
+    @Environment(\.dismiss) private var dismiss
+
+    init(reels: [Reel], start: Int) {
+        self.reels = reels
+        _index = State(initialValue: min(max(start, 0), max(reels.count - 1, 0)))
+    }
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            Brand.night.ignoresSafeArea()
+            VerticalPager(count: reels.count, index: $index) { position, active in
+                ReelPage(reel: reels[position], position: position, count: reels.count, active: active)
+            }
+            .ignoresSafeArea()
+
+            HStack {
+                Text("home.reels")
+                    .font(Brand.TypeStyle.sectionDisplay)
+                    .textCase(.uppercase)
+                Spacer()
+                Button { dismiss() } label: {
+                    Image(systemName: "xmark")
+                        .font(.headline.weight(.bold))
+                        .frame(width: 44, height: 44)
+                        .background(.ultraThinMaterial, in: Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("reels.close"))
+            }
+            .foregroundStyle(Brand.white)
+            .padding(.horizontal, Brand.Space.lg)
+            .padding(.top, Brand.Space.sm)
+        }
+        .preferredColorScheme(.dark)
+        .statusBarHidden()
+        .persistentSystemOverlays(.hidden)
+    }
+}
+
+/// Pile verticale paginée, compatible iOS 16. Seuls l'écran visible et ses voisins sont créés,
+/// pour qu'une vidéo ne soit chargée qu'au moment où elle peut apparaître.
+struct VerticalPager<Page: View>: View {
+    let count: Int
+    @Binding var index: Int
+    @ViewBuilder let page: (_ position: Int, _ active: Bool) -> Page
+
+    @GestureState private var drag: CGFloat = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        GeometryReader { geometry in
+            let height = geometry.size.height
+            ZStack {
+                ForEach(visible, id: \.self) { position in
+                    page(position, position == index)
+                        .frame(width: geometry.size.width, height: height)
+                        .offset(y: CGFloat(position - index) * height + resisted(drag))
+                        .transition(.identity)
+                        .accessibilityHidden(position != index)
+                }
+            }
+            .animation(reduceMotion ? nil : .interactiveSpring(response: 0.38, dampingFraction: 0.88), value: index)
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 12)
+                    .updating($drag) { value, state, _ in state = value.translation.height }
+                    .onEnded { value in
+                        let travel = value.translation.height
+                        let predicted = value.predictedEndTranslation.height
+                        if (travel < -height * 0.18 || predicted < -height * 0.5), index < count - 1 {
+                            index += 1
+                        } else if (travel > height * 0.18 || predicted > height * 0.5), index > 0 {
+                            index -= 1
+                        }
+                    }
+            )
+            .accessibilityScrollAction { edge in
+                switch edge {
+                case .bottom where index < count - 1: index += 1
+                case .top where index > 0: index -= 1
+                default: break
+                }
+            }
+        }
+    }
+
+    private var visible: [Int] {
+        guard count > 0 else { return [] }
+        return Array(max(0, index - 1)...min(count - 1, index + 1))
+    }
+
+    /// Résistance au-delà du premier et du dernier écran.
+    private func resisted(_ offset: CGFloat) -> CGFloat {
+        let atEdge = (index == 0 && offset > 0) || (index == count - 1 && offset < 0)
+        return atEdge ? offset / 3 : offset
+    }
+}
+
+/// Un écran du lecteur : la vidéo si elle existe, sinon un emplacement BCR « à venir ».
+private struct ReelPage: View {
+    let reel: Reel
+    let position: Int
+    let count: Int
+    let active: Bool
+
+    var body: some View {
+        ZStack(alignment: .bottomLeading) {
+            if let item = reel.highlight {
+                SignedHighlightVideo(clip: item.id, active: active)
+            } else {
+                placeholder
+            }
+            LinearGradient(colors: [.clear, Brand.night.opacity(0.75)], startPoint: .center, endPoint: .bottom)
+                .allowsHitTesting(false)
+            VStack(alignment: .leading, spacing: Brand.Space.sm) {
+                if let item = reel.highlight {
+                    Text(verbatim: item.title.text).font(.headline)
+                    if let caption = item.caption { Text(verbatim: caption).font(.callout) }
+                } else {
+                    Text("reels.placeholder.title")
+                        .font(Brand.TypeStyle.screenDisplay)
+                        .textCase(.uppercase)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text("reels.placeholder.body")
+                        .font(.callout)
+                        .foregroundStyle(Brand.white.opacity(0.85))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                HStack(spacing: Brand.Space.sm) {
+                    if position < count - 1 {
+                        Label("reels.next", systemImage: "chevron.up")
+                    }
+                    Spacer()
+                    Text(verbatim: "\(position + 1) / \(count)")
+                        .monospacedDigit()
+                }
+                .font(Brand.TypeStyle.caption)
+                .foregroundStyle(Brand.soft)
+                .padding(.top, Brand.Space.sm)
+            }
+            .foregroundStyle(Brand.white)
+            .padding(.horizontal, Brand.Space.lg)
+            .padding(.bottom, 48)
+            .allowsHitTesting(false)
+        }
+        .clipped()
+        .accessibilityElement(children: .combine)
+    }
+
+    private var placeholder: some View {
+        ZStack {
+            Brand.heroGradient
+            BCRCourtMotif(opacity: 0.1, width: 320).offset(x: 80, y: -60)
+            Image(systemName: "play.fill")
+                .font(.system(size: 34, weight: .bold))
+                .foregroundStyle(Brand.white.opacity(0.9))
+                .frame(width: 88, height: 88)
+                .background(Brand.white.opacity(0.14), in: Circle())
+                .accessibilityHidden(true)
+        }
+    }
+}
+
+private struct SignedHighlightVideo: View {
+    let clip: String
+    let active: Bool
+    @State private var url: URL?
+    @State private var failed = false
+    @State private var attempt = 0
+
+    var body: some View {
+        ZStack {
+            Brand.night
+            if let url {
+                ReelVideo(url: url, active: active).id(url)
+            } else if failed {
+                VStack {
+                    Text("highlights.unavailable")
+                    Button("retry") { attempt += 1 }
+                }
+            } else { ProgressView() }
+        }
+        .task(id: active ? attempt : -1) {
+            url = nil
+            failed = false
+            guard active else { return }
+            do {
+                let signed = try await HighlightMedia.signedURL(clip)
+                if !Task.isCancelled { url = signed }
+            } catch { if !Task.isCancelled { failed = true } }
+        }
+    }
+}
+
+/// Vidéo en boucle, plein cadre, sans commandes. Lecture seulement quand l'écran est visible ;
+/// un toucher met en pause ou relance.
+private struct ReelVideo: View {
+    let url: URL
+    let active: Bool
+    @StateObject private var playback = ReelPlayback()
+    @State private var paused = false
+
+    var body: some View {
+        PlayerLayerView(player: playback.player)
+            .contentShape(Rectangle())
+            .onTapGesture { paused.toggle() }
+            .overlay {
+                if paused {
+                    Image(systemName: "play.fill")
+                        .font(.system(size: 34, weight: .bold))
+                        .foregroundStyle(Brand.white.opacity(0.9))
+                        .frame(width: 88, height: 88)
+                        .background(Brand.night.opacity(0.35), in: Circle())
+                        .allowsHitTesting(false)
+                }
+            }
+            .onAppear { playback.load(url) }
+            .onChange(of: active) { update() }
+            .onChange(of: paused) { update() }
+            .task { update() }
+            .onDisappear { playback.player.pause() }
+    }
+
+    private func update() {
+        if active && !paused { playback.player.play() } else { playback.player.pause() }
+    }
+}
+
+@MainActor
+private final class ReelPlayback: ObservableObject {
+    let player = AVQueuePlayer()
+    private var looper: AVPlayerLooper?
+    private var loaded: URL?
+
+    func load(_ url: URL) {
+        guard loaded != url else { return }
+        loaded = url
+        player.isMuted = false
+        looper = AVPlayerLooper(player: player, templateItem: AVPlayerItem(url: url))
+    }
+}
+
+/// Couche AVPlayer sans commandes système. Plein cadre par défaut (comme un Reel) ; le
+/// spectateur d'un direct voit l'image entière (`.resizeAspect`).
+struct PlayerLayerView: UIViewRepresentable {
+    let player: AVPlayer
+    var gravity: AVLayerVideoGravity = .resizeAspectFill
+
+    func makeUIView(context: Context) -> PlayerUIView {
+        let view = PlayerUIView()
+        view.playerLayer.videoGravity = gravity
+        view.playerLayer.player = player
+        return view
+    }
+
+    func updateUIView(_ view: PlayerUIView, context: Context) {
+        if view.playerLayer.player !== player { view.playerLayer.player = player }
+        if view.playerLayer.videoGravity != gravity { view.playerLayer.videoGravity = gravity }
+    }
+
+    final class PlayerUIView: UIView {
+        override class var layerClass: AnyClass { AVPlayerLayer.self }
+        var playerLayer: AVPlayerLayer { layer as! AVPlayerLayer }
+    }
+}
