@@ -64,7 +64,7 @@ Une même lecture des tableaux d'un tournoi sert les deux écrans.
 - [ ] Onglet Tournois — afficher les tableaux du tournoi. S'il n'y en a pas encore, afficher « Voir le site Badminton Canada » avec le lien vers la page du tournoi sur tournamentsoftware.
 - [x] Backend fait le 2026-12-20 : migration 37 installée et testée sur staging, `bcr_event_v1` et `bcr_event_draw_v1` ([guide](docs/tournois-tableaux.md)). En attente de validation.
 - [x] Collecte en direct des tournois principaux (migration 43, staging) le 2026-12-20 : l'ABC 4 en cours est lu chaque minute, identités toutes les 5 minutes, statistiques toutes les 15 minutes. En attente de validation.
-- [ ] App iPhone : onglet « Principaux » en premier à gauche et ouvert par défaut dans Tournois (demande du 2026-12-20).
+- [x] App iPhone : onglets « Principaux » (à gauche, par défaut) et « Tous », « Autres » retiré (demande du 2026-12-20, PR 32 fusionnée dans dev/frontend).
 - [ ] App iPhone : rendre le tournoi et le tableau cliquables dans la fiche joueur, écran de tableau tour par tour, lien Badminton Canada si `has_draws` est faux.
 - [x] Backend à prévoir : une RPC de fiche de tournoi (infos, épreuves, tableaux et tours à partir des matchs collectés, lien source). Vérifier ce que la collecte conserve déjà des tableaux et des tours avant d'étendre quoi que ce soit (rythme et permissions de la source).
 
