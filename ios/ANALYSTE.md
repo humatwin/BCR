@@ -31,8 +31,8 @@ Le moteur cherche deux joueurs stables dans des zones de service en diagonale pe
 Dans **Fil des échanges**, la mention « Mon côté sert ensuite » ou « L’autre côté sert ensuite » indique que le moteur s’est servi de ce service pour attribuer le point précédent. Déplier l’échange puis toucher **Revoir le service suivant** pour vérifier la décision avec la vidéo. En double, le point revient à l’équipe. Les rapports antérieurs restent lisibles et conservent leurs estimations d’origine.
 
 - Seul le premier coup de la séquence suivante peut servir à cette vérification. Si la préparation collective ne peut pas être vérifiée, le moteur exige un départ stable près d’un serveur en position plausible, un déplacement visible du volant puis un retour adverse ou une chute. Il écarte les intervalles hors de 0,75 à 35 secondes, les changements de côté signalés et les trajectoires intermédiaires en mouvement sans contacts reconnus. Le dernier échange garde l’estimation issue de la vidéo seule.
-- Si le service contredit la chute, le côté au service reçoit le point et la cause reste incertaine. Un point peut aussi être attribué quand la fin est coupée. Dans ces deux cas, le bilan ne compte ni faute ni coup gagnant. Seuls les points sans côté gagnant sont exclus du dénominateur de « Points gagnés ».
-- Si la chute et le service concordent, une marge supérieure à 8 cm par rapport aux lignes, un arrêt très peu mobile de 0,12 à 0,18 seconde ou une décélération moins forte suivie d’une chute à moins de 25 cm du filet peuvent suffire à qualifier la fin. Un service seul ne distingue jamais une sortie d’une faute au filet.
+- Si le service contredit la dernière frappe observée, le côté au service reçoit le point. Sans autre indice fiable sur la chute, la cause reste incertaine. Un point peut aussi être attribué quand la fin est coupée. Dans ces deux cas, le bilan ne compte ni faute ni coup gagnant. Seuls les points sans côté gagnant sont exclus du dénominateur de « Points gagnés ».
+- Pour la détection par trajectoire seule, si la chute et le service concordent, une marge supérieure à 8 cm par rapport aux lignes, un arrêt très peu mobile de 0,12 à 0,18 seconde ou une décélération moins forte suivie d’une chute à moins de 25 cm du filet peuvent suffire à qualifier la fin. Un service seul ne distingue jamais une sortie d’une faute au filet.
 
 Les seuils restent à étalonner. Dans les fichiers locaux de ShuttleSet, 2 176 des 2 178 paires d’échanges consécutifs d’une même manche avec gagnant renseigné et service court ou long identifié donnent le même côté gagnant et serveur. Ce contrôle porte sur les annotations humaines. La précision sur des vidéos de club reste à mesurer, notamment en cas de montage, de point rejoué ou d’échange entièrement manqué.
 
@@ -60,6 +60,25 @@ Les essais locaux sur Mac utilisent deux vidéos publiques de simple, sans redis
 Le classifieur seul a été entraîné sur 23 247 coups filtrés, hors services et coups terminaux. Sur les 4 857 exemples admissibles des huit matchs réservés (identifiants divisibles par cinq), il a donné 4 001 bonnes familles en prenant la première prédiction sans seuil, soit 82,4 %. Ce test utilise les temps et les pieds annotés. Il n’évalue ni la détection des contacts dans la vidéo, ni les services, ni les gagnants ou les fautes. Les erreurs peuvent se cumuler dans l’app.
 
 Vérifier sur appareil physique le sélecteur Photos, la température et les interruptions pendant un match long, la rotation des vidéos, les deux côtés, les changements de côté et le double avec occultations. Comparer aux mesures annotées avant de fixer les seuils ou de vendre une analyse.
+
+### Détection des fins en simple · nouvel essai du 20 décembre 2026
+
+Sur une séquence de simple dont le service a été repéré par la préparation des joueurs, le moteur recherche la descente, le freinage et le premier impact près de la fin estimée. Il vérifie la stabilisation après un rebond ou une glissade. Il recherche aussi un passage à hauteur du ruban suivi d’une chute près de la base du filet. La superposition des joueurs, la perspective et les volants du court voisin peuvent encore induire une erreur.
+
+Avec un gagnant confirmé au service suivant, un impact dans le camp perdant à plus de 4 cm à l’intérieur des lignes peut indiquer un coup gagnant. Un impact dans le camp gagnant à plus de 4 cm à l’extérieur peut indiquer une sortie. Cette marge projetée ne représente pas la précision réelle de la caméra. En l’absence de service suivant, le nouveau contrôle du filet exige un arrêt visible près de sa base et une dernière frappe récente. Les statistiques attribuent le coup gagnant au gagnant du point et la faute au perdant. Les frappes masquées ne sont pas ajoutées à la liste.
+
+**Même match 0016, mêmes positions du volant et des joueurs**, relues sur Mac avec les deux versions du moteur. Les 68 services, les limites et les frappes des segments sont identiques. Le réglage a utilisé cette vidéo. Le détail de la source et des temps figure dans le protocole ci-dessous.
+
+| Référence publiée | Nombre | Correctes avant | Correctes après | Indéterminées après |
+| --- | ---: | ---: | ---: | ---: |
+| Faute au filet | 8 | 0 | 7 | 1 |
+| Sortie | 4 | 2 | 3 | 1 |
+| Coup gagnant | 24 | 3 | 14 | 10 |
+| Total | 36 | 5 | 24 | 12 |
+
+Sur ces 36 rallyes, aucune des 24 réponses ne contredit les annotations. Sur les 32 autres, sept fins restent indéterminées. La relecture des 25 décisions suggère 23 concordances, une erreur probable au sixième rallye (retour de Lin au filet compté comme coup gagnant de Shi) et un cas incertain au 17ᵉ. La faute au filet à 7–7 dans la première manche est désormais reconnue. La relecture visuelle est moins sûre que les annotations.
+
+Au total, 49 fins classées contre 8 auparavant, dont 20 filets, 12 sorties et 17 coups gagnants. Les gagnants corrects passent de 61 à 63 sur 68, sans erreur observée et avec cinq abstentions. Sur les 75 rallyes télévisés de contrôle, les fins correctes passent de 12 à 17 avec sept erreurs et les gagnants corrects de 16 à 21 avec trois erreurs. Ces deux essais restent à compléter sur un autre terrain et sur iPhone physique.
 
 ### Comparaison sur deux matchs complets · 20 décembre 2026
 

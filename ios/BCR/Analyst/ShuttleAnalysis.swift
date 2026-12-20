@@ -85,17 +85,150 @@ struct ShuttleAnalysis {
         let rally: AutoRally
         let serve: AutoStroke?
         let tentativeFinish: AutoRally.Finish
+        var terminal: TerminalEvidence?
+    }
+
+    /// L'impact et l'arrêt peuvent être séparés par un rebond ou une glissade.
+    /// Le côté du point vient du service suivant, indépendamment de la dernière
+    /// frappe visible, qui peut précéder une reprise masquée.
+    struct TerminalEvidence {
+        let near: Bool
+        let margin: Double
+        let net: Bool
+        let time: Double
+        var settledAtNet = false
+
+        func finish(winnerNear: Bool) -> AutoRally.Finish {
+            if net { return .net }
+            if near == winnerNear && margin < -0.04 { return .out }
+            if near != winnerNear && margin > 0.04 { return .winner }
+            return .unknown
+        }
+    }
+
+    func terminalEvidence(_ dots: [ShuttleDot], end: Double) -> TerminalEvidence? {
+        guard !setup.doubles, dots.count >= 8 else { return nil }
+        let width = (screen(FloorPoint(6.1,6.7)).x-screen(FloorPoint(0,6.7)).x)*scale.x
+        guard width > 0 else { return nil }
+        // Après un passage au ruban, même si le contact avec les mailles
+        // est occulté, chercher un arrêt durable à la base du filet.
+        for i in 2..<(dots.count-5) {
+            let dot = dots[i]
+            guard abs(dot.time-end) < 2.8, let p = map.floor(dot.image),
+                  abs(p.y-6.7) < 0.80, (0...6.1).contains(p.x) else { continue }
+            let still = dots[i...].prefix { $0.time-dot.time <= 0.4 }
+            let stable = still.filter { $0.confidence >= 0.50 && simd_length(($0.image-dot.image)*scale) < 18 }
+            guard stable.count >= max(5,still.count-1), let first = stable.first,
+                  let last = stable.last, last.time-first.time >= 0.16 else { continue }
+            let tape = dots[..<i].reversed().prefix { dot.time-$0.time <= 1.6 }
+            let high = tape.filter { sample in
+                let d = (dot.image-sample.image)*scale/width
+                return sample.confidence >= 0.50 && abs(d.x) < 0.15 && (0.15...0.36).contains(d.y)
+            }
+            guard high.count >= 2, let low = high.first, let top = high.last, low.time-top.time >= 0.035,
+                  tape.contains(where: { sample in
+                      let d = (dot.image-sample.image)*scale/width
+                      return sample.confidence >= 0.50 && sample.time > top.time && abs(d.x) < 0.10 && (0.035...0.26).contains(d.y)
+                  }) else { continue }
+            return TerminalEvidence(near:p.y > 6.7,margin:0,net:true,time:dot.time,settledAtNet:true)
+        }
+        return impactEvidence(dots,end:end,width:width)
+    }
+
+    private func impactEvidence(_ dots: [ShuttleDot], end: Double, width: Double) -> TerminalEvidence? {
+        func delta(_ i: Int, _ j: Int) -> FloorPoint { (dots[i].image-dots[j].image)*scale }
+        var best: TerminalEvidence?
+        var bestScore = 0.0
+        for i in 2..<(dots.count-4) {
+            let hit = dots[i]
+            guard hit.time >= end-3.8, hit.time <= end+0.9, hit.confidence >= 0.50 else { continue }
+            var a = i-2
+            while a > 0 && hit.time-dots[a].time < 0.12 { a -= 1 }
+            let dt = hit.time-dots[a].time
+            let fall = delta(i,a).y
+            guard (0.07...0.21).contains(dt), fall > 145*dt,
+                  (a..<i).allSatisfy({ j in
+                      let gap = dots[j+1].time-dots[j].time
+                      return dots[j].confidence >= 0.50 && gap > 0 && gap <= 0.11 && simd_length(delta(j+1,j)) < 2500*gap
+                  }) else { continue }
+            // Le premier freinage doit être suivi d'une stabilisation proche.
+            let post = dots[i+2].time-hit.time
+            guard post > 0, post <= 0.15, delta(i+2,i).y/post < 0.4*fall/dt else { continue }
+            var rest: Int?
+            for j in i..<(dots.count-3) {
+                if dots[j].time-hit.time > 1.05 { break }
+                if simd_length(delta(j,i)) > width*0.18 { continue }
+                var k = j+3
+                while k+1 < dots.count && dots[k].time-dots[j].time < 0.18 { k += 1 }
+                guard (0.12...0.32).contains(dots[k].time-dots[j].time),
+                      (j...k).allSatisfy({ simd_length(delta($0,j)) < 17 && dots[$0].confidence >= 0.5 }) else { continue }
+                rest = j
+                break
+            }
+            guard let rest else { continue }
+            // Un point isolé peut venir du court voisin. Une autre trajectoire
+            // suivie entre la descente et l'arrêt exclut ce premier impact.
+            let close = simd_length(delta(rest,i)) < 26
+            guard close || ((i...rest).filter { simd_length(delta($0,i)) > 150 }.count <= 1 &&
+                  flight(dots[i...rest]) <= 0.52) else { continue }
+            let h = map.inverse * SIMD3(hit.image,1)
+            guard h.z > 0.0001 else { continue }
+            let p = FloorPoint(h.x*6.1,h.y*13.4)/h.z
+            let margin = min(p.x-0.46,5.64-p.x,p.y,13.4-p.y)
+            guard margin > -1.5 else { continue }
+            let base = screen(FloorPoint(p.x,6.7))
+            let toNet = abs(p.y-6.7)
+            // Un smash bloqué dans les mailles peut paraître tomber dans
+            // le fond du terrain. Vérifier le freinage et la chute qui suit.
+            let height = (base.y-hit.image.y)*scale.y/width
+            let continued = dots.indices.dropFirst(i+2).prefix { dots[$0].time-hit.time < 0.6 }
+            var net = (0.07...0.24).contains(height) && fall/dt > 750 &&
+                continued.contains { delta($0,i).y > 32 && abs(delta($0,i).x) < 40 }
+            if toNet < 1.8 && (0...6.1).contains(p.x) {
+                // Chute au pied du filet ou volant qui s'attarde sur le ruban.
+                for j in (0..<i).reversed() {
+                    let elapsed = hit.time-dots[j].time
+                    if elapsed > 0.95 { break }
+                    let d = (base-dots[j].image)*scale/width
+                    guard elapsed > 0.16, (0.16...0.30).contains(d.y), abs(d.x) < 0.18 else { continue }
+                    let tape = j+3 < i && dots[j+3].time-dots[j].time <= 0.18 &&
+                        simd_length(delta(j+3,j)) < 9 && abs(d.x) < 0.07
+                    if toNet < 0.95 || tape { net = true; break }
+                }
+            }
+            guard net || toNet > 0.95 else { continue }
+            // Le volant peut rester accroché dans le filet. Un arrêt dans
+            // sa hauteur sans progression latérale reste ambigu.
+            if !net && (0.08...0.26).contains(height) && margin > 0.55 &&
+                abs(delta(min(i+10,dots.count-1),i).x) < 12 { continue }
+            // Privilégier un freinage marqué, près de la fin estimée.
+            let score = (net ? 2.0 : 0) + min(1,fall/dt/500) + Double(hit.confidence)
+                - abs(hit.time-end)*0.24 - (dots[rest].time-hit.time)*0.25
+            if score > bestScore {
+                bestScore = score
+                best = TerminalEvidence(near:p.y > 6.7,margin:margin,net:net,time:hit.time)
+            }
+        }
+        return best
     }
 
     private func resolved(_ detection: Detection, before serve: AutoStroke?) -> AutoRally {
         let rally = detection.rally
         guard let serve, (0.75...35).contains(serve.time - rally.end),
-              !setup.changes.contains(where: { $0 > rally.end && $0 <= serve.time }) else { return rally }
+              !setup.changes.contains(where: { $0 > rally.end && $0 <= serve.time }) else {
+            // Sans confirmation du service, une chute au filet doit suivre
+            // une frappe récente, distincte du rebond.
+            guard let trace = detection.terminal, trace.settledAtNet, rally.finish == .unknown,
+                  let last = rally.strokes.last, (0.18...1.9).contains(trace.time-last.time) else { return rally }
+            return AutoRally(strokes:rally.strokes,end:rally.end,finish:.net)
+        }
         // Le serveur donne le côté gagnant. Une chute contradictoire ne permet
         // plus d'attribuer une faute ou un coup gagnant au dernier frappeur.
         let finish = rally.finish == .unknown ? detection.tentativeFinish : rally.finish
         let agrees = finish.pointWon(last:rally.strokes.last) == serve.mine
-        return AutoRally(strokes:rally.strokes,end:rally.end,finish:agrees ? finish : .unknown,nextServe:serve)
+        let inferred = detection.terminal?.finish(winnerNear:serve.mine == setup.isNear(at:rally.end)) ?? .unknown
+        let cause = inferred != .unknown ? inferred : (agrees ? finish : .unknown)
+        return AutoRally(strokes:rally.strokes,end:rally.end,finish:cause,nextServe:serve)
     }
 
     private func playerIndex(at time: Double) -> Int {
@@ -265,7 +398,7 @@ struct ShuttleAnalysis {
             let boundary = start.map { $0.time-0.75 } ?? Double.infinity
             let gap = dots[cursor...].prefix { $0.time < boundary }
             if (!regular && !gap.isEmpty) || (i > 0 && interveningPlay(gap)) {
-                if let pending { sequences.append(pending.rally) }
+                if let pending { sequences.append(resolved(pending,before:nil)) }
                 pending = nil
                 let next = start.map { AutoStroke(time:$0.time,mine:($0.server.y > 6.7) == setup.isNear(at:$0.time),shot:.serve) }
                 sequences += try reviewFlights(gap,sampled:gap.count,following:next).sequences
@@ -286,12 +419,16 @@ struct ShuttleAnalysis {
                     break
                 }
             }
-            let detection = analyze(run,landing:landing ?? landingIndex(run,atBreak:true),start:start)
+            var detection = analyze(run,landing:landing ?? landingIndex(run,atBreak:true),start:start)
+            if let finish = detection?.rally.end {
+                let tail = window.drop(while: { $0.time < finish-4 }).prefix { $0.time <= finish+1.8 }
+                detection?.terminal = terminalEvidence(Array(tail),end:finish)
+            }
             if let pending { sequences.append(resolved(pending,before:detection?.serve)) }
             pending = detection
             while cursor < dots.count && dots[cursor].time < min(end+1,stop) { cursor += 1 }
         }
-        if let pending { sequences.append(pending.rally) }
+        if let pending { sequences.append(resolved(pending,before:nil)) }
         return ShuttleReview(sampled:sampled,visible:dots.count,sequences:sequences)
     }
 
