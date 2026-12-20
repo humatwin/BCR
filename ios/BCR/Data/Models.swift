@@ -527,4 +527,9 @@ enum Route: Hashable {
     case analyst
     case alerts
     case styleGuide
+    /// Édition parue du Journal BCR, par son mois (`2026-11-01`).
+    case journal(month: String)
+    case journalArchive
+    /// « Ton mois en chiffres » d'une fiche pour le mois d'une édition parue.
+    case journalPersonal(month: String, player: String)
 }

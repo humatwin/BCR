@@ -112,7 +112,9 @@ final class PlayerAlerts: ObservableObject {
         }
         switch topic {
         case .leader: preferences.history.leader = nil
-        case .news: preferences.history.news = nil
+        case .news:
+            preferences.history.news = nil
+            preferences.history.journal = nil
         case .video: preferences.history.videos = nil
         case .progress: preferences.history.ranks = [:]
         case .trial:
@@ -190,6 +192,8 @@ final class PlayerAlerts: ObservableObject {
         async let news: Void = readNews(current)
         async let trial: Void = readTrial(current)
         _ = await (leader, videos, news, trial)
+        // Après les annonces : les deux partagent l'identifiant d'alerte « news », le Journal passe en dernier.
+        await readJournal(current)
     }
 
     private func personal(_ text: String) -> String {
@@ -233,6 +237,31 @@ final class PlayerAlerts: ObservableObject {
         if let id = AlertHistory.firstNew(items.map(\.id), seen: &preferences.history.news) {
             post(.news, title: AppLanguage.string("alerts.headline"),
                  body: AppLanguage.string("alerts.headline.body"), item: id)
+        }
+        save()
+    }
+
+    /// Parution du Journal BCR : « Tu es dans le Journal » pour la fiche associée qui y figure, sinon
+    /// l'annonce de parution. Un toucher ouvre l'édition sur l'accueil.
+    private func readJournal(_ current: Int) async {
+        guard current == revision, preferences.enabled.contains(.news) else { return }
+        let journal = JournalHomeStore.shared
+        await journal.refreshIfStale()
+        guard current == revision, !Task.isCancelled, journal.hasResponse,
+              let month = preferences.history.newJournal(journal.home.latest) else { save(); return }
+        let name = journal.home.latest?.monthName.text() ?? ""
+        var featured = false
+        if let id = AccountStore.shared.ownProfile,
+           let items = try? await JournalAPI.appearances(id) {
+            featured = items.contains { $0.month == month }
+        }
+        guard current == revision, !Task.isCancelled else { return }
+        if featured {
+            post(.news, title: personal(AppLanguage.string("alerts.journal.you")),
+                 body: AppLanguage.string("alerts.journal.you.body \(name)"), item: JournalMonth.alertItem(month))
+        } else {
+            post(.news, title: AppLanguage.string("alerts.journal"),
+                 body: AppLanguage.string("alerts.journal.body \(name)"), item: JournalMonth.alertItem(month))
         }
         save()
     }

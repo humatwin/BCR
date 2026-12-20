@@ -52,6 +52,8 @@ struct AlertHistory: Codable {
     var leader: String?
     var ranks: [String: Int] = [:]
     var news: [String]?
+    /// Dernière édition du Journal BCR vue par les alertes (`2026-11-01`).
+    var journal: String?
     var videos: [String]?
     var trialDate: Date?
     var trialLanguage: String?
@@ -71,6 +73,19 @@ struct AlertHistory: Codable {
         }
         ranks = current
         return promoted
+    }
+
+    /// Journal BCR : une alerte par nouvelle édition encore fraîche (48 h). Le premier relevé
+    /// initialise sans annoncer, comme les autres thèmes.
+    mutating func newJournal(_ latest: JournalHome.Latest?) -> String? {
+        // Aucune édition encore : relevé initialisé, la toute première parution sera annoncée.
+        guard let latest, let month = JournalMonth.normalized(latest.month) else {
+            if journal == nil { journal = "" }
+            return nil
+        }
+        defer { journal = month }
+        guard let previous = journal, previous != month, latest.fresh == true else { return nil }
+        return month
     }
 
     /// Les annonces épinglées peuvent changer d’ordre ou disparaître puis revenir.

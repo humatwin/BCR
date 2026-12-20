@@ -1,5 +1,13 @@
 # Work queue
 
+## Journal BCR dans l’app iPhone · 20 décembre 2026
+
+- [x] Carte de l’accueil (compte à rebours, nouvelle édition, dernière édition) et ouverture unique sur la couverture.
+- [x] Écran de l’édition, archive, badges du profil et « Ton mois en chiffres ».
+- [x] Alerte locale de parution, avec « Tu es dans le Journal » pour la fiche associée.
+- [ ] Vérifier sur iPhone avec une édition programmée sur staging.
+- [ ] Plus tard : cartes Story des mentions (E4), notifications push à l’arrivée d’APNs.
+
 ## Analyste IA · services et rallyes en simple · 20 décembre 2026
 
 - [x] Détecter les services quand le volant est masqué à la préparation et conserver les fragments pendant une perte de suivi en vol.

@@ -25,6 +25,14 @@ Utiliser le projet **BCR.xcodeproj** et le schéma **BCR**. Sa configuration Rel
 
 Le code utilise encore la préproduction. Utiliser un simulateur ou un appareil de test dédié, car une installation sous cet identifiant peut remplacer la version 1.0 sur cet appareil. Avant diffusion, vérifier la signature, la mise à jour depuis 1.0, les comptes et les données locales, le serveur de production et les achats Sandbox.
 
+## Journal BCR · 20 décembre 2026
+
+- Sur l’accueil, sous le carrousel : avant la parution, le compte à rebours rédigé par le serveur (« Le Journal de décembre paraît dans 3 jours ») et le lien vers les éditions précédentes. Pendant 48 h après la parution, une grande carte « Nouvelle édition » ; à la première arrivée sur l’accueil, l’édition s’ouvre d’elle-même une seule fois sur cet iPhone. Ensuite, une ligne sobre vers la dernière édition. Rien tant qu’aucune édition n’est programmée ou parue.
+- L’édition montre la couverture (fiche, moment fort en plein écran, légende), « Ton mois en chiffres » pour une fiche associée, les mentions regroupées par type (le match le plus serré ouvre la rencontre), les moments forts, puis les classements figés : élite canadienne, meneurs par province et par âge repliés. Les noms ouvrent les fiches ; une paire n’a pas de fiche commune.
+- Sur une fiche joueur, un badge « Dans le Journal de novembre 2026 » par édition où elle figure ouvre l’édition.
+- L’alerte locale « Annonces et journal » annonce une nouvelle édition encore fraîche, avec « Tu es dans le Journal » quand la fiche associée y figure. Un toucher ouvre l’édition. Le premier relevé n’annonce rien, sauf la toute première édition. Les notifications push du serveur (migration 45) attendent APNs.
+- Sur BCR-staging, aucune édition n’est encore parue (novembre 2026 est un brouillon). Pour vérifier, programmer une édition depuis le site d’administration.
+
 ## Connexion, favoris et fiche joueur · 19 décembre 2026
 
 - Avant le choix du mode, toucher Français, English ou 普通话（简体中文）. Le globe permet de corriger ce choix. Une session restaurée utilise la préférence de cet iPhone. Le sélecteur se trouve aussi dans Plus → Réglages. Les annonces et messages du serveur restent en français ou en anglais. Pour le mandarin, l’app demande la version anglaise et traduit les noms des divisions.

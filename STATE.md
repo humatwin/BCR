@@ -1,5 +1,9 @@
 # BCR handoff • 2026-12-20
 
+## Journal BCR dans l’app iPhone · 20 décembre 2026
+
+L’app lit les cinq fonctions publiques du Journal (migration 44) : carte de l’accueil avec compte à rebours puis nouvelle édition ouverte une fois sur la couverture, écran de l’édition, archive, badges sur la fiche joueur et « Ton mois en chiffres ». L’alerte locale « Annonces et journal » annonce les parutions. Aucun changement du serveur. Voir [le parcours](ios/README.md) et [les fonctions](ios/FONCTIONS.md).
+
 ## Analyste IA · services et rallyes en simple · 20 décembre 2026
 
 Le moteur recoupe la préparation des deux joueurs, le déplacement du receveur et le vol du volant. Sur la vidéo 0016 de FineBadminton-20K utilisée pour le réglage, il retrouve les 68 serveurs et 68 séquences. Les deux limites sont dans les tolérances pour 62 rallyes. Le contrôle avec le service suivant donne 61 gagnants corrects et laisse sept points sans réponse. Seules huit fins sont classées, dont une erreur probable à 7–7 dans la première manche. Voir [le protocole et les limites](ios/ANALYSTE.md).

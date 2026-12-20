@@ -169,6 +169,9 @@ struct PlayerProfileView: View {
                                       editable: account.ownProfile == store.playerID)
                             .padding(.horizontal, Brand.Space.lg)
                             .padding(.top, Brand.Space.lg)
+                        // Badges permanents « Dans le Journal de novembre 2026 » (rien sans parution).
+                        JournalBadges(playerID: store.playerID)
+                            .padding(.horizontal, Brand.Space.lg)
                         if tab != .position {
                             DivisionSummary(pool: pool(profile), rating: profile.rating(for: pool(profile)))
                                 .padding(.horizontal, Brand.Space.lg)
