@@ -789,3 +789,51 @@
 "photo.studio" = "Ouvrir mon espace web";
 "photo.signed" = "Contrat accepté";
 "photo.offline" = "Le service photo n’est pas encore configuré.";
+
+// Journal BCR mensuel (migrations 44 et 45)
+"journal.name" = "Le Journal BCR";
+"journal.screen" = "Journal BCR";
+"journal.new" = "Nouvelle édition";
+"journal.read" = "Lire l’édition";
+"journal.archive" = "Toutes les éditions";
+"journal.archive.screen" = "Éditions du Journal";
+"journal.cover" = "En couverture";
+"journal.cover.player %@" = "En couverture : %@";
+"journal.matches %lld" = "%lld matchs validés ce mois-ci";
+"journal.mentions" = "Mentions du mois";
+"journal.highlights" = "Moments forts";
+"journal.rankings" = "Classements";
+"journal.rankings.elite" = "Élite canadienne";
+"journal.rankings.provinces" = "Meneurs par province";
+"journal.rankings.ages" = "Meneurs par catégorie d’âge";
+"journal.ranked %lld" = "%lld classés";
+"journal.rank %lld" = "%lldᵉ";
+"journal.winner" = "Gagnant";
+"journal.mine" = "Ton mois en chiffres";
+"journal.mine.body" = "Tes matchs, tes cotes et ton meilleur moment du mois.";
+"journal.missing.title" = "Édition indisponible";
+"journal.missing.message" = "Cette édition n’est pas encore parue ou a été retirée.";
+"journal.empty.title" = "Aucune édition parue";
+"journal.empty.message" = "Le Journal BCR paraît le 1er de chaque mois à 19 h, heure de Montréal.";
+"journal.personal.in" = "Tu figures dans cette édition.";
+"journal.personal.out" = "Tu n’es pas dans l’édition publique ce mois-ci. Voici quand même ton mois.";
+"journal.personal.matches" = "Matchs";
+"journal.personal.record" = "Victoires-défaites";
+"journal.personal.tournaments" = "Tournois";
+"journal.personal.games" = "Manches";
+"journal.personal.none.title" = "Aucun match ce mois-ci";
+"journal.personal.none.message" = "Aucun match validé n’a été trouvé pour ce mois.";
+"journal.personal.ratings" = "Cotes en fin de mois";
+"journal.personal.best" = "Ton meilleur moment";
+"alerts.journal" = "Le Journal BCR est paru";
+"alerts.journal.body %@" = "L’édition de %@ est en ligne. Découvre-la dans l’app.";
+"alerts.journal.you" = "Tu es dans le Journal";
+"alerts.journal.you.body %@" = "Tu figures dans le Journal BCR de %@. Découvre-le avant tout le monde !";
+
+// Mes tournois (migration 46)
+"home.myevents" = "Mes tournois";
+"plan.join" = "J’y participe";
+"plan.going" = "Dans Mes tournois";
+"plan.join.hint" = "Ajoute ce tournoi à Mes tournois sur l’accueil.";
+"plan.going.hint" = "Retire ce tournoi de Mes tournois.";
+"plan.going.note" = "Rappel sur l’accueil jusqu’à la fin du tournoi. Ton inscription officielle se fait auprès de l’organisateur.";

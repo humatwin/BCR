@@ -789,3 +789,51 @@
 "photo.studio" = "Open my web studio";
 "photo.signed" = "Contract accepted";
 "photo.offline" = "The photo service is not configured yet.";
+
+// Journal BCR mensuel (migrations 44 et 45)
+"journal.name" = "The BCR Journal";
+"journal.screen" = "BCR Journal";
+"journal.new" = "New edition";
+"journal.read" = "Read the edition";
+"journal.archive" = "All editions";
+"journal.archive.screen" = "Journal editions";
+"journal.cover" = "On the cover";
+"journal.cover.player %@" = "On the cover: %@";
+"journal.matches %lld" = "%lld validated matches this month";
+"journal.mentions" = "Monthly mentions";
+"journal.highlights" = "Highlights";
+"journal.rankings" = "Rankings";
+"journal.rankings.elite" = "Canadian elite";
+"journal.rankings.provinces" = "Leaders by province";
+"journal.rankings.ages" = "Leaders by age group";
+"journal.ranked %lld" = "%lld ranked";
+"journal.rank %lld" = "No. %lld";
+"journal.winner" = "Winner";
+"journal.mine" = "Your month in numbers";
+"journal.mine.body" = "Your matches, ratings and best moment of the month.";
+"journal.missing.title" = "Edition unavailable";
+"journal.missing.message" = "This edition is not out yet or has been withdrawn.";
+"journal.empty.title" = "No edition yet";
+"journal.empty.message" = "The BCR Journal comes out on the 1st of each month at 7 p.m., Montréal time.";
+"journal.personal.in" = "You are in this edition.";
+"journal.personal.out" = "You are not in the public edition this month. Here is your month anyway.";
+"journal.personal.matches" = "Matches";
+"journal.personal.record" = "Wins-losses";
+"journal.personal.tournaments" = "Tournaments";
+"journal.personal.games" = "Games";
+"journal.personal.none.title" = "No matches this month";
+"journal.personal.none.message" = "No validated match was found for this month.";
+"journal.personal.ratings" = "Ratings at month end";
+"journal.personal.best" = "Your best moment";
+"alerts.journal" = "The BCR Journal is out";
+"alerts.journal.body %@" = "The %@ edition is online. Read it in the app.";
+"alerts.journal.you" = "You’re in the Journal";
+"alerts.journal.you.body %@" = "You’re in the %@ BCR Journal. See it before everyone else!";
+
+// Mes tournois (migration 46)
+"home.myevents" = "My tournaments";
+"plan.join" = "I’m playing";
+"plan.going" = "In My tournaments";
+"plan.join.hint" = "Adds this tournament to My tournaments on the home screen.";
+"plan.going.hint" = "Removes this tournament from My tournaments.";
+"plan.going.note" = "Reminder on the home screen until the tournament ends. Register officially with the organizer.";

@@ -1,5 +1,13 @@
 # BCR handoff • 2026-12-20
 
+## Mes tournois dans l’app iPhone · 20 décembre 2026
+
+Bouton « J’y participe » sur la fiche d’un tournoi à venir ou en cours et rangée « Mes tournois » en haut de l’accueil (migration 46, comptes connectés). Aucun changement du serveur.
+
+## Journal BCR dans l’app iPhone · 20 décembre 2026
+
+L’app lit les cinq fonctions publiques du Journal (migration 44) : carte de l’accueil avec compte à rebours puis nouvelle édition ouverte une fois sur la couverture, écran de l’édition, archive, badges sur la fiche joueur et « Ton mois en chiffres ». L’alerte locale « Annonces et journal » annonce les parutions. Aucun changement du serveur. Voir [le parcours](ios/README.md) et [les fonctions](ios/FONCTIONS.md).
+
 ## Analyste IA · fins des rallyes en simple · 20 décembre 2026
 
 Sur le même match en plan fixe, les fins classées passent de 8 à 49 sur 68. Parmi les 36 fins annotées, 24 sont correctes et 12 indéterminées. La relecture visuelle des 25 autres décisions indique 23 concordances probables, une erreur probable et un cas ambigu. Le moteur retrouve 63 gagnants corrects et laisse cinq points sans réponse. Les 68 services et les limites des segments restent identiques. Les 22 tests du suivi du volant passent. Sur 143 tests de BCR-Staging, seule la parité des traductions échoue comme avant. Voir [le protocole et les réserves](ios/ANALYSTE.md).

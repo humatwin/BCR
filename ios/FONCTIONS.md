@@ -28,6 +28,11 @@ Mise à jour le 2026-12-16, d'après les droits d'exécution relevés sur le sta
 | `bcr_set_avatar_v1` | Ma fiche : toucher l'avatar, choisir, cadrer ou retirer sa photo de profil (après dépôt direct dans Storage) | Branchée |
 | `bcr_player_milestones_v1` | Fiche joueur, onglet Progression : jalons de la discipline choisie (migration 22) | Branchée |
 | `bcr_home_announcements_v1` | Accueil : carrousel « à la une », 10 annonces au plus dans la langue de l'app (`p_locale`), épinglées d'abord ; toucher une annonce ouvre son lien (page web dans le navigateur intégré, fiche joueur, tournoi). Liste vide ou sans réseau : les trois cartes BCR (migration 27) | Branchée |
+| `bcr_journal_home_v1` | Accueil : carte du Journal BCR sous le carrousel. Compte à rebours rédigé par le serveur avant la parution, grande carte « Nouvelle édition » pendant 48 h (l'édition s'ouvre une fois d'office sur cet iPhone), puis une ligne vers la dernière édition. Rien sans édition. Lue aussi par l'alerte locale « Annonces et journal » (migration 44) | Branchée |
+| `bcr_journal_edition_v1` | Édition du Journal : couverture (joueur, moment fort, légende), mentions par type, moments forts, classements figés (élite, puis provinces et âges repliés). Édition absente ou retirée : état vide (migration 44) | Branchée |
+| `bcr_journal_archive_v1` | Journal → Toutes les éditions, par pages de 24 (migration 44) | Branchée |
+| `bcr_journal_player_v1` | Fiche joueur : badges « Dans le Journal de novembre 2026 » sous l'en-tête, chacun ouvre l'édition ; aussi pour choisir le titre « Tu es dans le Journal » de l'alerte (migration 44) | Branchée |
+| `bcr_journal_personal_v1` | Édition → « Ton mois en chiffres » pour la fiche associée : matchs, victoires-défaites, tournois, manches, cotes et variation, meilleur classement, meilleur moment fort (migration 44) | Branchée |
 | `bcr_divisions_v1` | Échelle des divisions et nombre de joueurs par palier | Pas encore utilisée : la division arrive déjà avec la fiche, les classements et la position |
 | `bcr_rankings_v1` | Classements, Cote BCR : Général hommes et femmes, puis les cinq disciplines. Podium, rangs, variation, province, nombre de matchs, écusson de division, pagination. Aussi « Joueurs de ton niveau » (sept lignes autour du titulaire) | Branchée |
 | `bcr_national_rankings_v1` | Classements, Badminton Canada : cinq listes, filtre par province, rang, variation, joueur ou paire (lien vers la fiche si sûr), points, tournois, semaine de la source | Branchée (vide jusqu'à la première collecte) |
@@ -44,6 +49,9 @@ Mise à jour le 2026-12-16, d'après les droits d'exécution relevés sur le sta
 
 | Fonction | Écran et élément | État |
 | --- | --- | --- |
+| `bcr_home_events_v1` | Accueil : rangée « Mes tournois » en haut, un rappel par tournoi jusqu'à sa fin (« Dans 5 jours », « En cours, jour 2 ») ; toucher ouvre la fiche du tournoi. Rien pour un invité ou sans tournoi (migration 46) | Branchée |
+| `bcr_event_plan_v1` | Fiche du tournoi à venir ou en cours : état du bouton « J'y participe » (migration 46) | Branchée |
+| `bcr_event_plan_set_v1` | Fiche du tournoi : « J'y participe » ajoute ou retire le tournoi de Mes tournois (migration 46) | Branchée |
 | `bcr_onboard_v1` | Accueil : après la première connexion, avec l'âge, la province et le rôle du mode | Branchée |
 | `bcr_add_role_v1`, `bcr_switch_role_v1` | Accueil : choix du mode d'un compte existant (Réglages › Compte › « Changer de mode ») | Branchée |
 | `bcr_roles_v1` | Couverte par `bcr_me_v1`, qui donne les rôles et le rôle actif | Couverte |

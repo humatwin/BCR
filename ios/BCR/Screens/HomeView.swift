@@ -25,6 +25,10 @@ struct HomeView: View {
     @State private var hiddenYouTube: String?
     /// Annonces « à la une » ; une page web s'ouvre dans le navigateur intégré.
     @ObservedObject private var announcements = HomeAnnouncementsStore.shared
+    /// Journal BCR : compte à rebours avant la parution, puis la nouvelle édition.
+    @ObservedObject private var journal = JournalHomeStore.shared
+    /// Mes tournois : « J'y participe » et tournois où une fiche du compte joue (comptes connectés).
+    @ObservedObject private var myEvents = HomeEventsStore.shared
     @State private var path = NavigationPath()
     @State private var webPage: WebPage?
 
@@ -37,8 +41,11 @@ struct HomeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Brand.Space.section) {
                     TopBar()
+                    MyEventsRow(items: myEvents.items)
                     HeroCarousel(announcements: announcements.items, open: openAnnouncement,
                                  preferred: target?.topic == .news ? target?.item : nil)
+
+                    JournalHomeCard(home: journal.home)
 
                     if let id = mine.playerID, let pool = mine.pool, let rating = mine.rating {
                         NavigationLink(value: Route.player(id: id)) {
@@ -98,9 +105,13 @@ struct HomeView: View {
                 await loadReels()
                 await lives.refresh()
                 await announcements.refresh()
+                await journal.refresh()
+                await myEvents.refresh()
                 await PlayerAlerts.shared.refresh(force: true)
             }
             .task { await announcements.refreshIfStale() }
+            .task { await openJournal() }
+            .task { await myEvents.refreshIfStale(maxAge: 60) }
             // Le live YouTube de BCR peut commencer ou finir pendant que l'accueil est ouvert.
             .task {
                 while !Task.isCancelled {
@@ -162,6 +173,20 @@ extension HomeView {
         reels = visible.isEmpty ? Reel.placeholders : visible
     }
 
+
+    /// Ouvre l'édition demandée par une alerte locale ; sinon, le soir de la parution, l'édition
+    /// toute fraîche s'ouvre une seule fois sur la couverture.
+    fileprivate func openJournal() async {
+        if let month = JournalMonth.fromAlertItem(target?.topic == .news ? target?.item : nil) {
+            guard !openedTarget else { return }
+            openedTarget = true
+            path.append(Route.journal(month: month))
+            return
+        }
+        await journal.refreshIfStale()
+        guard !Task.isCancelled, path.isEmpty, let month = journal.takeMonthToOpen() else { return }
+        path.append(Route.journal(month: month))
+    }
 
     /// Ouvre le lien d'une annonce : page web dans le navigateur intégré, fiche joueur ou tournoi
     /// poussés sur la pile de l'accueil.
