@@ -42,7 +42,7 @@ final class SearchCircuitTests: XCTestCase {
     }
 
     func testScopesMatchServerValues() {
-        XCTAssertEqual(EventScope.allCases.map(\.rawValue), ["all", "main", "other"])
+        XCTAssertEqual(EventScope.allCases.map(\.rawValue), ["main", "all", "other"])
     }
 
     func testStoryCardRendersAtStorySize() throws {

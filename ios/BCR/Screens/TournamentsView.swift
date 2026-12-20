@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Tous les tournois, circuits principaux ou autres selon `p_scope` de `bcr_find_events_v3`.
+/// Circuits principaux (à gauche, ouverts par défaut), tous ou autres, selon `p_scope` de `bcr_find_events_v3`.
 enum EventScope: String, CaseIterable, Hashable, Sendable {
-    case all, main, other
+    case main, all, other
 
     var title: LocalizedStringKey {
         switch self {
@@ -20,7 +20,7 @@ struct TournamentsView: View {
     @ObservedObject private var favorites = FavoritesStore.shared
     @State private var favoritesOnly = false
     @State private var query = ""
-    @State private var scope = EventScope.all
+    @State private var scope = EventScope.main
     @State private var path = NavigationPath()
     @Environment(\.scenePhase) private var scenePhase
     @State private var today = EventTiming.montrealToday()
