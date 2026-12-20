@@ -89,7 +89,7 @@ struct RootView: View {
             UsageTracker.shared.track(.open)
             await LiveDirectory.shared.refresh()
         }
-        .onChange(of: tab) { _, newTab in
+        .onValueChange(of: tab) { newTab in
             switch newTab {
             case .rankings: UsageTracker.shared.track(.rankings)
             case .tournaments: UsageTracker.shared.track(.tournaments)

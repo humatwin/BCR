@@ -70,7 +70,7 @@ struct AnalystReportView: View {
         .bcrPushedScreen("analyst.report")
         .onAppear { if player == nil, let clip { player = AVPlayer(url: clip.url) } }
         .onDisappear { if !expanded { player?.pause() } }
-        .onChange(of: phase) { _, value in if value != .active { player?.pause() } }
+        .onValueChange(of: phase) { value in if value != .active { player?.pause() } }
         .fullScreenCover(isPresented: $expanded) {
             if let player {
                 replayScreen(player, full: true)

@@ -110,10 +110,10 @@ struct AnalystView: View {
                 AnalystReportView(report: report, clip: clip, sample: demo, trajectory: trajectory) { try wallet.save($0) }
             }
         }
-        .onChange(of: showReport) { _, visible in
+        .onValueChange(of: showReport) { visible in
             if !visible { clearClip(); report = nil }
         }
-        .onChange(of: selection) { _, item in if let item { load(item) } }
+        .onValueChange(of: selection) { item in if let item { load(item) } }
         .onDisappear { if !unlocking { operation?.cancel() } }
         .task(id: signedIn) {
             if signedIn {

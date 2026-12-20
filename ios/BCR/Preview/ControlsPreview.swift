@@ -26,7 +26,7 @@ struct ControlsPreview: View {
             BCRCard {
                 VStack(spacing: Brand.Space.md) {
                     BCRField(title: "field.title", hint: "field.hint", text: $label)
-                        .onChange(of: label) { _, value in
+                        .onValueChange(of: label) { value in
                             if value.count > 24 { label = String(value.prefix(24)) }
                         }
                     Button("apply") { applied = cleaned }
