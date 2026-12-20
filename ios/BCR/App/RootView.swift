@@ -11,6 +11,10 @@ enum AppTab: Hashable, CaseIterable {
 struct RootView: View {
     @AppStorage(AppLanguage.key) private var language = AppLanguage.current
     @ObservedObject private var account = AccountStore.shared
+    @Environment(\.scenePhase) private var phase
+    @ObservedObject private var alerts = PlayerAlerts.shared
+    @State private var homeTarget: AlertDestination?
+    @State private var rankingTarget: AlertDestination?
     @State private var tab: AppTab
     @State private var profilePath: [Route] = []
     /// Hauteur mesurée de la barre du bas (hors zone de l'indicateur d'accueil).
@@ -26,6 +30,9 @@ struct RootView: View {
         switch UserDefaults.standard.string(forKey: "BCRTab") {
         case "rankings": initial = .rankings
         case "me": initial = .me
+        case "alerts":
+            initial = .me
+            _profilePath = State(initialValue: [.settings, .alerts])
         case "tournaments": initial = .tournaments
         case "more", "explore": initial = .more
         default: break
@@ -48,12 +55,57 @@ struct RootView: View {
             if account.entry != nil { Task { await HomeAnnouncementsStore.shared.refreshIfStale() } }
         }
         .animation(.easeInOut(duration: 0.25), value: account.entry)
-        .task { await account.start() }
+        .task(id: RefreshKey(entry: account.entry, profile: account.ownProfile, language: language)) {
+            await account.start()
+            guard !Task.isCancelled else { return }
+            openAlert()
+            await alerts.refresh(force: true)
+        }
+        .onChange(of: phase) { _, new in
+            if new == .background { alerts.schedule() }
+            if new == .active {
+                Task {
+                    await account.start()
+                    if account.entry == .account { await account.refreshMe() }
+                    await alerts.refresh()
+                }
+            }
+        }
+        .onChange(of: alerts.destination) { openAlert() }
+        .onOpenURL { url in
+            guard url.scheme == "bcr-player", url.host == "profile" else { return }
+            profilePath = []
+            tab = .me
+        }
         .onChange(of: account.entry) { _, entry in
             if entry == nil {
                 profilePath.removeAll()
+                homeTarget = nil
+                rankingTarget = nil
                 tab = .home
             }
+        }
+    }
+
+    private struct RefreshKey: Equatable {
+        let entry: AccountStore.Entry?
+        let profile: String?
+        let language: AppLanguage
+    }
+
+    private func openAlert() {
+        guard let target = alerts.destination, account.entry != nil else { return }
+        alerts.destination = nil
+        switch target.topic {
+        case .progress, .trial:
+            profilePath = target.topic == .trial ? [.analyst] : []
+            tab = .me
+        case .leader:
+            rankingTarget = target
+            tab = .rankings
+        case .news, .video:
+            homeTarget = target
+            tab = .home
         }
     }
 
@@ -92,10 +144,6 @@ struct RootView: View {
         }
         .preferredColorScheme(.dark)
         .tint(Brand.action)
-        // Cote du titulaire (« Ta cote », ligne « Toi », joueurs de son niveau), relue si la fiche change.
-        .task(id: account.ownProfile) {
-            await MyRatingStore.shared.refresh(for: MyRatingStore.profileID(own: account.ownProfile))
-        }
         // Mesure d'usage : seulement si l'utilisateur l'a activée dans les réglages.
         .task {
             UsageTracker.shared.track(.open)
@@ -127,8 +175,10 @@ struct RootView: View {
     @ViewBuilder
     private func release(_ item: AppTab) -> some View {
         switch item {
-        case .home: HomeView(openTab: { tab = $0 })
-        case .rankings: RankingsView()
+        case .home: HomeView(openTab: { tab = $0 }, target: homeTarget).id(homeTarget?.id)
+        case .rankings:
+            RankingsView(selectedBoard: rankingTarget?.item.flatMap(RankingBoard.init(rawValue:)))
+                .id(rankingTarget?.id)
         case .me: MyProfileView(path: $profilePath)
         case .tournaments: TournamentsView()
         case .more: MoreView()
@@ -238,6 +288,8 @@ extension View {
             case .claim: ClaimRouteView()
             case .accountMenu: AccountMenuView()
             case .settings: SettingsView()
+            case .analyst: AnalystView()
+            case .alerts: AlertSettingsView()
             case .styleGuide: StyleGuide().navigationTitle(Text("guide"))
             }
         }

@@ -1,5 +1,11 @@
 # Decisions and failure modes
 
+## Widgets et alertes locales · 19 décembre 2026
+
+- Le groupe partagé ne contient ni identité de compte ni jeton. L’extension affiche le dernier relevé de l’app. La cote et le rang BCR d’une discipline restent distincts du rang et des points de l’édition de Badminton Canada.
+- Les préférences locales sont séparées par compte. Les invitations personnelles dépendent de la fiche ou du droit à l’essai, et les alertes de publication utilisent les identifiants publics. Les messages ne reprennent pas le nom des adversaires ni le texte libre des publications.
+- Les nouveautés du journal passent par les annonces de l’accueil. Aucune nouvelle route ni inscription APNs. Les résultats dépendent des lectures réussies et des fenêtres de rafraîchissement accordées par iOS.
+
 ## Interface iPhone · 19 décembre 2026
 
 - La langue d’affichage est un réglage local, conservé entre les connexions. Le mandarin utilise les ressources `zh-Hans`. Les contrats d’inscription et d’annonces n’acceptent que `fr` et `en`, donc l’app leur transmet `en` pour le mandarin.

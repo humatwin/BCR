@@ -1,5 +1,12 @@
 # Work queue
 
+## Widgets et notifications iPhone · 19 décembre 2026
+
+- [x] Conserver l’icône claire et ajouter la variante sombre fournie.
+- [x] Séparer cote BCR et points de Badminton Canada dans deux widgets de la fiche connectée.
+- [x] Ajouter les préférences, les rappels d’essai et les alertes locales de progression, de numéro un, de vidéos et de publications.
+- [ ] Vérifier sur iPhone signé les groupes partagés, la livraison des alertes et les actualisations en arrière-plan.
+
 Backend P0 remains open and separate. Frontend work is authorized on dev/frontend.
 
 ## Backend P0 • historical reference

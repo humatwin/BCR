@@ -15,7 +15,7 @@ final class MyRatingStore: ObservableObject {
     /// Province de la liste « Joueurs de ton niveau » ; nil pour la liste canadienne.
     @Published private(set) var nearbyProvince: String?
 
-    private var loadedAt: Date?
+    private(set) var loadedAt: Date?
 
     /// Fiche à mettre en contexte : celle du compte connecté. En Debug, `-BCRMe <id_bcr>` en simule
     /// une pour les captures de contrôle (données publiques seulement, aucun accès au compte).
@@ -38,6 +38,7 @@ final class MyRatingStore: ObservableObject {
     func refresh(for id: String?) async {
         guard let id else { reset(); return }
         if id == playerID, let loadedAt, Date().timeIntervalSince(loadedAt) < 300 { return }
+        if playerID != id { reset() }
         playerID = id
         do {
             async let profileRead: PlayerProfile = BCRClient.shared.call("bcr_profile_v1", ["p_player": .string(id)])

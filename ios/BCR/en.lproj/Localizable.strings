@@ -862,6 +862,35 @@
 "timeline.openTournament" = "Open tournament details";
 "profile.ranks" = "Rank by discipline";
 
+/* Classements et alertes */
+"alerts.title" = "Notifications";
+"alerts.authorize" = "Open iOS settings";
+"alerts.blocked" = "BCR notifications are off on this device.";
+"alerts.you" = "For you";
+"alerts.progress" = "When I move up";
+"alerts.trial" = "My free video analysis";
+"alerts.once" = "One reminder the next day at 6:30 PM (Montréal) if your trial is available.";
+"alerts.account" = "Sign in for the trial reminder. Link your player profile to track your progress.";
+"alerts.bcr" = "BCR news";
+"alerts.leader" = "New BCR leader in Canada";
+"alerts.board" = "Discipline";
+"alerts.video" = "New short videos";
+"alerts.news" = "Announcements and journal";
+"alerts.frequency" = "BCR checks for updates when you open the app and when iOS allows a refresh. Overnight alerts wait until 8 AM (Montréal).";
+"alerts.newLeader" = "New BCR leader in Canada 🏆";
+"alerts.up" = "You’re moving up! 🏸";
+"alerts.clip" = "A new rally to watch 👀";
+"alerts.headline" = "In the BCR headlines";
+"alerts.free" = "Your free analysis is waiting 🏸";
+"alerts.trial.solo" = "Where do you spend the most time on court? Pick a video to see your movement map.";
+"alerts.trial.pair" = "How do you and your partner cover the court on attack? Review your positioning with a doubles video.";
+
+/* Classements et alertes */
+"alerts.widgets" = "Ranking widgets";
+"alerts.widgetTip" = "Add a BCR widget to your Home Screen to see your rating or Badminton Canada points. The medium size shows up to three disciplines.";
+"alerts.clip.body" = "Where would you have placed the shuttle? Watch the clip.";
+"alerts.headline.body" = "There’s a new story for you on the home page.";
+
 "photo.open" = "Enlarge photo";
 "photo.more" = "Show more photos";
 "photo.all" = "All photos on the website";

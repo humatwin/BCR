@@ -223,7 +223,6 @@ struct MoreView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Brand.Space.lg) {
                     BCRScreenHeader(title: "tab.more")
-                    if !searching { AccountCard() }
                     VStack(alignment: .leading, spacing: Brand.Space.sm) {
                         Text("more.explore")
                             .font(Brand.TypeStyle.section)
@@ -308,54 +307,26 @@ struct MoreView: View {
             }
             LazyVStack(spacing: 0) {
                 ForEach(mine.nearby) { item in
-                    NavigationLink(value: Route.player(id: item.idBcr)) {
-                        // Fond débordant de la ligne : les colonnes restent alignées avec les autres.
-                        RankingRow(item: item)
-                            .background {
-                                if item.idBcr == mine.playerID {
-                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                        .fill(Brand.pill)
-                                        .padding(.horizontal, -Brand.Space.sm)
-                                }
+                    // Fond débordant de la ligne : les colonnes restent alignées avec les autres.
+                    let row = RankingRow(item: item)
+                        .background {
+                            if item.includes(mine.playerID) {
+                                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    .fill(Brand.pill)
+                                    .padding(.horizontal, -Brand.Space.sm)
                             }
+                        }
+                    // Une paire porte un lien par joueur dans la ligne même.
+                    if item.isPair {
+                        row
+                    } else {
+                        NavigationLink(value: Route.player(id: item.idBcr)) { row }
+                            .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                     Divider().overlay(Brand.hairline)
                 }
             }
         }
-    }
-}
-
-/// Carte du compte : mode choisi, ou invité. Surface unie (étape 1 : plus de dégradé ni de filigrane).
-private struct AccountCard: View {
-    @ObservedObject private var account = AccountStore.shared
-
-    private var title: LocalizedStringKey {
-        guard account.signedIn, let mode = account.mode else { return "more.guest" }
-        switch mode {
-        case .athlete: return "mode.athlete"
-        case .follower: return account.follower == .coach ? LocalizedStringKey("mode.coach") : LocalizedStringKey("mode.parent")
-        case .photographer: return "mode.photographer"
-        }
-    }
-
-    var body: some View {
-        HStack(spacing: Brand.Space.lg) {
-            BCRAvatar(size: 56, player: account.ownProfile)
-            VStack(alignment: .leading, spacing: Brand.Space.xs) {
-                Text(title).font(.headline)
-                Text(account.signedIn ? LocalizedStringKey("more.account.body") : LocalizedStringKey("more.guest.body"))
-                    .font(Brand.TypeStyle.caption)
-                    .foregroundStyle(Brand.soft)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(Brand.Space.lg)
-        .background(Brand.raised, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Brand.hairline))
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -403,6 +374,12 @@ struct SettingsView: View {
                     }
                 } label: {
                     Label("settings.language", systemImage: "globe")
+                }
+            }
+
+            Section {
+                NavigationLink(value: Route.alerts) {
+                    Label("alerts.title", systemImage: "bell.badge")
                 }
             }
 

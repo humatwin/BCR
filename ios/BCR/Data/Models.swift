@@ -316,10 +316,38 @@ struct RankingItem: Decodable, Sendable, Hashable, Identifiable {
     let uncertainty: Double?
     let matches: Int?
     let lastWeek: String?
-    /// Division de la cote classée, `nil` pour le Général BCR (OM, OW).
+    /// Division de la cote classée, `nil` pour le Général BCR (OM, OW) et pour une paire.
     let division: Division?
+    /// `pair` en double et en mixte (migration 42), `player` sinon. Absent avant la migration 42.
+    var kind: String? = nil
+    /// Les deux joueurs d'une paire, dans l'ordre alphabétique. `nil` pour un joueur seul.
+    var players: [Member]? = nil
 
-    var id: String { idBcr }
+    /// Un joueur d'une paire, avec sa propre cote et sa division.
+    struct Member: Decodable, Sendable, Hashable {
+        let idBcr: String
+        let name: String
+        let province: String?
+        let rating: Double?
+        let division: Division?
+    }
+
+    /// Un joueur peut figurer dans plusieurs paires : l'identifiant d'une ligne de paire réunit les deux fiches.
+    var id: String { isPair ? members.map(\.idBcr).joined(separator: "+") : idBcr }
+
+    var isPair: Bool { (players?.count ?? 0) > 1 }
+
+    /// Joueurs de la ligne : les deux d'une paire, ou le joueur seul.
+    var members: [Member] {
+        if let players, !players.isEmpty { return players }
+        return [Member(idBcr: idBcr, name: name, province: province, rating: rating, division: division)]
+    }
+
+    /// La fiche figure-t-elle sur cette ligne, seule ou en paire ?
+    func includes(_ player: String?) -> Bool {
+        guard let player else { return false }
+        return members.contains { $0.idBcr == player }
+    }
 }
 
 /// Page de `bcr_rankings_v1`, paginée par instantané.
@@ -499,5 +527,7 @@ enum Route: Hashable {
     case claim
     case accountMenu
     case settings
+    case analyst
+    case alerts
     case styleGuide
 }

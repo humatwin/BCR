@@ -72,7 +72,8 @@ final class AccountStore: ObservableObject {
     @Published private(set) var mode: AccountMode?
     @Published private(set) var follower: FollowerRole?
 
-    private var localUserID: UUID?
+    private(set) var localUserID: UUID?
+    private var startup: Task<Void, Never>?
     private let defaults = UserDefaults.standard
     private enum Key {
         static let entry = "bcr.entry"
@@ -107,6 +108,13 @@ final class AccountStore: ObservableObject {
 
     /// Au lancement : session du trousseau, puis état du compte.
     func start() async {
+        if let startup { return await startup.value }
+        let task = Task { await self.restore() }
+        startup = task
+        await task.value
+    }
+
+    private func restore() async {
         localUserID = await AuthVault.shared.localUserID
         signedIn = localUserID != nil
         if !signedIn, entry == .account { resetAccount() }
@@ -115,6 +123,7 @@ final class AccountStore: ObservableObject {
         } else if entry == .guest {
             FavoritesStore.shared.activate(.guest)
         }
+        if entry != nil { PlayerAlerts.shared.activate(user: entry == .account ? localUserID : nil) }
         await refreshMe()
     }
 
@@ -123,7 +132,9 @@ final class AccountStore: ObservableObject {
         do {
             let state: SessionState = try await BCRClient.shared.call("bcr_me_v1")
             guard user == localUserID else { return }
+            let old = ownProfile
             me = state
+            if ownProfile == nil || (old != nil && old != ownProfile) { PlayerWidgets.publish(nil) }
             if signedIn, state.state == "guest" { sessionEnded() }
         } catch let error as BCRError where error.code == "session_required" || error == .http(401) {
             if user == localUserID { sessionEnded() }
@@ -269,6 +280,7 @@ final class AccountStore: ObservableObject {
         if eraseLocalData, let user { try AnalystWallet.eraseReports(subject: user) }
         try await AuthVault.shared.clear()
         if eraseLocalData {
+            PlayerAlerts.shared.deactivate(erase: true)
             FavoritesStore.shared.erase()
             UsageTracker.shared.erase()
             URLCache.shared.removeAllCachedResponses()
@@ -306,6 +318,11 @@ final class AccountStore: ObservableObject {
     }
 
     private func setEntry(_ entry: Entry?) {
+        if let entry {
+            PlayerAlerts.shared.activate(user: entry == .account ? localUserID : nil)
+        } else {
+            PlayerAlerts.shared.deactivate()
+        }
         self.entry = entry
         defaults.set(entry?.rawValue, forKey: Key.entry)
     }

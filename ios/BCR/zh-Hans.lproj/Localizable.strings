@@ -810,6 +810,35 @@
 "timeline.openTournament" = "打开赛事详情";
 "profile.ranks" = "各项目段位";
 
+/* Classements et alertes */
+"alerts.title" = "通知";
+"alerts.authorize" = "打开 iOS 设置";
+"alerts.blocked" = "此设备上的 BCR 通知已关闭。";
+"alerts.you" = "为你推荐";
+"alerts.progress" = "排名上升";
+"alerts.trial" = "我的免费视频分析";
+"alerts.once" = "如有免费试用，次日 18:30（蒙特利尔时间） 提醒一次。";
+"alerts.account" = "登录即可接收试用提醒。关联球员档案即可跟踪排名变化。";
+"alerts.bcr" = "BCR 动态";
+"alerts.leader" = "加拿大 BCR 榜首变化";
+"alerts.board" = "项目";
+"alerts.video" = "新短视频";
+"alerts.news" = "公告和新闻";
+"alerts.frequency" = "BCR 在打开应用或 iOS 允许刷新时检查更新。夜间通知延至早上 8 点（蒙特利尔时间）。";
+"alerts.newLeader" = "加拿大 BCR 新榜首 🏆";
+"alerts.up" = "你的排名上升了！🏸";
+"alerts.clip" = "新精彩回合 👀";
+"alerts.headline" = "BCR 头条";
+"alerts.free" = "你的免费分析等你来用 🏸";
+"alerts.trial.solo" = "你在球场哪个区域停留最久？选择一段视频，查看移动热图。";
+"alerts.trial.pair" = "进攻时你和搭档如何覆盖球场？用双打视频回顾你们的站位。";
+
+/* Classements et alertes */
+"alerts.widgets" = "排名小组件";
+"alerts.widgetTip" = "在主屏幕添加 BCR 小组件，查看评分或加拿大羽毛球协会积分。中号可显示最多三个项目。";
+"alerts.clip.body" = "换作是你，会把球打到哪里？快来看看吧。";
+"alerts.headline.body" = "首页有新内容，快来看看吧。";
+
 "photo.open" = "放大照片";
 "photo.more" = "查看更多照片";
 "photo.all" = "网站上的所有照片";

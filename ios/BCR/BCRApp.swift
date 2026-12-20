@@ -2,6 +2,7 @@ import SwiftUI
 
 @main
 struct BCRApp: App {
+    @UIApplicationDelegateAdaptor(AlertDelegate.self) private var delegate
     /// Vidéo d'ouverture, une fois par lancement (voir `App/SplashVideo.swift`).
     @State private var showSplash = SplashVideo.shouldPlay()
 
@@ -19,6 +20,11 @@ struct BCRApp: App {
                     .zIndex(1)
                 }
             }
+        }
+        .backgroundTask(.appRefresh(PlayerAlerts.refreshID)) {
+            await AccountStore.shared.start()
+            await PlayerAlerts.shared.schedule()
+            await PlayerAlerts.shared.refresh(force: true)
         }
     }
 }

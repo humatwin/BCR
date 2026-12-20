@@ -1,5 +1,14 @@
 ## BCR 2.0 pour iPhone
 
+### Icône sombre, widgets et notifications
+
+- Sur l’écran d’accueil d’iOS, choisir l’apparence sombre des icônes pour voir la feuille blanche sur fond bordeaux. L’icône claire reste inchangée.
+- En mode Joueur, se connecter avec une fiche associée, puis ajouter **Mon classement BCR** ou **Mes points au Canada** depuis la galerie des widgets. Le petit format présente la discipline prioritaire pour BCR ou le meilleur rang national. Le format moyen présente jusqu’à trois lignes. Toucher un widget ouvre Ma fiche. L’extension lit uniquement le dernier résumé local. Sans connexion, les chiffres sont effacés au départ du compte. Sans rang publié, une cote disponible reste visible.
+- Dans **Plus → Réglages → Notifications**, activer les thèmes souhaités. L’autorisation iOS est demandée au premier choix. Les alertes de progression comparent le même classement et la même zone. Le suivi du numéro un porte sur le classement BCR canadien toutes catégories de la discipline choisie. Les annonces et le journal utilisent les publications de l’accueil. Un toucher ouvre le contenu s’il est encore disponible.
+- L’essai gratuit fait l’objet d’un rappel unique le lendemain à 18 h 30, heure de Montréal, après confirmation des droits. La consommation de l’essai sur cet appareil annule le rappel. Un changement sur un autre appareil nécessite une nouvelle lecture.
+- Les alertes sont locales. Les changements sont relevés à l’ouverture, au rafraîchissement de l’accueil et lorsque iOS accorde du temps en arrière-plan. Le premier relevé initialise chaque thème sans annoncer les éléments existants. Entre 22 h et 8 h, heure de Montréal, l’envoi attend le matin. Aucune garantie d’immédiateté ni d’exhaustivité entre deux relevés. Le service APNs n’est pas activé par ces réglages.
+- Sur appareil, vérifier la signature App Groups des deux cibles. Le groupe est `group.ca.bcrapp.designpreview` pour Staging et Debug, `group.com.badmintoncanada.bcr` pour BCR Release. L’extension ajoute `.widgets` à l’identifiant de l’app. Le lancement Debug `-BCRTab alerts` ouvre les préférences pour inspection.
+
 ### Vérifier Analyste IA en invité
 
 Dans Plus → Analyste IA, vérifier que la première analyse gratuite est annoncée et que « Voir un exemple » ouvre le rapport sans proposer l’importation de vidéo. Revenir et toucher « Créer un compte ou me connecter » pour retrouver l’accueil de connexion. Une fois connecté, vérifier les droits du compte dans Analyste IA.

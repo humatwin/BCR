@@ -7,6 +7,8 @@ import SwiftUI
 /// sinon les cartes présentent BCR ; les listes viennent du backend.
 struct HomeView: View {
     let openTab: (AppTab) -> Void
+    var target: AlertDestination?
+    @State private var openedTarget = false
     /// Moment fort ouvert en plein écran.
     @State private var openedReel: Reel?
     @State private var reels = Reel.placeholders
@@ -32,7 +34,8 @@ struct HomeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Brand.Space.section) {
                     TopBar()
-                    HeroCarousel(announcements: announcements.items, open: openAnnouncement)
+                    HeroCarousel(announcements: announcements.items, open: openAnnouncement,
+                                 preferred: target?.topic == .news ? target?.item : nil)
 
                     if let id = mine.playerID, let pool = mine.pool, let rating = mine.rating {
                         NavigationLink(value: Route.player(id: id)) {
@@ -79,11 +82,20 @@ struct HomeView: View {
                 .padding(.bottom, Brand.Space.section)
             }
             .scrollIndicators(.hidden)
-            .task { await loadReels() }
+            .task {
+                await loadReels()
+                if !openedTarget, target?.topic == .video, let clip = target?.item,
+                   let selected = reels.first(where: { $0.highlight?.id == clip }) {
+                    openedTarget = true
+                    viewerReels = reels
+                    openedReel = selected
+                }
+            }
             .refreshable {
                 await loadReels()
                 await lives.refresh()
                 await announcements.refresh()
+                await PlayerAlerts.shared.refresh(force: true)
             }
             .task { await announcements.refreshIfStale() }
             // Notification d'un direct en cours, seulement s'il y en a un.
@@ -161,6 +173,7 @@ private struct HeroCarousel: View {
     let announcements: [HomeAnnouncement]
     /// Toucher une annonce qui a un lien.
     let open: (AnnouncementDestination) -> Void
+    let preferred: String?
 
     private struct BrandSlide: Identifiable {
         let id: Int
@@ -210,7 +223,9 @@ private struct HeroCarousel: View {
             }
         }
         // Les annonces arrivent après les cartes par défaut, ou changent : on revient à la première.
-        .onChange(of: announcements.map(\.id)) { index = 0 }
+        .onChange(of: announcements.map(\.id), initial: true) {
+            index = announcements.firstIndex { $0.id == preferred } ?? 0
+        }
         .task(id: TimerKey(reduceMotion: reduceMotion, count: count)) {
             // Défilement automatique toutes les sept secondes, coupé si l'animation est réduite.
             guard !reduceMotion, count > 1 else { return }

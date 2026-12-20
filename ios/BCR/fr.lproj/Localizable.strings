@@ -862,6 +862,35 @@
 "timeline.openTournament" = "Ouvrir la fiche du tournoi";
 "profile.ranks" = "Rang par discipline";
 
+/* Classements et alertes */
+"alerts.title" = "Notifications";
+"alerts.authorize" = "Ouvrir les réglages d’iOS";
+"alerts.blocked" = "Les notifications de BCR sont désactivées sur cet appareil.";
+"alerts.you" = "Pour toi";
+"alerts.progress" = "Quand je gagne des places";
+"alerts.trial" = "Mon analyse vidéo gratuite";
+"alerts.once" = "Un seul rappel le lendemain à 18 h 30 (Montréal) si ton essai est disponible.";
+"alerts.account" = "Connecte-toi pour le rappel d’essai. Associe ta fiche de joueur pour suivre ta progression.";
+"alerts.bcr" = "Actualités BCR";
+"alerts.leader" = "Changement de nº 1 au Canada";
+"alerts.board" = "Discipline";
+"alerts.video" = "Nouvelles vidéos courtes";
+"alerts.news" = "Annonces et journal";
+"alerts.frequency" = "BCR vérifie les nouveautés à l’ouverture et quand iOS autorise une actualisation. Les alertes de nuit attendent 8 h (Montréal).";
+"alerts.newLeader" = "Nouveau nº 1 BCR au Canada 🏆";
+"alerts.up" = "Tu remontes au classement ! 🏸";
+"alerts.clip" = "Un nouvel échange à voir 👀";
+"alerts.headline" = "À la une dans BCR";
+"alerts.free" = "Ton analyse gratuite t’attend 🏸";
+"alerts.trial.solo" = "Où passes-tu le plus de temps sur le terrain ? Choisis une vidéo pour découvrir ta carte de déplacements.";
+"alerts.trial.pair" = "En attaque, comment votre duo couvre-t-il le terrain ? Revois votre placement avec une vidéo de double.";
+
+/* Classements et alertes */
+"alerts.widgets" = "Widgets de classement";
+"alerts.widgetTip" = "Sur ton écran d’accueil, ajoute un widget BCR pour voir ta cote ou tes points de Badminton Canada. Le format moyen montre jusqu’à trois disciplines.";
+"alerts.clip.body" = "Et toi, où aurais-tu placé le volant ? Regarde la vidéo.";
+"alerts.headline.body" = "Une nouvelle publication vient de paraître. Découvre-la sur l’accueil.";
+
 "photo.open" = "Agrandir la photo";
 "photo.more" = "Voir plus de photos";
 "photo.all" = "Toutes les photos du site";

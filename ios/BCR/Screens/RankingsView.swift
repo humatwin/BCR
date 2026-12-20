@@ -81,7 +81,7 @@ struct RankingsView: View {
     /// Explication de la source sélectionnée.
     @State private var showNote = false
 
-    init() {
+    init(selectedBoard: RankingBoard? = nil) {
         var initial = RankingSource.bcr
         var initialBoard: RankingBoard?
         #if DEBUG
@@ -90,6 +90,7 @@ struct RankingsView: View {
         if UserDefaults.standard.string(forKey: "BCRRankingSource") == "canada" { initial = .canada }
         initialBoard = UserDefaults.standard.string(forKey: "BCRRankingBoard").flatMap(RankingBoard.init(rawValue:))
         #endif
+        if let selectedBoard { initialBoard = selectedBoard }
         _source = State(initialValue: initial)
         let fallback: RankingBoard = initial == .bcr ? .om : .ms
         _board = State(initialValue: initialBoard.flatMap { initial.boards.contains($0) ? $0 : nil } ?? fallback)
@@ -292,10 +293,15 @@ struct RankingsView: View {
                 }
                 LazyVStack(spacing: 0) {
                     ForEach(showPodium ? Array(store.items.dropFirst(3)) : store.items) { item in
-                        NavigationLink(value: Route.player(id: item.idBcr)) {
+                        // Une paire porte un lien par joueur dans la ligne même.
+                        if item.isPair {
                             RankingRow(item: item)
+                        } else {
+                            NavigationLink(value: Route.player(id: item.idBcr)) {
+                                RankingRow(item: item)
+                            }
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
                         Divider().overlay(Brand.hairline)
                     }
                     if store.canLoadMore {
@@ -509,38 +515,68 @@ struct RankingPodium: View {
         }
     }
 
+    @ViewBuilder
     private func step(_ entry: RankingItem, height: CGFloat) -> some View {
-        NavigationLink(value: Route.player(id: entry.idBcr)) {
-            VStack(spacing: Brand.Space.sm) {
-                BCRAvatar(size: entry.rank == 1 ? 64 : 52, player: entry.idBcr)
-                Text(verbatim: BCRFormat.nameParts(entry.name).family)
-                    .font(.footnote.weight(.heavy))
-                    .textCase(.uppercase)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .bcrPlayerHighlight(entry.idBcr)
-                BCRMovement(movement: entry.movement, rank: entry.rank, previous: entry.previousRank)
-                VStack(spacing: 2) {
-                    Text(verbatim: "\(entry.rank)").font(Brand.TypeStyle.rank)
-                    HStack(spacing: 3) {
-                        if let division = entry.division {
-                            BCRDivisionMark(tier: division.tier, size: 9)
-                        }
-                        Text(verbatim: BCRFormat.rating(entry.rating))
-                            .font(Brand.TypeStyle.caption.monospacedDigit())
-                            .opacity(0.85)
+        if entry.isPair {
+            // Paire : deux avatars et deux noms de famille, chacun mène à sa fiche.
+            stepContent(entry, height: height)
+        } else {
+            NavigationLink(value: Route.player(id: entry.idBcr)) {
+                stepContent(entry, height: height)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private func stepContent(_ entry: RankingItem, height: CGFloat) -> some View {
+        VStack(spacing: Brand.Space.sm) {
+            if entry.isPair {
+                HStack(spacing: -10) {
+                    ForEach(entry.members, id: \.idBcr) { member in
+                        BCRAvatar(size: entry.rank == 1 ? 48 : 40, player: member.idBcr)
                     }
                 }
-                .frame(maxWidth: .infinity, minHeight: height)
-                .background(entry.rank == 1 ? AnyShapeStyle(Brand.heroGradient) : AnyShapeStyle(Brand.pill),
-                            in: UnevenTop(radius: 16))
+                VStack(spacing: 1) {
+                    ForEach(entry.members, id: \.idBcr) { member in
+                        NavigationLink(value: Route.player(id: member.idBcr)) {
+                            familyName(member.name, id: member.idBcr)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            } else {
+                BCRAvatar(size: entry.rank == 1 ? 64 : 52, player: entry.idBcr)
+                familyName(entry.name, id: entry.idBcr)
             }
-            .foregroundStyle(Brand.white)
-            .frame(maxWidth: .infinity)
-            .contentShape(Rectangle())
+            BCRMovement(movement: entry.movement, rank: entry.rank, previous: entry.previousRank)
+            VStack(spacing: 2) {
+                Text(verbatim: "\(entry.rank)").font(Brand.TypeStyle.rank)
+                HStack(spacing: 3) {
+                    if let division = entry.division {
+                        BCRDivisionMark(tier: division.tier, size: 9)
+                    }
+                    Text(verbatim: BCRFormat.rating(entry.rating))
+                        .font(Brand.TypeStyle.caption.monospacedDigit())
+                        .opacity(0.85)
+                }
+            }
+            .frame(maxWidth: .infinity, minHeight: height)
+            .background(entry.rank == 1 ? AnyShapeStyle(Brand.heroGradient) : AnyShapeStyle(Brand.pill),
+                        in: UnevenTop(radius: 16))
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
+        .foregroundStyle(Brand.white)
+        .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: entry.isPair ? .contain : .combine)
+    }
+
+    private func familyName(_ name: String, id: String) -> some View {
+        Text(verbatim: BCRFormat.nameParts(name).family)
+            .font(.footnote.weight(.heavy))
+            .textCase(.uppercase)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .bcrPlayerHighlight(id)
     }
 }
 
@@ -575,13 +611,27 @@ struct RankingRow: View {
                 BCRMovement(movement: item.movement, rank: item.rank, previous: item.previousRank)
             }
             .frame(width: 44)
-            BCRAvatar(size: 46, player: item.idBcr)
-            VStack(alignment: .leading, spacing: 2) {
-                BCRPlayerName(name: item.name, id: item.idBcr)
-                Text(verbatim: [item.province, item.matches.map { AppLanguage.string("rankings.matches \($0)") }]
-                    .compactMap { $0 }.joined(separator: " · "))
-                    .font(Brand.TypeStyle.caption)
-                    .foregroundStyle(Brand.soft)
+            if item.isPair {
+                // Paire : un nom par joueur, nom de famille en gras pour les deux, chacun mène à sa fiche.
+                VStack(alignment: .leading, spacing: Brand.Space.sm) {
+                    ForEach(item.members, id: \.idBcr) { member in
+                        NavigationLink(value: Route.player(id: member.idBcr)) {
+                            HStack(spacing: Brand.Space.sm) {
+                                BCRAvatar(size: 34, player: member.idBcr)
+                                BCRPlayerName(name: member.name, id: member.idBcr)
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    details
+                }
+            } else {
+                BCRAvatar(size: 46, player: item.idBcr)
+                VStack(alignment: .leading, spacing: 2) {
+                    BCRPlayerName(name: item.name, id: item.idBcr)
+                    details
+                }
             }
             Spacer(minLength: Brand.Space.sm)
             HStack(spacing: 5) {
@@ -596,7 +646,15 @@ struct RankingRow: View {
         .foregroundStyle(Brand.white)
         .padding(.vertical, Brand.Space.md)
         .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: item.isPair ? .contain : .combine)
+    }
+
+    /// Province (commune à la paire, sinon absente) et matchs (joués ensemble pour une paire).
+    private var details: some View {
+        Text(verbatim: [item.province, item.matches.map { AppLanguage.string("rankings.matches \($0)") }]
+            .compactMap { $0 }.joined(separator: " · "))
+            .font(Brand.TypeStyle.caption)
+            .foregroundStyle(Brand.soft)
     }
 }
 
