@@ -36,6 +36,7 @@
 - [x] Étape 13/20 — [Moments forts](docs/etape-13-moments-forts.md). Migration 20 installée et testée en staging : attribution automatique depuis le match, candidats de l'IA, décisions de l'administrateur, retrait par le titulaire, lectures publiques prêtes mais vides avant le consentement. Validée par le propriétaire (PR 9).
 - [ ] Avant ouverture — remplacer `bcr_app.highlight_consented` à l'étape 17, vérifier le titre sur de vrais noms au premier live, limiter `bcr_highlight_url_v1` par adresse IP à la passerelle.
 - [ ] Publication automatique sur Instagram : après l'étape 17, sur accord du propriétaire.
+- [x] Divisions et jalons de la cote BCR — [guide](docs/divisions.md), migration 22 installée et testée sur staging, noms (métaux) confirmés. Fusionné (PR 11) le 2026-12-20.
 - [x] Étape 14/20 — [Notifications](docs/etape-14-notifications.md). Migration 21 installée et testée en staging : boîte de réception, préférences par catégorie, appareils iPhone, file d'envoi avec heures de silence, service APNs et courriel en journal. Validée par le propriétaire (PR 12).
 - [ ] Avant ouverture — compte Apple Developer et clé .p8 APNs, essai sur un vrai iPhone ; fournisseur de courriel (Resend envisagé, sur accord) avec domaine authentifié et page de désabonnement ; planifier `notify` chaque minute, `notify-cleanup` chaque jour et `bcr_notify_ratings_v1` après chaque `bcr_stats.refresh_v1`.
 - [ ] Étape 17 — appeler `bcr_app.notify_highlight` quand le consentement rend un moment fort visible.
@@ -65,6 +66,8 @@ Une même lecture des tableaux d'un tournoi sert les deux écrans.
 - [ ] Fiche joueur — dans la liste des matchs, chaque tournoi est cliquable et ouvre sa fiche : tableaux (draws) et informations (dates, lieu, organisateur, épreuves).
 - [ ] Onglet Tournois — afficher les tableaux du tournoi. S'il n'y en a pas encore, afficher « Voir le site Badminton Canada » avec le lien vers la page du tournoi sur tournamentsoftware.
 - [x] Backend fait le 2026-12-20 : migration 37 installée et testée sur staging, `bcr_event_v1` et `bcr_event_draw_v1` ([guide](docs/tournois-tableaux.md)). En attente de validation.
+- [x] Collecte en direct des tournois principaux (migration 43, staging) le 2026-12-20 : l'ABC 4 en cours est lu chaque minute, identités toutes les 5 minutes, statistiques toutes les 15 minutes. Validé par le propriétaire le 2026-12-20 (PR 31).
+- [x] App iPhone : onglets « Principaux » (à gauche, par défaut) et « Tous », « Autres » retiré (demande du 2026-12-20, PR 32 fusionnée dans dev/frontend).
 - [ ] App iPhone : rendre le tournoi et le tableau cliquables dans la fiche joueur, écran de tableau tour par tour, lien Badminton Canada si `has_draws` est faux.
 - [x] Backend à prévoir : une RPC de fiche de tournoi (infos, épreuves, tableaux et tours à partir des matchs collectés, lien source). Vérifier ce que la collecte conserve déjà des tableaux et des tours avant d'étendre quoi que ce soit (rythme et permissions de la source).
 

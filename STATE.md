@@ -205,6 +205,11 @@ Staging : suite 20 réussie dans la même transaction que la migration puis annu
 
 Étape 13 validée par le propriétaire le 2026-12-15 à 22 h 49, heure de Montréal (PR 9, fusionnée dans dev/backend à sa demande).
 
+## Divisions et jalons de la cote BCR • 2026-12-16
+
+[Guide](docs/divisions.md). Plan validé par le propriétaire avec le tampon de descente de 25 points : Divisions v1 (Bronze < 1400, Argent, Or 1550, Platine 1700, Diamant 1850, Élite ≥ 2000) par discipline, sur la cote v2 arrondie, aucune division sous 15 matchs, noms dans une table, pas de division sur le Général BCR. Jalons : première division, promotion, record personnel, top 100 / 50 / 10 / N° 1 au Canada. Migration 22 (21 réservée aux notifications, numérotation convenue avec ce fil).
+
+Staging : migration et suite 22 exécutées dans une même transaction puis annulées, toutes les vérifications réussies (règle du tampon, arrondi au seuil, aucune division sous 15 matchs, correction tardive qui déplace les jalons, rejeu idempotent, jalons de rang sans doublon, fiche masquée, refus, privilèges, renommage, garde des paliers incohérents). Sur les vraies cotes du staging, l'installation calcule 6 440 semaines de division et 4 027 jalons (805 de rang, 353 promotions, 1 604 records). Seuils contrôlés sur 491 joueurs en simple, 492 en double, 282 en mixte (voir le guide). Installée sur staging le 2026-12-16 avec l'accord du propriétaire (`bcr_divisions_v1`) : 6 440 semaines de division, 4 027 jalons, aucune table bcr_app ou bcr_stats sans RLS. Actualisation des divisions seule : 612 ms sur les données réelles. Sur l'état installé, en transaction annulée : garde du retrait vérifiée (refus avec jalons de rang), puis retrait des objets de 22 et restauration de l'actualisation de 17 sans dépendance restante. Échelle actuelle en simple : 69 Bronze, 111 Argent, 162 Or, 97 Platine, 39 Diamant, 13 Élite. Noms des divisions (métaux) confirmés par le propriétaire le 2026-12-16. Aucun test HTTP. Production inchangée.
 ## Étape 14/20 • Notifications • 2026-12-16
 
 [Guide](docs/etape-14-notifications.md). Plan validé par le propriétaire avec toutes les recommandations : seul le titulaire de la fiche est prévenu ; événements retenus : photo publiée où il est identifié (regroupées par heure), moment fort diffusé (muet jusqu'à l'étape 17), changement de cote après une actualisation (une seule notification), décision sur un signalement de match ou un dossier d'association ; push direct par APNs sans Firebase ; courriel par un pilote journal, coupé par défaut, choisi par catégorie, avec lien de désabonnement (LCAP) ; aucun push entre 22 h et 8 h, heure de Montréal ; aucun nom d'une autre personne ni lieu dans les textes.
@@ -288,3 +293,15 @@ Groupe A de TASKS.md, go du propriétaire le 2026-12-20. [Guide](docs/tournois-t
 Staging : suite 37 réussie dans la même transaction que la migration puis après l'installation ; retrait vérifié puis annulé. Première version trop lente (750 ms sur le plus gros tournoi), réécrite avant l'installation : 79 ms pour la fiche, 58 ms pour le plus gros tableau. Avertissements Supabase identiques aux autres lectures publiques. Production inchangée, aucun cron, aucun coût.
 
 Non vérifié : appel HTTP réel ; liens tournamentsoftware (le site répond 404 au conteneur de travail) ; affichage dans l'app. Seuls les matchs validés apparaissent : 55 tournois sur 863 en ont sur staging.
+
+## Collecte en direct des tournois principaux • 2026-12-20
+
+Demande du propriétaire : l'ABC 4 en cours affichait « Aucun match publié dans BCR » ; publier les matchs des seuls tournois principaux. [Guide](docs/tournois-tableaux.md#collecte-en-direct-des-tournois-principaux-migration-43). Cause : staging n'avait aucune lecture en direct des journées de tournoi (calendrier badminton.ca vide, pas de tâche `bcr-matchs-ca`, reprise de l'historique arrêtée le 16 décembre).
+
+Migration 43 installée sur staging (`bcr_main_live_collection_v1`, tâches par `bcr_main_live_collection_v1_cron`) : `bcr_actif.collecter_principaux()` lit une journée par minute des tournois de l'onglet « Principaux » (circuit ABC, Badminton Canada, RSEQ universitaire), par le circuit existant `publier` sans règle assouplie ; `bcr_stats.refresh_if_new_v1()` n'actualise les statistiques que si un match a été validé. Tâches pg_cron : lecture chaque minute, `rapprocher()` toutes les 5 minutes, statistiques toutes les 15 minutes. Aucune fonction existante modifiée. Production inchangée, aucun coût.
+
+Staging : suite 43 réussie avec la migration dans la même transaction, annulée. Premier passage réel sur l'ABC 4 : 489 rencontres lues sur trois journées, 375 intégrées, 96 en attente d'identité, 18 statuts spéciaux ; premier `rapprocher()` : 21 fiches créées, 65 rencontres validées de plus.
+
+Première actualisation planifiée (16 h 30 UTC) : 95 s, l'ABC 4 a ensuite 108 tableaux avec les noms (`bcr_event_v1`). Non vérifié : tenue sur une journée complète de tournoi (rythme, erreurs).
+
+Validé par le propriétaire le 2026-12-20 à 14 h 20, heure de Montréal (PR 31, fusionnée dans dev/backend à sa demande).

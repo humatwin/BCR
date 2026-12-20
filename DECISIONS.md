@@ -123,6 +123,9 @@ Un moment fort est un extrait de l'étape 12 enrichi, pas un nouveau fichier : u
 
 La diffusion dépend d'une seule fonction, `bcr_app.highlight_consented`, fermée tant que le consentement à l'image n'existe pas : l'étape 17 n'aura qu'à la remplacer. Le titre est calculé à la lecture pour suivre les corrections de noms. La publication sur Instagram est reportée après l'étape 17 et soumise à l'accord du propriétaire, conformément au document de reprise. Voir [étape 13](docs/etape-13-moments-forts.md).
 
+## Divisions de la cote BCR • 2026-12-16
+
+Choix du propriétaire (carte du 2026-12-16) : divisions calculées dans le backend et versionnées, seuils fixes Bronze < 1400, Argent, Or 1550, Platine 1700, Diamant 1850, Élite ≥ 2000, aucune division sous 15 matchs, tampon de descente de 25 points. Les seuils ont été contrôlés sur les vraies cotes du staging (médiane ≈ 1600, Élite 1 à 3 %), des seuils fixes restent stables quand la population grandit. La cote est comparée arrondie à l'entier, comme elle est affichée. Pas de division sur le Général BCR (moyenne de disciplines). Noms non confirmés : ils vivent dans une table, l'app ne garde que le palier. Jalons uniquement tirés de résultats réels : jalons de cote recalculables, jalons de rang notés à partir de l'installation, faute d'historique des rangs. Un changement de seuils exige une nouvelle version (`divisions-v2`), les jalons de la v1 restent.
 ## Notifications • 2026-12-16
 
 Seul le titulaire d'une fiche est prévenu de ce qui le concerne : photo publiée où il est identifié, moment fort diffusé, changement de cote, décision sur un signalement ou un dossier d'association. Les événements sont saisis par des déclencheurs plutôt qu'en modifiant les fonctions déjà publiées ; une erreur de notification est journalisée et ne bloque jamais l'action d'origine. Les textes ne nomment ni une autre personne ni un lieu, pour éviter de révéler la présence d'un tiers sur un écran verrouillé.
