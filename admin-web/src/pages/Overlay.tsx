@@ -24,7 +24,7 @@ export function Overlay() {
     };
   }, []);
   if (!live || live.status === 'ended') return null;
-  // Filigrane BCR en bas à gauche, présent tant qu'un live est ouvert, même si le tableau est masqué.
+  // Filigrane BCR en bas à droite, présent tant qu'un live est ouvert, même si le tableau est masqué.
   return (
     <>
       {live.board && (
