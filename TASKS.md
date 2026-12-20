@@ -38,7 +38,7 @@
 - [ ] Avant ouverture — compte Apple Developer et clé .p8 APNs, essai sur un vrai iPhone ; fournisseur de courriel (Resend envisagé, sur accord) avec domaine authentifié et page de désabonnement ; planifier `notify` chaque minute, `notify-cleanup` chaque jour et `bcr_notify_ratings_v1` après chaque `bcr_stats.refresh_v1`.
 - [ ] Étape 17 — appeler `bcr_app.notify_highlight` quand le consentement rend un moment fort visible.
 - [ ] Plus tard — notifier les jalons de la migration 22 (`bcr_stats.milestones_v1`), sur accord du propriétaire.
-- [x] Étape 15/20 — [Joueurs favoris et carte de partage](docs/etape-15-favoris.md). Migration 23 installée et testée en staging : favoris pour tout compte (500 au plus), liste pour « Trouve un joueur », tournois du joueur puis de ses favoris en tête (14 jours), carte publique pour le partage Instagram. Fil, J'aime et commentaires écartés par le propriétaire. En attente de validation.
+- [x] Étape 15/20 — [Joueurs favoris et carte de partage](docs/etape-15-favoris.md). Migration 23 installée et testée en staging : favoris pour tout compte (500 au plus), liste pour « Trouve un joueur », tournois du joueur puis de ses favoris en tête (14 jours), carte publique pour le partage Instagram. Fil, J'aime et commentaires écartés par le propriétaire. Validée par le propriétaire le 2026-12-17 (PR 13).
 - [ ] Avant ouverture — identifiant d'app Facebook (gratuit) côté app pour Instagram Stories ; page web publique si un lien de retour vers BCR est voulu dans la story ; collecte des inscriptions si les tournois doivent apparaître avant le premier match.
 - [x] Annonces « à la une » de l'accueil — [Guide](docs/annonces-accueil.md). Migration 27 installée et testée en staging : annonces de l'administrateur, bilingues, programmables, épinglables, avec lien web, fiche ou tournoi, historique et contrôle de révision. En attente de validation.
 - [ ] Annonces — côté app : brancher le carrousel sur `bcr_home_announcements_v1` et un écran d'administration ; nommer un administrateur sur staging pour l'essai de bout en bout ; push facultatif à la publication sur accord.
@@ -47,7 +47,9 @@
 - [ ] Offre analyste — choisir le fournisseur d'IA et le paiement (accord du propriétaire, coût) ; stockage des rapports.
 - [ ] App — photo des annonces (`photo_id`, `bcr_announcement_photo_v1`), publication et édition des moments forts, offre analyste.
 - [ ] Fusionner les PR ouvertes dont dépendent 31 et 36 : 30 (PR 23) et 26 (PR 16).
-- [ ] Étapes 16–17 — Photographes, consentement et modération.
+- [x] Étape 16/20 — [Outils des photographes](docs/etape-16-photographes.md). Migration 28 installée et testée en staging : séances de dépôt par tournoi, réservation de 20 photos par appel, attribution et publication en lot (50), recherche de rencontre par nom de joueur, demandes de retrait d'une photo par le titulaire avec file admin et notifications, masquage immédiat si le demandeur est mineur. Parents écartés jusqu'à l'étape 17 par le propriétaire. Validée par le propriétaire le 2026-12-20 (PR 22).
+- [ ] Avant ouverture — relire les textes des notifications de retrait avec le propriétaire ; essai d'un lot réel depuis l'app (TUS) avec un vrai JWT.
+- [ ] Étape 17 — Consentement, autorisations parentales (droit de retrait et de demande pour la fiche sous tutelle) et modération.
 - [ ] Étapes 18–20 — Abonnements, reprise des profils BCR existants, validation et documentation de lancement.
 
 ## Nouvelles demandes du 2026-12-17 (à planifier, rien de commencé)

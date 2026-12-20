@@ -349,3 +349,63 @@ test('moment fort : plafond invité partagé avec les photos',async()=>{
     (await call('bcr_media_url_v1',{ p_media:id })).status,
     (await call('bcr_highlight_url_v1',{ p_clip:clip })).status],[200,200,429])
 })
+
+// Étape 16 : réservation en lot d'une séance de dépôt.
+const session='00000000-0000-4000-b000-000000000016'
+const second='00000000-0000-4000-a000-000000000009'
+const batchItem=(i,extra={})=>({ mime:'image/jpeg', bytes:1000+i, sha256:String(i%10).repeat(64), ...extra })
+function batchFixture(reply) {
+  const f=fixture({ bcr_photo_session_reserve_v1:body=>Response.json(reply(body)) })
+  f.postBatch=(params,withSession=true)=>f.service.handle(new Request('http://localhost/bcr_photo_session_reserve_v1',{
+    method:'POST',headers:{ 'content-type':'application/json',...(withSession ? {authorization:'Bearer example-user'}:{}) },
+    body:JSON.stringify(params)
+  }))
+  return f
+}
+test('étape 16 : lot réservé avec un transfert TUS par photo et les refus élément par élément',async()=>{
+  const { calls,postBatch }=batchFixture(()=>({ ok:true, session_id:session, items:[
+    { index:0, ok:true, media_id:id, bucket:'bcr-originals', path:id+'/source', expires_at:'2026-12-17T04:00:00Z' },
+    { index:1, ok:false, code:'duplicate_photo', media_id:id, message:{ fr:'x', en:'x' } },
+    { index:2, ok:true, media_id:second, bucket:'bcr-originals', path:second+'/source', expires_at:'2026-12-17T04:00:00Z' }] }))
+  const params={ p_session:session, p_items:[batchItem(1),batchItem(1),batchItem(2,{ mime:'image/png' })] }
+  const response=await postBatch(params)
+  assert.equal(response.status,200)
+  const data=await response.json()
+  assert.equal(data.session_id,session)
+  assert.deepEqual(data.items[0].tus.metadata,{ bucketName:'bcr-originals', objectName:id+'/source', contentType:'image/jpeg' })
+  assert.equal(data.items[1].code,'duplicate_photo')
+  assert.equal(data.items[1].tus,undefined)
+  assert.equal(data.items[2].tus.metadata.contentType,'image/png')
+  assert.deepEqual(calls.at(-1).body,params)
+  assert.equal(calls.at(-1).key,env.BCR_PUBLISHABLE_KEY)
+  assert.equal(calls.at(-1).bearer,'Bearer example-user')
+  assert.doesNotMatch(JSON.stringify(data),/example-user|secret|fixture/)
+})
+test('étape 16 : lot invalide refusé sans appel réseau',async()=>{
+  const { calls,postBatch }=batchFixture(()=>({ ok:true }))
+  const twenty=Array.from({ length:21 },(_,i)=>batchItem(i))
+  for (const params of [{ p_session:'x', p_items:[batchItem(1)] },{ p_session:session, p_items:[] },
+      { p_session:session, p_items:twenty },{ p_session:session, p_items:[batchItem(1,{ use:'avatar' })] },
+      { p_session:session, p_items:[batchItem(1,{ mime:'video/mp4' })] },{ p_session:session, p_items:[batchItem(1,{ sha256:'A'.repeat(64) })] },
+      { p_session:session, p_items:[batchItem(1,{ bytes:'10' })] },{ p_session:session, p_items:[batchItem(1)], p_use:'player' }])
+    assert.equal((await postBatch(params)).status,400)
+  assert.equal((await postBatch({ p_session:session, p_items:[batchItem(1)] },false)).status,401)
+  assert.equal(calls.length,0)
+})
+test('étape 16 : un lot de 20 tient dans le corps, une réponse incohérente est rejetée',async()=>{
+  const items=Array.from({ length:20 },(_,i)=>batchItem(i))
+  const ok=batchFixture(body=>({ ok:true, session_id:session, items:body.p_items.map((_,index)=>({ index, ok:false, code:'storage_quota' })) }))
+  const good=await ok.postBatch({ p_session:session, p_items:items })
+  assert.equal(good.status,200)
+  assert.equal((await good.json()).items.length,20)
+  for (const reply of [
+    ()=>({ ok:true, session_id:second, items:[{ index:0, ok:false }] }),
+    ()=>({ ok:true, session_id:session, items:[] }),
+    ()=>({ ok:true, session_id:session, items:[{ index:0, ok:true, media_id:id, bucket:'bcr-previews', path:id+'/source' }] }),
+    ()=>({ ok:true, session_id:session, items:[{ index:0, ok:true, media_id:id, bucket:'bcr-originals', path:second+'/source' }] })]) {
+    const bad=batchFixture(reply)
+    assert.equal((await bad.postBatch({ p_session:session, p_items:[batchItem(1)] })).status,503)
+  }
+  const unknown=batchFixture(()=>({ ok:false, code:'session_unavailable', message:{ fr:'x', en:'x' } }))
+  assert.equal((await unknown.postBatch({ p_session:session, p_items:[batchItem(1)] })).status,404)
+})

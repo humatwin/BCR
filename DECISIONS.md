@@ -147,6 +147,10 @@ Une annonce est en ligne entre `starts_at` et `ends_at` (exclu), sans tâche pla
 
 La carte de partage affiche un seul classement, le meilleur, avec sa portée en toutes lettres, calculé par le backend pour que l'app, le web et le futur Journal BCR disent la même chose. Plus petit rang d'abord ; à égalité, la portée la plus large (Canada, puis province ; toutes catégories, puis âge), le classement officiel de Badminton Canada avant celui de BCR, puis simple, double, mixte et général. Ni club ni ville : les classements BCR n'en ont pas (décision de l'étape 11). La source est toujours nommée pour ne pas confondre le classement BCR et celui de Badminton Canada.
 
+## Plusieurs administrateurs • 2026-12-17
+
+Le propriétaire veut deux administrateurs. La limite d'un seul administrateur (07) est levée ; le rôle reste attribué en base seulement, jamais par le JWT ni par le mode actif, et un administrateur ne peut toujours pas en suspendre un autre.
+
 ## Changements faits hors dépôt, rendus officiels • 2026-12-20
 
 Le propriétaire a modifié staging avec un autre assistant du 17 au 19 décembre, puis a demandé de rendre ces changements officiels directement dans `dev/backend`. Ils sont repris tels qu'appliqués, sans réécriture, avec une empreinte qui prouve l'identité du SQL (voir [guide](docs/changements-hors-depot-2026-12.md)).
@@ -154,3 +158,9 @@ Le propriétaire a modifié staging avec un autre assistant du 17 au 19 décembr
 Le propriétaire a validé trois écarts aux règles précédentes. Un administrateur peut publier un moment fort en attestant les droits, sans attendre l'étape 17 ; le consentement par joueur et l'autorisation parentale s'y ajouteront. Une tâche `pg_cron` quotidienne tourne sur staging pour les tournois à venir, par exception à « aucun cron sur staging ». La production reste sans changement. Enfin, l'offre analyste devient un service payant d'analyse de partie par IA : seul le contrôle d'accès existe, avec un rapport d'essai gratuit. Tout fournisseur d'IA ou de paiement demandera son accord, car il entraîne un coût.
 
 La liaison d'une fiche accepte l'ordre ABC « Nom, Prénom », sans tri approximatif des mots, pour ne pas affaiblir la règle « jamais de fusion sur le nom seul ».
+
+## Outils des photographes • 2026-12-17
+
+Le propriétaire a retenu les séances de dépôt par tournoi, la réservation et l'attribution en lot, la recherche de rencontre par nom de joueur et la demande de retrait d'une photo par le titulaire d'une fiche ; les droits des parents attendent les autorisations parentales de l'étape 17. Un lot ne compte qu'un appel dans le quota par minute, mais chaque photo garde ses propres contrôles (doublon, plafond de stockage, contrat, quatre joueurs) et réussit ou échoue seule : un lot partiellement refusé ne bloque pas le reste. Les fonctions de 11 et 13 sont découpées en fonctions internes partagées plutôt que dupliquées, pour que la règle reste à un seul endroit.
+
+La demande de retrait vise la photo entière ; retirer son nom reste immédiat (étape 6). Pour protéger les mineurs, la photo est masquée dès la demande d'un compte mineur ou d'âge inconnu ; pour un adulte, elle reste visible jusqu'à la décision, afin qu'une demande abusive ne suffise pas à retirer le travail d'un photographe. Accepter suspend la photo (même effet que la suspension administrative) au lieu de l'effacer : l'auteur garde son original et la décision reste réversible par l'administrateur. Les notifications ne nomment ni le joueur ni le demandeur. `notification_text` est redéfinie avec une garde d'empreinte pour ne pas écraser une autre modification. Voir [étape 16](docs/etape-16-photographes.md).
