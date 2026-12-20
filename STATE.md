@@ -321,3 +321,11 @@ Staging : suite 43 réussie avec la migration dans la même transaction, annulé
 Première actualisation planifiée (16 h 30 UTC) : 95 s, l'ABC 4 a ensuite 108 tableaux avec les noms (`bcr_event_v1`). Non vérifié : tenue sur une journée complète de tournoi (rythme, erreurs).
 
 Validé par le propriétaire le 2026-12-20 à 14 h 20, heure de Montréal (PR 31, fusionnée dans dev/backend à sa demande).
+
+## Journal BCR v1 • 2026-12-20
+
+Demande du propriétaire : « faisons le journal et pouvoir l'éditer sur le site admin ». [Guide](docs/journal-bcr.md). Migration 44 installée sur staging (`bcr_journal_v1`, puis `bcr_journal_v1_rankings`) : éditions mensuelles générées sur les données validées puis figées (classements, mentions, moments forts), édition par l'administrateur 2FA (titre, introduction, couverture, masqués, légendes, heure de parution), programmation, retrait, historique ; lectures publiques pour l'accueil (compte à rebours), l'édition, l'archive, le badge du profil et « Ton mois en chiffres ». Site admin : section « Journal BCR » branchée.
+
+Tests : suite 44 réussie sur staging après installation, annulée (droits, 2FA, génération de novembre 2026, conflits, champs invalides, aperçu, programmation, parution, gel, retrait, historique) ; génération 0,6 s (première version des classements 8,3 s, réécrite en une requête, contenu identique vérifié). Compilation de la migration et du retrait vérifiée sur un PostgreSQL 16 local. `npm test` 50/50, build réussi. Avertissements Supabase identiques aux autres RPC. Aucune édition créée sur staging, aucun cron, aucun coût, production inchangée.
+
+Non vérifié : retrait sur staging (contrôle interrompu, à refaire), écran du site dans un navigateur avec une vraie session 2FA, écrans de l'app (fil iPhone). Notifications de parution, votes, commandites et cartes Story non faits.
