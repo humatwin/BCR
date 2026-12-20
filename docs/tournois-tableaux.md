@@ -62,3 +62,23 @@ Plus gros tournoi validé du staging (709 rencontres, 47 tableaux) : `bcr_event_
 ## Tests
 
 [`db/tests/37_event_draws.sql`](../db/tests/37_event_draws.sql), en lecture seule sur les données réelles, transaction annulée : libellés et ordre des tours (poules, qualifications, principal, 3e place, consolante, inconnu, nul) ; refus (nuls, trop long, contrôle, tournoi ou tableau inconnu) ; tournoi sans match (liens, état, aucun tableau) ; plus gros tournoi : nombre de tableaux et de matchs égal à la source, champs de chaque tableau, chaque tableau lisible avec le même nombre de matchs, tours triés, aucun numéro de membre, deux côtés de même taille, masquage conforme au répertoire, vainqueurs égaux à la finale ; droits (lectures ouvertes à `anon` et `authenticated`, fonctions internes fermées) ; appel invité. Réussie dans la même transaction que la migration puis après l'installation. Retrait vérifié puis annulé.
+
+## Collecte en direct des tournois principaux (migration 43) • 2026-12-20
+
+Demande du propriétaire : l'ABC 4 (Québec SJE, 18–20 décembre) affichait « Aucun match publié dans BCR ». Cause : sur staging, aucune journée de tournoi n'était lue pendant le tournoi. Le collecteur en direct de la production (`bcr_actif.collecter`, tâche `bcr-matchs-ca`) n'a jamais tourné sur staging et lit le calendrier badminton.ca, vide sur staging ; la reprise de l'historique s'est arrêtée le 16 décembre.
+
+[Migration 43](../db/backend/43_main_live_collection.sql) (`bcr_main_live_collection_v1` et `bcr_main_live_collection_v1_cron`, staging seulement) :
+
+- **Seulement les tournois principaux** : ceux de l'onglet « Principaux » (`bcr_app.event_circuit` non nul : circuit ABC, Badminton Canada, RSEQ universitaire), non annulés, de 8 jours au plus, du jour − 7 au lendemain. Les autres tournois ne sont pas lus.
+- `bcr_actif.collecter_principaux()` : une page `/tournament/<id>/matches/AAAAMMJJ` par appel, puis exactement le circuit existant (`bcr_actif.publier` : observations, réception, intégration). Aucune règle de validation assouplie : un joueur sans numéro de membre reconnu reste « identités à rapprocher » jusqu'à `rapprocher()`, jamais par le nom seul.
+- Rythme : le jour même relu chaque minute de 7 h à 23 h (Montréal), le lendemain chaque heure, la veille toutes les 12 h, avant tous les 10 jours. Arrêt de 24 h sur 401, 403 ou 429. Une page vide (tableaux pas encore publiés) n'est pas une erreur, contrairement à `collecter()` qui abandonnait la journée après cinq essais.
+- `bcr_stats.refresh_if_new_v1()` : actualisation complète des statistiques (environ 50 s) seulement si un match a été validé depuis la précédente.
+- Tâches pg_cron (UTC, gratuites) : `bcr-staging-principaux-matchs` chaque minute, `bcr-staging-identites` toutes les 5 minutes (`rapprocher()`), `bcr-staging-stats` toutes les 15 minutes. La migration refuse de s'installer sur une base qui a les tâches de la production.
+
+Dans l'app, rien à changer : la fiche du tournoi lit déjà les journées et rencontres (`bcr_event_status_v1`, `bcr_event_day_v1`) et les tableaux (`bcr_event_v1`, `bcr_event_draw_v1`). Les rencontres apparaissent dès la lecture ; les noms et le tableau tour par tour suivent la validation et l'actualisation des statistiques (15 minutes au plus).
+
+Premier passage sur l'ABC 4 le 2026-12-20 vers 11 h 20 (Montréal) : 18 déc. 141 rencontres, 19 déc. 334, 20 déc. 14 (en cours). 375 intégrées tout de suite, 96 en attente d'identité, 18 statuts spéciaux ; le premier `rapprocher()` a créé 21 fiches et validé 65 rencontres de plus.
+
+Tests : [`db/tests/43_main_live_collection.sql`](../db/tests/43_main_live_collection.sql), sans réseau, pages d'essai et numéros fictifs, sur les données réelles de staging dans une transaction annulée, avec la migration dans la même transaction : planification (principaux seulement, annulé, trop long, ancien, sans doublon), HTTP 429, échec réseau, page d'un autre tournoi, page vide le lendemain et le jour même, simple, double, match à venir, statut spécial, identités inconnues mises de côté, visibilité par `bcr_event_day_v1` et `bcr_event_status_v1`, relecture sans doublon, correction de score (nouvelle version), page partielle refusée, bornes de date, pause après 403, actualisation conditionnelle, droits fermés aux clients, trois tâches actives. Réussie avant l'installation.
+
+Retrait : [`db/rollback/43_main_live_collection.down.sql`](../db/rollback/43_main_live_collection.down.sql) (tâches puis fonctions ; les données lues restent).

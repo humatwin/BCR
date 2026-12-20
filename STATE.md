@@ -280,3 +280,13 @@ Groupe A de TASKS.md, go du propriétaire le 2026-12-20. [Guide](docs/tournois-t
 Staging : suite 37 réussie dans la même transaction que la migration puis après l'installation ; retrait vérifié puis annulé. Première version trop lente (750 ms sur le plus gros tournoi), réécrite avant l'installation : 79 ms pour la fiche, 58 ms pour le plus gros tableau. Avertissements Supabase identiques aux autres lectures publiques. Production inchangée, aucun cron, aucun coût.
 
 Non vérifié : appel HTTP réel ; liens tournamentsoftware (le site répond 404 au conteneur de travail) ; affichage dans l'app. Seuls les matchs validés apparaissent : 55 tournois sur 863 en ont sur staging.
+
+## Collecte en direct des tournois principaux • 2026-12-20
+
+Demande du propriétaire : l'ABC 4 en cours affichait « Aucun match publié dans BCR » ; publier les matchs des seuls tournois principaux. [Guide](docs/tournois-tableaux.md#collecte-en-direct-des-tournois-principaux-migration-43). Cause : staging n'avait aucune lecture en direct des journées de tournoi (calendrier badminton.ca vide, pas de tâche `bcr-matchs-ca`, reprise de l'historique arrêtée le 16 décembre).
+
+Migration 43 installée sur staging (`bcr_main_live_collection_v1`, tâches par `bcr_main_live_collection_v1_cron`) : `bcr_actif.collecter_principaux()` lit une journée par minute des tournois de l'onglet « Principaux » (circuit ABC, Badminton Canada, RSEQ universitaire), par le circuit existant `publier` sans règle assouplie ; `bcr_stats.refresh_if_new_v1()` n'actualise les statistiques que si un match a été validé. Tâches pg_cron : lecture chaque minute, `rapprocher()` toutes les 5 minutes, statistiques toutes les 15 minutes. Aucune fonction existante modifiée. Production inchangée, aucun coût.
+
+Staging : suite 43 réussie avec la migration dans la même transaction, annulée. Premier passage réel sur l'ABC 4 : 489 rencontres lues sur trois journées, 375 intégrées, 96 en attente d'identité, 18 statuts spéciaux ; premier `rapprocher()` : 21 fiches créées, 65 rencontres validées de plus.
+
+Non vérifié : affichage sur un iPhone ; tenue sur une journée complète de tournoi (rythme, erreurs) ; durée réelle de l'actualisation toutes les 15 minutes pendant un tournoi.
