@@ -130,7 +130,7 @@ Les autres refus (`session_required`, `rate_limited`, `role_denied`, `invalid_in
 
 1. Sur un environnement où 13, 14, 21 et 23 sont installées, appliquer [28](../db/backend/28_photo_tools.sql) en une transaction. Elle refuse une seconde installation.
 2. Jouer [la suite 28](../db/tests/28_photo_tools.sql) : elle s'exécute dans une transaction annulée, met de côté l'administrateur du staging le temps de la transaction et se termine par « Suite 28 réussie ».
-3. `node --test backend/media/media.test.mjs`, puis `npm test` dans `backend/`.
+3. `node --test backend/media/media.test.mjs`, puis `npm test` dans `backend/media/`.
 4. Le [retrait](../db/rollback/28_photo_tools.down.sql) refuse toute séance, demande, photo masquée ou trace `hold`/`release`, puis restaure les fonctions de 11, 12, 13 et 21 à l'identique.
 
 ## Limites
