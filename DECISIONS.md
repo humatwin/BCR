@@ -67,6 +67,10 @@ Décision du propriétaire sur BCR-staging. Le deuxième administrateur conserve
 
 Le propriétaire choisit une vidéo sur le téléphone et reporte les prix. Le premier rapport utilisable est offert une fois par compte. L’analyse reste sur l’appareil. Les points et les coups sont annotés manuellement et restent privés. Hypothèse à valider pour l’offre mensuelle BCR Premium, analyses illimitées tant que la période est active. Le prix d’une analyse et celui du forfait viendront de StoreKit.
 
+## Points de l’Analyste IA · 20 décembre 2026
+
+Le côté qui sert au début de l’échange suivant permet de vérifier le point précédent. Quand ce service est fiable, il prime sur une chute contradictoire. Dans ce cas la cause reste incertaine. Les fautes et coups gagnants exigent un indice visuel compatible. Le rapport conserve le côté et l’instant du service pour la relecture. Voir [les critères et les limites](ios/ANALYSTE.md).
+
 ## Rapport Analyste IA · 2026-12-17
 
 Le lecteur utilise un seul AVPlayer et la vidéo choisie dans Photos. L’historique conserve les statistiques et invite à choisir à nouveau le fichier. Les points estimés excluent les fins indéterminées.

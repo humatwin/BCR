@@ -16,7 +16,7 @@ struct AnalystHighlights {
     }
 }
 
-/// Les fins indéterminées ne donnent de point à personne.
+/// Le service suivant peut donner le point sans préciser la nature de la fin.
 struct AnalystRallyHighlights {
     let rallies: Int
     var shots = 0
@@ -33,7 +33,11 @@ struct AnalystRallyHighlights {
             decided += 1
             if result != opponent { won += 1 }
             if sequence.strokes.last?.mine == !opponent {
-                if sequence.finish == .winner { winners += 1 } else { faults += 1 }
+                switch sequence.finish {
+                case .winner: winners += 1
+                case .net, .out: faults += 1
+                case .unknown: break
+                }
             }
         }
     }

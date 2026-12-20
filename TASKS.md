@@ -56,6 +56,7 @@ P0 remains open. Production project `lzqcugneykyvfzttbjdm` was verified read-onl
 
 ## Analyste IA · 2026-12-16
 
+- [x] 2026-12-20 · Vérifier le point avec le service suivant, distinguer le gagnant de la cause et permettre de revoir le service.
 - [x] 2026-12-19 · Inviter les visiteurs à se connecter avant l’analyse vidéo et présenter la première analyse gratuite en français et en anglais.
 - [x] Première version vidéo en FR et EN dans la copie isolée. Exemple, suivi des deux côtés, annotations, historique, essai par compte et intégration StoreKit désactivée en attente de configuration.
 - [x] 2026-12-17 · Suivi TrackNet sur l’appareil, classifieur de coups, décisions prudentes en fin d’échange, relecture et proposition de cadre. Aucune saisie de coup ou de résultat requise.

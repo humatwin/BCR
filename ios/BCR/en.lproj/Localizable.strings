@@ -726,7 +726,10 @@
 "analyst.shuttle.none" = "No shots attributed to this side.";
 "analyst.shuttle.mix" = "Shot breakdown";
 "analyst.shuttle.visibility" = "Frames with shuttle detected";
-"analyst.shuttle.explain" = "Tracking can miss contacts or split a rally. Close line calls and unclear landings are left undecided. Only estimated points appear here. Your BCR score stays unchanged.";
+"analyst.shuttle.explain" = "The side serving next won the previous point. A clearly detected serve helps verify the result. If the ending is unclear, no winner or fault is counted. Tracking can miss a rally. Your BCR score stays unchanged.";
+"analyst.shuttle.nextMine" = "My side serves next";
+"analyst.shuttle.nextOther" = "The other side serves next";
+"analyst.shuttle.replayServe" = "Replay the next serve";
 "analyst.shuttle.doubles" = "Shot recognition was trained on singles. In doubles, results are experimental and grouped by team.";
 "analyst.shuttle.trail" = "Show shuttle trail";
 "analyst.shuttle.timeline" = "Rally timeline";
@@ -765,7 +768,7 @@
 "analyst.recap.winners" = "Winners";
 "analyst.recap.faults" = "Errors";
 "analyst.recap.score" = "Points won";
-"analyst.recap.unknown %lld" = "Uncertain endings · %lld";
+"analyst.recap.unknown %lld" = "Unassigned points · %lld";
 "analyst.recap.rallies %lld" = "Rallies · %lld";
 
 "analyst.premium.included" = "Enjoy unlimited analyses. You keep your credits and any unused trial.";
