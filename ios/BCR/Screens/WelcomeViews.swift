@@ -36,20 +36,41 @@ final class WelcomeFlow: ObservableObject {
 
 struct WelcomeView: View {
     @StateObject private var flow = WelcomeFlow()
+    @ObservedObject private var account = AccountStore.shared
+    @AppStorage(AppLanguage.key) private var language = AppLanguage.current
+    @State private var languageChosen = false
+
+    private var needsLanguage: Bool {
+        #if DEBUG
+        if let step = UserDefaults.standard.string(forKey: "BCRWelcome") {
+            return step == "language" && !languageChosen
+        }
+        #endif
+        return !account.signedIn && !languageChosen
+    }
 
     var body: some View {
         NavigationStack(path: $flow.path) {
-            WelcomeHome()
-                .navigationDestination(for: WelcomeStep.self) { step in
-                    switch step {
-                    case .mode(let mode): ModeView(mode: mode)
-                    case .eligibility(let afterSignIn): EligibilityView(afterSignIn: afterSignIn)
-                    case .credentials(let signUp): CredentialsView(signUp: signUp)
-                    case .checkEmail: CheckEmailView()
-                    case .claim: ClaimProfileView { AccountStore.shared.finish() }
-                    case .contract: ContractView { AccountStore.shared.finish() }
+            Group {
+                if needsLanguage {
+                    LanguageStep { choice in
+                        language = choice
+                        languageChosen = true
                     }
+                } else {
+                    WelcomeHome { languageChosen = false }
                 }
+            }
+            .navigationDestination(for: WelcomeStep.self) { step in
+                switch step {
+                case .mode(let mode): ModeView(mode: mode)
+                case .eligibility(let afterSignIn): EligibilityView(afterSignIn: afterSignIn)
+                case .credentials(let signUp): CredentialsView(signUp: signUp)
+                case .checkEmail: CheckEmailView()
+                case .claim: ClaimProfileView { AccountStore.shared.finish() }
+                case .contract: ContractView { AccountStore.shared.finish() }
+                }
+            }
         }
         .environmentObject(flow)
         .preferredColorScheme(.dark)
@@ -79,20 +100,85 @@ struct WelcomeView: View {
     }
 }
 
-// MARK: Choix du mode
-
-private struct WelcomeHome: View {
-    @EnvironmentObject private var flow: WelcomeFlow
-    @ObservedObject private var account = AccountStore.shared
+/// Chaque option est écrite dans sa propre langue, quel que soit le réglage de l’iPhone.
+private struct LanguageStep: View {
+    let choose: (AppLanguage) -> Void
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Brand.Space.lg) {
                 Text("brand")
                     .font(Brand.TypeStyle.screenDisplay)
-                    .foregroundStyle(Brand.white)
                     .padding(.top, Brand.Space.sm)
+                Image(systemName: "globe")
+                    .font(.largeTitle)
+                    .foregroundStyle(Brand.action)
+                    .padding(.top, Brand.Space.section)
+                    .accessibilityHidden(true)
+                Text("welcome.language")
+                    .font(Brand.TypeStyle.screenDisplay)
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
+                ForEach(AppLanguage.allCases, id: \.self) { language in
+                    Button {
+                        BCRHaptics.selection()
+                        choose(language)
+                    } label: {
+                        HStack {
+                            Text(verbatim: language.name)
+                                .font(.headline)
+                                .environment(\.locale, language.locale)
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.footnote.bold())
+                                .foregroundStyle(Brand.soft)
+                                .accessibilityHidden(true)
+                        }
+                        .padding(Brand.Space.lg)
+                        .background(Brand.raised, in: RoundedRectangle(cornerRadius: Brand.radius))
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+                Text("welcome.language.hint")
+                    .font(Brand.TypeStyle.caption)
+                    .foregroundStyle(Brand.soft)
+            }
+            .padding(Brand.Space.lg)
+        }
+        .foregroundStyle(Brand.white)
+        .background(Brand.night.ignoresSafeArea())
+        .toolbar(.hidden, for: .navigationBar)
+    }
+}
+
+// MARK: Choix du mode
+
+private struct WelcomeHome: View {
+    let changeLanguage: () -> Void
+    @EnvironmentObject private var flow: WelcomeFlow
+    @ObservedObject private var account = AccountStore.shared
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Brand.Space.lg) {
+                HStack {
+                    Text("brand")
+                        .font(Brand.TypeStyle.screenDisplay)
+                        .foregroundStyle(Brand.white)
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer()
+                    if !account.signedIn {
+                        Button(action: changeLanguage) {
+                            Image(systemName: "globe")
+                                .font(.title2)
+                                .foregroundStyle(Brand.white)
+                                .frame(width: Brand.hitSize, height: Brand.hitSize)
+                        }
+                        .accessibilityLabel(Text("settings.language"))
+                    }
+                }
+                .padding(.top, Brand.Space.sm)
                 VStack(alignment: .leading, spacing: Brand.Space.sm) {
                     Text("welcome.title")
                         .font(Brand.TypeStyle.screenDisplay)
@@ -317,7 +403,7 @@ private struct EligibilityView: View {
                     } label: { Text("eligibility.province") }
                 } label: {
                     HStack {
-                        Text(verbatim: flow.eligibility.province.map(Province.name) ?? String(localized: "eligibility.province.none"))
+                        Text(verbatim: flow.eligibility.province.map(Province.name) ?? AppLanguage.string("eligibility.province.none"))
                             .foregroundStyle(flow.eligibility.province == nil ? Brand.soft : Brand.white)
                         Spacer()
                         Image(systemName: "chevron.up.chevron.down").foregroundStyle(Brand.soft)
@@ -541,7 +627,7 @@ struct ClaimProfileView: View {
             } catch {
                 let failure = BCRError.from(error)
                 // Refus volontairement vague côté serveur : on explique quoi vérifier.
-                self.error = failure.code == "unavailable" ? String(localized: "claim.error") : failure.text
+                self.error = failure.code == "unavailable" ? AppLanguage.string("claim.error") : failure.text
             }
         }
     }
@@ -696,7 +782,7 @@ private struct WelcomeTextField: View {
     var secure = false
 
     var body: some View {
-        let prompt = Text(verbatim: String(localized: hint))
+        let prompt = Text(verbatim: AppLanguage.string(hint))
         Group {
             if secure {
                 SecureField(text: $text, prompt: prompt) { prompt }

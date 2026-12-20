@@ -142,7 +142,7 @@ struct PublishedHighlight: Decodable, Sendable, Identifiable, Hashable {
     struct Title: Decodable, Hashable, Sendable {
         let fr: String
         let en: String
-        var text: String { Bundle.main.preferredLocalizations.first?.hasPrefix("en") == true ? en : fr }
+        var text: String { AppLanguage.current.serverCode == "en" ? en : fr }
     }
 }
 

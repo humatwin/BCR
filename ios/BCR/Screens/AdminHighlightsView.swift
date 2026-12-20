@@ -281,7 +281,7 @@ private struct HighlightEditor: View {
                 throw BCRError.format
             }
             file = video
-        } catch { failure = String(localized: "highlights.limits") }
+        } catch { failure = AppLanguage.string("highlights.limits") }
     }
 
     private func submit() async {
@@ -299,7 +299,7 @@ private struct HighlightEditor: View {
                 draft.clip = try await HighlightMedia.upload(file.url, event: event.id)
             }
             if try await HighlightService.submit(draft) {
-                failure = String(localized: "highlights.duplicate")
+                failure = AppLanguage.string("highlights.duplicate")
             } else { dismiss() }
         } catch { failure = BCRError.from(error).text }
     }

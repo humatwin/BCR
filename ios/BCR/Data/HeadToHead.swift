@@ -166,7 +166,7 @@ final class H2HDetailStore: ObservableObject {
             phase = .idle
         } catch {
             let failure = BCRError.from(error)
-            phase = .failed(failure.code == "unavailable" ? String(localized: "player.unavailable") : failure.text)
+            phase = .failed(failure.code == "unavailable" ? AppLanguage.string("player.unavailable") : failure.text)
         }
     }
 }

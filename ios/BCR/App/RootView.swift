@@ -9,6 +9,7 @@ enum AppTab: Hashable, CaseIterable {
 /// Racine de l'app : l'accueil de connexion tant qu'aucun mode n'est choisi, puis une pile de
 /// navigation par onglet, conservée quand on change d'onglet.
 struct RootView: View {
+    @AppStorage(AppLanguage.key) private var language = AppLanguage.current
     @ObservedObject private var account = AccountStore.shared
     @State private var tab: AppTab
     @State private var profilePath: [Route] = []
@@ -41,6 +42,10 @@ struct RootView: View {
             } else {
                 tabs
             }
+        }
+        .environment(\.locale, language.locale)
+        .onChange(of: language) {
+            if account.entry != nil { Task { await HomeAnnouncementsStore.shared.refreshIfStale() } }
         }
         .animation(.easeInOut(duration: 0.25), value: account.entry)
         .task { await account.start() }

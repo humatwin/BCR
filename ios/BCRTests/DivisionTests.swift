@@ -51,7 +51,15 @@ final class DivisionTests: XCTestCase {
         let rating = try decoder().decode(PlayerRating.self, from: Data(json.utf8))
         XCTAssertNil(rating.division)
         XCTAssertEqual(rating.matchesToDivision, 6)
+        XCTAssertEqual(rating.remainingToDivision, 6)
         XCTAssertTrue(rating.isProvisional)
+    }
+
+    func testMissingDivisionAfterQualificationDoesNotInventARank() throws {
+        let json = #"{"pool":"mixed","rating":1880,"matches":27,"division":null}"#
+        let rating = try decoder().decode(PlayerRating.self, from: Data(json.utf8))
+        XCTAssertNil(rating.division)
+        XCTAssertEqual(rating.remainingToDivision, 0)
     }
 
     func testDecodesAMilestonePage() throws {

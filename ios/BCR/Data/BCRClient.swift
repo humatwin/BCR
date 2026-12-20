@@ -45,7 +45,7 @@ struct LocalizedMessage: Decodable, Sendable, Equatable {
     let en: String?
 
     var text: String? {
-        let english = Locale.preferredLanguages.first?.hasPrefix("en") ?? false
+        let english = AppLanguage.current.serverCode == "en"
         return english ? (en ?? fr) : (fr ?? en)
     }
 }
@@ -76,13 +76,13 @@ enum BCRError: Error, Sendable, Equatable {
     var text: String {
         switch self {
         case .refused(_, let message, _):
-            return message?.text ?? String(localized: "error.generic")
+            return message?.text ?? AppLanguage.string("error.generic")
         case .offline:
-            return String(localized: "error.offline")
+            return AppLanguage.string("error.offline")
         case .http(409):
-            return String(localized: "error.stale")
+            return AppLanguage.string("error.stale")
         case .http, .format:
-            return String(localized: "error.generic")
+            return AppLanguage.string("error.generic")
         }
     }
 

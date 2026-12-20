@@ -160,8 +160,6 @@ final class ProfileStore: ObservableObject {
     @Published private(set) var nextOffset: Int?
     @Published private(set) var loadingMore = false
     /// Lectures secondaires : un échec n'empêche pas d'afficher la fiche.
-    @Published private(set) var position: RankingPosition?
-    @Published private(set) var positionPhase = LoadPhase.idle
     @Published private(set) var photoCount: Int?
     @Published private(set) var photoPhase = LoadPhase.idle
     /// Bilan de l'année en cours, calculé sur la chronologie publique (`bcr_player_stats_v1`
@@ -217,14 +215,13 @@ final class ProfileStore: ObservableObject {
         } catch {
             let failure = BCRError.from(error)
             // Une fiche inconnue ou suspendue répond « unavailable » : message propre à l'app.
-            phase = .failed(failure.code == "unavailable" ? String(localized: "player.unavailable") : failure.text)
+            phase = .failed(failure.code == "unavailable" ? AppLanguage.string("player.unavailable") : failure.text)
             return
         }
-        async let rankingRead: Void = loadPosition()
         async let photoRead: Void = loadPhotos()
         async let seasonRead: Void = loadSeason()
         async let titlesRead: Void = loadEventTitles()
-        _ = await (rankingRead, photoRead, seasonRead, titlesRead)
+        _ = await (photoRead, seasonRead, titlesRead)
     }
 
     /// Victoires et matchs de l'année civile en cours (heure de Montréal). On lit la chronologie
@@ -332,22 +329,6 @@ final class ProfileStore: ObservableObject {
             return result
         }
         eventTitles.merge(found) { current, _ in current }
-    }
-
-    /// Place dans les cinq listes de la cote BCR (`bcr_ranking_position_v1`).
-    func loadPosition() async {
-        positionPhase = .loading
-        do {
-            let loaded: RankingPosition = try await BCRClient.shared.call("bcr_ranking_position_v1", [
-                "p_player": .string(playerID),
-            ])
-            position = loaded
-            positionPhase = .loaded
-        } catch is CancellationError {
-            return
-        } catch {
-            positionPhase = .failed(BCRError.from(error).text)
-        }
     }
 
     /// Photos publiées où le joueur est identifié (`bcr_player_media_v1`). On compte seulement :

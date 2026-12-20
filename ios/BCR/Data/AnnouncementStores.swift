@@ -10,25 +10,30 @@ final class HomeAnnouncementsStore: ObservableObject {
 
     @Published private(set) var items: [HomeAnnouncement] = []
     private var loadedAt: Date?
-    private var loading = false
+    private var loadingLocale: String?
+    private var loadedLocale: String?
 
     /// Langue de l'app (celle des textes affichés), envoyée pour ne pas dépendre du compte.
     static var locale: String {
-        (Bundle.main.preferredLocalizations.first ?? "fr").hasPrefix("en") ? "en" : "fr"
+        AppLanguage.current.serverCode
     }
 
     func refreshIfStale(maxAge: TimeInterval = 300) async {
-        if let loadedAt, Date().timeIntervalSince(loadedAt) < maxAge { return }
+        if loadedLocale == Self.locale, let loadedAt, Date().timeIntervalSince(loadedAt) < maxAge { return }
         await refresh()
     }
 
     func refresh() async {
-        guard !loading else { return }
-        loading = true
-        defer { loading = false }
+        let locale = Self.locale
+        guard loadingLocale != locale else { return }
+        if loadedLocale != locale { items = [] }
+        loadingLocale = locale
+        defer { if loadingLocale == locale { loadingLocale = nil } }
         do {
             let response: HomeAnnouncements = try await BCRClient.shared.call(
-                "bcr_home_announcements_v1", ["p_locale": .string(Self.locale)])
+                "bcr_home_announcements_v1", ["p_locale": .string(locale)])
+            guard Self.locale == locale else { return }
+            loadedLocale = locale
             // Le serveur en sert 10 au plus ; la limite est gardée ici aussi.
             items = Array(response.items.prefix(AnnouncementRules.homeLimit))
             loadedAt = Date()

@@ -16,6 +16,13 @@ Utiliser le projet **BCR.xcodeproj** et le schéma **BCR**. Sa configuration Rel
 
 Le code utilise encore la préproduction. Utiliser un simulateur ou un appareil de test dédié, car une installation sous cet identifiant peut remplacer la version 1.0 sur cet appareil. Avant diffusion, vérifier la signature, la mise à jour depuis 1.0, les comptes et les données locales, le serveur de production et les achats Sandbox.
 
+## Connexion, favoris et fiche joueur · 19 décembre 2026
+
+- Avant le choix du mode, toucher Français, English ou 普通话（简体中文）. Le globe permet de corriger ce choix. Une session restaurée utilise la préférence de cet iPhone. Le sélecteur se trouve aussi dans Plus → Réglages. Les annonces et messages du serveur restent en français ou en anglais. Pour le mandarin, l’app demande la version anglaise et traduit les noms des divisions.
+- Dans Réglages → Compte, « Changer de compte ou de mode » réunit les deux actions. Changer de mode conserve la session, changer de compte déconnecte et rouvre le choix de langue.
+- Dans Tournois, toucher l’étoile à côté d’un tournoi ou sur sa fiche. L’étoile à côté de la recherche affiche uniquement les tournois enregistrés sur cet iPhone, même ceux qui ne sont plus dans la page du calendrier. La recherche y filtre les favoris par titre. Retoucher l’étoile du filtre pour retrouver le calendrier.
+- Dans Fiche joueur → Matchs, toucher l’en-tête d’un tournoi pour ouvrir sa fiche. Sans UUID valide, le titre reste du texte. Dans Classement, vérifier les rangs en simple, double et mixte, les matchs qui manquent avant la première division ou l’absence de cote. Les positions chiffrées restent dans l’onglet principal Classements.
+
 ## Joueurs, favoris et réglages · 18 décembre 2026
 
 - Dans Joueurs ou Explorer, toucher l’étoile d’un résultat ou celle en haut de la fiche. L’étoile pleine rouge indique un favori. Effacer la recherche dans Joueurs pour les retrouver. Chaque compte et le mode invité ont leur liste sur cet appareil.
@@ -72,7 +79,7 @@ Lancer avec ⌘R : l'app s'ouvre sur l'accueil sombre. Elle lit le staging BCR e
 
 Parcours manuel : chaque onglet, le bouton central, Explorer et une recherche de deux lettres, Ma fiche › ☰ › Réglages › Guide de style, puis le même parcours en anglais et avec texte agrandi.
 
-Au premier lancement, l'accueil de connexion s'affiche : Joueur, Coach / Parent, Photographe ou Invité. Les comptes sont réels sur le staging (courriel de confirmation de Supabase). En Debug, `-BCRWelcome` ouvre l'accueil sur une étape (`athlete`, `follower`, `photographer`, `eligibility`, `signup`, `signin`, `email`, `claim`, `contract`) et `-BCRTab …` le saute en invité.
+Au premier lancement, choisir la langue puis le mode Joueur, Coach / Parent, Photographe ou Invité. Les comptes sont réels sur le staging (courriel de confirmation de Supabase). En Debug, `-BCRWelcome` ouvre l'accueil sur une étape (`language`, `athlete`, `follower`, `photographer`, `eligibility`, `signup`, `signin`, `email`, `claim`, `contract`) et `-BCRTab …` le saute en invité.
 
 Chaque fonction du backend et son écran : [FONCTIONS.md](FONCTIONS.md). Moments forts : toucher une carte de l'accueil ouvre le lecteur plein écran, glisser vers le haut passe au suivant. Réglages › Statistiques d'utilisation : désactivées par défaut. Directs : aucun tant que le backend n'en sert pas ; en Debug, `-BCRLiveDemo 1`, `detail` ou `spectator` affiche un direct de démonstration (flux de test d'Apple).
 
@@ -85,13 +92,13 @@ Ouvrir `ios/BCR.xcodeproj` dans Xcode 16 ou plus récent, choisir le schéma BCR
 1. Dans **Identité**, vérifier le logo, le slogan, les quatre couleurs et les spécimens typographiques. Agrandir la taille du texte dans les réglages d’accessibilité du simulateur et vérifier le défilement.
 2. Dans **Composants**, saisir un libellé, toucher **Appliquer** et vérifier le badge. Un libellé vide ou composé d’espaces désactive le bouton. **Réinitialiser** rétablit l’exemple. **Action importante** ouvre une alerte locale.
 3. Dans **États**, sélectionner chacun des quatre états de la carte. **Réessayer** passe de l’erreur au contenu disponible sans appel réseau. Le chargement reste affiché jusqu’à la sélection d’un autre état.
-4. Relancer en français puis en anglais via les options de langue du schéma Xcode. Vérifier également le mode sombre. Le sélecteur dans l’app est prévu à l’étape 2.
+4. Dans Réglages, passer du français à l’anglais, puis au mandarin. Vérifier la langue du guide et les dates du calendrier après chaque changement.
 
 ## Structure
 
 - `BCR/Design` regroupe les couleurs, la typographie système, les espacements, les composants et les états de contenu.
 - `BCR/Preview` contient le guide interactif. Ses onglets servent uniquement à examiner les composants. Les valeurs saisies sont éphémères.
-- `BCR/fr.lproj` et `BCR/en.lproj` contiennent les textes. Le PNG fourni est utilisé dans le guide. L’icône de l’app est dans `Assets.xcassets/AppIcon` (2026-12-17).
+- `BCR/fr.lproj`, `BCR/en.lproj` et `BCR/zh-Hans.lproj` contiennent les textes. Le PNG fourni est utilisé dans le guide. L’icône de l’app est dans `Assets.xcassets/AppIcon` (2026-12-17).
 
 ## Contrats de référence
 

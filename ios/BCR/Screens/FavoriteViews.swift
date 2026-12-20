@@ -2,15 +2,39 @@ import SwiftUI
 
 /// L'étoile est indépendante du lien vers la fiche, y compris pour VoiceOver.
 struct FavoriteButton: View {
-    let id: String
-    let name: String
+    private let item: Item
+
+    private enum Item {
+        case player(String, String)
+        case event(EventSummary)
+    }
+
+    init(id: String, name: String) { item = .player(id, name) }
+    init(event: EventSummary) { item = .event(event) }
+
+    private var name: String {
+        switch item {
+        case .player(_, let name): name
+        case .event(let event): event.title
+        }
+    }
+
+    private var selected: Bool {
+        switch item {
+        case .player(let id, _): favorites.contains(id)
+        case .event(let event): favorites.contains(event: event)
+        }
+    }
+
     @ObservedObject private var favorites = FavoritesStore.shared
 
     var body: some View {
-        let selected = favorites.contains(id)
         Button {
             BCRHaptics.selection()
-            favorites.toggle(id: id, name: name)
+            switch item {
+            case .player(let id, let name): favorites.toggle(id: id, name: name)
+            case .event(let event): favorites.toggle(event: event)
+            }
         } label: {
             Image(systemName: selected ? "star.fill" : "star")
                 .font(.title3.weight(.semibold))

@@ -1,5 +1,11 @@
 # Decisions and failure modes
 
+## Interface iPhone · 19 décembre 2026
+
+- La langue d’affichage est un réglage local, conservé entre les connexions. Le mandarin utilise les ressources `zh-Hans`. Les contrats d’inscription et d’annonces n’acceptent que `fr` et `en`, donc l’app leur transmet `en` pour le mandarin.
+- Les favoris de tournois sont enregistrés séparément des favoris de joueurs pour chaque compte et pour les invités. Le titre sert uniquement à l’affichage et à la recherche. L’ouverture depuis Matchs utilise l’UUID du tournoi.
+- La fiche présente la division fournie par `bcr_profile_v1` pour chaque discipline, sans la déduire de la cote. Les tableaux de classement conservent les positions numériques.
+
 ## Identity
 
 - Activity is at least one observed game with points played during (local date minus one year, local date]. Absence means unobserved. Scored retirements and some single-game matches count toward activity only. Exclude future fixtures, cancellations, walkovers and byes.

@@ -265,7 +265,7 @@ struct AnnouncementFailure: Equatable, Sendable {
     init(_ error: Error) {
         let error = BCRError.from(error)
         field = error.field.flatMap(AnnouncementField.init(rawValue:))
-        message = field == .photo ? String(localized: "announcement.photo.refused") : error.text
+        message = field == .photo ? AppLanguage.string("announcement.photo.refused") : error.text
         conflict = error.code == "conflict"
     }
 

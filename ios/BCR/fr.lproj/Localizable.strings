@@ -153,7 +153,6 @@
 "more.players" = "Joueurs";
 "more.settings" = "Réglages";
 "settings.language" = "Langue de l'app";
-"settings.language.footer" = "Choisis français ou anglais dans les réglages iOS de BCR.";
 "settings.source" = "Données";
 "settings.source.value" = "Préproduction";
 "settings.source.footer" = "Version de développement reliée à la préproduction BCR.";
@@ -850,3 +849,12 @@
 "settings.account.error" = "Impossible de terminer l’opération. Réessaie.";
 "season.rate %lld %@" = "%1$lld %% de victoires en %2$@";
 "player.elite" = "Joueur de division Élite";
+
+"settings.switch" = "Changer de compte ou de mode";
+"welcome.language" = "Choisis ta langue";
+"welcome.language.hint" = "Tu peux changer la langue dans Réglages.";
+"events.favorites" = "Tournois favoris";
+"events.favorites.empty" = "Aucun tournoi favori";
+"events.favorites.hint" = "Touche l’étoile à côté d’un tournoi pour le retrouver ici.";
+"timeline.openTournament" = "Ouvrir la fiche du tournoi";
+"profile.ranks" = "Rang par discipline";

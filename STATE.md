@@ -1,4 +1,8 @@
-# BCR handoff • 2026-12-18
+# BCR handoff • 2026-12-19
+
+## Connexion et fiche joueur · 19 décembre 2026
+
+Avant le choix du mode, l’app propose le français, l’anglais et le mandarin en chinois simplifié. La langue est modifiable dans Réglages. Les contenus du serveur en mandarin utilisent le repli anglais. Une seule entrée regroupe le changement de compte et de mode. Les favoris de tournois sont locaux et séparés par compte, avec une liste pour les invités. Les en-têtes de Matchs ouvrent les tournois par UUID. Classement affiche la division de chaque discipline. Les 125 tests de BCR-Staging ont réussi sur iPhone 17 simulé. Voir [les parcours](ios/README.md).
 
 ## Analyste IA · 19 décembre 2026
 

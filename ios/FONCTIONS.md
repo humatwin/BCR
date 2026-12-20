@@ -17,7 +17,7 @@ Mise à jour le 2026-12-16, d'après les droits d'exécution relevés sur le sta
 | `bcr_find_events_v3` | Tournois · Tous, Principaux et Autres, recherche et 14 prochains jours (migration 26) | Branchée |
 | `bcr_find_events_v1` | Remplacée par v3 dans l'app | Plus utilisée |
 | `bcr_profile_card_v1` | Fiche joueur : bouton de partage en haut à droite, image story (étape 15) ; le classement en gros vient de `headline` (migration 29), la meilleure cote sans rang | Branchée |
-| `bcr_event_status_v1` | Tournoi : journées, état de la collecte | Branchée |
+| `bcr_event_status_v1` | Journées et état de la collecte du tournoi. Le titre dans Fiche joueur → Matchs ouvre la fiche du tournoi par UUID. | Branchée |
 | `bcr_event_day_v1` | Tournoi · Rencontres par tableau et par jour, finales des éditions passées | Branchée |
 | `bcr_match_v1` | Match : joueurs, manches, gagnant, correction en cours | Branchée |
 | `bcr_find_profiles_v1` | Joueurs : recherche (deux lettres minimum), les mieux cotés et les plus actifs d'abord, meilleure cote et tournois de l'année sur chaque ligne (migration 25) | Branchée |
@@ -32,7 +32,7 @@ Mise à jour le 2026-12-16, d'après les droits d'exécution relevés sur le sta
 | `bcr_rankings_v1` | Classements, Cote BCR : Général hommes et femmes, puis les cinq disciplines. Podium, rangs, variation, province, nombre de matchs, écusson de division, pagination. Aussi « Joueurs de ton niveau » (sept lignes autour du titulaire) | Branchée |
 | `bcr_national_rankings_v1` | Classements, Badminton Canada : cinq listes, filtre par province, rang, variation, joueur ou paire (lien vers la fiche si sûr), points, tournois, semaine de la source | Branchée (vide jusqu'à la première collecte) |
 | `bcr_ranking_filters_v1` | Classements, Cote BCR : pastilles Canada / provinces et catégories d'âge (seulement les listes non vides) | Branchée |
-| `bcr_ranking_position_v1` | Fiche joueur : section « Classement », rang au Général, par discipline (Canada, province, âge) ou raison de l'absence, et rang national Badminton Canada. Aussi la ligne « Toi » des classements pour le titulaire connecté | Branchée |
+| `bcr_ranking_position_v1` | Ligne « Toi » des classements et joueurs de même niveau pour le titulaire connecté. Sur la fiche joueur, Classement utilise désormais les divisions de `bcr_profile_v1`. | Branchée |
 | `bcr_player_media_v1` | Fiche joueur : section « Photos », nombre de photos publiées (affichage des images : Bientôt) | Branchée |
 | `bcr_me_v1` | Lancement et Ma fiche : invité ou compte, mode, fiche associée | Branchée |
 | `bcr_track_event_v1` | Réglages : « Statistiques d'utilisation », désactivées par défaut. Signaux : ouverture, classements, tournois, fiche, match, recherche (jamais les termes) | Branchée, avec accord |

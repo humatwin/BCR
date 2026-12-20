@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 
 /// Bouton central « Ma fiche ». Son contenu dépend du mode choisi à l'accueil : invité,
 /// joueur (sa fiche), coach ou parent (ses favoris), photographe (son espace).
@@ -302,7 +301,7 @@ struct MoreView: View {
                 .accessibilityAddTraits(.isHeader)
             if let board = mine.nearbyBoard {
                 Text(verbatim: [RankingBoard.label(board.rawValue),
-                                mine.nearbyProvince.map(Province.name) ?? String(localized: "rankings.scope.canada")]
+                                mine.nearbyProvince.map(Province.name) ?? AppLanguage.string("rankings.scope.canada")]
                     .joined(separator: " · "))
                     .font(Brand.TypeStyle.caption)
                     .foregroundStyle(Brand.soft)
@@ -395,9 +394,10 @@ struct PhotographerView: View {
     }
 }
 
-/// Réglages : compte, langue (réglage iOS de l'app), mesure d'usage, source des données, guide, version.
+/// Réglages : compte, langue, mesure d'usage, source des données, guide, version.
 struct SettingsView: View {
-    @Environment(\.openURL) private var openURL
+    @AppStorage(AppLanguage.key) private var language = AppLanguage.current
+    @State private var choosingAccountAction = false
     @ObservedObject private var usage = UsageTracker.shared
     @ObservedObject private var account = AccountStore.shared
     @State private var confirmingErase = false
@@ -408,11 +408,13 @@ struct SettingsView: View {
         List {
             Section {
                 if account.signedIn {
-                    Button { account.showWelcome() } label: {
-                        Label("me.switch", systemImage: "arrow.left.arrow.right")
+                    Button { choosingAccountAction = true } label: {
+                        Label("settings.switch", systemImage: "arrow.left.arrow.right")
                     }
-                    Button { leave(erase: false) } label: {
-                        Label("settings.switchAccount", systemImage: "rectangle.portrait.and.arrow.right")
+                    .confirmationDialog("settings.switch", isPresented: $choosingAccountAction) {
+                        Button("me.switch") { account.showWelcome() }
+                        Button("settings.switchAccount") { leave(erase: false) }
+                        Button("action.cancel", role: .cancel) {}
                     }
                 } else {
                     Button { account.showWelcome() } label: {
@@ -430,13 +432,13 @@ struct SettingsView: View {
             .disabled(working)
 
             Section {
-                Button {
-                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                Picker(selection: $language) {
+                    ForEach(AppLanguage.allCases, id: \.self) { option in
+                        Text(verbatim: option.name).tag(option)
+                    }
                 } label: {
                     Label("settings.language", systemImage: "globe")
                 }
-            } footer: {
-                Text("settings.language.footer")
             }
 
             // Accord explicite exigé par le backend avant toute mesure (`bcr_track_event_v1`).

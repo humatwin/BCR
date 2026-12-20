@@ -78,6 +78,11 @@ struct PlayerRating: Decodable, Sendable, Hashable {
     let matchesToDivision: Int?
 
     var isProvisional: Bool { (matches ?? 0) < 15 }
+
+    var remainingToDivision: Int {
+        guard division == nil else { return 0 }
+        return max(matchesToDivision ?? (15 - (matches ?? 0)), 0)
+    }
 }
 
 /// Page de `bcr_profile_timeline_v1`.
@@ -177,7 +182,7 @@ struct TimelineRating: Decodable, Sendable {
 
 /// Tournoi du calendrier collecté, `bcr_find_events_v3` (lecture tolérante : les champs ajoutés
 /// sont facultatifs, le direct et les favoris construisent aussi ce modèle).
-struct EventSummary: Decodable, Sendable, Hashable, Identifiable {
+struct EventSummary: Codable, Sendable, Hashable, Identifiable {
     let id: String
     let title: String
     let startsOn: String?

@@ -501,7 +501,7 @@ struct AnnouncementEditorView: View {
     /// Contrôle local avant l'envoi ; `false` si un champ doit être corrigé.
     private func check() -> Bool {
         if let field = draft.invalidField() {
-            failure = AnnouncementFailure(message: String(localized: "announcement.invalid"), field: field)
+            failure = AnnouncementFailure(message: AppLanguage.string("announcement.invalid"), field: field)
             return false
         }
         return true

@@ -55,13 +55,13 @@ extension RankingBoard {
     /// Libellé complet d'une liste reçue du backend (« MS », « OM »…).
     static func label(_ code: String) -> String {
         switch code {
-        case "OM": String(localized: "discipline.om")
-        case "OW": String(localized: "discipline.ow")
-        case "MS": String(localized: "discipline.ms")
-        case "WS": String(localized: "discipline.ws")
-        case "MD": String(localized: "discipline.md")
-        case "WD": String(localized: "discipline.wd")
-        case "XD": String(localized: "discipline.xd")
+        case "OM": AppLanguage.string("discipline.om")
+        case "OW": AppLanguage.string("discipline.ow")
+        case "MS": AppLanguage.string("discipline.ms")
+        case "WS": AppLanguage.string("discipline.ws")
+        case "MD": AppLanguage.string("discipline.md")
+        case "WD": AppLanguage.string("discipline.wd")
+        case "XD": AppLanguage.string("discipline.xd")
         default: code
         }
     }
@@ -578,7 +578,7 @@ struct RankingRow: View {
             BCRAvatar(size: 46, player: item.idBcr)
             VStack(alignment: .leading, spacing: 2) {
                 BCRPlayerName(name: item.name, id: item.idBcr)
-                Text(verbatim: [item.province, item.matches.map { String(localized: "rankings.matches \($0)") }]
+                Text(verbatim: [item.province, item.matches.map { AppLanguage.string("rankings.matches \($0)") }]
                     .compactMap { $0 }.joined(separator: " · "))
                     .font(Brand.TypeStyle.caption)
                     .foregroundStyle(Brand.soft)

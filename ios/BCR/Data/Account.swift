@@ -201,7 +201,7 @@ final class AccountStore: ObservableObject {
         case .follower: roles = [.string((follower ?? .parent).rawValue)]
         case .photographer: roles = []
         }
-        let locale = (Locale.preferredLanguages.first ?? "fr").hasPrefix("en") ? "en" : "fr"
+        let locale = AppLanguage.current.serverCode
         let state: SessionState = try await BCRClient.shared.call("bcr_onboard_v1", [
             "p_roles": .array(roles),
             "p_locale": .string(locale),
@@ -318,7 +318,7 @@ enum Province {
     /// Nom complet traduit. La clé est construite en `String` : une interpolation dans un
     /// `LocalizedStringKey` chercherait la clé de format « province.%@ », qui n'existe pas.
     static func name(_ code: String) -> String {
-        Bundle.main.localizedString(forKey: "province.\(code)", value: code, table: nil)
+        AppLanguage.current.bundle.localizedString(forKey: "province.\(code)", value: code, table: nil)
     }
 
     /// Ordre alphabétique des noms dans la langue de l'app.
