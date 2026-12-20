@@ -4,6 +4,7 @@ import XCTest
 /// Journal BCR mensuel (migrations 44 et 45) : contrats publics, carte de l'accueil, mentions,
 /// badge, « Ton mois en chiffres » et alerte de parution. Fixtures d'après `docs/journal-bcr.md`
 /// (dev/backend), avec des noms et identifiants fictifs.
+@MainActor
 final class JournalTests: XCTestCase {
     private func decode<T: Decodable>(_ type: T.Type, _ json: String) throws -> T {
         let decoder = JSONDecoder()

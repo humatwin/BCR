@@ -3,6 +3,7 @@ import XCTest
 
 /// Mes tournois (migration 46) : rangée de l'accueil, état du bouton et règles d'affichage. Fixtures
 /// d'après `docs/mes-tournois.md` (dev/backend), avec des tournois fictifs.
+@MainActor
 final class EventPlanTests: XCTestCase {
     private func decode<T: Decodable>(_ type: T.Type, _ json: String) throws -> T {
         let decoder = JSONDecoder()
