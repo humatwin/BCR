@@ -80,6 +80,7 @@ Une même lecture des tableaux d'un tournoi sert les deux écrans.
 
 ### Groupe B — Rappel des tournois enregistrés à l'accueil : seul
 
+- [x] Backend fait le 2026-12-20 (migration 46, [guide](docs/mes-tournois.md)) : bouton « J'y participe » choisi par le propriétaire, rappel par `bcr_home_events_v1`. Reste : écrans de l'app iPhone.
 - [ ] Un tournoi enregistré par le joueur parce qu'il y participe apparaît comme rappel sur l'accueil à chaque connexion, jusqu'à la fin du tournoi. Réutiliser « les miens » de l'étape 15 et la boîte de réception de l'étape 14. À trancher : enregistrement manuel par le joueur ou inscriptions collectées (voir étape 15, avant ouverture).
 
 ### Groupe C — Texte du classement sur la carte de partage : seul, correction rapide

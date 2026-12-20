@@ -340,3 +340,9 @@ Non vérifié : retrait sur staging (contrôle interrompu, à refaire), écran d
 Accord du propriétaire (« oui ») : PR 35 fusionnée et notifications « Tu es dans le Journal » ajoutées. Migration 45 installée sur staging (`bcr_journal_notifications_v1`) : catégorie `journal`, tâche pg_cron `bcr-staging-journal` (toutes les 5 minutes), présents dans l'édition notifiés dès la parution, tous les autres comptes 15 minutes plus tard, une fois par mois et par compte. Site admin : état des envois sous chaque édition.
 
 Tests : suite 45 réussie sur staging avec la migration dans la même transaction, puis après installation (annulées). `npm test` 54/54, build réussi. Aucune édition ni notification réelle créée, aucun coût, production inchangée. Non vérifié : retrait de 45 sur staging (non lancé, script symétrique), envoi push réel (service Node et APNs), affichage dans l'app.
+
+## Mes tournois (groupe B) • 2026-12-20
+
+PR 36 (notifications du Journal) fusionnée sur l'accord du propriétaire. Groupe B : le propriétaire a choisi le bouton « J'y participe » plutôt que la collecte des inscriptions. Migration 46 installée sur staging (`bcr_event_plans_v1`) : enregistrement par le joueur, rappel sur l'accueil jusqu'à la fin du tournoi, plus les tournois en cours où une de ses fiches a un match publié. [Guide](docs/mes-tournois.md).
+
+Tests : suite 46 réussie sur staging dans la transaction de la migration (deux contrôles du test corrigés : même instantané dans une seule requête, code du compte suspendu), puis après installation, annulée ; accueil 4 ms. Retrait vérifié sur PostgreSQL 16 local. Non vérifié : plafond de 50 (4 tournois à venir sur staging), écrans de l'app. Production inchangée, aucun coût.
