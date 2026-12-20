@@ -289,4 +289,6 @@ Migration 43 installée sur staging (`bcr_main_live_collection_v1`, tâches par 
 
 Staging : suite 43 réussie avec la migration dans la même transaction, annulée. Premier passage réel sur l'ABC 4 : 489 rencontres lues sur trois journées, 375 intégrées, 96 en attente d'identité, 18 statuts spéciaux ; premier `rapprocher()` : 21 fiches créées, 65 rencontres validées de plus.
 
-Non vérifié : affichage sur un iPhone ; tenue sur une journée complète de tournoi (rythme, erreurs) ; durée réelle de l'actualisation toutes les 15 minutes pendant un tournoi.
+Première actualisation planifiée (16 h 30 UTC) : 95 s, l'ABC 4 a ensuite 108 tableaux avec les noms (`bcr_event_v1`). Non vérifié : tenue sur une journée complète de tournoi (rythme, erreurs).
+
+Validé par le propriétaire le 2026-12-20 à 14 h 20, heure de Montréal (PR 31, fusionnée dans dev/backend à sa demande).
