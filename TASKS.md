@@ -1,5 +1,12 @@
 # Work queue
 
+## Analyste IA · services et rallyes en simple · 20 décembre 2026
+
+- [x] Détecter les services quand le volant est masqué à la préparation et conserver les fragments pendant une perte de suivi en vol.
+- [x] Comparer les deux versions sur un match complet à caméra fixe et sur un match télévisé, avec les mêmes observations vidéo.
+- [ ] Mesurer sur un autre match de club en plan fixe et sur iPhone physique les limites des rallyes, les services, les décisions et les abstentions.
+- [ ] Améliorer la distinction entre retour au filet et coup gagnant, notamment après une reprise basse près du filet.
+
 ## Widgets et notifications iPhone · 19 décembre 2026
 
 - [x] Conserver l’icône claire et ajouter la variante sombre fournie.

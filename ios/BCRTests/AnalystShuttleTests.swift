@@ -231,4 +231,94 @@ final class AnalystShuttleTests: XCTestCase {
         let linked = try match(cut + still + next)
         XCTAssertEqual(linked.sequences.map(\.won),[false,true])
     }
+
+    private func preparedSingles(starts: [Double], hidden: Bool = false, moving: Bool = true) throws -> ShuttleAnalysis {
+        let frames = (0...180).map { i -> PlayerFrame in
+            let t = Double(i)/5
+            let elapsed = t - (starts.last { $0 <= t } ?? -10)
+            let returnTime = moving && (0.65...2.2).contains(elapsed)
+            let receiver = FloorPoint(3.85,returnTime ? 8.45 : 9.5)
+            let server = FloorPoint(3,moving && (1.15...2.2).contains(elapsed) ? 3.75 : 3.15)
+            return PlayerFrame(time:t,feet:hidden && returnTime ? [receiver] : [receiver,server])
+        }
+        return try analysis(players:frames)
+    }
+
+    func testMovingLaunchAfterReadyPositionAndReturnIdentifiesServer() throws {
+        // Le volant n'est détecté qu'à partir de la mise en jeu.
+        let dots = Array(rally().prefix(50)) + Array(rally(at:7).dropFirst(9))
+        let engine = try preparedSingles(starts:[7])
+        let results = try engine.review(dots,sampled:dots.count).sequences
+        XCTAssertEqual(results.count,2)
+        XCTAssertEqual(results.last?.strokes.first?.shot,.serve)
+        XCTAssertEqual(results.first?.nextServe?.mine,false)
+        XCTAssertEqual(results.first?.won,false)
+        XCTAssertEqual(results.first?.finish,.unknown)
+        XCTAssertNil(results.last?.nextServe)
+    }
+
+    func testRecurringSinglesServesSurviveOcclusionWithoutScoringTheLastPoint() throws {
+        let starts = [3.0,12,22]
+        let dots = starts.flatMap { Array(rally(at:$0).dropFirst(9).prefix(41)) }
+        for hidden in [true,false] {
+            let engine = try preparedSingles(starts:starts,hidden:hidden)
+            let results = try engine.review(dots,sampled:dots.count).sequences
+            XCTAssertEqual(results.count,3)
+            XCTAssertEqual(results.map(\.won),[false,false,nil])
+            for (result,t) in zip(results,starts) {
+                XCTAssertEqual(result.strokes.first?.shot,.serve)
+                XCTAssertLessThan(abs(result.id-t-0.3),0.5)
+                XCTAssertEqual(result.finish,.unknown)
+            }
+        }
+    }
+
+    func testStanceWithoutAFlightOrReceiverMovementCannotAwardPoints() throws {
+        let starts = [3.0,12,22]
+        let dots = starts.flatMap { Array(rally(at:$0).dropFirst(9).prefix(41)) }
+        let idle = try preparedSingles(starts:starts,moving:false)
+        let clips = try idle.review(dots,sampled:dots.count).sequences
+        XCTAssertFalse(clips.contains { $0.nextServe != nil || $0.strokes.first?.shot == .serve })
+        let players = try preparedSingles(starts:starts)
+        let still = dots.map { ShuttleDot(time:$0.time,image:FloorPoint(0.5,0.4),confidence:0.9) }
+        XCTAssertTrue(try players.review(still,sampled:still.count).sequences.isEmpty)
+    }
+
+    func testUnrecognizedStartBetweenRegularServesBlocksThePoint() throws {
+        let starts = [3.0,19,28]
+        let all = [3.0,11,19,28]
+        let dots = all.flatMap { Array(rally(at:$0).dropFirst(9).prefix(41)) }
+        // La reprise au milieu n'a pas de préparation stable.
+        let frames = (0...160).map { i -> PlayerFrame in
+            let t = Double(i)/5
+            let elapsed = t - (starts.last { $0 <= t } ?? -10)
+            if (10...13).contains(t) {
+                let y = i.isMultiple(of:2) ? 8.5 : 9.5
+                return PlayerFrame(time:t,feet:[FloorPoint(3.15,3.15),FloorPoint(3.25,y)])
+            }
+            let a = FloorPoint(3,(1.15...2.2).contains(elapsed) ? 3.75 : 3.15)
+            let b = FloorPoint(3.85,(0.65...2.2).contains(elapsed) ? 8.45 : 9.5)
+            return PlayerFrame(time:t,feet:[a,b])
+        }
+        let results = try analysis(players:frames).review(dots,sampled:dots.count).sequences
+        XCTAssertEqual(results.first?.strokes.first?.shot,.serve)
+        XCTAssertNil(results.first?.nextServe)
+        XCTAssertNil(results.first?.won)
+        XCTAssertEqual(results.last?.strokes.first?.shot,.serve)
+    }
+
+    func testGapDuringFlightKeepsBothFragmentsAndDoesNotInventAService() throws {
+        let before = Array(rally().prefix(47))
+        let after = Array(rally(at:2.25).dropFirst(10))
+        let results = try match(before + after).sequences
+        XCTAssertEqual(results.count,1)
+        let joined = try XCTUnwrap(results.first)
+        XCTAssertEqual(joined.strokes.filter { $0.shot == .serve }.count,1)
+        XCTAssertTrue(joined.strokes.contains { $0.time < 1.5 })
+        XCTAssertTrue(joined.strokes.contains { $0.time > 2.9 })
+        XCTAssertNil(joined.nextServe)
+        var config = setup
+        config.changes = [2]
+        XCTAssertEqual(try match(before + after,setup:config).sequences.count,2)
+    }
 }

@@ -98,24 +98,218 @@ struct ShuttleAnalysis {
         return AutoRally(strokes:rally.strokes,end:rally.end,finish:agrees ? finish : .unknown,nextServe:serve)
     }
 
-    private func feet(at time: Double) -> [FloorPoint] {
+    private func playerIndex(at time: Double) -> Int {
         var l = 0, h = players.count
         while l < h {
             let mid = (l+h)/2
             if players[mid].time < time { l = mid+1 } else { h = mid }
         }
+        return l
+    }
+
+    private func feet(at time: Double) -> [FloorPoint] {
+        let l = playerIndex(at:time)
         return [l-1,l].filter { players.indices.contains($0) && abs(players[$0].time-time) <= 0.25 }
             .sorted { abs(players[$0].time-time) < abs(players[$1].time-time) }
             .flatMap { players[$0].feet }
     }
 
+    private struct ServiceStart {
+        let time: Double
+        let server: FloorPoint
+    }
+
+    private func pair(_ frame: PlayerFrame) -> (near: FloorPoint, far: FloorPoint)? {
+        guard frame.feet.count == 2, let near = frame.feet.first(where: { $0.y > 6.7 }),
+              let far = frame.feet.first(where: { $0.y < 6.7 }) else { return nil }
+        return (near,far)
+    }
+
+    /// Durée de vol réellement suivie, sans compter les sauts d'une silhouette
+    /// à l'autre, les points immobiles et les images manquantes.
+    private func flight(_ dots: ArraySlice<ShuttleDot>) -> Double {
+        var duration = 0.0
+        for (a,b) in zip(dots,dots.dropFirst()) {
+            let dt = b.time-a.time
+            guard dt > 0, dt < 0.11, min(a.confidence,b.confidence) >= 0.50 else { continue }
+            let speed = simd_distance(a.image*scale,b.image*scale)/dt
+            if (85...2200).contains(speed) { duration += dt }
+        }
+        return duration
+    }
+
+    /// En simple, chercher une préparation stable en diagonale. Le joueur
+    /// le plus près de la ligne centrale est le serveur probable. Il faut
+    /// aussi un départ du receveur et un vol soutenu du volant.
+    private func serviceStarts(_ dots: [ShuttleDot]) throws -> [ServiceStart] {
+        guard !setup.doubles, !dots.isEmpty else { return [] }
+        var result = [ServiceStart]()
+        var cursor = 0
+        for i in players.indices {
+            if i.isMultiple(of:512) { try Task.checkCancellation() }
+            let frame = players[i], t = frame.time
+            guard let ready = pair(frame),
+                  frame.feet.allSatisfy({ (1.65...5.3).contains(abs($0.y-6.7)) && abs($0.x-3.05) < 1.85 }),
+                  (ready.near.x-3.05)*(ready.far.x-3.05) < 0.12 else { continue }
+            let near = abs(ready.near.x-3.05) < abs(ready.far.x-3.05)
+            let server = near ? ready.near : ready.far
+            let receiver = near ? ready.far : ready.near
+            guard abs(server.x-3.05) < 0.65, abs(receiver.x-3.05)-abs(server.x-3.05) > 0.34 else { continue }
+            let prior = players[..<i].reversed().prefix { t-$0.time <= 1.0 }.compactMap { previous in
+                pair(previous).map { (previous.time,$0) }
+            }
+            guard prior.count >= 2, let first = prior.last, t-first.0 >= 0.58,
+                  prior.allSatisfy({ _,p in
+                      max(simd_distance(p.near,ready.near),simd_distance(p.far,ready.far)) < 0.33
+                  }) else { continue }
+            var response = 0.0, recovery = 0.0
+            for next in players[(i+1)...].prefix(while: { $0.time-t <= 2.4 }) {
+                for foot in next.feet {
+                    if (foot.y > 6.7) == near {
+                        recovery = max(recovery,simd_distance(foot,server))
+                    } else if next.time-t <= 1.05 {
+                        response = max(response,simd_distance(foot,receiver))
+                    }
+                }
+            }
+            guard response > 0.46 else { continue }
+            while cursor < dots.count && dots[cursor].time < t-0.30 { cursor += 1 }
+            let launch = dots[cursor...].prefix { $0.time < t+1.25 }
+            let tracked = flight(launch)
+            // Si les silhouettes se superposent à la reprise, exiger une
+            // fente franche et davantage de vol suivi.
+            guard tracked >= 0.28, recovery > 0.47 || (response > 0.85 && tracked > 0.60) else { continue }
+            // Prendre la dernière posture stable avant la reprise, au milieu
+            // de l'intervalle d'échantillonnage des joueurs.
+            let time = t-min(0.15,(t-players[i-1].time)/2)
+            if let prior = result.last, time-prior.time < 2 { result.removeLast() }
+            result.append(ServiceStart(time:time,server:server))
+        }
+        return result
+    }
+
+    private func moving(_ a: PlayerFrame, _ b: PlayerFrame) -> Bool {
+        let dt = b.time-a.time
+        guard dt > 0, dt < 0.55 else { return false }
+        return a.feet.contains { p in
+            b.feet.contains { q in
+                (p.y > 6.7) == (q.y > 6.7) && (2.25...11).contains(simd_distance(p,q)/dt)
+            }
+        }
+    }
+
+    /// Chercher la fin d'activité des deux joueurs en même temps que la
+    /// perte du volant. Un dégagé peut sortir du cadre pendant plusieurs pas.
+    private func playEnd(_ dots: ArraySlice<ShuttleDot>, from start: Double, until stop: Double,
+                         playerIndex: inout Int) -> Double {
+        var time = start, lastFlight = start, lastMove = start
+        var cursor = dots.startIndex
+        while time < stop, time-lastFlight <= 2.4, time-lastMove <= 2.8 {
+            while cursor < dots.endIndex && dots[cursor].time < time { cursor += 1 }
+            guard cursor < dots.endIndex else { break }
+            let span = dots[cursor...].prefix { $0.time < time+0.8 }
+            let tracked = flight(span)
+            if tracked > 0.24 { lastFlight = time+0.8 }
+            // Une pause du volant sur le terrain bloque les trajectoires
+            // parasites captées ensuite, notamment sur le court voisin.
+            if time > start+1, span.count >= 6, let first = span.first, let last = span.last,
+               last.time-first.time >= 0.50, map.floor(first.image) != nil,
+               span.allSatisfy({ simd_distance($0.image*scale,first.image*scale) < 16 }) {
+                return min(time+0.35,stop)
+            }
+            while playerIndex+1 < players.count, players[playerIndex].time <= time+0.4 {
+                let a = players[playerIndex], b = players[playerIndex+1]
+                playerIndex += 1
+                if a.time >= time-0.25, moving(a,b),
+                   (pair(a) != nil && pair(b) != nil) || tracked > 0.36 {
+                    lastMove = time+0.6
+                }
+            }
+            time += 0.4
+        }
+        return min(stop,lastFlight,max(start+1.8,lastMove+1.5))
+    }
+
+    /// Repérer aussi le jeu entre deux mises en jeu reconnues. Si le départ
+    /// d'un échange a été manqué, son successeur ne doit pas valider le point
+    /// d'avant. Un déplacement isolé pour ramasser le volant ne suffit pas.
+    private func interveningPlay(_ dots: ArraySlice<ShuttleDot>) -> Bool {
+        guard let first = dots.first, let last = dots.last, last.time-first.time >= 0.6 else { return false }
+        let low = playerIndex(at:first.time)
+        var cursor = dots.startIndex
+        var prior: Double?
+        for i in low..<players.count {
+            let t = players[i].time
+            if t > last.time || i+1 >= players.count { break }
+            guard pair(players[i]) != nil, pair(players[i+1]) != nil, moving(players[i],players[i+1]) else { continue }
+            while cursor < dots.endIndex && dots[cursor].time < t-0.6 { cursor += 1 }
+            if flight(dots[cursor...].prefix { $0.time < t+0.6 }) > 0.30 {
+                if let prior, t-prior <= 2.4 { return true }
+                prior = t
+            }
+        }
+        return false
+    }
+
+    private func reviewMatch(_ dots: [ShuttleDot], sampled: Int, starts: [ServiceStart]) throws -> ShuttleReview {
+        var sequences = [AutoRally]()
+        var cursor = 0, playerIndex = 0
+        // En l'absence d'une cadence régulière, conserver aussi les extraits
+        // sans préparation visible, notamment dans les vidéos montées.
+        let span = (starts.last?.time ?? 0) - (starts.first?.time ?? 0)
+        let regular = starts.count >= 3 && span <= Double(starts.count-1)*60
+        var pending: Detection?
+        for i in 0...starts.count {
+            try Task.checkCancellation()
+            let start = i < starts.count ? starts[i] : nil
+            let boundary = start.map { $0.time-0.75 } ?? Double.infinity
+            let gap = dots[cursor...].prefix { $0.time < boundary }
+            if (!regular && !gap.isEmpty) || (i > 0 && interveningPlay(gap)) {
+                if let pending { sequences.append(pending.rally) }
+                pending = nil
+                let next = start.map { AutoStroke(time:$0.time,mine:($0.server.y > 6.7) == setup.isNear(at:$0.time),shot:.serve) }
+                sequences += try reviewFlights(gap,sampled:gap.count,following:next).sequences
+            }
+            guard let start else { break }
+            let next = i+1 < starts.count ? starts[i+1].time-0.75 : Double.infinity
+            let stop = min(next,setup.changes.filter { $0 > start.time }.min() ?? next)
+            while cursor < dots.count && dots[cursor].time < start.time { cursor += 1 }
+            let window = dots[cursor...].prefix { $0.time <= stop }
+            let end = playEnd(window,from:start.time,until:stop,playerIndex:&playerIndex)
+            var run = [ShuttleDot]()
+            var landing: Int?
+            for dot in window.prefix(while: { $0.time <= end+0.36 }) {
+                if let last = run.last, dot.time <= last.time { continue }
+                run.append(dot)
+                if let impact = landingIndex(run), run[impact].time > end-2.5 {
+                    landing = impact
+                    break
+                }
+            }
+            let detection = analyze(run,landing:landing ?? landingIndex(run,atBreak:true),start:start)
+            if let pending { sequences.append(resolved(pending,before:detection?.serve)) }
+            pending = detection
+            while cursor < dots.count && dots[cursor].time < min(end+1,stop) { cursor += 1 }
+        }
+        if let pending { sequences.append(pending.rally) }
+        return ShuttleReview(sampled:sampled,visible:dots.count,sequences:sequences)
+    }
+
     func review(_ dots: [ShuttleDot], sampled: Int) throws -> ShuttleReview {
+        let starts = try serviceStarts(dots)
+        guard !starts.isEmpty else { return try reviewFlights(dots[...],sampled:sampled,following:nil) }
+        return try reviewMatch(dots,sampled:sampled,starts:starts)
+    }
+
+    private func reviewFlights(_ dots: ArraySlice<ShuttleDot>, sampled: Int, following: AutoStroke?) throws -> ShuttleReview {
         var sequences = [AutoRally](), run = [ShuttleDot]()
         var pending: Detection?
         var visible = 0
+        var lastFlight: Double?
         func finish(_ stop: Int? = nil) {
             defer { run.removeAll(keepingCapacity:true) }
-            let detection = analyze(run,landing:stop ?? landingIndex(run,atBreak:true))
+            let rested = lastFlight.map { (run.first?.time ?? $0)-$0 >= 2.2 } ?? true
+            let detection = analyze(run,landing:stop ?? landingIndex(run,atBreak:true),rested:rested)
             // Ignorer les restes immobiles au sol, sans sauter par-dessus
             // une trajectoire en mouvement dont les contacts ont été perdus.
             if detection == nil {
@@ -124,6 +318,7 @@ struct ShuttleAnalysis {
             }
             if let pending { sequences.append(resolved(pending,before:detection?.serve)) }
             pending = detection
+            lastFlight = run.last?.time
         }
         for i in dots.indices {
             if i.isMultiple(of:512) { try Task.checkCancellation() }
@@ -132,12 +327,15 @@ struct ShuttleAnalysis {
                 let dt = dot.time-last.time
                 guard dt > 0 else { continue }
                 let gap = simd_length((dot.image-last.image)*scale)
-                if i+1 < dots.count, gap > 55, dots[i+1].time-last.time < 0.14,
+                if i+1 < dots.endIndex, gap > 55, dots[i+1].time-last.time < 0.14,
                    simd_length((dots[i+1].image-last.image)*scale) < gap*0.38 { continue }
                 let highArc = max(last.image.y,dot.image.y) < 0.12 && dt < 1.25 && gap < 210
                 let serving = run.count >= 5 && dt < 0.6 && gap < 48 &&
                     simd_length((run[run.count-5].image-last.image)*scale) < 9
-                if (dt > 0.30 && !highArc && !serving) || gap > 3300*dt+30 ||
+                let flying = dt > 0.30 && dt <= 1.60 && run.count >= 4 &&
+                    run.suffix(8).contains { simd_length(($0.image-last.image)*scale) > 30 } &&
+                    landingIndex(run,atBreak:true) == nil
+                if (dt > 0.30 && !highArc && !serving && !flying) || gap > 3300*dt+30 ||
                     setup.isNear(at:last.time) != setup.isNear(at:dot.time) { finish() }
             }
             run.append(dot)
@@ -145,7 +343,7 @@ struct ShuttleAnalysis {
             if let impact = landingIndex(run) { finish(impact) }
         }
         finish()
-        if let pending { sequences.append(pending.rally) }
+        if let pending { sequences.append(resolved(pending,before:pending.serve == nil ? nil : following)) }
         return ShuttleReview(sampled:sampled,visible:visible,sequences:sequences)
     }
 
@@ -175,17 +373,25 @@ struct ShuttleAnalysis {
         return nil
     }
 
-    private func analyze(_ run: [ShuttleDot], landing: Int?) -> Detection? {
+    private func analyze(_ run: [ShuttleDot], landing: Int?, start: ServiceStart? = nil, rested: Bool = true) -> Detection? {
         let end = landing ?? run.count-1
         guard end >= 7, run[end].time-run[0].time >= 0.35 else { return nil }
         var contacts: [Contact] = []
+        if let start {
+            contacts.append(Contact(index:0,foot:start.server,strength:0,service:true))
+        }
         for i in 1..<end {
             let dot = run[i], t = dot.time
+            if let start, t-start.time < 0.28 { continue }
             var a = i-1, b = i+1
             while a > 0 && t-run[a].time < 0.09 { a -= 1 }
             while b < end && run[b].time-t < 0.09 { b += 1 }
             let before = t-run[a].time, after = run[b].time-t
             guard before >= 0.06, before < 0.21, after >= 0.06, after < 0.60 else { continue }
+            if start != nil && (a..<b).contains(where: { j in
+                let dt = run[j+1].time-run[j].time
+                return simd_length((run[j+1].image-run[j].image)*scale) > 3300*dt+30
+            }) { continue }
             let v = (dot.image-run[a].image)*scale/before
             let w = (run[b].image-dot.image)*scale/after
             let turn = simd_length(w-v)
@@ -197,7 +403,7 @@ struct ShuttleAnalysis {
                 (dot.image.y-run[b].image.y)*scale.y > 9 && simd_length(v) < 50 &&
                 simd_length((dot.image-run[0].image)*scale) < 15
             if after >= 0.22 && !hiddenLaunch { continue }
-            let launch = contacts.isEmpty && i >= 3 && t-run[0].time >= 0.095 &&
+            let launch = rested && contacts.isEmpty && i >= 3 && t-run[0].time >= 0.095 &&
                 (hiddenLaunch || (simd_length(v) < 60 && simd_length(w) > 80 && w.y < -12))
             guard (reversal && turn > 155) || sideways || overhead || launch else { continue }
             guard simd_length(w) > 75 || hiddenLaunch, t < run[end].time-0.15 else { continue }
@@ -229,7 +435,8 @@ struct ShuttleAnalysis {
         guard let last = contacts.last else { return nil }
         let finish = landing == nil ? AutoRally.Finish.unknown : outcome(run,hit:last.index,end:end,near:last.near)
         let strokes = contacts.indices.map { i -> AutoStroke in
-            let hit = contacts[i], time = run[hit.index].time
+            let hit = contacts[i]
+            let time = i == 0 ? start?.time ?? run[hit.index].time : run[hit.index].time
             let next = i+1 < contacts.count ? contacts[i+1] : nil
             let prev = i > 0 ? contacts[i-1] : nil
             let until = next?.index ?? end
@@ -260,7 +467,7 @@ struct ShuttleAnalysis {
             }
             return AutoStroke(time:time,mine:hit.near == setup.isNear(at:time),shot:shot)
         }
-        let serve = reliableServe(contacts,run:run,landing:landing) ? strokes.first : nil
+        let serve = start != nil || reliableServe(contacts,run:run,landing:landing) ? strokes.first : nil
         guard contacts.count > 1 || finish != .unknown || serve != nil else { return nil }
         let tentative = landing != nil && finish == .unknown
             ? outcome(run,hit:last.index,end:end,near:last.near,withServe:true) : .unknown

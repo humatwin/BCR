@@ -1,5 +1,11 @@
 # BCR handoff • 2026-12-20
 
+## Analyste IA · services et rallyes en simple · 20 décembre 2026
+
+Le moteur recoupe la préparation des deux joueurs, le déplacement du receveur et le vol du volant. Sur la vidéo 0016 de FineBadminton-20K utilisée pour le réglage, il retrouve les 68 serveurs et 68 séquences. Les deux limites sont dans les tolérances pour 62 rallyes. Le contrôle avec le service suivant donne 61 gagnants corrects et laisse sept points sans réponse. Seules huit fins sont classées, dont une erreur probable à 7–7 dans la première manche. Voir [le protocole et les limites](ios/ANALYSTE.md).
+
+Les 17 tests de suivi du volant passent sur iPhone 17 Pro simulé. Sur 138 tests BCR-Staging, seul le contrôle de parité des traductions échoue. Les 122 clés en écart entre français et chinois simplifié étaient déjà présentes dans le commit de départ 233dcad. Aucun changement des traductions, du serveur ou des droits d’analyse.
+
 ## Analyste IA · 20 décembre 2026
 
 Le rapport vérifie le gagnant avec le service suivant et propose de le revoir. Les fins incertaines peuvent donner un point sans ajouter de faute ni de coup gagnant. Les 139 tests de BCR-Staging ont réussi sur iPhone 17 Pro simulé. Les deux extraits de référence ont conservé leur résultat sur Mac. Les essais de plusieurs échanges utilisent des trajectoires assemblées ou simulées. La validation sur des matchs entiers de club reste à faire. Voir [le guide](ios/ANALYSTE.md).
