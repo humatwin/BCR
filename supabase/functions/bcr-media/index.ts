@@ -135,9 +135,9 @@ async function handle(req:Request):Promise<Response> {
     return error('media_unavailable',503);
   }
 }
-// Site web admin (navigateur) : CORS limité aux origines listées dans BCR_ADMIN_ORIGINS (séparées par des virgules),
+// Site web admin (navigateur) : CORS limité au site Cloudflare (bcr.makebettertrade.workers.dev), à localhost et aux origines de BCR_ADMIN_ORIGINS (séparées par des virgules),
 // plus le serveur de développement local. Les droits restent ceux du JWT, vérifiés par les RPC.
-const origins=new Set(['http://localhost:5173',...(Deno.env.get('BCR_ADMIN_ORIGINS')||'').split(',').map(o=>o.trim())
+const origins=new Set(['http://localhost:5173','https://bcr.makebettertrade.workers.dev',...(Deno.env.get('BCR_ADMIN_ORIGINS')||'').split(',').map(o=>o.trim())
   .filter(o=>/^https:\/\/[a-z0-9.-]+$/.test(o))]);
 function cors(origin:string):Record<string,string>|null {
   if(!origins.has(origin)) return null;

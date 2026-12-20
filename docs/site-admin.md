@@ -34,9 +34,9 @@ Autres protections : session gardée dans l'onglet seulement (`sessionStorage`),
 
 Lecture seule, administrateur en 2FA seulement, aucune table ni droit client. Les courriels ne sont montrés qu'à l'administrateur.
 
-## Fonction Edge `bcr-media` (version 3)
+## Fonction Edge `bcr-media` (version 4)
 
-Ajout du CORS pour le navigateur : origines permises `http://localhost:5173` et celles de la variable `BCR_ADMIN_ORIGINS` (liste séparée par des virgules, `https://` seulement). Réponse `204` au préflight d'une origine permise, `403` sinon. Aucun autre changement de comportement.
+Ajout du CORS pour le navigateur : origines permises `http://localhost:5173`, `https://bcr.makebettertrade.workers.dev` (écrite dans le code en version 4, car l'enregistrement de secrets via l'outil était suspendu) et celles de la variable `BCR_ADMIN_ORIGINS` (liste séparée par des virgules, `https://` seulement). Réponse `204` au préflight d'une origine permise, `403` sinon. Aucun autre changement de comportement.
 
 ## Sections du site
 
@@ -62,7 +62,7 @@ L’interface actuelle de Cloudflare crée un « Worker » avec fichiers statiqu
 2. Branche de production : `dev/backend`. Répertoire racine : `admin-web`. Commande : `npm run build`. Sortie : `dist`.
 3. Variables : `VITE_SUPABASE_URL=https://tfhofsevbgrdeypryuqk.supabase.co`, `VITE_SUPABASE_PUBLISHABLE_KEY=<clé publiable du staging>`, `NODE_VERSION=22`.
 4. **Zero Trust › Access › Applications › Self-hosted** sur l'adresse `*.pages.dev` du projet, politique « Allow » limitée aux courriels des administrateurs (méthode : code à usage unique par courriel).
-5. Ajouter l'adresse du site à `BCR_ADMIN_ORIGINS` dans les secrets de la fonction Edge `bcr-media` (Supabase, staging).
+5. Adresse actuelle du site : `https://bcr.makebettertrade.workers.dev` (Worker `bcr`), déjà permise dans le code. Une autre adresse s'ajoute à `BCR_ADMIN_ORIGINS` dans les secrets de la fonction Edge `bcr-media` (Supabase, staging).
 
 En local : `cd admin-web && cp .env.example .env.local` (clé publiable), `npm install`, `npm run dev`, puis http://localhost:5173.
 
