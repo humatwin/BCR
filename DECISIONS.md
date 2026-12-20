@@ -150,3 +150,11 @@ La carte de partage affiche un seul classement, le meilleur, avec sa portée en 
 ## Plusieurs administrateurs • 2026-12-17
 
 Le propriétaire veut deux administrateurs. La limite d'un seul administrateur (07) est levée ; le rôle reste attribué en base seulement, jamais par le JWT ni par le mode actif, et un administrateur ne peut toujours pas en suspendre un autre.
+
+## Changements faits hors dépôt, rendus officiels • 2026-12-20
+
+Le propriétaire a modifié staging avec un autre assistant du 17 au 19 décembre, puis a demandé de rendre ces changements officiels directement dans `dev/backend`. Ils sont repris tels qu'appliqués, sans réécriture, avec une empreinte qui prouve l'identité du SQL (voir [guide](docs/changements-hors-depot-2026-12.md)).
+
+Le propriétaire a validé trois écarts aux règles précédentes. Un administrateur peut publier un moment fort en attestant les droits, sans attendre l'étape 17 ; le consentement par joueur et l'autorisation parentale s'y ajouteront. Une tâche `pg_cron` quotidienne tourne sur staging pour les tournois à venir, par exception à « aucun cron sur staging ». La production reste sans changement. Enfin, l'offre analyste devient un service payant d'analyse de partie par IA : seul le contrôle d'accès existe, avec un rapport d'essai gratuit. Tout fournisseur d'IA ou de paiement demandera son accord, car il entraîne un coût.
+
+La liaison d'une fiche accepte l'ordre ABC « Nom, Prénom », sans tri approximatif des mots, pour ne pas affaiblir la règle « jamais de fusion sur le nom seul ».
