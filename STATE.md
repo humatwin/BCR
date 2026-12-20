@@ -285,7 +285,7 @@ Non vérifié : connexion réelle avec 2FA et écrans dans un navigateur, import
 
 ## Live YouTube et tableau de score • 2026-12-20
 
-Demande du propriétaire : contrôler le live depuis le site admin (noms, score, logo) ; diffusion sur la chaîne YouTube de BCR avec OBS (choix du propriétaire), vidéo retransmise dans l'app. Migration 40 (`bcr_live_v1`) installée sur staging. Site : section « Live YouTube » (préparer, démarrer, +1 / −1, service, annuler, masquer le tableau, terminer) et page publique `/overlay` (tableau transparent pour OBS, relecture toutes les 1,5 s). Logo provisoire (`admin-web/public/logo.svg`) en attendant le vrai logo.
+Demande du propriétaire : contrôler le live depuis le site admin (noms, score, logo) ; diffusion sur la chaîne YouTube de BCR avec OBS (choix du propriétaire), vidéo retransmise dans l'app. Migration 40 (`bcr_live_v1`) installée sur staging. Site : section « Live YouTube » (préparer, démarrer, +1 / −1, service, annuler, masquer le tableau, terminer) et page publique `/overlay` (tableau transparent pour OBS, relecture toutes les 1,5 s). Icône officielle de l'app à gauche du tableau et en filigrane en bas à gauche (`admin-web/public/bcr-icon.png`).
 
 Tests : suite 40 réussie sur staging dans la transaction de la migration, annulée ; après installation, `bcr_live_v1` renvoie `live: null`, 0 ligne. `npm test` 34/34 (règles de score et liens YouTube), build réussi, rendu du tableau vérifié en navigateur (fond transparent). Non vérifié : OBS réel, connexion admin réelle, lecture dans l'app (à faire dans le fil iPhone avec `bcr_live_v1`).
 

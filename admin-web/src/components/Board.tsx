@@ -32,7 +32,7 @@ function Row({ name, games, score, serving }: { name: string; games: number; sco
 export function Board({ live }: { live: Pick<LiveData, 'player_a' | 'player_b' | 'score_a' | 'score_b' | 'games_a' | 'games_b' | 'server'> }) {
   return (
     <div className="board" role="img" aria-label={`${live.player_a} ${live.score_a}, ${live.player_b} ${live.score_b}`}>
-      <div className="board-logo"><img src="/logo.svg" alt="BCR" /></div>
+      <div className="board-logo"><img src="/bcr-icon.png" alt="BCR" /></div>
       <div className="board-rows">
         <Row name={live.player_a} games={live.games_a} score={live.score_a} serving={live.server === 'a'} />
         <Row name={live.player_b} games={live.games_b} score={live.score_b} serving={live.server === 'b'} />

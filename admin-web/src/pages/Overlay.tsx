@@ -23,10 +23,16 @@ export function Overlay() {
       clearTimeout(timer);
     };
   }, []);
-  if (!live || !live.board || live.status === 'ended') return null;
+  if (!live || live.status === 'ended') return null;
+  // Filigrane BCR en bas à gauche, présent tant qu'un live est ouvert, même si le tableau est masqué.
   return (
-    <div className="overlay-wrap">
-      <Board live={live} />
-    </div>
+    <>
+      {live.board && (
+        <div className="overlay-wrap">
+          <Board live={live} />
+        </div>
+      )}
+      <img className="overlay-mark" src="/bcr-icon.png" alt="BCR" />
+    </>
   );
 }
