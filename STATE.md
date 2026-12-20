@@ -1,5 +1,9 @@
 # BCR handoff • 2026-12-18
 
+## Analyste IA · 19 décembre 2026
+
+Dans Plus → Analyste IA, les invités voient l’invitation à créer un compte ou à se connecter pour profiter de la première analyse gratuite. L’exemple reste accessible. Le compte connecté conserve ses droits existants.
+
 ## Tournois · 18 décembre 2026
 
 Sur iPhone, Tournois s’ouvre sur Tous. Huit tournois à venir étaient absents du filtre Principaux au moment de la vérification. Les liens par UUID ont ouvert les tableaux d’ABC 4 Québec et le palmarès d’ABC 1 Sherbrooke dans le navigateur. Après 14 jours révolus depuis la fin, seules les catégories avec une finale unique validée et un côté gagnant public complet figurent dans BCR. Les autres restent à consulter à la source. Voir [le parcours](ios/README.md).

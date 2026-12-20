@@ -548,6 +548,8 @@
 "analyst.title" = "Analyste IA";
 "analyst.video" = "Vidéo de match";
 "analyst.headline" = "Tes échanges";
+"analyst.guest.headline" = "Ta première analyse gratuite";
+"analyst.guest.detail" = "Connecte-toi ou crée un compte pour analyser tes coups et tes déplacements à partir de ta vidéo de match. Aucun abonnement requis.";
 "analyst.description" = "Découvre tes coups, tes gagnants, tes fautes et tes déplacements. Ta première analyse est gratuite.";
 "analyst.sample" = "Voir un exemple";
 "analyst.sample.detail" = "Échange de 14 s en simple · Sans crédit";

@@ -548,6 +548,8 @@
 "analyst.title" = "AI Analyst";
 "analyst.video" = "Match video";
 "analyst.headline" = "Your rallies";
+"analyst.guest.headline" = "Your first free analysis";
+"analyst.guest.detail" = "Sign in or create an account to analyze your shots and court coverage from your match video. No subscription required.";
 "analyst.description" = "See your shots, winners, errors and court coverage. Your first analysis is free.";
 "analyst.sample" = "See a sample report";
 "analyst.sample.detail" = "14-second singles rally · No credit needed";

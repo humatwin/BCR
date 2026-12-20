@@ -1,5 +1,9 @@
 ## BCR 2.0 pour iPhone
 
+### Vérifier Analyste IA en invité
+
+Dans Plus → Analyste IA, vérifier que la première analyse gratuite est annoncée et que « Voir un exemple » ouvre le rapport sans proposer l’importation de vidéo. Revenir et toucher « Créer un compte ou me connecter » pour retrouver l’accueil de connexion. Une fois connecté, vérifier les droits du compte dans Analyste IA.
+
 ### Lancer sur iPhone
 
 Ouvrir [BCR-Staging.xcodeproj](BCR-Staging.xcodeproj), choisir le schéma **BCR-Staging**, sélectionner l’iPhone physique et lancer avec **⌘R**. Le schéma **BCR** du [projet principal](BCR.xcodeproj) utilise les mêmes réglages en Debug. Les deux compilent les sources enregistrées dans `ios/BCR` et utilisent les tests dans `ios/BCRTests`. Pour incorporer des modifications distantes, les intégrer d’abord à cette copie de travail.
