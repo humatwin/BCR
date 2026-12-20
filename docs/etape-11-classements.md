@@ -19,6 +19,8 @@ Classement national Badminton Canada : migration [18](../db/backend/18_national_
 
 ## Calcul
 
+> Depuis la migration 42 (2026-12-20), les listes MD, WD et XD classent des paires : voir [classements par paires](classements-paires.md).
+
 `bcr_stats.refresh_v1()` reste le seul point d'entrée : places, v1, v2 puis classements, dans la même transaction et sous le même verrou. Rien n'est calculé pendant une lecture.
 
 - Jour de référence `as_of` : date de Montréal de l'actualisation.

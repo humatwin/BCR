@@ -260,6 +260,14 @@ Reste côté app : afficher `headline.label` et `headline.detail` sur la story a
 
 À la demande du propriétaire : son compte de test staging (makebettertrade) a reçu le rôle `admin` en plus de joueur et parent. Migration 30 (`bcr_admins_v1`, installée sur staging) : retrait de l'index `single_launch_admin` de 07 pour permettre un second administrateur (njeannicolas, à activer dès que ce compte existera sur staging). Aucune fonction ne lit l'administrateur comme valeur unique. Retrait protégé : refusé s'il y a plus d'un administrateur. Attention : les suites 23 et 27 (et d'autres) exigent un staging sans administrateur ; retirer le rôle le temps de les rejouer.
 
+## Classements des doubles et du mixte par paires • 2026-12-20
+
+Demande du propriétaire. [Guide](docs/classements-paires.md). Migration 42 (`bcr_pair_rankings_v1`) installée sur staging : en MD, WD et XD chaque rang est une paire (deux partenaires établis et actifs, au moins un match reconnu ensemble dans les 12 mois, cote = moyenne des deux), simple et Général inchangés. Table privée `bcr_stats.ranking_pairs_v1` (matchs ensemble par semaine) sous RLS, colonne `partner` dans `rankings_v1`, jalons de rang pour le partenaire. Contrats compatibles : `players`, `kind`, `entry`, `partner`, état `no_ranked_pair`. Dépend de 22 (divisions, PR 11, fusionnée le 2026-12-20).
+
+Staging : suite 42 réussie deux fois, dans la transaction de la migration (avec comparaison : simple et Général identiques à 17 le même jour) puis sur l'état installé, chaque fois annulée. Contrôles : forme des listes, règles de chaque paire, aucune paire admissible perdue, province et âge, rejeu identique, contraintes, lecture invité, « Ma position », jalons idempotents, droits. Carte de partage vérifiée sur le n° 1 du mixte. Classements recalculés au 2026-12-20 (comparaison au 2026-12-13). Production inchangée, aucun cron, aucun coût.
+
+Non vérifié : le retrait (testé dans une transaction, mais la question de confirmation de Supabase est restée sans réponse : rien n'a été exécuté) ; appel HTTP réel ; affichage dans l'app.
+
 ## Changements faits hors dépôt, rendus officiels • 2026-12-20
 
 [Guide](docs/changements-hors-depot-2026-12.md). Du 17 au 19 décembre, le propriétaire a fait appliquer sur staging, avec un autre assistant, six migrations et une fonction Edge, sans commit. À sa demande, elles sont versées telles quelles dans `dev/backend` : 31 liaison avec l'ordre ABC « Nom, Prénom », 32 accès à l'offre analyste (analyse de partie par IA, payante, essai gratuit, ni IA ni paiement branchés), 33 photo des annonces, 34 publication d'un moment fort par un administrateur qui atteste les droits, 35 édition d'un moment fort, 36 `pg_cron` sur staging avec la tâche quotidienne des tournois à venir (10 h 40 UTC). Fonction Edge `bcr-media` (import vidéo et liens signés de 60 s, staging seulement).
