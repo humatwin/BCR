@@ -7,7 +7,7 @@ Code : [`admin-web/`](../admin-web) (React 19, TypeScript, Vite, `@supabase/supa
 ## Décisions du propriétaire • 2026-12-20
 
 - Hébergement **Cloudflare Pages** (gratuit, usage commercial permis), protégé par **Cloudflare Access** (gratuit jusqu'à 50 utilisateurs) : seuls les courriels autorisés voient la page. 0 $.
-- Périmètre validé : courtes vidéos, annonces, fiches et usurpation, signalements de match, photos, comptes, réglages sportifs, tableau de bord, santé de la collecte, journal des actions, **Journal BCR** (section prévue, branchée quand son backend existera).
+- Périmètre validé : courtes vidéos, annonces, fiches et usurpation, signalements de match, photos, comptes, réglages sportifs, tableau de bord, santé de la collecte, journal des actions, **Journal BCR** (générer, éditer, programmer, retirer ; voir [journal-bcr.md](journal-bcr.md)).
 
 ## Sécurité : trois barrières
 
@@ -45,7 +45,7 @@ Ajout du CORS pour le navigateur : origines permises `http://localhost:5173`, `h
 | Tableau de bord | `bcr_admin_metrics_v1`, `bcr_admin_growth_v1`, `bcr_admin_retention_v1` |
 | Courtes vidéos | import `bcr-media/bcr_admin_video_import_v1` (affiche JPEG tirée de la vidéo dans le navigateur), `bcr_highlight_submit_v1`, `bcr_admin_highlight_edit_v1`, `bcr_admin_highlight_update_v1`, `bcr_admin_highlight_review_v1`, `bcr_admin_highlight_publish_v1` (attestation des droits), `bcr_admin_highlights_v1`, aperçu `bcr_video_url_v1`, suppression `bcr_admin_video_remove_v1`, choix du tournoi et du match `bcr_find_events_v1`, `bcr_event_matches_v2` |
 | Annonces | `bcr_admin_announcements_v1`, `_save_v1` (photo JPEG réduite à 300 Ko dans le navigateur), `_state_v1`, `_log_v1`, `bcr_announcement_photo_v1` |
-| Journal BCR | Aucune : section d'attente, rien d'inventé |
+| Journal BCR | `bcr_admin_journal_v1`, `_generate_v1`, `_get_v1`, `_save_v1`, `_state_v1`, `_log_v1` ([guide](journal-bcr.md)) |
 | Fiches et usurpation | `bcr_admin_claim_alerts_v1`, `bcr_admin_profile_cases_v1`, `bcr_admin_review_profile_v1` (référence de preuve générée et affichée) |
 | Signalements de match | `bcr_admin_match_reports_v1`, `bcr_admin_review_match_report_v1` |
 | Photos | `bcr_admin_takedowns_v1`, `bcr_admin_takedown_decide_v1`, `bcr_admin_media_v1` |

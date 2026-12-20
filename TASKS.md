@@ -57,7 +57,7 @@
 
 - [x] Site web d'administration — [Guide](docs/site-admin.md). `admin-web/`, migrations 38 (2FA obligatoire pour l'admin) et 39 (comptes, journal des actions, santé de la collecte) installées sur staging, `bcr-media` v3 (CORS). En attente de validation.
 - [ ] Site admin — créer le compte Cloudflare (propriétaire), projet Pages (`admin-web`, branche `dev/backend`), application Access limitée aux courriels admin, puis `BCR_ADMIN_ORIGINS` dans les secrets de `bcr-media` ; essai de bout en bout avec 2FA et import d'une vraie vidéo.
-- [ ] Site admin — brancher la section Journal BCR quand son backend existera (groupe E) ; aperçu des photos quand le service média sera hébergé.
+- [x] Site admin — section Journal BCR branchée (2026-12-20, migration 44). Reste : aperçu des photos quand le service média sera hébergé.
 - [ ] App iPhone — retirer les écrans d'administration (fil iPhone) ; côté serveur, ils sont déjà fermés aux sessions sans 2FA.
 - [x] Live YouTube — migration 40, section Live du site et tableau `/overlay` pour OBS. En attente de validation.
 - [ ] Live YouTube — essai réel avec OBS ; afficher la vidéo YouTube du live dans l'app (fil iPhone, `bcr_live_v1`).
@@ -96,12 +96,12 @@ Une même lecture des tableaux d'un tournoi sert les deux écrans.
 
 Dépend des classements (11), moments forts (13), notifications (14), carte de partage (15) et surtout du consentement et de la modération (17) : aucun joueur, mineur surtout, ne paraît sans consentement. À découper en sous-étapes, dans cet ordre :
 
-- [ ] E1 — Rendez-vous : une édition par mois, parution le 1er à 19 h (heure de Montréal), compte à rebours sur l'accueil les jours avant (« Le Journal de décembre paraît dans 3 jours »), le soir même l'app s'ouvre sur la couverture. Notification à tous à la parution, et message spécial « Tu es dans le Journal de décembre » envoyé avant les autres aux joueurs qui y figurent.
-- [ ] E2 — Contenu généré automatiquement et figé à la parution : couverture (joueur ou moment du mois en pleine page, avec son highlight vidéo) ; classements du mois (élite, mais aussi par catégorie, province, club et âge) ; mentions (plus grande progression de cote, plus longue série de victoires, match le plus serré, retour du mois, première victoire, joueur le plus actif, etc.) ; highlights du mois. Relecture par l'administrateur avant parution.
-- [ ] E3 — Édition personnelle : une page par joueur, « Ton mois en chiffres » (matchs joués, progression, meilleur highlight, rang dans son club), même s'il n'est pas dans l'édition publique.
+- [ ] E1 — Fait le 2026-12-20 : parution programmée, compte à rebours et couverture fraîche (`bcr_journal_home_v1`). Reste : écrans de l'app, notifications (catégorie et tâche planifiée à valider). Rendez-vous : une édition par mois, parution le 1er à 19 h (heure de Montréal), compte à rebours sur l'accueil les jours avant (« Le Journal de décembre paraît dans 3 jours »), le soir même l'app s'ouvre sur la couverture. Notification à tous à la parution, et message spécial « Tu es dans le Journal de décembre » envoyé avant les autres aux joueurs qui y figurent.
+- [x] E2 (backend et site admin, 2026-12-20, migration 44, [guide](docs/journal-bcr.md)) — sauf classements par club. Contenu généré automatiquement et figé à la parution : couverture (joueur ou moment du mois en pleine page, avec son highlight vidéo) ; classements du mois (élite, mais aussi par catégorie, province, club et âge) ; mentions (plus grande progression de cote, plus longue série de victoires, match le plus serré, retour du mois, première victoire, joueur le plus actif, etc.) ; highlights du mois. Relecture par l'administrateur avant parution.
+- [ ] E3 — Fait le 2026-12-20 : `bcr_journal_personal_v1` (sauf rang dans son club). Reste : écran de l'app. Édition personnelle : une page par joueur, « Ton mois en chiffres » (matchs joués, progression, meilleur highlight, rang dans son club), même s'il n'est pas dans l'édition publique.
 - [ ] E4 — Cartes partageables : chaque mention devient une carte format Story avec le logo BCR (« Joueur le plus actif de décembre — Club X »), partage Instagram en un geste (même mécanisme que l'étape 15).
 - [ ] E5 — Votes du public pendant le mois : highlight du mois et joueur du mois, un vote par compte, résultat dévoilé dans le journal. Protéger contre les abus (étape 9).
-- [ ] E6 — Archive et trophée : chaque édition reste consultable ; « J'étais dans le Journal de mars 2027 » devient un badge permanent sur le profil.
+- [ ] E6 — Fait le 2026-12-20 : `bcr_journal_archive_v1`, `bcr_journal_player_v1` (badge). Reste : écrans de l'app. Archive et trophée : chaque édition reste consultable ; « J'étais dans le Journal de mars 2027 » devient un badge permanent sur le profil.
 - [ ] E7 — Commandites : « Le Journal BCR, présenté par [marque] », une page par commanditaire, couverture commanditée. Sur accord du propriétaire (aspect commercial et contrats).
 
 ## Travaux sportifs existants
