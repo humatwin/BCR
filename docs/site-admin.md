@@ -56,6 +56,8 @@ Ajout du CORS pour le navigateur : origines permises `http://localhost:5173` et 
 
 ## Mise en ligne (Cloudflare, gratuit)
 
+L’interface actuelle de Cloudflare crée un « Worker » avec fichiers statiques (commande `npx wrangler deploy`, configuré par [`admin-web/wrangler.jsonc`](../admin-web/wrangler.jsonc)) : même résultat, même gratuité. Réglages : répertoire racine `admin-web`, commande de build `npm run build`, commande de déploiement `npx wrangler deploy`, previews désactivés, « Protect with Cloudflare Access » activé.
+
 1. Créer un compte Cloudflare (gratuit), puis **Workers & Pages › Créer › Pages › Connecter à Git** et choisir `humatwin/BCR`.
 2. Branche de production : `dev/backend`. Répertoire racine : `admin-web`. Commande : `npm run build`. Sortie : `dist`.
 3. Variables : `VITE_SUPABASE_URL=https://tfhofsevbgrdeypryuqk.supabase.co`, `VITE_SUPABASE_PUBLISHABLE_KEY=<clé publiable du staging>`, `NODE_VERSION=22`.
