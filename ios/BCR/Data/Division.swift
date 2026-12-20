@@ -10,9 +10,25 @@ struct LocalizedName: Decodable, Sendable, Hashable {
     let en: String?
 
     /// Langue de l'interface (celle de l'app, pas forcément celle de l'appareil).
-    static var prefersEnglish: Bool { Bundle.main.preferredLocalizations.first?.hasPrefix("en") == true }
+    static var prefersEnglish: Bool { AppLanguage.current.serverCode == "en" }
 
-    func text(english: Bool = LocalizedName.prefersEnglish) -> String {
+    func text() -> String {
+        let language = AppLanguage.current
+        if language == .mandarin {
+            switch en ?? fr {
+            case "Bronze": return "青铜"
+            case "Silver", "Argent": return "白银"
+            case "Gold", "Or": return "黄金"
+            case "Platinum", "Platine": return "铂金"
+            case "Diamond", "Diamant": return "钻石"
+            case "Elite", "Élite": return "精英"
+            default: break
+            }
+        }
+        return text(english: language.serverCode == "en")
+    }
+
+    func text(english: Bool) -> String {
         (english ? en ?? fr : fr ?? en) ?? ""
     }
 }

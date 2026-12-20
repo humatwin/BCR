@@ -258,6 +258,7 @@ struct ProfileStoryCard: View {
         .frame(width: 1080, height: 1920)
         .background(Brand.heroGradient)
         .environment(\.colorScheme, .dark)
+        .environment(\.locale, AppLanguage.current.locale)
     }
 
     private var avatar: some View {
@@ -295,7 +296,7 @@ struct ProfileStoryCard: View {
                         .lineLimit(2).minimumScaleFactor(0.6)
                 }
                 if let of = card.headline?.of {
-                    Text(String(localized: "share.rank.of \(of)"))
+                    Text(AppLanguage.string("share.rank.of \(of)"))
                         .font(.system(size: 34, weight: .medium))
                         .foregroundStyle(Color.white.opacity(0.8))
                 }

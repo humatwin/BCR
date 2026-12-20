@@ -160,9 +160,10 @@ final class ProfileStore: ObservableObject {
     @Published private(set) var nextOffset: Int?
     @Published private(set) var loadingMore = false
     /// Lectures secondaires : un échec n'empêche pas d'afficher la fiche.
-    @Published private(set) var position: RankingPosition?
-    @Published private(set) var positionPhase = LoadPhase.idle
-    @Published private(set) var photoCount: Int?
+    @Published private(set) var photos: [UUID] = []
+    @Published private(set) var morePhotos = false
+    private var photoOffset = 0
+    private var photoRevision = 0
     @Published private(set) var photoPhase = LoadPhase.idle
     /// Bilan de l'année en cours, calculé sur la chronologie publique (`bcr_player_stats_v1`
     /// exige une session : les invités n'y ont pas accès).
@@ -217,14 +218,13 @@ final class ProfileStore: ObservableObject {
         } catch {
             let failure = BCRError.from(error)
             // Une fiche inconnue ou suspendue répond « unavailable » : message propre à l'app.
-            phase = .failed(failure.code == "unavailable" ? String(localized: "player.unavailable") : failure.text)
+            phase = .failed(failure.code == "unavailable" ? AppLanguage.string("player.unavailable") : failure.text)
             return
         }
-        async let rankingRead: Void = loadPosition()
         async let photoRead: Void = loadPhotos()
         async let seasonRead: Void = loadSeason()
         async let titlesRead: Void = loadEventTitles()
-        _ = await (rankingRead, photoRead, seasonRead, titlesRead)
+        _ = await (photoRead, seasonRead, titlesRead)
     }
 
     /// Victoires et matchs de l'année civile en cours (heure de Montréal). On lit la chronologie
@@ -334,40 +334,28 @@ final class ProfileStore: ObservableObject {
         eventTitles.merge(found) { current, _ in current }
     }
 
-    /// Place dans les cinq listes de la cote BCR (`bcr_ranking_position_v1`).
-    func loadPosition() async {
-        positionPhase = .loading
-        do {
-            let loaded: RankingPosition = try await BCRClient.shared.call("bcr_ranking_position_v1", [
-                "p_player": .string(playerID),
-            ])
-            position = loaded
-            positionPhase = .loaded
-        } catch is CancellationError {
-            return
-        } catch {
-            positionPhase = .failed(BCRError.from(error).text)
-        }
-    }
-
-    /// Photos publiées où le joueur est identifié (`bcr_player_media_v1`). On compte seulement :
-    /// l'affichage des images attend le service photo.
-    func loadPhotos() async {
+    func loadPhotos(more: Bool = false) async {
+        if more && (!morePhotos || photoPhase == .loading) { return }
+        photoRevision += 1
+        let revision = photoRevision
+        let offset = more ? photoOffset : 0
+        if !more { photos = []; morePhotos = false }
         photoPhase = .loading
         do {
             let page: PlayerMediaPage = try await BCRClient.shared.call("bcr_player_media_v1", [
-                "p_player": .string(playerID), "p_limit": .int(Self.photoPageSize), "p_offset": 0,
+                "p_player": .string(playerID), "p_limit": .int(Self.photoPageSize), "p_offset": .int(offset),
             ])
-            photoCount = page.items.count
+            guard revision == photoRevision else { return }
+            photos = PhotoSite.append(page, to: photos)
+            photoOffset = offset + page.items.count
+            morePhotos = page.items.count == Self.photoPageSize
             photoPhase = .loaded
-        } catch is CancellationError {
-            return
         } catch {
+            guard revision == photoRevision else { return }
             photoPhase = .failed(BCRError.from(error).text)
         }
     }
 
-    /// Au-delà, l'app affiche « 50+ ».
     static let photoPageSize = 50
 
     func loadMore() async {

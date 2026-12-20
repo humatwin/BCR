@@ -1,5 +1,17 @@
 # Decisions and failure modes
 
+## Widgets et alertes locales · 19 décembre 2026
+
+- Le groupe partagé ne contient ni identité de compte ni jeton. L’extension affiche le dernier relevé de l’app. La cote et le rang BCR d’une discipline restent distincts du rang et des points de l’édition de Badminton Canada.
+- Les préférences locales sont séparées par compte. Les invitations personnelles dépendent de la fiche ou du droit à l’essai, et les alertes de publication utilisent les identifiants publics. Les messages ne reprennent pas le nom des adversaires ni le texte libre des publications.
+- Les nouveautés du journal passent par les annonces de l’accueil. Aucune nouvelle route ni inscription APNs. Les résultats dépendent des lectures réussies et des fenêtres de rafraîchissement accordées par iOS.
+
+## Interface iPhone · 19 décembre 2026
+
+- La langue d’affichage est un réglage local, conservé entre les connexions. Le mandarin utilise les ressources `zh-Hans`. Les contrats d’inscription et d’annonces n’acceptent que `fr` et `en`, donc l’app leur transmet `en` pour le mandarin.
+- Les favoris de tournois sont enregistrés séparément des favoris de joueurs pour chaque compte et pour les invités. Le titre sert uniquement à l’affichage et à la recherche. L’ouverture depuis Matchs utilise l’UUID du tournoi.
+- La fiche présente la division fournie par `bcr_profile_v1` pour chaque discipline, sans la déduire de la cote. Les tableaux de classement conservent les positions numériques.
+
 ## Identity
 
 - Activity is at least one observed game with points played during (local date minus one year, local date]. Absence means unobserved. Scored retirements and some single-game matches count toward activity only. Exclude future fixtures, cancellations, walkovers and byes.
@@ -62,6 +74,10 @@ Décision du propriétaire sur BCR-staging. Le deuxième administrateur conserve
 
 Le propriétaire choisit une vidéo sur le téléphone et reporte les prix. Le premier rapport utilisable est offert une fois par compte. L’analyse reste sur l’appareil. Les points et les coups sont annotés manuellement et restent privés. Hypothèse à valider pour l’offre mensuelle BCR Premium, analyses illimitées tant que la période est active. Le prix d’une analyse et celui du forfait viendront de StoreKit.
 
+## Points de l’Analyste IA · 20 décembre 2026
+
+Le côté qui sert au début de l’échange suivant permet de vérifier le point précédent. Quand ce service est fiable, il prime sur une chute contradictoire. Dans ce cas la cause reste incertaine. Les fautes et coups gagnants exigent un indice visuel compatible. Le rapport conserve le côté et l’instant du service pour la relecture. Voir [les critères et les limites](ios/ANALYSTE.md).
+
 ## Rapport Analyste IA · 2026-12-17
 
 Le lecteur utilise un seul AVPlayer et la vidéo choisie dans Photos. L’historique conserve les statistiques et invite à choisir à nouveau le fichier. Les points estimés excluent les fins indéterminées.
@@ -102,3 +118,7 @@ Le projet BCR en Debug et les deux configurations de BCR-Staging utilisent le m�
 
 - Les favoris locaux sont associés à l’identifiant du compte ou au mode invité. La déconnexion les conserve. L’effacement sur cet iPhone demande confirmation et ne supprime aucun compte sur le serveur.
 - L’effet cristal colore uniquement les lettres du nom et dépend du palier 6 actuel, toutes disciplines confondues. Elle repose sur l’identifiant BCR, indépendamment du rang et des homonymes.
+
+## Photos de tournoi · 20 décembre 2026
+
+Le photographe fixe le prix. La vente est ouverte à tous sur le site, même sans compte BCR. Aucun joueur obligatoire pour la galerie. Chaque joueur coché apparaît dans le lot par identifiant BCR et la photo rejoint sa fiche. La plateforme reçoit 11 % ou 6 % avec un abonnement mensuel de 9 $ CA. Le compte Stripe du vendeur paie les frais de traitement des ventes. Choix d’implémentation de préproduction, prix par photo commun au lot et achat invité associé au navigateur. Les liens d’achat restent en Debug en attente de validation App Store.

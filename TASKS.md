@@ -1,5 +1,12 @@
 # Work queue
 
+## Widgets et notifications iPhone · 19 décembre 2026
+
+- [x] Conserver l’icône claire et ajouter la variante sombre fournie.
+- [x] Séparer cote BCR et points de Badminton Canada dans deux widgets de la fiche connectée.
+- [x] Ajouter les préférences, les rappels d’essai et les alertes locales de progression, de numéro un, de vidéos et de publications.
+- [ ] Vérifier sur iPhone signé les groupes partagés, la livraison des alertes et les actualisations en arrière-plan.
+
 Backend P0 remains open and separate. Frontend work is authorized on dev/frontend.
 
 ## Backend P0 • historical reference
@@ -49,12 +56,15 @@ P0 remains open. Production project `lzqcugneykyvfzttbjdm` was verified read-onl
 - [ ] Moments forts : brancher les extraits des lives quand le backend les servira (le lecteur est prêt).
 - [x] Diffusion en direct : direct dominant dans la fiche du tournoi, notification sur l'accueil, plein écran spectateur (2026-12-15). Écrans prêts, mode démo Debug.
 - [ ] Brancher les directs sur la fonction backend des lives quand le fournisseur vidéo sera choisi (`LiveDirectory.refresh`).
-- [ ] 2/18 · After approval, add an in-app language selector and persistence over the system-based FR/EN resources. Pour l'instant : réglage iOS par app, lien dans Plus › Réglages.
+- [x] 2/18 · 19 décembre 2026 · Choix de langue à la connexion et dans Réglages, mémorisé sur l’iPhone. Français, anglais et mandarin en chinois simplifié.
+- [x] 19 décembre 2026 · Réunir les actions du compte, enregistrer les tournois favoris, ouvrir une fiche tournoi depuis Matchs et afficher les rangs par discipline dans Classement.
 - [ ] 3/18 · App navigation and session management, after step 2.
 - Later phases · 4–8 player profiles and photos, 9–11 matches and ratings, 12–14 highlights and notifications, 15–17 community and photographers, 18 subscriptions, consent, settings and release preparation.
 
 ## Analyste IA · 2026-12-16
 
+- [x] 2026-12-20 · Vérifier le point avec le service suivant, distinguer le gagnant de la cause et permettre de revoir le service.
+- [x] 2026-12-19 · Inviter les visiteurs à se connecter avant l’analyse vidéo et présenter la première analyse gratuite en français et en anglais.
 - [x] Première version vidéo en FR et EN dans la copie isolée. Exemple, suivi des deux côtés, annotations, historique, essai par compte et intégration StoreKit désactivée en attente de configuration.
 - [x] 2026-12-17 · Suivi TrackNet sur l’appareil, classifieur de coups, décisions prudentes en fin d’échange, relecture et proposition de cadre. Aucune saisie de coup ou de résultat requise.
 - [ ] Mesurer séparément les contacts manqués, les familles de coups, les erreurs d’attribution et les fins indécises sur des matchs de club annotés. Inclure sorties, filet et changements de côté.
@@ -89,3 +99,8 @@ P0 remains open. Production project `lzqcugneykyvfzttbjdm` was verified read-onl
 - [x] Afficher par défaut les 14 prochains jours tous circuits confondus, relier les tableaux officiels et retirer la pastille de vérification.
 - [x] Après 14 jours, afficher les gagnants par catégorie et le palmarès officiel sans supprimer l’historique.
 - [x] Sur BCR-staging seulement, actualiser le calendrier et activer la tâche quotidienne à 10 h 40 UTC avec l’accord du propriétaire.
+
+## Photos de tournoi · 20 décembre 2026
+
+- [x] Galerie et studio local, recherche par tournoi, match et joueur, inscription sur les fiches et paiement simulé sans compte.
+- [ ] Héberger les deux services HTTPS, valider et publier le contrat de test, configurer Stripe Test et BCR_PHOTO_URL. Vérifier une vraie session, le filigrane, les deux commissions et les frais avant ouverture. Valider les liens externes par boutique.

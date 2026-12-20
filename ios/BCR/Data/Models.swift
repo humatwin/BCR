@@ -78,6 +78,11 @@ struct PlayerRating: Decodable, Sendable, Hashable {
     let matchesToDivision: Int?
 
     var isProvisional: Bool { (matches ?? 0) < 15 }
+
+    var remainingToDivision: Int {
+        guard division == nil else { return 0 }
+        return max(matchesToDivision ?? (15 - (matches ?? 0)), 0)
+    }
 }
 
 /// Page de `bcr_profile_timeline_v1`.
@@ -177,7 +182,7 @@ struct TimelineRating: Decodable, Sendable {
 
 /// Tournoi du calendrier collecté, `bcr_find_events_v3` (lecture tolérante : les champs ajoutés
 /// sont facultatifs, le direct et les favoris construisent aussi ce modèle).
-struct EventSummary: Decodable, Sendable, Hashable, Identifiable {
+struct EventSummary: Codable, Sendable, Hashable, Identifiable {
     let id: String
     let title: String
     let startsOn: String?
@@ -311,10 +316,38 @@ struct RankingItem: Decodable, Sendable, Hashable, Identifiable {
     let uncertainty: Double?
     let matches: Int?
     let lastWeek: String?
-    /// Division de la cote classée, `nil` pour le Général BCR (OM, OW).
+    /// Division de la cote classée, `nil` pour le Général BCR (OM, OW) et pour une paire.
     let division: Division?
+    /// `pair` en double et en mixte (migration 42), `player` sinon. Absent avant la migration 42.
+    var kind: String? = nil
+    /// Les deux joueurs d'une paire, dans l'ordre alphabétique. `nil` pour un joueur seul.
+    var players: [Member]? = nil
 
-    var id: String { idBcr }
+    /// Un joueur d'une paire, avec sa propre cote et sa division.
+    struct Member: Decodable, Sendable, Hashable {
+        let idBcr: String
+        let name: String
+        let province: String?
+        let rating: Double?
+        let division: Division?
+    }
+
+    /// Un joueur peut figurer dans plusieurs paires : l'identifiant d'une ligne de paire réunit les deux fiches.
+    var id: String { isPair ? members.map(\.idBcr).joined(separator: "+") : idBcr }
+
+    var isPair: Bool { (players?.count ?? 0) > 1 }
+
+    /// Joueurs de la ligne : les deux d'une paire, ou le joueur seul.
+    var members: [Member] {
+        if let players, !players.isEmpty { return players }
+        return [Member(idBcr: idBcr, name: name, province: province, rating: rating, division: division)]
+    }
+
+    /// La fiche figure-t-elle sur cette ligne, seule ou en paire ?
+    func includes(_ player: String?) -> Bool {
+        guard let player else { return false }
+        return members.contains { $0.idBcr == player }
+    }
 }
 
 /// Page de `bcr_rankings_v1`, paginée par instantané.
@@ -446,8 +479,7 @@ struct NationalRankingsPage: Decodable, Sendable {
 
 // MARK: Photos, compte et mesure d'usage
 
-/// Photos publiées où le joueur est identifié, `bcr_player_media_v1`. Aucune image ici :
-/// l'image se demande au service photo, qui n'est pas encore en ligne.
+/// La galerie ne reçoit que les identifiants publics. Les aperçus viennent du service photo.
 struct PlayerMediaPage: Decodable, Sendable {
     struct Item: Decodable, Sendable, Hashable {
         let mediaId: String?
@@ -492,5 +524,7 @@ enum Route: Hashable {
     case claim
     case accountMenu
     case settings
+    case analyst
+    case alerts
     case styleGuide
 }

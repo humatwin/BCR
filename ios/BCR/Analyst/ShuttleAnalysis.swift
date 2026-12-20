@@ -14,15 +14,25 @@ struct AutoStroke: Codable, Sendable, Identifiable {
 }
 
 struct AutoRally: Codable, Sendable, Identifiable {
-    enum Finish: String, Codable, Sendable { case winner, out, net, unknown }
+    enum Finish: String, Codable, Sendable {
+        case winner, out, net, unknown
+
+        func pointWon(last: AutoStroke?) -> Bool? {
+            guard let last else { return nil }
+            switch self {
+            case .winner: return last.mine
+            case .net, .out: return !last.mine
+            case .unknown: return nil
+            }
+        }
+    }
     let strokes: [AutoStroke]
     let end: Double
     let finish: Finish
+    // Indice indépendant de la chute, absent des anciens rapports.
+    var nextServe: AutoStroke?
     var id: Double { strokes.first?.time ?? end }
-    var won: Bool? {
-        guard let last = strokes.last, finish != .unknown else { return nil }
-        return finish == .winner ? last.mine : !last.mine
-    }
+    var won: Bool? { nextServe?.mine ?? finish.pointWon(last:strokes.last) }
 }
 
 struct ShuttleReview: Codable, Sendable {
@@ -70,6 +80,24 @@ struct ShuttleAnalysis {
         var near: Bool { foot.y > 6.7 }
     }
 
+    /// On attend le début de la séquence suivante avant de publier le point.
+    private struct Detection {
+        let rally: AutoRally
+        let serve: AutoStroke?
+        let tentativeFinish: AutoRally.Finish
+    }
+
+    private func resolved(_ detection: Detection, before serve: AutoStroke?) -> AutoRally {
+        let rally = detection.rally
+        guard let serve, (0.75...35).contains(serve.time - rally.end),
+              !setup.changes.contains(where: { $0 > rally.end && $0 <= serve.time }) else { return rally }
+        // Le serveur donne le côté gagnant. Une chute contradictoire ne permet
+        // plus d'attribuer une faute ou un coup gagnant au dernier frappeur.
+        let finish = rally.finish == .unknown ? detection.tentativeFinish : rally.finish
+        let agrees = finish.pointWon(last:rally.strokes.last) == serve.mine
+        return AutoRally(strokes:rally.strokes,end:rally.end,finish:agrees ? finish : .unknown,nextServe:serve)
+    }
+
     private func feet(at time: Double) -> [FloorPoint] {
         var l = 0, h = players.count
         while l < h {
@@ -83,10 +111,19 @@ struct ShuttleAnalysis {
 
     func review(_ dots: [ShuttleDot], sampled: Int) throws -> ShuttleReview {
         var sequences = [AutoRally](), run = [ShuttleDot]()
+        var pending: Detection?
         var visible = 0
         func finish(_ stop: Int? = nil) {
-            if let rally = analyze(run,landing:stop) { sequences.append(rally) }
-            run.removeAll(keepingCapacity:true)
+            defer { run.removeAll(keepingCapacity:true) }
+            let detection = analyze(run,landing:stop ?? landingIndex(run,atBreak:true))
+            // Ignorer les restes immobiles au sol, sans sauter par-dessus
+            // une trajectoire en mouvement dont les contacts ont été perdus.
+            if detection == nil {
+                guard let first = run.first, let last = run.last, last.time-first.time >= 0.35,
+                      run.contains(where: { simd_length(($0.image-first.image)*scale) > 55 }) else { return }
+            }
+            if let pending { sequences.append(resolved(pending,before:detection?.serve)) }
+            pending = detection
         }
         for i in dots.indices {
             if i.isMultiple(of:512) { try Task.checkCancellation() }
@@ -105,28 +142,40 @@ struct ShuttleAnalysis {
             }
             run.append(dot)
             visible += 1
-            guard run.count >= 10 else { continue }
-            // Une descente suivie d'un petit rebond ou d'un arrêt met fin à la séquence.
-            var k = run.count-1
-            while k > 0 && dot.time-run[k].time < 0.25 && run[k].time-run[k-1].time < 0.11 { k -= 1 }
-            guard k >= 3, dot.time-run[k].time >= 0.24, run.count-k >= 6 else { continue }
+            if let impact = landingIndex(run) { finish(impact) }
+        }
+        finish()
+        if let pending { sequences.append(pending.rally) }
+        return ShuttleReview(sampled:sampled,visible:visible,sequences:sequences)
+    }
+
+    /// Descente puis arrêt ou petit rebond. Si le suivi s'interrompt juste
+    /// après l'impact, chercher aussi un arrêt plus court et plus serré.
+    private func landingIndex(_ run: [ShuttleDot], atBreak: Bool = false) -> Int? {
+        guard run.count >= 10, let dot = run.last else { return nil }
+        var start = run.count-1
+        while start > 0 && dot.time-run[start].time < 0.25 && run[start].time-run[start-1].time < 0.11 { start -= 1 }
+        guard start >= 3, run.count-start >= 4,
+              atBreak || (dot.time-run[start].time >= 0.24 && run.count-start >= 6) else { return nil }
+        let limit = atBreak ? run.count-4 : start
+        for k in start...limit {
             var approach = k-1
             while approach > 0 && run[k].time-run[approach].time < 0.12 { approach -= 1 }
             let dt = run[k].time-run[approach].time
             guard dt >= 0.09, dt <= 0.20,
                   (run[k].image.y-run[approach].image.y)*scale.y > 165*dt else { continue }
-            // Mesurer le ralentissement autour de l'impact, même lorsque le volant glisse un peu.
             let impact = (k...min(k+3,run.count-1)).max { run[$0].image.y < run[$1].image.y } ?? k
-            guard dot.time-run[impact].time >= 0.18,
-                  run[impact...].allSatisfy({ simd_length(($0.image-run[impact].image)*scale) < 23 }),
-                  abs(dot.image.y-run[impact].image.y)*scale.y < 13 else { continue }
-            finish(impact)
+            let rest = dot.time-run[impact].time
+            let brief = rest < 0.18
+            guard !brief || (atBreak && rest >= 0.12),
+                  run[impact...].allSatisfy({ simd_length(($0.image-run[impact].image)*scale) < (brief ? 12 : 23) }),
+                  abs(dot.image.y-run[impact].image.y)*scale.y < (brief ? 6 : 13) else { continue }
+            return impact
         }
-        finish()
-        return ShuttleReview(sampled:sampled,visible:visible,sequences:sequences)
+        return nil
     }
 
-    private func analyze(_ run: [ShuttleDot], landing: Int?) -> AutoRally? {
+    private func analyze(_ run: [ShuttleDot], landing: Int?) -> Detection? {
         let end = landing ?? run.count-1
         guard end >= 7, run[end].time-run[0].time >= 0.35 else { return nil }
         var contacts: [Contact] = []
@@ -179,7 +228,6 @@ struct ShuttleAnalysis {
         }
         guard let last = contacts.last else { return nil }
         let finish = landing == nil ? AutoRally.Finish.unknown : outcome(run,hit:last.index,end:end,near:last.near)
-        if contacts.count == 1 && finish == .unknown { return nil }
         let strokes = contacts.indices.map { i -> AutoStroke in
             let hit = contacts[i], time = run[hit.index].time
             let next = i+1 < contacts.count ? contacts[i+1] : nil
@@ -212,11 +260,33 @@ struct ShuttleAnalysis {
             }
             return AutoStroke(time:time,mine:hit.near == setup.isNear(at:time),shot:shot)
         }
-        return AutoRally(strokes:strokes,end:run[end].time,finish:finish)
+        let serve = reliableServe(contacts,run:run,landing:landing) ? strokes.first : nil
+        guard contacts.count > 1 || finish != .unknown || serve != nil else { return nil }
+        let tentative = landing != nil && finish == .unknown
+            ? outcome(run,hit:last.index,end:end,near:last.near,withServe:true) : .unknown
+        return Detection(rally:AutoRally(strokes:strokes,end:run[end].time,finish:finish),
+                         serve:serve,tentativeFinish:tentative)
     }
 
-    func outcome(_ run: [ShuttleDot], hit: Int, end: Int, near: Bool) -> AutoRally.Finish {
-        guard end > hit+4, run.count > end+3, run.last!.time-run[end].time >= 0.18,
+    /// Un simple premier contact ne suffit pas. Vérifier le départ à l'arrêt,
+    /// la position du serveur et la réception ou la chute du service.
+    private func reliableServe(_ contacts: [Contact], run: [ShuttleDot], landing: Int?) -> Bool {
+        guard let first = contacts.first, first.service, abs(first.foot.y-6.7) >= 1.65 else { return false }
+        let hit = run[first.index]
+        let still = run[...first.index].reversed().prefix { hit.time-$0.time <= 0.20 }
+        let until = contacts.dropFirst().first?.index ?? landing
+        guard still.count >= 4, let start = still.last, hit.time-start.time >= 0.09,
+              still.allSatisfy({ simd_length(($0.image-hit.image)*scale) < 12 }),
+              still.contains(where: { $0.confidence >= 0.50 }),
+              let until, (0.18...3).contains(run[until].time-hit.time),
+              run[first.index...until].contains(where: {
+                  $0.confidence >= 0.50 && simd_length(($0.image-hit.image)*scale) > 26
+              }) else { return false }
+        return contacts.count == 1 || contacts[1].near != first.near
+    }
+
+    func outcome(_ run: [ShuttleDot], hit: Int, end: Int, near: Bool, withServe: Bool = false) -> AutoRally.Finish {
+        guard end > hit+4, run.count > end+3, run.last!.time-run[end].time >= (withServe ? 0.12 : 0.18),
               run[end].time-run[hit].time >= 0.18, run[end].time-run[hit].time < 3,
               (hit+1...end).allSatisfy({ run[$0].time-run[$0-1].time <= 0.18 }),
               run[end...].allSatisfy({ simd_length(($0.image-run[end].image)*scale) < 23 }),
@@ -235,16 +305,21 @@ struct ShuttleAnalysis {
                 let delta = (base-run[i].image)*scale
                 let incoming = (run[i].image-run[i-1].image)*scale/(run[i].time-run[i-1].time)
                 let outgoing = (run[i+2].image-run[i].image)*scale/(run[i+2].time-run[i].time)
+                let slowerImpact = withServe && abs(across) < 0.25 && outgoing.y > 0 &&
+                    simd_length(incoming) > 260 && abs(delta.x) < width*0.12
                 if (0.15...0.29).contains(delta.y/width), abs(delta.x) < width*0.24,
-                   simd_length(incoming) > 430, simd_length(outgoing) < simd_length(incoming)*0.50 {
+                   (simd_length(incoming) > 430 || slowerImpact), simd_length(outgoing) < simd_length(incoming)*0.50 {
                     return .net
                 }
             }
             return .unknown
         }
         guard across > 0.46, margin > -2.0 else { return .unknown }
-        if margin < -0.22 { return .out }
-        if margin > 0.22 { return .winner }
+        // Une chute proche de la ligne reste exploitable si le service
+        // suivant la corrobore. Sur la ligne même, seule l'équipe est connue.
+        let clearance = withServe ? 0.08 : 0.22
+        if margin < -clearance { return .out }
+        if margin > clearance { return .winner }
         return .unknown
     }
 }

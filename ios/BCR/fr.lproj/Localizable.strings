@@ -153,7 +153,6 @@
 "more.players" = "Joueurs";
 "more.settings" = "Réglages";
 "settings.language" = "Langue de l'app";
-"settings.language.footer" = "Choisis français ou anglais dans les réglages iOS de BCR.";
 "settings.source" = "Données";
 "settings.source.value" = "Préproduction";
 "settings.source.footer" = "Version de développement reliée à la préproduction BCR.";
@@ -484,6 +483,8 @@
 "analyst.title" = "Analyste IA";
 "analyst.video" = "Vidéo de match";
 "analyst.headline" = "Tes échanges";
+"analyst.guest.headline" = "Ta première analyse gratuite";
+"analyst.guest.detail" = "Connecte-toi ou crée un compte pour analyser tes coups et tes déplacements à partir de ta vidéo de match. Aucun abonnement requis.";
 "analyst.description" = "Découvre tes coups, tes gagnants, tes fautes et tes déplacements. Ta première analyse est gratuite.";
 "analyst.sample" = "Voir un exemple";
 "analyst.sample.detail" = "Échange de 14 s en simple · Sans crédit";
@@ -661,7 +662,10 @@
 "analyst.shuttle.none" = "Aucun coup attribué à ce côté.";
 "analyst.shuttle.mix" = "Répartition des coups";
 "analyst.shuttle.visibility" = "Images avec volant détecté";
-"analyst.shuttle.explain" = "Le suivi peut manquer un coup ou couper un échange. Les volants près des lignes et les chutes incertaines restent sans décision. Ces estimations ne modifient jamais le score BCR.";
+"analyst.shuttle.explain" = "Le côté qui sert ensuite a gagné le point précédent. Quand ce service est bien visible, il aide à vérifier le résultat. Si la fin reste incertaine, aucun coup gagnant ni aucune faute n’est compté. Le suivi peut manquer un échange. Le score BCR reste inchangé.";
+"analyst.shuttle.nextMine" = "Mon côté sert ensuite";
+"analyst.shuttle.nextOther" = "L’autre côté sert ensuite";
+"analyst.shuttle.replayServe" = "Revoir le service suivant";
 "analyst.shuttle.doubles" = "Le modèle a appris à partir de simples. En double, les résultats sont expérimentaux et regroupés par équipe.";
 "analyst.shuttle.trail" = "Afficher la trajectoire";
 "analyst.shuttle.timeline" = "Fil des échanges";
@@ -700,7 +704,7 @@
 "analyst.recap.winners" = "Gagnants";
 "analyst.recap.faults" = "Fautes";
 "analyst.recap.score" = "Points gagnés";
-"analyst.recap.unknown %lld" = "Fins incertaines · %lld";
+"analyst.recap.unknown %lld" = "Points non attribués · %lld";
 "analyst.recap.rallies %lld" = "Échanges · %lld";
 
 "analyst.premium.included" = "Tes analyses sont illimitées. Tu conserves tes crédits et tout essai inutilisé.";
@@ -738,3 +742,50 @@
 "settings.account.error" = "Impossible de terminer l’opération. Réessaie.";
 "season.rate %lld %@" = "%1$lld %% de victoires en %2$@";
 "player.elite" = "Joueur de division Élite";
+
+"settings.switch" = "Changer de compte ou de mode";
+"welcome.language" = "Choisis ta langue";
+"welcome.language.hint" = "Tu peux changer la langue dans Réglages.";
+"events.favorites" = "Tournois favoris";
+"events.favorites.empty" = "Aucun tournoi favori";
+"events.favorites.hint" = "Touche l’étoile à côté d’un tournoi pour le retrouver ici.";
+"timeline.openTournament" = "Ouvrir la fiche du tournoi";
+"profile.ranks" = "Rang par discipline";
+
+/* Classements et alertes */
+"alerts.title" = "Notifications";
+"alerts.authorize" = "Ouvrir les réglages d’iOS";
+"alerts.blocked" = "Les notifications de BCR sont désactivées sur cet appareil.";
+"alerts.you" = "Pour toi";
+"alerts.progress" = "Quand je gagne des places";
+"alerts.trial" = "Mon analyse vidéo gratuite";
+"alerts.once" = "Un seul rappel le lendemain à 18 h 30 (Montréal) si ton essai est disponible.";
+"alerts.account" = "Connecte-toi pour le rappel d’essai. Associe ta fiche de joueur pour suivre ta progression.";
+"alerts.bcr" = "Actualités BCR";
+"alerts.leader" = "Changement de nº 1 au Canada";
+"alerts.board" = "Discipline";
+"alerts.video" = "Nouvelles vidéos courtes";
+"alerts.news" = "Annonces et journal";
+"alerts.frequency" = "BCR vérifie les nouveautés à l’ouverture et quand iOS autorise une actualisation. Les alertes de nuit attendent 8 h (Montréal).";
+"alerts.newLeader" = "Nouveau nº 1 BCR au Canada 🏆";
+"alerts.up" = "Tu remontes au classement ! 🏸";
+"alerts.clip" = "Un nouvel échange à voir 👀";
+"alerts.headline" = "À la une dans BCR";
+"alerts.free" = "Ton analyse gratuite t’attend 🏸";
+"alerts.trial.solo" = "Où passes-tu le plus de temps sur le terrain ? Choisis une vidéo pour découvrir ta carte de déplacements.";
+"alerts.trial.pair" = "En attaque, comment votre duo couvre-t-il le terrain ? Revois votre placement avec une vidéo de double.";
+
+/* Classements et alertes */
+"alerts.widgets" = "Widgets de classement";
+"alerts.widgetTip" = "Sur ton écran d’accueil, ajoute un widget BCR pour voir ta cote ou tes points de Badminton Canada. Le format moyen montre jusqu’à trois disciplines.";
+"alerts.clip.body" = "Et toi, où aurais-tu placé le volant ? Regarde la vidéo.";
+"alerts.headline.body" = "Une nouvelle publication vient de paraître. Découvre-la sur l’accueil.";
+
+"photo.open" = "Agrandir la photo";
+"photo.more" = "Voir plus de photos";
+"photo.all" = "Toutes les photos du site";
+"photo.buy" = "Acheter";
+"photo.flow" = "Choisis un tournoi, ajoute tes photos et fixe ton prix. Sélectionne les joueurs visibles pour publier aussi sur leurs fiches.";
+"photo.studio" = "Ouvrir mon espace web";
+"photo.signed" = "Contrat accepté";
+"photo.offline" = "Le service photo n’est pas encore configuré.";

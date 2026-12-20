@@ -64,7 +64,7 @@ struct AnalystView: View {
                     Label(message(issue), systemImage: "info.circle").font(.callout)
                         .foregroundStyle(Brand.accent).analystCard()
                 }
-                if scanning {
+                if signedIn && scanning {
                     VStack(alignment: .leading, spacing: Brand.Space.md) {
                         Text(unlocking ? LocalizedStringKey("analyst.saving") : "analyst.running")
                             .font(Brand.TypeStyle.section)
@@ -72,7 +72,7 @@ struct AnalystView: View {
                         Text("analyst.foreground").analystNote()
                         if !unlocking { Button("analyst.cancel", role: .cancel) { operation?.cancel() } }
                     }.analystCard()
-                } else if let frame, let clip {
+                } else if signedIn, let frame, let clip {
                     CourtSetupView(clip: clip, duration: duration, frame: frame,
                                    setup: $setup, confirmed: $confirmed, unlimited: wallet.access?.hasUnlimitedAccess == true)
                     Button("analyst.start") { analyze(clip) }
@@ -148,9 +148,11 @@ struct AnalystView: View {
         VStack(alignment: .leading, spacing: Brand.Space.sm) {
             Label("analyst.video", systemImage: "figure.badminton")
                 .font(Brand.TypeStyle.eyebrow).textCase(.uppercase).tracking(1)
-            Text("analyst.headline").font(Brand.TypeStyle.screenDisplay).textCase(.uppercase)
+            Text(signedIn ? LocalizedStringKey("analyst.headline") : "analyst.guest.headline")
+                .font(Brand.TypeStyle.screenDisplay).textCase(.uppercase)
             Group {
-                if wallet.access?.hasUnlimitedAccess == true { Text("analyst.exempt.detail") }
+                if !signedIn { Text("analyst.guest.detail") }
+                else if wallet.access?.hasUnlimitedAccess == true { Text("analyst.exempt.detail") }
                 else if wallet.access?.free == false || wallet.access?.member == true { Text("analyst.paid.detail") }
                 else { Text("analyst.description") }
             }.font(.callout)
@@ -360,6 +362,7 @@ struct AnalystView: View {
     }
 
     private func analyze(_ movie: AnalystClip) {
+        guard signedIn else { return }
         wallet.issue = nil
         progress = 0
         scanning = true
