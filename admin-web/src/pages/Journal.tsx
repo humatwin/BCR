@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { rpc } from '../lib/api';
 import { dateTime, isoToLocalInput, localInputToIso } from '../lib/format';
 import {
-  coverCandidates, editable, formFrom, journalPatch, listLabel, stateOf, toggleHidden,
+  announceText, coverCandidates, editable, formFrom, journalPatch, listLabel, stateOf, toggleHidden,
   type JournalContent, type JournalEdition, type JournalForm, type RankingList,
 } from '../lib/journal';
 import { Badge, Empty, Loading, Notice, Page, Pager, useAction, useLoad } from '../components/ui';
@@ -77,6 +77,7 @@ function EditionHead({ e }: { e: JournalEdition }) {
       <p className="muted small">
         {e.counts.matches ?? 0} matchs validés · {e.counts.mentions} mentions · {e.counts.highlights} moments forts · généré {dateTime(e.generated_at)}
       </p>
+      {announceText(e, dateTime) && <p className="muted small">{announceText(e, dateTime)}</p>}
     </>
   );
 }

@@ -334,3 +334,9 @@ Demande du propriétaire : « faisons le journal et pouvoir l'éditer sur le sit
 Tests : suite 44 réussie sur staging après installation, annulée (droits, 2FA, génération de novembre 2026, conflits, champs invalides, aperçu, programmation, parution, gel, retrait, historique) ; génération 0,6 s (première version des classements 8,3 s, réécrite en une requête, contenu identique vérifié). Compilation de la migration et du retrait vérifiée sur un PostgreSQL 16 local. `npm test` 50/50, build réussi. Avertissements Supabase identiques aux autres RPC. Aucune édition créée sur staging, aucun cron, aucun coût, production inchangée.
 
 Non vérifié : retrait sur staging (contrôle interrompu, à refaire), écran du site dans un navigateur avec une vraie session 2FA, écrans de l'app (fil iPhone). Notifications de parution, votes, commandites et cartes Story non faits.
+
+## Notifications du Journal • 2026-12-20
+
+Accord du propriétaire (« oui ») : PR 35 fusionnée et notifications « Tu es dans le Journal » ajoutées. Migration 45 installée sur staging (`bcr_journal_notifications_v1`) : catégorie `journal`, tâche pg_cron `bcr-staging-journal` (toutes les 5 minutes), présents dans l'édition notifiés dès la parution, tous les autres comptes 15 minutes plus tard, une fois par mois et par compte. Site admin : état des envois sous chaque édition.
+
+Tests : suite 45 réussie sur staging avec la migration dans la même transaction, puis après installation (annulées). `npm test` 54/54, build réussi. Aucune édition ni notification réelle créée, aucun coût, production inchangée. Non vérifié : retrait de 45 sur staging (non lancé, script symétrique), envoi push réel (service Node et APNs), affichage dans l'app.

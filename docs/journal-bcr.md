@@ -52,10 +52,24 @@ Une fiche masquée après la parution disparaît des mentions de l'édition.
 Erreurs : `{ok:false, code, message:{fr,en}, field?}` avec `not_found`, `conflict`, `invalid_field`, `state_denied`,
 `month_open`, `empty_edition`, `player_unavailable`, `clip_unavailable`, plus les codes d'accès habituels.
 
+## Notifications de parution (migration 45)
+
+Accord du propriétaire le 2026-12-20. [Migration](../db/backend/45_journal_notifications.sql),
+[retrait](../db/rollback/45_journal_notifications.down.sql), [tests](../db/tests/45_journal_notifications.sql).
+
+- Nouvelle catégorie `journal` (« Journal BCR ») : push actif par défaut, courriel inactif, réglable dans l'app comme les
+  autres (`bcr_notification_settings_v1`, désabonnement par courriel compris).
+- Tâche pg_cron `bcr-staging-journal` toutes les 5 minutes (staging seulement) : `bcr_app.journal_announce()`.
+  1. Dès la parution : « Tu es dans le Journal » aux titulaires des fiches présentes dans la version publique
+     (couverture, mention ou classement), « Tu figures dans le Journal BCR de novembre. Découvre-le avant tout le monde ! ».
+  2. 15 minutes plus tard : « Le Journal BCR est paru » à tous les autres comptes actifs.
+- Une seule notification par compte et par mois, même après retrait et reprogrammation. Rien pour une édition parue depuis
+  plus de 3 jours, ni pour une édition retirée. Plage de silence 22 h à 8 h respectée par la file de 21.
+- Textes sans nom de tiers. Charge utile : `{month, in_journal}` ; l'app ouvre l'édition du mois.
+- Le site admin affiche l'état des envois sous chaque édition (`announced` dans `bcr_admin_journal_v1`).
+
 ## Pas encore (à décider ou à faire)
 
-- Notifications de parution et message « Tu es dans le Journal » avant les autres : nouvelle catégorie de notification et
-  tâche planifiée, à valider par le propriétaire (E1).
 - Écrans de l'app (accueil, édition, archive, badge, « Ton mois en chiffres ») et cartes Story (E4) : fil iPhone.
 - Classements par club (pas de club fiable en base) ; rang dans son club (E3).
 - Votes du public (E5) et commandites (E7, accord commercial requis).
