@@ -78,8 +78,8 @@ Mise à jour le 2026-12-16, d'après les droits d'exécution relevés sur le sta
 | `bcr_admin_rating_events_v1`, `bcr_admin_set_rating_event_v1` | Tournois reconnus pour la cote | Hors app |
 | `bcr_admin_ranking_genders_v1`, `bcr_admin_set_ranking_gender_v1` | Sexe retenu pour les classements | Hors app |
 | `bcr_admin_metrics_v1`, `bcr_admin_growth_v1`, `bcr_admin_retention_v1` | Usage, croissance, rétention | Hors app |
-| `bcr_admin_announcements_v1`, `bcr_admin_announcement_save_v1`, `bcr_admin_announcement_state_v1` | **Dans l'app** : Ma fiche › Administration › Annonces de l'accueil, visible seulement si `bcr_me_v1` donne le rôle `admin`. Liste filtrée (En ligne, Brouillons, Publiées, Archivées, Toutes), formulaire FR/EN avec aperçu, lien, épingle, début et fin ; publier, remettre en brouillon, archiver, supprimer un brouillon jamais publié (migration 27) | Branchée |
-| `bcr_admin_announcement_log_v1` | Annonces : relecture de l'annonce après un conflit de révision (dernière copie de l'historique) | Branchée |
+| `bcr_admin_announcements_v1`, `bcr_admin_announcement_save_v1`, `bcr_admin_announcement_state_v1` | Annonces de l'accueil : liste, formulaire FR/EN, publier, archiver (migration 27). Retirées de l'app le 2026-12-20, à reprendre dans le site d'administration | Hors app |
+| `bcr_admin_announcement_log_v1` | Annonces : historique et relecture après un conflit de révision | Hors app |
 
 ## Internes (7), sans écran
 

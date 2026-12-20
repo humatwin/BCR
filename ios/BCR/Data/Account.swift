@@ -96,9 +96,6 @@ final class AccountStore: ObservableObject {
     var isPhotographer: Bool { signedIn && mode == .photographer }
     var isFollower: Bool { signedIn && mode == .follower }
     var isAthlete: Bool { signedIn && mode == .athlete }
-    /// Compte administrateur (rôle `admin` donné par le serveur), quel que soit le mode affiché :
-    /// ouvre l'administration des annonces. Le serveur revérifie le rôle à chaque appel.
-    var isAdmin: Bool { signedIn && (me?.roles ?? []).contains("admin") }
 
     /// Fiche gérée par le compte (`athlete_id`), si le serveur la donne.
     var ownProfile: String? { isAthlete ? me?.athleteId : nil }

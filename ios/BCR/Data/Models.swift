@@ -485,8 +485,6 @@ enum Route: Hashable {
     case event(EventSummary)
     /// Tournoi connu par son seul identifiant (lien d'une annonce) : nom et dates relus.
     case eventLink(id: String)
-    /// Administration des annonces de l'accueil (compte administrateur).
-    case announcements
     case match(event: String, day: String, match: String)
     case photographer
     case claim

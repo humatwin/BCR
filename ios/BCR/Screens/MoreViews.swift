@@ -30,7 +30,6 @@ struct MyProfileView: View {
                     hero
                     VStack(alignment: .leading, spacing: Brand.Space.xl) {
                         content
-                        if account.isAdmin { adminGroup }
                         if account.signedIn { accountGroup }
                     }
                     .padding(Brand.Space.lg)
@@ -72,42 +71,6 @@ struct MyProfileView: View {
         case nil:
             Button { account.showWelcome() } label: { Text("me.signin") }
                 .buttonStyle(BCRButtonStyle(.important))
-        }
-    }
-
-    /// Administration, pour le seul compte administrateur : les annonces de l'accueil.
-    private var adminGroup: some View {
-        VStack(alignment: .leading, spacing: Brand.Space.sm) {
-            Text("me.group.admin")
-                .font(Brand.TypeStyle.eyebrow)
-                .tracking(1.2)
-                .textCase(.uppercase)
-                .foregroundStyle(Brand.soft)
-                .accessibilityAddTraits(.isHeader)
-            NavigationLink(value: Route.announcements) {
-                HStack(spacing: Brand.Space.md) {
-                    Image(systemName: "megaphone")
-                        .foregroundStyle(Brand.action)
-                        .frame(width: 40, height: 40)
-                        .background(Brand.pill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("announcements.screen").font(.subheadline.weight(.semibold))
-                        Text("announcements.entry.detail").font(Brand.TypeStyle.caption).foregroundStyle(Brand.soft)
-                    }
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Brand.soft)
-                        .accessibilityHidden(true)
-                }
-                .foregroundStyle(Brand.white)
-                .padding(Brand.Space.md)
-                .background(Brand.raised, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Brand.hairline))
-                .accessibilityElement(children: .combine)
-            }
-            .buttonStyle(.plain)
         }
     }
 
@@ -340,9 +303,6 @@ struct MoreView: View {
             .buttonStyle(.plain)
             linkTile("more.players", icon: "person.2.fill", route: .players)
             tabTile("more.me", icon: "person.crop.square.fill", tab: .me)
-            if account.isAdmin {
-                linkTile("me.group.admin", icon: "megaphone.fill", route: .announcements)
-            }
             // Seul un photographe peut déposer des photos : l'espace n'apparaît que pour lui.
             if account.isPhotographer {
                 linkTile("more.photographer", icon: "camera.fill", route: .photographer)

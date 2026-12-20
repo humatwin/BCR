@@ -1,5 +1,9 @@
 # BCR handoff • 2026-12-15
 
+## Administration retirée de l'app · 2026-12-20 (Montréal)
+
+L'app iPhone n'a plus d'écran d'administration : plus de groupe Administration dans Ma fiche, plus de tuile dans Plus, plus d'écran Annonces de l'accueil. Un compte admin se connecte comme athlète. L'accueil lit toujours les annonces publiées. La publication passera par le site d'administration séparé. Compilation sans avertissement, 120 tests réussis.
+
 ## Analyste IA intégré localement · 2026-12-17 (Montréal)
 
 L’application iPhone dans `BCR-frontend` et la copie de travail `BCR` intègrent les quatre commits de `248dae5` à `eee8dff`, dont le moteur automatique `7313b80` et la relecture plein écran. Ne pas réappliquer les correctifs Analyste ou Relecture à ces copies. Les réglages Xcode locaux restent séparés. Aucun envoi distant, changement de base de données ou paiement activé lors de l’intégration.
