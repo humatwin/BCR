@@ -210,3 +210,90 @@ Staging : suite 20 réussie dans la même transaction que la migration puis annu
 [Guide](docs/divisions.md). Plan validé par le propriétaire avec le tampon de descente de 25 points : Divisions v1 (Bronze < 1400, Argent, Or 1550, Platine 1700, Diamant 1850, Élite ≥ 2000) par discipline, sur la cote v2 arrondie, aucune division sous 15 matchs, noms dans une table, pas de division sur le Général BCR. Jalons : première division, promotion, record personnel, top 100 / 50 / 10 / N° 1 au Canada. Migration 22 (21 réservée aux notifications, numérotation convenue avec ce fil).
 
 Staging : migration et suite 22 exécutées dans une même transaction puis annulées, toutes les vérifications réussies (règle du tampon, arrondi au seuil, aucune division sous 15 matchs, correction tardive qui déplace les jalons, rejeu idempotent, jalons de rang sans doublon, fiche masquée, refus, privilèges, renommage, garde des paliers incohérents). Sur les vraies cotes du staging, l'installation calcule 6 440 semaines de division et 4 027 jalons (805 de rang, 353 promotions, 1 604 records). Seuils contrôlés sur 491 joueurs en simple, 492 en double, 282 en mixte (voir le guide). Installée sur staging le 2026-12-16 avec l'accord du propriétaire (`bcr_divisions_v1`) : 6 440 semaines de division, 4 027 jalons, aucune table bcr_app ou bcr_stats sans RLS. Actualisation des divisions seule : 612 ms sur les données réelles. Sur l'état installé, en transaction annulée : garde du retrait vérifiée (refus avec jalons de rang), puis retrait des objets de 22 et restauration de l'actualisation de 17 sans dépendance restante. Échelle actuelle en simple : 69 Bronze, 111 Argent, 162 Or, 97 Platine, 39 Diamant, 13 Élite. Noms des divisions (métaux) confirmés par le propriétaire le 2026-12-16. Aucun test HTTP. Production inchangée.
+## Étape 14/20 • Notifications • 2026-12-16
+
+[Guide](docs/etape-14-notifications.md). Plan validé par le propriétaire avec toutes les recommandations : seul le titulaire de la fiche est prévenu ; événements retenus : photo publiée où il est identifié (regroupées par heure), moment fort diffusé (muet jusqu'à l'étape 17), changement de cote après une actualisation (une seule notification), décision sur un signalement de match ou un dossier d'association ; push direct par APNs sans Firebase ; courriel par un pilote journal, coupé par défaut, choisi par catégorie, avec lien de désabonnement (LCAP) ; aucun push entre 22 h et 8 h, heure de Montréal ; aucun nom d'une autre personne ni lieu dans les textes.
+
+Migration 21 (`bcr_notifications_v1`) : neuf tables privées sous RLS sans droit client (52 tables bcr_app sous RLS), sept déclencheurs dont les erreurs sont journalisées sans bloquer l'action d'origine, onze RPC (six pour le compte, désabonnement ouvert aux invités, trois pour le service, `bcr_notify_ratings_v1` pour l'administrateur ou le service). Service média : module `notify.mjs` (APNs HTTP/2, jeton ES256, pilote courriel journal) et commandes `notify` et `notify-cleanup`, jamais planifiées. Aucune fonction des migrations précédentes ni de la migration 22 modifiée.
+
+Staging : suite 21 complète réussie dans la même transaction que la migration, puis annulée ; elle a révélé et fait corriger un lot d'envois mal formé (appareils ajoutés comme élément séparé). Fixtures fictives seulement, compte réel et données sportives non touchés. Node : 46 tests réussis, dont 9 pour les notifications avec un faux serveur Apple local. Production inchangée, aucun cron, aucun fournisseur activé, aucun coût.
+
+Installée ensuite sur staging le 2026-12-16 à 14 h, heure de Montréal (`bcr_notifications_v1`) : 9 tables sous RLS, 52 tables bcr_app sous RLS et aucune sans, 7 déclencheurs, 11 RPC, aucun droit sur le schéma privé pour anon ou authenticated, file d'envoi refusée aux clients, zéro notification, appareil ou envoi.
+
+Non vérifié : aucun push réel (compte Apple Developer et clé .p8 absents), aucun courriel réel, aucun test HTTP avec un vrai compte.
+
+Étape 14 validée par le propriétaire le 2026-12-16 à 14 h 12, heure de Montréal (PR 12, fusionnée dans dev/backend à sa demande).
+
+## Étape 15/20 • Joueurs favoris et partage • 2026-12-16
+
+[Guide](docs/etape-15-favoris.md). Le propriétaire a écarté le fil d'actualité, les J'aime et les commentaires. Retenu : tout compte (joueur, parent, entraîneur, photographe) met des fiches en favori ; les favoris s'affichent dans « Trouve un joueur » ; les tournois du joueur puis ceux de ses favoris passent en tête s'ils sont en cours ou terminés depuis 14 jours au plus (fenêtre validée) ; une carte publique sert au partage Instagram, dessiné par l'app.
+
+Migration 23 (`bcr_favorites_v1`) installée sur staging le 2026-12-16 : table privée `favorite_requests` sous RLS (53 tables bcr_app, toutes sous RLS), cinq RPC (`bcr_favorite_set_v1`, `bcr_favorites_v1`, `bcr_favorite_state_v1` pour les sessions ; `bcr_find_events_v2` et `bcr_profile_card_v1` ouvertes aux invités). Correctif de `bcr_app.can_follow` (étape 1), qui refusait toute fiche sans réglage public explicite : il suit maintenant le répertoire public de l'étape 5. Suite 06 adaptée (non rejouée : elle exige un staging vide). `bcr_find_events_v1`, `bcr_profile_v1` et `bcr_ranking_position_v1` ne sont pas modifiées ; la migration 22 (PR 11) n'est pas touchée.
+
+Staging : suite 23 réussie dans la même transaction que la migration puis après l'installation, chaque fois annulée ; retrait protégé vérifié (refus avec un favori, retrait à vide, règle de 06 restaurée), annulé. Mesure avec 500 favoris sur les données réelles de staging : tournois 72 ms, liste 16 ms, carte 17 à 21 ms à chaud. Après coup : 0 favori, aucun compte de test. Production inchangée, aucun cron, aucun coût.
+
+Limite : sans collecte des inscriptions, un tournoi n'est reconnu qu'à partir d'un match publié du joueur. Non vérifié : appel HTTP avec un vrai JWT, rendu et envoi réel vers Instagram (côté app).
+
+Étape validée par le propriétaire le 2026-12-17 (PR 13).
+
+## Annonces « à la une » de l'accueil • 2026-12-17
+
+[Guide](docs/annonces-accueil.md). Demande du propriétaire, hors numérotation des étapes : publier des actualités sur l'accueil après le lancement. Choix du propriétaire : annonces gérées dans BCR par l'administrateur, sans publication par les utilisateurs ni notification push. L'ancienne route `/news` de `api/main.py` n'est pas reprise.
+
+Migration 27 (`bcr_announcements_v1`, puis `bcr_announcements_v1_now` : « maintenant » pris à l'heure de la demande) installée sur staging le 2026-12-17. Numéro 27 convenu avec le fil de l'étape 16 (22 à 26 pris, 16 prendra 28). Deux tables privées sous RLS (`announcements`, `announcement_log` ; 56 tables bcr_app sur staging, toutes sous RLS). RPC `bcr_home_announcements_v1` (invités et sessions) ; `bcr_admin_announcements_v1`, `bcr_admin_announcement_save_v1`, `bcr_admin_announcement_state_v1`, `bcr_admin_announcement_log_v1` (administrateur). Fonctions internes `bcr_app.announcement_save` et `bcr_app.announcement_state` fermées aux clients, utilisables depuis l'éditeur SQL. Aucune fonction ni table existante modifiée.
+
+Staging : suite 27 réussie après installation, annulée ; retrait protégé vérifié à vide, annulé ; lecture de l'accueil 4,9 ms avec 2 000 annonces (annulé). Après coup : 0 annonce, aucun compte de test, aucun administrateur. Avertissements Supabase identiques aux autres RPC (SECURITY DEFINER voulu, RLS sans politique voulue). Production inchangée, aucun cron, aucun coût.
+
+Non vérifié : appel HTTP avec un vrai JWT administrateur (aucun administrateur sur staging) ; affichage dans l'app (carrousel et écran d'administration à faire côté frontend).
+
+## Carte de partage : libellé du meilleur classement • 2026-12-17
+
+Groupe C de TASKS.md, demandé par le propriétaire : le texte de la carte doit décrire le vrai meilleur classement (exemple signalé : « #1 aux Cabanes » au lieu de « #1 au Québec »). Le texte « aux Cabanes » ne vient pas du backend : aucune donnée « Cabanes » sur staging, et la carte de 23 ne renvoyait que des rangs du Canada sans libellé. L'app iPhone en cours (PR 15 et 18) affiche « Rang BCR au Canada » au-dessus du plus petit rang canadien.
+
+Migration 29 (`bcr_profile_card_headline_v1`) installée sur staging : `bcr_profile_card_v1` renvoie `headline` avec le meilleur rang (BCR Canada ou province, toutes catégories ou âge, et Badminton Canada), sa portée et des libellés français et anglais prêts à afficher. Exemple réel : Yanqing Wang obtient « #1 au Canada · Simple messieurs · Classement BCR » (il est aussi #1 au Québec ; à rang égal, le Canada l'emporte).
+
+Staging : suite 29 réussie dans la même transaction que la migration (après correction de deux attentes du test lui-même), puis après l'installation ; retrait vérifié (carte de 23 rétablie à l'identique, empreinte du corps égale) puis annulé. Sur 300 fiches réelles : 109 ont un libellé, dont 25 provinciaux, 41 par catégorie d'âge et 55 Badminton Canada. Production inchangée, aucun cron, aucun coût.
+
+Reste côté app : afficher `headline.label` et `headline.detail` sur la story au lieu de « Rang BCR au Canada ». Non vérifié : appel HTTP réel.
+
+## Administrateurs • 2026-12-17
+
+À la demande du propriétaire : son compte de test staging (makebettertrade) a reçu le rôle `admin` en plus de joueur et parent. Migration 30 (`bcr_admins_v1`, installée sur staging) : retrait de l'index `single_launch_admin` de 07 pour permettre un second administrateur (njeannicolas, à activer dès que ce compte existera sur staging). Aucune fonction ne lit l'administrateur comme valeur unique. Retrait protégé : refusé s'il y a plus d'un administrateur. Attention : les suites 23 et 27 (et d'autres) exigent un staging sans administrateur ; retirer le rôle le temps de les rejouer.
+
+## Changements faits hors dépôt, rendus officiels • 2026-12-20
+
+[Guide](docs/changements-hors-depot-2026-12.md). Du 17 au 19 décembre, le propriétaire a fait appliquer sur staging, avec un autre assistant, six migrations et une fonction Edge, sans commit. À sa demande, elles sont versées telles quelles dans `dev/backend` : 31 liaison avec l'ordre ABC « Nom, Prénom », 32 accès à l'offre analyste (analyse de partie par IA, payante, essai gratuit, ni IA ni paiement branchés), 33 photo des annonces, 34 publication d'un moment fort par un administrateur qui atteste les droits, 35 édition d'un moment fort, 36 `pg_cron` sur staging avec la tâche quotidienne des tournois à venir (10 h 40 UTC). Fonction Edge `bcr-media` (import vidéo et liens signés de 60 s, staging seulement).
+
+Vérifié le 2026-12-20 : SQL des fichiers identique à l'octet près à l'historique de staging (9 tests Node) ; 15 contrôles en lecture seule sur staging réussis (empreintes des fonctions, droits, RLS des tables bcr_app, schéma privé fermé, tâche cron unique et active). Staging : 2 comptes administrateurs, 1 compte analyste, 1 annonce publiée sans photo, 0 moment fort, 0 extrait. Cron : une exécution réussie le 2026-12-19. Production inchangée (5 tâches bcr-*, pas de schéma bcr_app). Aucun coût.
+
+Non vérifié : suites comportementales de 31 à 35, retraits, appel HTTP réel à `bcr-media`, affichage côté app.
+
+## Étape 16/20 • Outils des photographes • 2026-12-17
+
+[Guide](docs/etape-16-photographes.md). Plan validé par le propriétaire sans les parents (étape 17). Migration 28 (`bcr_photo_tools_v1`) installée sur staging le 2026-12-17, puis deux correctifs de `bcr_event_matches_v2` (`bcr_photo_tools_v1_matches_fast`, `bcr_photo_tools_v1_matches_discipline`) ; le fichier contient l'état final. Numéro 28 choisi car 22 à 27 sont pris ou réservés par d'autres travaux (divisions, favoris, face-à-face, avatars, circuits, tournois à venir, annonces). Quatre tables privées sous RLS (60 tables bcr_app, toutes sous RLS), douze RPC pour les sessions, service média étendu (`POST /bcr_photo_session_reserve_v1`).
+
+Staging : suite 28 réussie dans une transaction annulée (droits, séances, lot avec doublon et lots invalides, recherche, lots d'attribution et de publication, retrait avec masquage d'un mineur, annulation, refus, acceptation, notifications, plafond quotidien, purge en cascade). La vérification d'égalité avec v1, ajoutée ensuite à la suite, a été jouée à part. `bcr_event_matches_v2` sans recherche identique à v1 sur les cinq plus gros tournois (deux pages) et avec filtre de jour ; recherche sur le plus gros tournoi (2 432 places) en 10 ms environ, contre 200 ms avant correctif. Retrait protégé vérifié : refus avec une séance ; retrait à vide rendant `notification_text`, `bcr_media_upload_v1`, `bcr_media_publish_v1` et `bcr_media_ready_v1` identiques (md5) à l'état d'avant 28, annulé. Après coup : un administrateur, aucune séance, demande, photo ni compte de test. Node : `media.test.mjs` 24/24, `npm test` 49/49. Production inchangée, aucun cron, aucun coût.
+
+Non vérifié : suites 11 à 13 (elles exigent un staging vide), appel HTTP avec un vrai JWT, transfert TUS réel d'un lot vers Storage.
+
+Étape validée par le propriétaire le 2026-12-20 (PR 22).
+
+## Fiche de tournoi et tableaux • 2026-12-20
+
+Groupe A de TASKS.md, go du propriétaire le 2026-12-20. [Guide](docs/tournois-tableaux.md). Migration 37 (`bcr_event_draws_v1`) installée sur staging : `bcr_event_v1` (infos, état, liens tournamentsoftware, tableaux avec tours et vainqueurs) et `bcr_event_draw_v1` (rencontres validées d'un tableau, tour par tour). La fiche joueur mène déjà au tournoi et au tableau par `tournament` et `discipline` de la chronologie. Sans match validé, `has_draws:false` et le lien Badminton Canada.
+
+Staging : suite 37 réussie dans la même transaction que la migration puis après l'installation ; retrait vérifié puis annulé. Première version trop lente (750 ms sur le plus gros tournoi), réécrite avant l'installation : 79 ms pour la fiche, 58 ms pour le plus gros tableau. Avertissements Supabase identiques aux autres lectures publiques. Production inchangée, aucun cron, aucun coût.
+
+Non vérifié : appel HTTP réel ; liens tournamentsoftware (le site répond 404 au conteneur de travail) ; affichage dans l'app. Seuls les matchs validés apparaissent : 55 tournois sur 863 en ont sur staging.
+
+## Collecte en direct des tournois principaux • 2026-12-20
+
+Demande du propriétaire : l'ABC 4 en cours affichait « Aucun match publié dans BCR » ; publier les matchs des seuls tournois principaux. [Guide](docs/tournois-tableaux.md#collecte-en-direct-des-tournois-principaux-migration-43). Cause : staging n'avait aucune lecture en direct des journées de tournoi (calendrier badminton.ca vide, pas de tâche `bcr-matchs-ca`, reprise de l'historique arrêtée le 16 décembre).
+
+Migration 43 installée sur staging (`bcr_main_live_collection_v1`, tâches par `bcr_main_live_collection_v1_cron`) : `bcr_actif.collecter_principaux()` lit une journée par minute des tournois de l'onglet « Principaux » (circuit ABC, Badminton Canada, RSEQ universitaire), par le circuit existant `publier` sans règle assouplie ; `bcr_stats.refresh_if_new_v1()` n'actualise les statistiques que si un match a été validé. Tâches pg_cron : lecture chaque minute, `rapprocher()` toutes les 5 minutes, statistiques toutes les 15 minutes. Aucune fonction existante modifiée. Production inchangée, aucun coût.
+
+Staging : suite 43 réussie avec la migration dans la même transaction, annulée. Premier passage réel sur l'ABC 4 : 489 rencontres lues sur trois journées, 375 intégrées, 96 en attente d'identité, 18 statuts spéciaux ; premier `rapprocher()` : 21 fiches créées, 65 rencontres validées de plus.
+
+Première actualisation planifiée (16 h 30 UTC) : 95 s, l'ABC 4 a ensuite 108 tableaux avec les noms (`bcr_event_v1`). Non vérifié : tenue sur une journée complète de tournoi (rythme, erreurs).
+
+Validé par le propriétaire le 2026-12-20 à 14 h 20, heure de Montréal (PR 31, fusionnée dans dev/backend à sa demande).

@@ -3,6 +3,7 @@ import { Readable } from 'node:stream'
 import { pathToFileURL } from 'node:url'
 import { createMediaService } from './media.mjs'
 import { createVideoWorker } from './video.mjs'
+import { createNotifyWorker } from './notify.mjs'
 import { measureHandler } from '../analytics/performance.mjs'
 
 // Écoute locale uniquement. Une passerelle HTTPS est nécessaire pour l'accès externe.
@@ -25,6 +26,16 @@ export function createLocalServer(service, metrics = { env:{} }) {
   })
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href &&
+    ['notify','notify-cleanup'].includes(process.argv[2])) {
+  // Étape 14. Envoi d'un lot de notifications (push Apple, courriel en mode journal) ou purge à 90 jours.
+  // Aucune planification activée : chaque commande traite un lot puis s'arrête.
+  const worker = createNotifyWorker({ log:entry => console.log(JSON.stringify(entry)) })
+  try {
+    const result = process.argv[2] === 'notify' ? await worker.run(50) : await worker.cleanup()
+    console.log(JSON.stringify({ event:'bcr.'+process.argv[2]+'.batch', ...result }))
+    if ((result.errors ?? 0) > 0) process.exitCode = 1
+  } finally { worker.close() }
+} else if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href &&
     ['clips','sources','clips-cleanup'].includes(process.argv[2])) {
   // Étape 12. À lancer sur la machine qui reçoit les enregistrements (BCR_RECORDINGS_DIR).
   // Aucune planification activée : chaque commande traite un lot puis s'arrête.

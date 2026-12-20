@@ -79,11 +79,13 @@ begin
  if (select count(*) from user_roles where user_id=a)<>4 then raise exception 'Cumul de rôles'; end if;
 
  -- Les favoris et les liens de gestion restent indépendants.
+ -- Depuis la migration 23, le suivi suit le répertoire public : seule une suspension explicite le refuse.
+ insert into player_settings(id_bcr,is_public) values(p,false);
  begin
   insert into favorites(user_id,id_bcr) values(a,p);
   raise exception 'Suivi privé';
  exception when insufficient_privilege then null; end;
- insert into player_settings(id_bcr,is_public) values(p,true);
+ update player_settings set is_public=true where id_bcr=p;
  insert into favorites(user_id,id_bcr) values(a,p);
  if exists(select from guardians) or (select count(*) from visible_favorites)<>1
  then raise exception 'Favori ou gestion'; end if;

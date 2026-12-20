@@ -23,8 +23,13 @@ const fields = {
   // Étape 12 : aperçu d'un extrait vidéo par l'administrateur seul.
   bcr_video_url_v1: ['p_clip','p_part'],
   // Étape 13 : lecture d'un moment fort diffusable, ouverte aux invités.
-  bcr_highlight_url_v1: ['p_clip','p_part']
+  bcr_highlight_url_v1: ['p_clip','p_part'],
+  // Étape 16 : réservation en lot d'une séance de dépôt (20 photos de galerie au plus).
+  bcr_photo_session_reserve_v1: ['p_session','p_items']
 }
+const batchSize = 20
+// Corps plus grand pour un lot : 20 éléments d'environ 120 octets chacun.
+const bodyLimit = action => action === 'bcr_photo_session_reserve_v1' ? 8192 : 2048
 const messages = {
   invalid_input: ['Demande invalide.', 'Invalid request.'],
   session_required: ['Reconnecte-toi.', 'Sign in again.'],
@@ -40,6 +45,14 @@ function error(code) {
 function valid(action, input) {
   if (!input || typeof input !== 'object' || Array.isArray(input) ||
       Object.keys(input).some(k => !fields[action].includes(k))) return false
+  if (action === 'bcr_photo_session_reserve_v1')
+    return typeof input.p_session === 'string' && uuid.test(input.p_session) &&
+      Array.isArray(input.p_items) && input.p_items.length >= 1 && input.p_items.length <= batchSize &&
+      input.p_items.every(item => item && typeof item === 'object' && !Array.isArray(item) &&
+        Object.keys(item).every(k => ['mime','bytes','sha256'].includes(k)) &&
+        ['image/jpeg','image/webp','image/png'].includes(item.mime) &&
+        Number.isInteger(item.bytes) && item.bytes > 0 && item.bytes <= 20971520 &&
+        sha256.test(item.sha256 ?? ''))
   if (action === 'bcr_video_url_v1' || action === 'bcr_highlight_url_v1')
     return typeof input.p_clip === 'string' && uuid.test(input.p_clip) &&
       (!('p_part' in input) || ['clip','poster'].includes(input.p_part))
@@ -206,16 +219,31 @@ export function createMediaService({ env = process.env, transport = fetch, log =
       return error(status === 429 ? 'rate_limited' : 'media_unavailable')
     }
     if (!data.ok) return data
-    if (action === 'bcr_media_upload_v1') {
-      // Le transfert TUS utilise le JWT du déposant. Aucune clé serveur dans ces paramètres.
-      if (!uuid.test(data.media_id) || data.bucket !== 'bcr-originals' ||
-          data.path !== data.media_id+'/source') return error('media_unavailable')
+    // Le transfert TUS utilise le JWT du déposant. Aucune clé serveur dans ces paramètres.
+    const tus = (reserved,mime) => {
+      if (!uuid.test(reserved.media_id) || reserved.bucket !== 'bcr-originals' ||
+          reserved.path !== reserved.media_id+'/source') return null
       const endpoint = new URL('/storage/v1/upload/resumable',url)
       endpoint.hostname = endpoint.hostname.replace(/^(\w+)\.supabase\.co$/, '$1.storage.supabase.co')
-      return { ...data, tus:{
+      return { ...reserved, tus:{
         endpoint:endpoint.href, chunkSize:6*1024*1024, removeFingerprintOnSuccess:true,
-        metadata:{ bucketName:data.bucket, objectName:data.path, contentType:input.p_mime }
+        metadata:{ bucketName:reserved.bucket, objectName:reserved.path, contentType:mime }
       } }
+    }
+    if (action === 'bcr_media_upload_v1') return tus(data,input.p_mime) ?? error('media_unavailable')
+    if (action === 'bcr_photo_session_reserve_v1') {
+      // Chaque élément garde son résultat (réservé, doublon, plafond). Une réponse incohérente annule tout.
+      if (data.session_id !== input.p_session || !Array.isArray(data.items) ||
+          data.items.length !== input.p_items.length) return error('media_unavailable')
+      const items = []
+      for (const [index,item] of data.items.entries()) {
+        if (item?.index !== index || typeof item.ok !== 'boolean') return error('media_unavailable')
+        if (!item.ok) { items.push(item); continue }
+        const ready = tus(item,input.p_items[index].mime)
+        if (!ready) return error('media_unavailable')
+        items.push(ready)
+      }
+      return { ok:true, session_id:data.session_id, items }
     }
     if (action === 'bcr_media_url_v1') {
       const { path, ttl, download } = data
@@ -272,7 +300,7 @@ export function createMediaService({ env = process.env, transport = fetch, log =
     let raw = ''
     try {
       for await (const chunk of request.body) {
-        if (raw.length + chunk.length > 2048) return send(error('invalid_input'),413)
+        if (raw.length + chunk.length > bodyLimit(action)) return send(error('invalid_input'),413)
         raw += Buffer.from(chunk).toString('utf8')
       }
     } catch { return send(error('invalid_input'),400) }
@@ -287,7 +315,7 @@ export function createMediaService({ env = process.env, transport = fetch, log =
       const body = await execute(action,input,token)
       const status = { session_required:401, role_denied:403, storage_quota:409, confirm_deletion:409,
         cleanup_pending:202, rate_limited:429, media_unavailable:503, duplicate_photo:409,
-        highlight_unavailable:404 }
+        highlight_unavailable:404, session_unavailable:404 }
       return send(body,body.ok ? 200 : (status[body.code] ?? 400))
     } catch { return send(error('media_unavailable'),503) }
   }

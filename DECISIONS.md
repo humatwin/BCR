@@ -126,3 +126,44 @@ La diffusion dépend d'une seule fonction, `bcr_app.highlight_consented`, fermé
 ## Divisions de la cote BCR • 2026-12-16
 
 Choix du propriétaire (carte du 2026-12-16) : divisions calculées dans le backend et versionnées, seuils fixes Bronze < 1400, Argent, Or 1550, Platine 1700, Diamant 1850, Élite ≥ 2000, aucune division sous 15 matchs, tampon de descente de 25 points. Les seuils ont été contrôlés sur les vraies cotes du staging (médiane ≈ 1600, Élite 1 à 3 %), des seuils fixes restent stables quand la population grandit. La cote est comparée arrondie à l'entier, comme elle est affichée. Pas de division sur le Général BCR (moyenne de disciplines). Noms non confirmés : ils vivent dans une table, l'app ne garde que le palier. Jalons uniquement tirés de résultats réels : jalons de cote recalculables, jalons de rang notés à partir de l'installation, faute d'historique des rangs. Un changement de seuils exige une nouvelle version (`divisions-v2`), les jalons de la v1 restent.
+## Notifications • 2026-12-16
+
+Seul le titulaire d'une fiche est prévenu de ce qui le concerne : photo publiée où il est identifié, moment fort diffusé, changement de cote, décision sur un signalement ou un dossier d'association. Les événements sont saisis par des déclencheurs plutôt qu'en modifiant les fonctions déjà publiées ; une erreur de notification est journalisée et ne bloque jamais l'action d'origine. Les textes ne nomment ni une autre personne ni un lieu, pour éviter de révéler la présence d'un tiers sur un écran verrouillé.
+
+Le push passe directement par APNs (gratuit, sans Firebase ni tiers supplémentaire) ; l'app est iPhone seulement. Le courriel reste un pilote journal tant qu'aucun fournisseur n'est approuvé (Resend envisagé) ; il est coupé par défaut, choisi par catégorie, et chaque message porte un lien de désabonnement sans connexion, conformément à la LCAP. Aucun push entre 22 h et 8 h, heure de Montréal : l'envoi est reporté, pas perdu. Les photos sont regroupées par heure et les changements de cote en une seule notification par actualisation ; le premier passage des cotes est silencieux. La boîte de réception reste la source de vérité, l'envoi n'est qu'un rappel. Voir [étape 14](docs/etape-14-notifications.md).
+
+## Favoris et partage • 2026-12-16
+
+Le propriétaire a écarté le fil d'actualité, les J'aime et les commentaires prévus à l'étape 15 : pas de contenu publié par les utilisateurs, donc pas de modération à prévoir à ce stade. L'étape se limite aux favoris : tout compte peut suivre des fiches, sans droit de gestion ni compteur d'abonnés public. Un favori sert à retrouver la fiche dans « Trouve un joueur » et à placer en tête les tournois du joueur, puis ceux de ses favoris.
+
+La priorité des tournois est calculée à la lecture, sans table de copie, et limitée aux tournois en cours ou terminés depuis 14 jours (validé par le propriétaire) pour ne pas enterrer l'actualité sous de vieux tournois. Elle repose sur les matchs publiés, faute de collecte des inscriptions. Une nouvelle version `bcr_find_events_v2` porte ce tri pour ne pas changer le contrat de v1 déjà branché dans l'app.
+
+Le partage Instagram est dessiné par l'app, à partir d'une carte publique qui reprend les fonctions de fiche et de classement pour hériter de leurs protections (mineurs, suspensions) ; aucun rendu d'image côté serveur, aucun hébergement ni coût. La règle de suivi de l'étape 1 est alignée sur le répertoire public de l'étape 5 : une suspension explicite reste prioritaire, et la tutelle vérifiée permet toujours de suivre une fiche suspendue. Voir [étape 15](docs/etape-15-favoris.md).
+
+## Annonces de l'accueil • 2026-12-17
+
+Le propriétaire a choisi des annonces gérées dans BCR plutôt qu'une feuille Google (ancienne route `/news`) : contrôle d'accès en base, programmation et expiration, historique, aucune dépendance à l'ancienne API. Seul l'administrateur publie, ce qui reste cohérent avec le refus du fil d'actualité à l'étape 15 : aucune modération de contenus d'utilisateurs. Pas de push à la publication pour l'instant ; l'étape 14 permettra de l'ajouter sans refonte.
+
+Une annonce est en ligne entre `starts_at` et `ends_at` (exclu), sans tâche planifiée : la lecture filtre sur l'heure de la demande. L'accueil est plafonné à 10 annonces (épinglées, puis récentes). Les liens se limitent à `https://`, une fiche publique ou un tournoi collecté ; un lien devenu invalide est retiré à la lecture sans masquer l'annonce. La révision obligatoire évite qu'un administrateur écrase la modification d'un autre. Voir [annonces](docs/annonces-accueil.md).
+
+## Libellé du meilleur classement sur la carte • 2026-12-17
+
+La carte de partage affiche un seul classement, le meilleur, avec sa portée en toutes lettres, calculé par le backend pour que l'app, le web et le futur Journal BCR disent la même chose. Plus petit rang d'abord ; à égalité, la portée la plus large (Canada, puis province ; toutes catégories, puis âge), le classement officiel de Badminton Canada avant celui de BCR, puis simple, double, mixte et général. Ni club ni ville : les classements BCR n'en ont pas (décision de l'étape 11). La source est toujours nommée pour ne pas confondre le classement BCR et celui de Badminton Canada.
+
+## Plusieurs administrateurs • 2026-12-17
+
+Le propriétaire veut deux administrateurs. La limite d'un seul administrateur (07) est levée ; le rôle reste attribué en base seulement, jamais par le JWT ni par le mode actif, et un administrateur ne peut toujours pas en suspendre un autre.
+
+## Changements faits hors dépôt, rendus officiels • 2026-12-20
+
+Le propriétaire a modifié staging avec un autre assistant du 17 au 19 décembre, puis a demandé de rendre ces changements officiels directement dans `dev/backend`. Ils sont repris tels qu'appliqués, sans réécriture, avec une empreinte qui prouve l'identité du SQL (voir [guide](docs/changements-hors-depot-2026-12.md)).
+
+Le propriétaire a validé trois écarts aux règles précédentes. Un administrateur peut publier un moment fort en attestant les droits, sans attendre l'étape 17 ; le consentement par joueur et l'autorisation parentale s'y ajouteront. Une tâche `pg_cron` quotidienne tourne sur staging pour les tournois à venir, par exception à « aucun cron sur staging ». La production reste sans changement. Enfin, l'offre analyste devient un service payant d'analyse de partie par IA : seul le contrôle d'accès existe, avec un rapport d'essai gratuit. Tout fournisseur d'IA ou de paiement demandera son accord, car il entraîne un coût.
+
+La liaison d'une fiche accepte l'ordre ABC « Nom, Prénom », sans tri approximatif des mots, pour ne pas affaiblir la règle « jamais de fusion sur le nom seul ».
+
+## Outils des photographes • 2026-12-17
+
+Le propriétaire a retenu les séances de dépôt par tournoi, la réservation et l'attribution en lot, la recherche de rencontre par nom de joueur et la demande de retrait d'une photo par le titulaire d'une fiche ; les droits des parents attendent les autorisations parentales de l'étape 17. Un lot ne compte qu'un appel dans le quota par minute, mais chaque photo garde ses propres contrôles (doublon, plafond de stockage, contrat, quatre joueurs) et réussit ou échoue seule : un lot partiellement refusé ne bloque pas le reste. Les fonctions de 11 et 13 sont découpées en fonctions internes partagées plutôt que dupliquées, pour que la règle reste à un seul endroit.
+
+La demande de retrait vise la photo entière ; retirer son nom reste immédiat (étape 6). Pour protéger les mineurs, la photo est masquée dès la demande d'un compte mineur ou d'âge inconnu ; pour un adulte, elle reste visible jusqu'à la décision, afin qu'une demande abusive ne suffise pas à retirer le travail d'un photographe. Accepter suspend la photo (même effet que la suspension administrative) au lieu de l'effacer : l'auteur garde son original et la décision reste réversible par l'administrateur. Les notifications ne nomment ni le joueur ni le demandeur. `notification_text` est redéfinie avec une garde d'empreinte pour ne pas écraser une autre modification. Voir [étape 16](docs/etape-16-photographes.md).
