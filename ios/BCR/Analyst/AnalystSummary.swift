@@ -32,12 +32,12 @@ struct AnalystRallyHighlights {
             guard let result = sequence.won else { continue }
             decided += 1
             if result != opponent { won += 1 }
-            if sequence.strokes.last?.mine == !opponent {
-                switch sequence.finish {
-                case .winner: winners += 1
-                case .net, .out: faults += 1
-                case .unknown: break
-                }
+            // Le service peut confirmer le point malgré une reprise cachée.
+            // Conserver les frappes réellement observées dans leur camp.
+            switch sequence.finish {
+            case .winner where result != opponent: winners += 1
+            case .net where result == opponent, .out where result == opponent: faults += 1
+            default: break
             }
         }
     }

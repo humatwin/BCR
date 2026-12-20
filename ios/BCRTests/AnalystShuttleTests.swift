@@ -321,4 +321,67 @@ final class AnalystShuttleTests: XCTestCase {
         config.changes = [2]
         XCTAssertEqual(try match(before + after,setup:config).sequences.count,2)
     }
+
+    func testFirstImpactPrecedesSlideAcrossSinglesLine() throws {
+        let engine = try analysis()
+        let ground = screen(0.64,3.8)
+        let outside = screen(0.21,3.8)
+        let dots = (0...31).map { i -> ShuttleDot in
+            let u = Double(min(10,max(0,i-10)))/10
+            let fall = FloorPoint(0.009,0.018)*Double(max(0,10-i))
+            let point = ground + (outside-ground)*u - fall
+            return ShuttleDot(time:Double(i)/30,image:point,confidence:0.9)
+        }
+        let evidence = try XCTUnwrap(engine.terminalEvidence(dots,end:1))
+        XCTAssertLessThan(evidence.time,0.45)
+        XCTAssertEqual(evidence.finish(winnerNear:true),.winner)
+        XCTAssertEqual(evidence.finish(winnerNear:false),.unknown)
+    }
+
+    func testTerminalLineCallRequiresAConsistentWinnerAndMargin() throws {
+        let engine = try analysis()
+        let out = try XCTUnwrap(engine.terminalEvidence(descent(0.21,3),end:0.6))
+        XCTAssertEqual(out.finish(winnerNear:false),.out)
+        XCTAssertEqual(out.finish(winnerNear:true),.unknown)
+        let line = try XCTUnwrap(engine.terminalEvidence(descent(0.46,3),end:0.6))
+        XCTAssertEqual(line.finish(winnerNear:true),.unknown)
+        XCTAssertEqual(line.finish(winnerNear:false),.unknown)
+        XCTAssertNil(try analysis(doubles:true).terminalEvidence(descent(0.21,3),end:0.6))
+    }
+
+    func testNetDropSurvivesOcclusionAndNeedsAnApproach() throws {
+        let engine = try analysis()
+        let base = screen(2.8,6.7)
+        let dots = (0...26).compactMap { i -> ShuttleDot? in
+            if (6...9).contains(i) { return nil }
+            let p = base - FloorPoint(0.002,0.015)*Double(max(0,12-i))
+            return ShuttleDot(time:Double(i)/25,image:p,confidence:0.9)
+        }
+        let evidence = try XCTUnwrap(engine.terminalEvidence(dots,end:0.6))
+        XCTAssertTrue(evidence.settledAtNet)
+        XCTAssertEqual(evidence.finish(winnerNear:true),.net)
+        XCTAssertNil(engine.terminalEvidence(Array(dots.suffix(12)),end:0.6))
+    }
+
+    func testCutOrLowConfidenceCannotSupplyAnImpact() throws {
+        let engine = try analysis()
+        let dots = descent(3,10)
+        XCTAssertNil(engine.terminalEvidence(Array(dots.prefix(11)),end:0.4))
+        let weak = dots.map { ShuttleDot(time:$0.time,image:$0.image,confidence:0.41) }
+        XCTAssertNil(engine.terminalEvidence(weak,end:0.6))
+        XCTAssertNil(engine.terminalEvidence(dots,end:12))
+    }
+
+    func testFinishStatsUseVerifiedPointWhenLastReturnIsHidden() {
+        let serve = AutoStroke(time:10,mine:true,shot:.serve)
+        let mine = AutoStroke(time:3,mine:true,shot:.drop)
+        let other = AutoStroke(time:4,mine:false,shot:.net)
+        let fault = AutoRally(strokes:[mine],end:4,finish:.net,nextServe:serve)
+        let winner = AutoRally(strokes:[other],end:5,finish:.winner,nextServe:serve)
+        let report = ShuttleReview(sampled:100,visible:90,sequences:[fault,winner])
+        let a = AnalystRallyHighlights(report,opponent:false)
+        let b = AnalystRallyHighlights(report,opponent:true)
+        XCTAssertEqual([a.shots,a.winners,a.faults,a.won],[1,1,0,2])
+        XCTAssertEqual([b.shots,b.winners,b.faults,b.won],[1,0,1,0])
+    }
 }
