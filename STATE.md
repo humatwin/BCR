@@ -272,3 +272,11 @@ Staging : suite 28 réussie dans une transaction annulée (droits, séances, lot
 Non vérifié : suites 11 à 13 (elles exigent un staging vide), appel HTTP avec un vrai JWT, transfert TUS réel d'un lot vers Storage.
 
 Étape validée par le propriétaire le 2026-12-20 (PR 22).
+
+## Fiche de tournoi et tableaux • 2026-12-20
+
+Groupe A de TASKS.md, go du propriétaire le 2026-12-20. [Guide](docs/tournois-tableaux.md). Migration 37 (`bcr_event_draws_v1`) installée sur staging : `bcr_event_v1` (infos, état, liens tournamentsoftware, tableaux avec tours et vainqueurs) et `bcr_event_draw_v1` (rencontres validées d'un tableau, tour par tour). La fiche joueur mène déjà au tournoi et au tableau par `tournament` et `discipline` de la chronologie. Sans match validé, `has_draws:false` et le lien Badminton Canada.
+
+Staging : suite 37 réussie dans la même transaction que la migration puis après l'installation ; retrait vérifié puis annulé. Première version trop lente (750 ms sur le plus gros tournoi), réécrite avant l'installation : 79 ms pour la fiche, 58 ms pour le plus gros tableau. Avertissements Supabase identiques aux autres lectures publiques. Production inchangée, aucun cron, aucun coût.
+
+Non vérifié : appel HTTP réel ; liens tournamentsoftware (le site répond 404 au conteneur de travail) ; affichage dans l'app. Seuls les matchs validés apparaissent : 55 tournois sur 863 en ont sur staging.
