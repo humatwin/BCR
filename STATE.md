@@ -321,3 +321,7 @@ Staging : suite 43 réussie avec la migration dans la même transaction, annulé
 Première actualisation planifiée (16 h 30 UTC) : 95 s, l'ABC 4 a ensuite 108 tableaux avec les noms (`bcr_event_v1`). Non vérifié : tenue sur une journée complète de tournoi (rythme, erreurs).
 
 Validé par le propriétaire le 2026-12-20 à 14 h 20, heure de Montréal (PR 31, fusionnée dans dev/backend à sa demande).
+
+## Fusion des PR en attente • 2026-12-20
+
+À la demande du propriétaire : PR 11 (divisions, 22), 29 (paires, 42), 24 (suite 33) et 27 (site admin, 38 à 40) fusionnées dans `dev/backend`, conflits de documentation résolus en gardant les deux côtés. Le SQL des migrations 23 (face-à-face), 24, 25, 26 et 41, écrit avec l'app et resté sur `dev/frontend`, est versé dans `dev/backend` tel quel. Vérifié sur staging : toutes ces migrations figurent dans `supabase_migrations.schema_migrations`, `bcr_head_to_head_v1` compte le simple seulement et `valid_profile_patch` accepte `idol`. Aucune migration rejouée, production inchangée.
