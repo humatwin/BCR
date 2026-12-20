@@ -76,3 +76,7 @@ En local : `cd admin-web && cp .env.example .env.local` (clé publiable), `npm i
 - Connexion réelle avec 2FA et chaque écran dans un navigateur : demande le compte du propriétaire et son téléphone.
 - Import d'une vraie vidéo depuis le navigateur et préflight CORS réel (l'environnement de développement n'atteint pas `supabase.co`).
 - Aperçu des photos : le service média Node (`backend/media`) n'est pas hébergé ; la section Photos traite les demandes sans afficher l'image.
+
+## Configuration du build
+
+`admin-web/.env.production` (versionné) contient l'URL du staging et sa clé publiable, qui sont publiques et figurent de toute façon dans le JavaScript servi. Sans ce fichier, le build Cloudflare produisait une page vide. `.env.local` reste ignoré par git. Si la configuration est invalide, le site affiche un message au lieu d'une page vide.
