@@ -1,0 +1,10 @@
+{
+  // Site d'administration BCR : fichiers statiques du build Vite, servis par Cloudflare.
+  // Repli sur index.html pour les pages internes (React Router). Les en-têtes viennent de public/_headers.
+  "name": "bcr",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}

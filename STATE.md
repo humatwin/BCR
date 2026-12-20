@@ -286,6 +286,22 @@ Non vérifié : suites 11 à 13 (elles exigent un staging vide), appel HTTP avec
 
 Étape validée par le propriétaire le 2026-12-20 (PR 22).
 
+## Site web d'administration • 2026-12-20
+
+[Guide](docs/site-admin.md). Demande du propriétaire : contrôler l'app depuis un site web séparé et retirer l'administration de l'app iPhone (le compte reste administrateur en base et s'utilise comme athlète dans l'app ; le retrait des écrans se fait dans le fil iPhone). Hébergement choisi : Cloudflare Pages + Cloudflare Access, gratuits. Site `admin-web/` (React, TypeScript, Vite) : connexion, 2FA TOTP, tableau de bord, courtes vidéos (import, attribution, publication avec attestation des droits), annonces, fiches et usurpation, signalements, photos, comptes, réglages sportifs, santé de la collecte, journal des actions, section Journal BCR en attente de son backend.
+
+Migration 38 (`bcr_admin_mfa_v1`) installée sur staging : `bcr_app.usage_admin()` exige une session `aal2`, donc toute l'administration exige la 2FA ; une session de l'app (`aal1`) n'a plus aucun droit administrateur. Nouvelle RPC `bcr_admin_session_v1`. Migration 39 (`bcr_admin_console_v1`) installée : `bcr_admin_accounts_v1`, `bcr_admin_activity_v1`, `bcr_admin_collection_health_v1`, lecture seule. Fonction Edge `bcr-media` version 4 : CORS limité à `http://localhost:5173`, `https://bcr.makebettertrade.workers.dev` (site déployé sur le Worker Cloudflare `bcr`) et `BCR_ADMIN_ORIGINS` (non définie). Suites SQL existantes : JWT de test avec `aal2`.
+
+Staging : suite 38-39 réussie dans la transaction des migrations puis après installation, annulée ; mesure ponctuelle des trois lectures de 39 : 80 ms ensemble. Après coup : aucun compte de test, 2 administrateurs, 0 facteur 2FA. `npm test` 25/25, `npm run build` réussi. Production inchangée, aucun cron, aucun coût.
+
+Non vérifié : connexion réelle avec 2FA et écrans dans un navigateur, import vidéo réel, préflight CORS réel (environnement sans accès à `supabase.co`), aperçu des photos (service média Node non hébergé). Site pas encore en ligne : compte Cloudflare à créer par le propriétaire.
+
+## Live YouTube et tableau de score • 2026-12-20
+
+Demande du propriétaire : contrôler le live depuis le site admin (noms, score, logo) ; diffusion sur la chaîne YouTube de BCR avec OBS (choix du propriétaire), vidéo retransmise dans l'app. Migration 40 (`bcr_live_v1`) installée sur staging. Site : section « Live YouTube » (préparer, démarrer, +1 / −1, service, annuler, masquer le tableau, terminer) et page publique `/overlay` (tableau transparent pour OBS, relecture toutes les 1,5 s). Icône officielle de l'app à gauche du tableau (`admin-web/public/bcr-icon.png`) ; filigrane blanc transparent en bas à droite, même logo que les photos (`admin-web/public/bcr-watermark.png`).
+
+Tests : suite 40 réussie sur staging dans la transaction de la migration, annulée ; après installation, `bcr_live_v1` renvoie `live: null`, 0 ligne. `npm test` 34/34 (règles de score et liens YouTube), build réussi, rendu du tableau vérifié en navigateur (fond transparent). Non vérifié : OBS réel, connexion admin réelle, lecture dans l'app (à faire dans le fil iPhone avec `bcr_live_v1`).
+
 ## Fiche de tournoi et tableaux • 2026-12-20
 
 Groupe A de TASKS.md, go du propriétaire le 2026-12-20. [Guide](docs/tournois-tableaux.md). Migration 37 (`bcr_event_draws_v1`) installée sur staging : `bcr_event_v1` (infos, état, liens tournamentsoftware, tableaux avec tours et vainqueurs) et `bcr_event_draw_v1` (rencontres validées d'un tableau, tour par tour). La fiche joueur mène déjà au tournoi et au tableau par `tournament` et `discipline` de la chronologie. Sans match validé, `has_draws:false` et le lien Badminton Canada.

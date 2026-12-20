@@ -25,7 +25,7 @@ $$;
 create function pg_temp.login(i int,device int) returns void language plpgsql as $$
 begin
  perform set_config('request.jwt.claims',jsonb_build_object(
-    'sub',pg_temp.u(i),'role','authenticated','session_id',pg_temp.u(device+100),
+    'sub',pg_temp.u(i),'role','authenticated','aal','aal2','session_id',pg_temp.u(device+100),
     'user_metadata',jsonb_build_object('admin',true,'name','Même Nom','member_no','QC0001',
         'id_bcr',pg_temp.player(1),'email','bcr1@example.invalid'))::text,true);
 end $$;

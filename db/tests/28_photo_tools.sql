@@ -26,7 +26,7 @@ create function pg_temp.today() returns date language sql stable as $$
   select (statement_timestamp() at time zone 'America/Toronto')::date $$;
 create function pg_temp.login(i int) returns void language plpgsql as $$
 begin
- perform set_config('request.jwt.claims',jsonb_build_object('sub',pg_temp.u(i),'role','authenticated',
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',pg_temp.u(i),'role','authenticated','aal','aal2',
    'session_id',pg_temp.u(i+100))::text,true);
 end $$;
 create function pg_temp.m(k text) returns uuid language sql stable as $$ select current_setting('bcr28.'||k)::uuid $$;
