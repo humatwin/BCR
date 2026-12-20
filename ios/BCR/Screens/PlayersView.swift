@@ -281,7 +281,7 @@ struct PlayerProfileView: View {
         case .h2h:
             H2HOpponentsList(playerID: store.playerID)
         case .photos:
-            ProfilePhotos(phase: store.photoPhase, count: store.photoCount)
+            ProfilePhotos(store: store)
         }
     }
 
@@ -924,45 +924,6 @@ private struct ProfileTabBar: View {
         .overlay(alignment: .bottom) {
             Rectangle().fill(Brand.hairline).frame(height: 0.5)
         }
-    }
-}
-
-/// Onglet Photos : le nombre de photos publiées où le joueur est identifié
-/// (`bcr_player_media_v1`). Les images attendent le service photo : aucune vignette inventée.
-private struct ProfilePhotos: View {
-    let phase: LoadPhase
-    let count: Int?
-
-    var body: some View {
-        VStack(spacing: Brand.Space.md) {
-            Image(systemName: "camera")
-                .font(.title)
-                .frame(width: 72, height: 72)
-                .overlay(Circle().strokeBorder(Brand.white, lineWidth: 2))
-                .accessibilityHidden(true)
-            Group {
-                switch (phase, count) {
-                case (.loaded, .some(0)):
-                    Text("photos.none")
-                case (.loaded, .some(let count)):
-                    let key: LocalizedStringKey = count >= ProfileStore.photoPageSize
-                        ? "photos.many \(count)" : "photos.count \(count)"
-                    Text(key)
-                case (.failed, _):
-                    Text("photos.error")
-                default:
-                    Text("state.loading")
-                }
-            }
-            .font(.subheadline)
-            .foregroundStyle(Brand.soft)
-            .multilineTextAlignment(.center)
-            .fixedSize(horizontal: false, vertical: true)
-        }
-        .foregroundStyle(Brand.white)
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, Brand.Space.section)
-        .accessibilityElement(children: .combine)
     }
 }
 

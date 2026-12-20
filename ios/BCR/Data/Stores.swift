@@ -160,7 +160,10 @@ final class ProfileStore: ObservableObject {
     @Published private(set) var nextOffset: Int?
     @Published private(set) var loadingMore = false
     /// Lectures secondaires : un échec n'empêche pas d'afficher la fiche.
-    @Published private(set) var photoCount: Int?
+    @Published private(set) var photos: [UUID] = []
+    @Published private(set) var morePhotos = false
+    private var photoOffset = 0
+    private var photoRevision = 0
     @Published private(set) var photoPhase = LoadPhase.idle
     /// Bilan de l'année en cours, calculé sur la chronologie publique (`bcr_player_stats_v1`
     /// exige une session : les invités n'y ont pas accès).
@@ -331,24 +334,28 @@ final class ProfileStore: ObservableObject {
         eventTitles.merge(found) { current, _ in current }
     }
 
-    /// Photos publiées où le joueur est identifié (`bcr_player_media_v1`). On compte seulement :
-    /// l'affichage des images attend le service photo.
-    func loadPhotos() async {
+    func loadPhotos(more: Bool = false) async {
+        if more && (!morePhotos || photoPhase == .loading) { return }
+        photoRevision += 1
+        let revision = photoRevision
+        let offset = more ? photoOffset : 0
+        if !more { photos = []; morePhotos = false }
         photoPhase = .loading
         do {
             let page: PlayerMediaPage = try await BCRClient.shared.call("bcr_player_media_v1", [
-                "p_player": .string(playerID), "p_limit": .int(Self.photoPageSize), "p_offset": 0,
+                "p_player": .string(playerID), "p_limit": .int(Self.photoPageSize), "p_offset": .int(offset),
             ])
-            photoCount = page.items.count
+            guard revision == photoRevision else { return }
+            photos = PhotoSite.append(page, to: photos)
+            photoOffset = offset + page.items.count
+            morePhotos = page.items.count == Self.photoPageSize
             photoPhase = .loaded
-        } catch is CancellationError {
-            return
         } catch {
+            guard revision == photoRevision else { return }
             photoPhase = .failed(BCRError.from(error).text)
         }
     }
 
-    /// Au-delà, l'app affiche « 50+ ».
     static let photoPageSize = 50
 
     func loadMore() async {

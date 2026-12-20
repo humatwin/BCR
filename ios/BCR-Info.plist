@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>BCRPhotoURL</key>
+	<string>$(BCR_PHOTO_URL)</string>
 	<key>BCRMediaURL</key>
 	<string>$(BCR_MEDIA_URL)</string>
 	<key>BCRAnalystURL</key>

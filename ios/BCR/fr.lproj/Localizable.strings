@@ -858,3 +858,12 @@
 "events.favorites.hint" = "Touche l’étoile à côté d’un tournoi pour le retrouver ici.";
 "timeline.openTournament" = "Ouvrir la fiche du tournoi";
 "profile.ranks" = "Rang par discipline";
+
+"photo.open" = "Agrandir la photo";
+"photo.more" = "Voir plus de photos";
+"photo.all" = "Toutes les photos du site";
+"photo.buy" = "Acheter";
+"photo.flow" = "Choisis un tournoi, ajoute tes photos et fixe ton prix. Sélectionne les joueurs visibles pour publier aussi sur leurs fiches.";
+"photo.studio" = "Ouvrir mon espace web";
+"photo.signed" = "Contrat accepté";
+"photo.offline" = "Le service photo n’est pas encore configuré.";

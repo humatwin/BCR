@@ -806,3 +806,12 @@
 "events.favorites.hint" = "点击赛事旁的星标，即可在这里找到该赛事。";
 "timeline.openTournament" = "打开赛事详情";
 "profile.ranks" = "各项目段位";
+
+"photo.open" = "放大照片";
+"photo.more" = "查看更多照片";
+"photo.all" = "网站上的所有照片";
+"photo.buy" = "购买";
+"photo.flow" = "选择赛事、添加照片并定价。选择照片中的球员，即可同时发布到他们的个人主页。";
+"photo.studio" = "打开网页工作室";
+"photo.signed" = "合同已接受";
+"photo.offline" = "照片服务尚未配置。";

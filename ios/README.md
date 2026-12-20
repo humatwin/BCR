@@ -103,3 +103,9 @@ Ouvrir `ios/BCR.xcodeproj` dans Xcode 16 ou plus récent, choisir le schéma BCR
 ## Contrats de référence
 
 Aucun appel réseau dans ce guide. Avant chaque intégration, vérifier les versions courantes sur `dev/backend`. Au commit `ebbf969`, les [statistiques, matchs et cotes](https://github.com/humatwin/BCR/blob/ebbf96937d7a27c396f76ec69f182055b183e1d1/docs/backend-interface.md) sont décrits pour le projet de préproduction. Voir aussi [l’authentification](https://github.com/humatwin/BCR/blob/ebbf96937d7a27c396f76ec69f182055b183e1d1/docs/etape-02-auth.md) et [les photos privées](https://github.com/humatwin/BCR/blob/ebbf96937d7a27c396f76ec69f182055b183e1d1/docs/etape-03-stockage.md). [L’analytique](https://github.com/humatwin/BCR/blob/ebbf96937d7a27c396f76ec69f182055b183e1d1/docs/etape-04-analytique.md) est documentée, sans collecte dans cet aperçu. La liaison des profils, les essais avec de vraies sessions et l’hébergement du service photo restent à confirmer. Ne jamais embarquer de clé secrète.
+
+## Galerie de tournoi · 20 décembre 2026
+
+Dans Fiche joueur → Photos, l’app lit les identifiants publiés par pages de 50. Sans réglage, elle garde le compteur et l’état vide. Avec BCR_PHOTO_URL, origine HTTPS du site BCR Photos, la fiche montre les vignettes filigranées et ouvre la grande version. Ce réglage est distinct de BCR_MEDIA_URL, réservé aux vidéos.
+
+En Debug, tester « Toutes les photos du site » même sur une fiche vide et « Acheter » sur une image en vente. Le site permet l’achat invité. Ma fiche → Photographe ouvre le studio web par code temporaire si le contrat est accepté. Le studio associe Stripe, propose la publication par lot et gère l’abonnement. Ces liens sont exclus de Release en attendant la validation du parcours externe. La démo web du dossier voisin BCR-photo-service utilise des données fictives. La fiche iOS reste sur les données BCR.

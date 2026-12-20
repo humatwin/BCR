@@ -359,41 +359,6 @@ private struct AccountCard: View {
     }
 }
 
-/// Espace photographe. Les fonctions existent dans le backend (étapes 3, 6 et 7) mais exigent
-/// un compte photographe et le service photo, qui n'est pas encore en ligne.
-struct PhotographerView: View {
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Brand.Space.xl) {
-                HStack(alignment: .top, spacing: Brand.Space.md) {
-                    Image(systemName: "camera.aperture")
-                        .font(.title2)
-                        .foregroundStyle(Brand.action)
-                        .accessibilityHidden(true)
-                    Text("photographer.intro")
-                        .font(Brand.TypeStyle.body)
-                        .foregroundStyle(Brand.white.opacity(0.85))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                BCRSoonGroup(title: "photographer.group.start") {
-                    BCRSoonRow(icon: "signature", title: "photographer.contract", detail: "photographer.contract.detail")
-                    BCRSoonRow(icon: "textformat", title: "photographer.credit", detail: "photographer.credit.detail")
-                }
-                BCRSoonGroup(title: "photographer.group.photos") {
-                    BCRSoonRow(icon: "square.and.arrow.up", title: "photographer.upload", detail: "photographer.upload.detail")
-                    BCRSoonRow(icon: "person.crop.square.filled.and.at.rectangle", title: "photographer.tag", detail: "photographer.tag.detail")
-                    BCRSoonRow(icon: "paperplane", title: "photographer.publish", detail: "photographer.publish.detail")
-                    BCRSoonRow(icon: "photo.on.rectangle", title: "photographer.mine", detail: "photographer.mine.detail")
-                }
-            }
-            .padding(Brand.Space.lg)
-            .padding(.bottom, Brand.Space.section)
-        }
-        .scrollIndicators(.hidden)
-        .bcrPushedScreen("more.photographer")
-    }
-}
-
 /// Réglages : compte, langue, mesure d'usage, source des données, guide, version.
 struct SettingsView: View {
     @AppStorage(AppLanguage.key) private var language = AppLanguage.current

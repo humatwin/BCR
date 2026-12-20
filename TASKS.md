@@ -91,3 +91,8 @@ P0 remains open. Production project `lzqcugneykyvfzttbjdm` was verified read-onl
 - [x] Afficher par défaut les 14 prochains jours tous circuits confondus, relier les tableaux officiels et retirer la pastille de vérification.
 - [x] Après 14 jours, afficher les gagnants par catégorie et le palmarès officiel sans supprimer l’historique.
 - [x] Sur BCR-staging seulement, actualiser le calendrier et activer la tâche quotidienne à 10 h 40 UTC avec l’accord du propriétaire.
+
+## Photos de tournoi · 20 décembre 2026
+
+- [x] Galerie et studio local, recherche par tournoi, match et joueur, inscription sur les fiches et paiement simulé sans compte.
+- [ ] Héberger les deux services HTTPS, valider et publier le contrat de test, configurer Stripe Test et BCR_PHOTO_URL. Vérifier une vraie session, le filigrane, les deux commissions et les frais avant ouverture. Valider les liens externes par boutique.

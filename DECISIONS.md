@@ -107,3 +107,7 @@ Le projet BCR en Debug et les deux configurations de BCR-Staging utilisent le m�
 
 - Les favoris locaux sont associés à l’identifiant du compte ou au mode invité. La déconnexion les conserve. L’effacement sur cet iPhone demande confirmation et ne supprime aucun compte sur le serveur.
 - L’effet cristal colore uniquement les lettres du nom et dépend du palier 6 actuel, toutes disciplines confondues. Elle repose sur l’identifiant BCR, indépendamment du rang et des homonymes.
+
+## Photos de tournoi · 20 décembre 2026
+
+Le photographe fixe le prix. La vente est ouverte à tous sur le site, même sans compte BCR. Aucun joueur obligatoire pour la galerie. Chaque joueur coché apparaît dans le lot par identifiant BCR et la photo rejoint sa fiche. La plateforme reçoit 11 % ou 6 % avec un abonnement mensuel de 9 $ CA. Le compte Stripe du vendeur paie les frais de traitement des ventes. Choix d’implémentation de préproduction, prix par photo commun au lot et achat invité associé au navigateur. Les liens d’achat restent en Debug en attente de validation App Store.

@@ -221,3 +221,7 @@ Vérification sur iPhone 17 simulé, 85 tests réussis. Deux contrôles temporai
 ## Relecture vidéo · 2026-12-17
 
 Dans le rapport Analyste IA, la vidéo garde sa position en passant du mode intégré au plein écran. Les statistiques défilent sous la vidéo en portrait. Les détails figurent dans [le guide](ios/ANALYSTE.md). Aucun changement du compte ni de la facturation.
+
+## Photos de tournoi · 20 décembre 2026
+
+Galerie SwiftUI paginée, aperçu agrandi et passage au site en Debug. Le dossier voisin BCR-photo-service contient le studio web, la galerie invitée, le paiement Connect et une démo locale. 134 tests iPhone et 13 tests du service réussis. Compilation iPhone Release sans signature réussie. Essais Chrome avec données fictives et Stripe simulé. Aucun déploiement. Préproduction vérifiée en lecture seule, contrat absent, dix photos par photographe. Voir le guide iPhone.

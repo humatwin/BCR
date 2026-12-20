@@ -451,8 +451,7 @@ struct NationalRankingsPage: Decodable, Sendable {
 
 // MARK: Photos, compte et mesure d'usage
 
-/// Photos publiées où le joueur est identifié, `bcr_player_media_v1`. Aucune image ici :
-/// l'image se demande au service photo, qui n'est pas encore en ligne.
+/// La galerie ne reçoit que les identifiants publics. Les aperçus viennent du service photo.
 struct PlayerMediaPage: Decodable, Sendable {
     struct Item: Decodable, Sendable, Hashable {
         let mediaId: String?
