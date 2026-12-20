@@ -439,13 +439,13 @@
 "h2h.tab" = "H2H";
 "h2h.screen" = "Head to head";
 "h2h.empty.title" = "No opponents yet";
-"h2h.empty.message" = "Opponents appear here as soon as a validated match is published.";
+"h2h.empty.message" = "Singles opponents appear here as soon as a validated match is published.";
 "h2h.matches %lld" = "%lld matches against each other";
 "h2h.record.a11y %lld %lld" = "%1$lld wins, %2$lld losses";
 "h2h.vs" = "VS";
 "h2h.wins" = "Wins";
 "h2h.rating %@" = "BCR rating · %@";
-"h2h.career" = "Career";
+"h2h.career" = "Singles career";
 "h2h.winrate" = "Win rate";
 "h2h.results" = "Results";
 
