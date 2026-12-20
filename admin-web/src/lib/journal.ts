@@ -22,6 +22,7 @@ export interface JournalEdition {
   scheduled_at: string | null;
   withdrawn_at: string | null;
   counts: { mentions: number; highlights: number; matches: number | null };
+  announced?: { featured_at: string | null; all_at: string | null };
 }
 
 export interface JournalPerson { id_bcr: string; name: string }
@@ -123,4 +124,13 @@ export function coverCandidates(c: JournalContent): JournalPerson[] {
 // Titre court d'une liste de classement : « Simple masculin · Québec · U17 ».
 export function listLabel(l: Pick<RankingList, 'board_name' | 'place' | 'age' | 'scope'>): string {
   return [l.board_name?.fr, l.scope === 'province' ? l.place?.fr : 'Canada', l.age].filter(Boolean).join(' · ');
+}
+
+// État des notifications de parution (migration 45) : titulaires présents d'abord, puis tous les comptes.
+export function announceText(e: Pick<JournalEdition, 'announced' | 'published' | 'state'>, when: (v: string) => string): string | null {
+  const a = e.announced;
+  if (a?.all_at) return `Notifications envoyées : présents ${when(a.featured_at ?? a.all_at)}, tous ${when(a.all_at)}.`;
+  if (a?.featured_at) return `Notifications : présents ${when(a.featured_at)}, les autres comptes 15 minutes plus tard.`;
+  if (e.state === 'scheduled') return 'Notifications à la parution : « Tu es dans le Journal » aux présents, puis à tous 15 minutes après.';
+  return null;
 }

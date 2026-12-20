@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cleanCaptions, coverCandidates, editable, formFrom, journalPatch, listLabel, stateOf, toggleHidden, type JournalEdition } from './journal';
+import { announceText, cleanCaptions, coverCandidates, editable, formFrom, journalPatch, listLabel, stateOf, toggleHidden, type JournalEdition } from './journal';
 
 const ed: JournalEdition = {
   id: 'e1', month: '2026-11-01', month_name: { fr: 'novembre 2026', en: 'November 2026' },
@@ -69,4 +69,14 @@ describe('outils', () => {
     expect(listLabel({ board_name: { fr: 'Simple masculin' }, place: null, age: 'U17', scope: 'canada' })).toBe('Simple masculin · Canada · U17');
     expect(listLabel({ board_name: { fr: 'Simple féminin' }, place: { fr: 'Québec' }, age: null, scope: 'province' })).toBe('Simple féminin · Québec');
   });
+});
+
+describe('notifications de parution', () => {
+  const w = (v: string) => v.slice(0, 10);
+  it('brouillon : rien', () => expect(announceText(ed, w)).toBeNull());
+  it('programmée', () => expect(announceText({ ...ed, state: 'scheduled' }, w)).toContain('Tu es dans le Journal'));
+  it('phase 1', () => expect(announceText({ ...ed, state: 'scheduled', published: true, announced: { featured_at: '2026-12-02T00:00:00Z', all_at: null } }, w))
+    .toBe('Notifications : présents 2026-12-02, les autres comptes 15 minutes plus tard.'));
+  it('terminé', () => expect(announceText({ ...ed, state: 'scheduled', published: true, announced: { featured_at: '2026-12-02T00:00:00Z', all_at: '2026-12-02T00:15:00Z' } }, w))
+    .toBe('Notifications envoyées : présents 2026-12-02, tous 2026-12-02.'));
 });
