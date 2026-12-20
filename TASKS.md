@@ -60,7 +60,9 @@ Une même lecture des tableaux d'un tournoi sert les deux écrans.
 
 - [ ] Fiche joueur — dans la liste des matchs, chaque tournoi est cliquable et ouvre sa fiche : tableaux (draws) et informations (dates, lieu, organisateur, épreuves).
 - [ ] Onglet Tournois — afficher les tableaux du tournoi. S'il n'y en a pas encore, afficher « Voir le site Badminton Canada » avec le lien vers la page du tournoi sur tournamentsoftware.
-- [ ] Backend à prévoir : une RPC de fiche de tournoi (infos, épreuves, tableaux et tours à partir des matchs collectés, lien source). Vérifier ce que la collecte conserve déjà des tableaux et des tours avant d'étendre quoi que ce soit (rythme et permissions de la source).
+- [x] Backend fait le 2026-12-20 : migration 37 installée et testée sur staging, `bcr_event_v1` et `bcr_event_draw_v1` ([guide](docs/tournois-tableaux.md)). En attente de validation.
+- [ ] App iPhone : rendre le tournoi et le tableau cliquables dans la fiche joueur, écran de tableau tour par tour, lien Badminton Canada si `has_draws` est faux.
+- [x] Backend à prévoir : une RPC de fiche de tournoi (infos, épreuves, tableaux et tours à partir des matchs collectés, lien source). Vérifier ce que la collecte conserve déjà des tableaux et des tours avant d'étendre quoi que ce soit (rythme et permissions de la source).
 
 ### Groupe B — Rappel des tournois enregistrés à l'accueil : seul
 
