@@ -272,6 +272,12 @@
 "live.dismiss" = "Hide the live notification";
 "live.sound.on" = "Turn sound on";
 "live.sound.off" = "Mute";
+"live.upcoming" = "Upcoming";
+"live.upcoming.banner %@" = "Upcoming live: %@";
+"live.watch" = "Watch the live";
+"live.ended" = "The live has ended.";
+"live.games" = "games";
+"live.points" = "points";
 
 /* Rankings: BCR overall and Badminton Canada */
 "discipline.om" = "Overall men";

@@ -272,6 +272,12 @@
 "live.dismiss" = "Masquer la notification du direct";
 "live.sound.on" = "Activer le son";
 "live.sound.off" = "Couper le son";
+"live.upcoming" = "À venir";
+"live.upcoming.banner %@" = "Live à venir : %@";
+"live.watch" = "Regarder le live";
+"live.ended" = "Le live est terminé.";
+"live.games" = "manches";
+"live.points" = "points";
 
 /* Classements : Général BCR et Badminton Canada */
 "discipline.om" = "Général hommes";

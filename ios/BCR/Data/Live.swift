@@ -19,8 +19,26 @@ final class LiveDirectory: ObservableObject {
     static let shared = LiveDirectory()
 
     @Published private(set) var broadcasts: [LiveBroadcast] = []
+    /// Live YouTube de BCR (`bcr_live_v1`) : programmé ou en cours, sinon `nil`.
+    @Published private(set) var youtube: YouTubeLive?
+
+    /// Relit le live YouTube. Sans réponse, rien n'est affiché : un « en direct » périmé serait
+    /// pire qu'une bannière absente.
+    func refreshYouTube() async {
+        #if DEBUG
+        // `-BCRLiveDemo youtube` : live de démonstration, jamais en production.
+        if Self.demoMode == "youtube" {
+            youtube = YouTubeLive.demo
+            return
+        }
+        #endif
+        let response: YouTubeLiveResponse? = try? await BCRClient.shared.call("bcr_live_v1")
+        guard !Task.isCancelled else { return }
+        youtube = response?.live.flatMap { $0.isWatchable ? $0 : nil }
+    }
 
     func refresh() async {
+        await refreshYouTube()
         #if DEBUG
         if let demo = Self.demo {
             broadcasts = demo

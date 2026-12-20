@@ -18,6 +18,9 @@ struct HomeView: View {
     /// Direct ouvert en spectateur, et directs dont la notification a été masquée.
     @State private var watching: LiveBroadcast?
     @State private var hiddenLives: Set<String> = []
+    /// Live YouTube de BCR : ouvert en plein écran, et identifiant du live dont la notification est masquée.
+    @State private var watchingYouTube: YouTubeLive?
+    @State private var hiddenYouTube: String?
     /// Annonces « à la une » ; une page web s'ouvre dans le navigateur intégré.
     @ObservedObject private var announcements = HomeAnnouncementsStore.shared
     @State private var path = NavigationPath()
@@ -86,13 +89,31 @@ struct HomeView: View {
                 await announcements.refresh()
             }
             .task { await announcements.refreshIfStale() }
+            // Le live YouTube de BCR peut commencer ou finir pendant que l'accueil est ouvert.
+            .task {
+                while !Task.isCancelled {
+                    await lives.refreshYouTube()
+                    try? await Task.sleep(nanoseconds: 60_000_000_000)
+                }
+            }
             // Notification d'un direct en cours, seulement s'il y en a un.
             .safeAreaInset(edge: .top, spacing: 0) {
-                LiveBanner(broadcasts: bannerLives,
-                           open: { watching = $0 },
-                           dismiss: { hiddenLives.formUnion(lives.broadcasts.map(\.id)) })
+                VStack(spacing: 0) {
+                    if let youtube = lives.youtube, youtube.id != hiddenYouTube {
+                        YouTubeLiveBanner(live: youtube,
+                                          open: { watchingYouTube = youtube },
+                                          dismiss: { hiddenYouTube = youtube.id })
+                    }
+                    LiveBanner(broadcasts: bannerLives,
+                               open: { watching = $0 },
+                               dismiss: { hiddenLives.formUnion(lives.broadcasts.map(\.id)) })
+                }
             }
             .animation(.spring(response: 0.4, dampingFraction: 0.85), value: bannerLives.map(\.id))
+            .animation(.spring(response: 0.4, dampingFraction: 0.85), value: lives.youtube)
+            .fullScreenCover(item: $watchingYouTube) { live in
+                YouTubeLiveView(initial: live)
+            }
             .fullScreenCover(item: $watching) { broadcast in
                 LiveSpectatorView(broadcasts: lives.broadcasts(for: broadcast.event.id), start: broadcast)
             }
