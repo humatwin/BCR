@@ -2,6 +2,8 @@
 
 ## Parcours commercial BCR APP
 
+- [x] Classements BCR des doubles et du mixte par paires (demande du propriétaire, 2026-12-20) — [guide](docs/classements-paires.md). Migration 42 installée sur staging. À valider par le propriétaire ; affichage des deux noms à faire dans l'app.
+
 - [x] Étape 1/20 — [Schéma central](docs/etape-01-schema-central.md) installé et testé en staging. Validé par le propriétaire.
 - [x] Étape 2/20 — [Backend Auth et rôles](docs/etape-02-auth.md) en staging. Sept RPC testées, dix tests SDK et gabarits hors réseau. Signature explicite sans approbation. Validé par le propriétaire.
 - [ ] Activation externe séparée — URL HTTPS, paramètres de sécurité et contrôle avant collecte, modèles, comptes de test autorisés, Google et Apple, tests réels et attribution privée au seul propriétaire vérifié. Contrat à valider avant publication. Aucun achat autorisé.
