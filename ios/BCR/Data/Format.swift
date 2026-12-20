@@ -14,18 +14,23 @@ enum BCRFormat {
         return formatter
     }()
 
+    private static var formats: [AppLanguage: [String: DateFormatter]] = [:]
+
     private static func display(_ template: String) -> DateFormatter {
+        let language = AppLanguage.current
+        if let cached = formats[language]?[template] { return cached }
         let formatter = DateFormatter()
-        formatter.locale = .current
+        formatter.locale = language.locale
         formatter.timeZone = TimeZone(identifier: "UTC")
         formatter.setLocalizedDateFormatFromTemplate(template)
+        formats[language, default: [:]][template] = formatter
         return formatter
     }
 
-    private static let dayMonth = display("dMMM")
-    private static let dayOnly = display("d")
-    private static let full = display("EEEdMMMMyyyy")
-    private static let medium = display("dMMMyyyy")
+    private static var dayMonth: DateFormatter { display("dMMM") }
+    private static var dayOnly: DateFormatter { display("d") }
+    private static var full: DateFormatter { display("EEEdMMMMyyyy") }
+    private static var medium: DateFormatter { display("dMMMyyyy") }
 
     private static let stamp: ISO8601DateFormatter = {
         let formatter = ISO8601DateFormatter()
@@ -35,13 +40,16 @@ enum BCRFormat {
 
     private static let stampPlain = ISO8601DateFormatter()
 
-    private static let momentFormatter: DateFormatter = {
+    private static var momentFormatter: DateFormatter {
+        let language = AppLanguage.current
+        if let cached = formats[language]?["timestamp"] { return cached }
         let formatter = DateFormatter()
-        formatter.locale = .current
+        formatter.locale = language.locale
         formatter.dateStyle = .medium
         formatter.timeStyle = .short
+        formats[language, default: [:]]["timestamp"] = formatter
         return formatter
-    }()
+    }
 
     static func date(_ day: String?) -> Date? {
         guard let day else { return nil }
@@ -74,12 +82,15 @@ enum BCRFormat {
         var utc = calendar
         utc.timeZone = TimeZone(identifier: "UTC")!
         if utc.component(.month, from: first) == utc.component(.month, from: last) {
+            if AppLanguage.current != .french {
+                return "\(dayMonth.string(from: first))–\(dayOnly.string(from: last))"
+            }
             return "\(dayOnly.string(from: first))–\(dayMonth.string(from: last))"
         }
         return "\(dayMonth.string(from: first)) – \(dayMonth.string(from: last))"
     }
 
-    private static let monthOnly = display("MMM")
+    private static var monthOnly: DateFormatter { display("MMM") }
 
     /// Mois du bloc calendrier : « DÉC. » ou « NOV.–DÉC. ».
     static func monthLabel(_ start: String?, _ end: String?) -> String {
@@ -93,9 +104,14 @@ enum BCRFormat {
     /// Jours du bloc calendrier : « 13 » ou « 7–13 ».
     static func dayLabel(_ start: String?, _ end: String?) -> String {
         guard let first = date(start) else { return "—" }
-        let firstDay = dayOnly.string(from: first)
+        // Le bloc montre déjà le mois. Garder les chiffres seuls pour que « 22–24 » tienne
+        // aussi en chinois, où le format de jour isolé ajoute normalement le suffixe 日.
+        func digits(_ date: Date) -> String {
+            dayOnly.string(from: date).filter(\.isNumber)
+        }
+        let firstDay = digits(first)
         guard let last = date(end), last != first else { return firstDay }
-        return "\(firstDay)–\(dayOnly.string(from: last))"
+        return "\(firstDay)–\(digits(last))"
     }
 
     /// Horodatage serveur (UTC) en heure locale de l'appareil.
@@ -119,21 +135,21 @@ enum BCRFormat {
 
     /// Cote arrondie à l'unité, avec séparateur de milliers local.
     static func rating(_ value: Double) -> String {
-        value.rounded().formatted(.number.precision(.fractionLength(0)))
+        value.rounded().formatted(.number.locale(AppLanguage.current.locale).precision(.fractionLength(0)))
     }
 
     /// Libellé lisible d'une discipline, d'après le classement du backend.
     static func discipline(kind: String?, gender: String?, age: String?, raw: String?) -> String {
         var label: String
         switch (kind, gender) {
-        case ("singles", "men"): label = String(localized: "discipline.ms")
-        case ("singles", "women"): label = String(localized: "discipline.ws")
-        case ("singles", _): label = String(localized: "discipline.singles")
-        case ("doubles", "men"): label = String(localized: "discipline.md")
-        case ("doubles", "women"): label = String(localized: "discipline.wd")
-        case ("doubles", _): label = String(localized: "discipline.doubles")
-        case ("mixed", _): label = String(localized: "discipline.xd")
-        default: label = raw ?? String(localized: "discipline.unknown")
+        case ("singles", "men"): label = AppLanguage.string("discipline.ms")
+        case ("singles", "women"): label = AppLanguage.string("discipline.ws")
+        case ("singles", _): label = AppLanguage.string("discipline.singles")
+        case ("doubles", "men"): label = AppLanguage.string("discipline.md")
+        case ("doubles", "women"): label = AppLanguage.string("discipline.wd")
+        case ("doubles", _): label = AppLanguage.string("discipline.doubles")
+        case ("mixed", _): label = AppLanguage.string("discipline.xd")
+        default: label = raw ?? AppLanguage.string("discipline.unknown")
         }
         if let age, !age.isEmpty { label += " · \(age)" }
         return label
@@ -141,9 +157,9 @@ enum BCRFormat {
 
     static func pool(_ pool: String) -> String {
         switch pool {
-        case "singles": return String(localized: "pool.singles")
-        case "doubles": return String(localized: "pool.doubles")
-        case "mixed": return String(localized: "pool.mixed")
+        case "singles": return AppLanguage.string("pool.singles")
+        case "doubles": return AppLanguage.string("pool.doubles")
+        case "mixed": return AppLanguage.string("pool.mixed")
         default: return pool
         }
     }

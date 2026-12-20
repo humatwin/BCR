@@ -1,14 +1,14 @@
 import SwiftUI
 
-/// Tous les tournois, circuits principaux ou autres selon `p_scope` de `bcr_find_events_v3`.
+/// Circuits principaux (à gauche, ouverts par défaut) ou tous les tournois, selon `p_scope` de `bcr_find_events_v3`.
+/// L'onglet « Autres » a été retiré à la demande du propriétaire (2026-12-20).
 enum EventScope: String, CaseIterable, Hashable, Sendable {
-    case all, main, other
+    case main, all
 
     var title: LocalizedStringKey {
         switch self {
         case .all: "events.scope.all"
         case .main: "events.scope.main"
-        case .other: "events.scope.other"
         }
     }
 }
@@ -17,8 +17,10 @@ enum EventScope: String, CaseIterable, Hashable, Sendable {
 struct TournamentsView: View {
     @StateObject private var store = EventsStore(pageSize: 50)
     @ObservedObject private var lives = LiveDirectory.shared
+    @ObservedObject private var favorites = FavoritesStore.shared
+    @State private var favoritesOnly = false
     @State private var query = ""
-    @State private var scope = EventScope.all
+    @State private var scope = EventScope.main
     @State private var path = NavigationPath()
     @Environment(\.scenePhase) private var scenePhase
     @State private var today = EventTiming.montrealToday()
@@ -28,11 +30,28 @@ struct TournamentsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Brand.Space.lg) {
                     BCRScreenHeader(title: "events.title")
-                    BCRSearchField(hint: "events.search", text: $query)
-                    // Principal : ABC, RSEQ universitaire et tournois canadiens. Autres : tout le reste.
-                    BCRSegmented(items: EventScope.allCases, selected: $scope) { $0.title }
-                    if !lives.liveEvents.isEmpty { liveSection }
-                    content
+                    HStack(spacing: Brand.Space.sm) {
+                        BCRSearchField(hint: "events.search", text: $query)
+                        Button {
+                            BCRHaptics.selection()
+                            favoritesOnly.toggle()
+                        } label: {
+                            Image(systemName: favoritesOnly ? "star.fill" : "star")
+                                .font(.title3.weight(.semibold))
+                                .foregroundStyle(favoritesOnly ? Brand.action : Brand.white)
+                                .frame(width: Brand.hitSize, height: Brand.hitSize)
+                                .background(Brand.pill, in: Circle())
+                        }
+                        .accessibilityLabel(Text("events.favorites"))
+                        .accessibilityAddTraits(favoritesOnly ? .isSelected : [])
+                    }
+                    if favoritesOnly {
+                        savedEvents
+                    } else {
+                        BCRSegmented(items: EventScope.allCases, selected: $scope) { $0.title }
+                        if !lives.liveEvents.isEmpty { liveSection }
+                        content
+                    }
                 }
                 .padding(.horizontal, Brand.Space.lg)
                 .padding(.bottom, Brand.Space.section)
@@ -41,7 +60,7 @@ struct TournamentsView: View {
             .scrollDismissesKeyboard(.interactively)
             .refreshable {
                 await lives.refresh()
-                await store.load(query: query, scope: scope)
+                if !favoritesOnly { await store.load(query: query, scope: scope) }
             }
             .bcrRootScreen()
         }
@@ -59,7 +78,8 @@ struct TournamentsView: View {
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
             today = EventTiming.montrealToday()
         }
-        .task(id: Reload(query: query, scope: scope, today: today)) {
+        .task(id: Reload(query: query, scope: scope, today: today, favoritesOnly: favoritesOnly)) {
+            guard !favoritesOnly else { return }
             // Petite pause pour ne pas interroger le serveur à chaque lettre.
             if !query.isEmpty { try? await Task.sleep(nanoseconds: 350_000_000) }
             guard !Task.isCancelled else { return }
@@ -72,18 +92,28 @@ struct TournamentsView: View {
         let query: String
         let scope: EventScope
         let today: String
+        let favoritesOnly: Bool
+    }
+
+    private var savedEvents: some View {
+        let matches = favorites.events(matching: query)
+        return LazyVStack(alignment: .leading, spacing: Brand.Space.sm) {
+            BCRSectionHeader(title: "events.favorites")
+            if favorites.events.isEmpty {
+                BCREmptyState(icon: "star", title: "events.favorites.empty", message: "events.favorites.hint")
+            } else if matches.isEmpty {
+                BCREmptyState(icon: "magnifyingglass", title: "events.none.title", message: "events.none.message")
+            } else {
+                cards(matches)
+            }
+        }
     }
 
     /// Tournois qui ont un direct en cours, au-dessus du calendrier.
     private var liveSection: some View {
         VStack(alignment: .leading, spacing: Brand.Space.sm) {
             BCRSectionHeader(title: "live.section")
-            ForEach(lives.liveEvents) { event in
-                NavigationLink(value: Route.event(event)) {
-                    TournamentCard(event: event, live: true)
-                }
-                .buttonStyle(.plain)
-            }
+            cards(lives.liveEvents)
         }
     }
 
@@ -120,10 +150,13 @@ struct TournamentsView: View {
 
     private func cards(_ events: [EventSummary]) -> some View {
         ForEach(events) { event in
-            NavigationLink(value: Route.event(event)) {
-                TournamentCard(event: event, live: lives.isLive(event.id))
+            HStack(spacing: Brand.Space.xs) {
+                NavigationLink(value: Route.event(event)) {
+                    TournamentCard(event: event, live: lives.isLive(event.id))
+                }
+                .buttonStyle(.plain)
+                FavoriteButton(event: event)
             }
-            .buttonStyle(.plain)
         }
     }
 }
@@ -259,6 +292,9 @@ struct TournamentDetailView: View {
             await store.load()
         }
         .bcrPushedScreen("event.screen")
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) { FavoriteButton(event: store.event) }
+        }
         .task { await store.loadIfNeeded() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await store.loadIfNeeded() } }

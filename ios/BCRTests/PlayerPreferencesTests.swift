@@ -94,6 +94,48 @@ final class PlayerPreferencesTests: XCTestCase {
         XCTAssertTrue(restored.players.isEmpty)
     }
 
+    func testTournamentFavoritesAreLocalSearchableAndIndependentOfPlayers() throws {
+        let suite = "bcr.tests.\(UUID())"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let account = FavoritesStore.Owner.account(UUID())
+        let first = EventSummary(id: UUID().uuidString, title: "Québec", startsOn: "2026-12-19", endsOn: nil)
+        let second = EventSummary(id: UUID().uuidString, title: first.title, startsOn: nil, endsOn: nil)
+        let original = FavoritesStore(defaults: defaults)
+        original.activate(.guest)
+        original.toggle(event: first)
+        original.toggle(event: second)
+        original.toggle(id: first.id, name: "Exemple")
+        XCTAssertEqual(original.events(matching: " quebec "), [second, first])
+        XCTAssertTrue(original.events(matching: "Montréal").isEmpty)
+        original.toggle(event: first)
+        XCTAssertTrue(original.contains(first.id))
+        original.activate(account)
+        XCTAssertTrue(original.events.isEmpty)
+        original.toggle(event: first)
+        original.deactivate()
+        XCTAssertTrue(original.events.isEmpty)
+
+        let restored = FavoritesStore(defaults: defaults)
+        restored.activate(account)
+        XCTAssertEqual(restored.events, [first])
+        restored.erase()
+        restored.activate(account)
+        XCTAssertTrue(restored.events.isEmpty)
+        restored.activate(.guest)
+        XCTAssertEqual(restored.events, [second])
+        restored.erase()
+        restored.activate(.guest)
+        XCTAssertTrue(restored.events.isEmpty)
+    }
+
+    func testTournamentHeaderLinksOnlyBySourceUUID() {
+        let id = UUID().uuidString.lowercased()
+        XCTAssertEqual(TournamentGroup(id: id, index: 1, matches: []).destination, .eventLink(id: id))
+        XCTAssertNil(TournamentGroup(id: nil, index: 2, matches: []).destination)
+        XCTAssertNil(TournamentGroup(id: "Québec", index: 3, matches: []).destination)
+    }
+
     func testLegacyFavoritesOnlyMigrateToRestoredSession() throws {
         let suite = "bcr.tests.\(UUID())"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))

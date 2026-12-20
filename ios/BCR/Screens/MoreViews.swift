@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 
 /// Bouton central « Ma fiche ». Son contenu dépend du mode choisi à l'accueil : invité,
 /// joueur (sa fiche), coach ou parent (ses favoris), photographe (son espace).
@@ -278,25 +277,29 @@ struct MoreView: View {
                 .accessibilityAddTraits(.isHeader)
             if let board = mine.nearbyBoard {
                 Text(verbatim: [RankingBoard.label(board.rawValue),
-                                mine.nearbyProvince.map(Province.name) ?? String(localized: "rankings.scope.canada")]
+                                mine.nearbyProvince.map(Province.name) ?? AppLanguage.string("rankings.scope.canada")]
                     .joined(separator: " · "))
                     .font(Brand.TypeStyle.caption)
                     .foregroundStyle(Brand.soft)
             }
             LazyVStack(spacing: 0) {
                 ForEach(mine.nearby) { item in
-                    NavigationLink(value: Route.player(id: item.idBcr)) {
-                        // Fond débordant de la ligne : les colonnes restent alignées avec les autres.
-                        RankingRow(item: item)
-                            .background {
-                                if item.idBcr == mine.playerID {
-                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                        .fill(Brand.pill)
-                                        .padding(.horizontal, -Brand.Space.sm)
-                                }
+                    // Fond débordant de la ligne : les colonnes restent alignées avec les autres.
+                    let row = RankingRow(item: item)
+                        .background {
+                            if item.includes(mine.playerID) {
+                                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    .fill(Brand.pill)
+                                    .padding(.horizontal, -Brand.Space.sm)
                             }
+                        }
+                    // Une paire porte un lien par joueur dans la ligne même.
+                    if item.isPair {
+                        row
+                    } else {
+                        NavigationLink(value: Route.player(id: item.idBcr)) { row }
+                            .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                     Divider().overlay(Brand.hairline)
                 }
             }
@@ -304,45 +307,11 @@ struct MoreView: View {
     }
 }
 
-/// Espace photographe. Les fonctions existent dans le backend (étapes 3, 6 et 7) mais exigent
-/// un compte photographe et le service photo, qui n'est pas encore en ligne.
-struct PhotographerView: View {
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Brand.Space.xl) {
-                HStack(alignment: .top, spacing: Brand.Space.md) {
-                    Image(systemName: "camera.aperture")
-                        .font(.title2)
-                        .foregroundStyle(Brand.action)
-                        .accessibilityHidden(true)
-                    Text("photographer.intro")
-                        .font(Brand.TypeStyle.body)
-                        .foregroundStyle(Brand.white.opacity(0.85))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                BCRSoonGroup(title: "photographer.group.start") {
-                    BCRSoonRow(icon: "signature", title: "photographer.contract", detail: "photographer.contract.detail")
-                    BCRSoonRow(icon: "textformat", title: "photographer.credit", detail: "photographer.credit.detail")
-                }
-                BCRSoonGroup(title: "photographer.group.photos") {
-                    BCRSoonRow(icon: "square.and.arrow.up", title: "photographer.upload", detail: "photographer.upload.detail")
-                    BCRSoonRow(icon: "person.crop.square.filled.and.at.rectangle", title: "photographer.tag", detail: "photographer.tag.detail")
-                    BCRSoonRow(icon: "paperplane", title: "photographer.publish", detail: "photographer.publish.detail")
-                    BCRSoonRow(icon: "photo.on.rectangle", title: "photographer.mine", detail: "photographer.mine.detail")
-                }
-            }
-            .padding(Brand.Space.lg)
-            .padding(.bottom, Brand.Space.section)
-        }
-        .scrollIndicators(.hidden)
-        .bcrPushedScreen("more.photographer")
-    }
-}
-
-/// Réglages : compte, langue (réglage iOS de l'app), source des données, version. Les boutons
+/// Réglages : compte, langue, alertes, source des données, version. Les boutons
 /// « Statistiques d'utilisation » et « Guide de style » sont retirés (demande du 2026-12-20).
 struct SettingsView: View {
-    @Environment(\.openURL) private var openURL
+    @AppStorage(AppLanguage.key) private var language = AppLanguage.current
+    @State private var choosingAccountAction = false
     @ObservedObject private var account = AccountStore.shared
     @State private var confirmingErase = false
     @State private var working = false
@@ -352,11 +321,13 @@ struct SettingsView: View {
         List {
             Section {
                 if account.signedIn {
-                    Button { account.showWelcome() } label: {
-                        Label("me.switch", systemImage: "arrow.left.arrow.right")
+                    Button { choosingAccountAction = true } label: {
+                        Label("settings.switch", systemImage: "arrow.left.arrow.right")
                     }
-                    Button { leave(erase: false) } label: {
-                        Label("settings.switchAccount", systemImage: "rectangle.portrait.and.arrow.right")
+                    .confirmationDialog("settings.switch", isPresented: $choosingAccountAction) {
+                        Button("me.switch") { account.showWelcome() }
+                        Button("settings.switchAccount") { leave(erase: false) }
+                        Button("action.cancel", role: .cancel) {}
                     }
                 } else {
                     Button { account.showWelcome() } label: {
@@ -374,13 +345,19 @@ struct SettingsView: View {
             .disabled(working)
 
             Section {
-                Button {
-                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                Picker(selection: $language) {
+                    ForEach(AppLanguage.allCases, id: \.self) { option in
+                        Text(verbatim: option.name).tag(option)
+                    }
                 } label: {
                     Label("settings.language", systemImage: "globe")
                 }
-            } footer: {
-                Text("settings.language.footer")
+            }
+
+            Section {
+                NavigationLink(value: Route.alerts) {
+                    Label("alerts.title", systemImage: "bell.badge")
+                }
             }
 
             Section {

@@ -2,6 +2,10 @@
 
 Work on humatwin/BCR, branch dev/frontend. The iPhone app lives in `ios/`. Keep `frontend/` as the separate web prototype. Keep this session isolated from backend work. Do not switch to the backend branch or main. Do not modify backend code, production databases, or merge into main without the user's approval.
 
+## Single working folder on the owner's Mac
+
+Since 2026-12-20, ChatGPT/Codex, Claude and Xcode all use one folder: `/Users/jeen.nico/BCR-frontend` (branch dev/frontend, outside iCloud). Open `ios/BCR-Staging.xcodeproj` (iPhone tests) or `ios/BCR.xcodeproj` (App Store) from there. The old copy `~/Documents/ChatGPT/BCR (archive)/BCR` is an archive: never work in it, and never put a git repository under `~/Documents` (iCloud sync). Before starting, run `git pull --ff-only origin dev/frontend`; when done, commit and push so the other assistant sees the work.
+
 ## Workflow
 
 1. Read STATE.md and TASKS.md before each milestone. Follow the current user request; backlog items alone do not authorize deployment or external changes.

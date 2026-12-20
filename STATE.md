@@ -1,4 +1,26 @@
-# BCR handoff • 2026-12-18
+# BCR handoff • 2026-12-20
+
+## Analyste IA · services et rallyes en simple · 20 décembre 2026
+
+Le moteur recoupe la préparation des deux joueurs, le déplacement du receveur et le vol du volant. Sur la vidéo 0016 de FineBadminton-20K utilisée pour le réglage, il retrouve les 68 serveurs et 68 séquences. Les deux limites sont dans les tolérances pour 62 rallyes. Le contrôle avec le service suivant donne 61 gagnants corrects et laisse sept points sans réponse. Seules huit fins sont classées, dont une erreur probable à 7–7 dans la première manche. Voir [le protocole et les limites](ios/ANALYSTE.md).
+
+Les 17 tests de suivi du volant passent sur iPhone 17 Pro simulé. Sur 138 tests BCR-Staging, seul le contrôle de parité des traductions échoue. Les 122 clés en écart entre français et chinois simplifié étaient déjà présentes dans le commit de départ 233dcad. Aucun changement des traductions, du serveur ou des droits d’analyse.
+
+## Analyste IA · 20 décembre 2026
+
+Le rapport vérifie le gagnant avec le service suivant et propose de le revoir. Les fins incertaines peuvent donner un point sans ajouter de faute ni de coup gagnant. Les 139 tests de BCR-Staging ont réussi sur iPhone 17 Pro simulé. Les deux extraits de référence ont conservé leur résultat sur Mac. Les essais de plusieurs échanges utilisent des trajectoires assemblées ou simulées. La validation sur des matchs entiers de club reste à faire. Voir [le guide](ios/ANALYSTE.md).
+
+## Widgets et notifications iPhone · 19 décembre 2026
+
+Les projets BCR et BCR-Staging intègrent la variante sombre fournie et deux widgets WidgetKit. Les alertes locales facultatives utilisent les classements, l’essai Analyste IA, les moments forts et les annonces de l’accueil. Les 132 tests de BCR-Staging ont réussi sur iPhone 17 Pro simulé. Écran des notifications vérifié en français en mode invité. Aucun envoi APNs, changement du serveur ou déploiement. Voir [les parcours iPhone](ios/README.md).
+
+## Connexion et fiche joueur · 19 décembre 2026
+
+Avant le choix du mode, l’app propose le français, l’anglais et le mandarin en chinois simplifié. La langue est modifiable dans Réglages. Les contenus du serveur en mandarin utilisent le repli anglais. Une seule entrée regroupe le changement de compte et de mode. Les favoris de tournois sont locaux et séparés par compte, avec une liste pour les invités. Les en-têtes de Matchs ouvrent les tournois par UUID. Classement affiche la division de chaque discipline. Les 125 tests de BCR-Staging ont réussi sur iPhone 17 simulé. Voir [les parcours](ios/README.md).
+
+## Analyste IA · 19 décembre 2026
+
+Dans Plus → Analyste IA, les invités voient l’invitation à créer un compte ou à se connecter pour profiter de la première analyse gratuite. L’exemple reste accessible. Le compte connecté conserve ses droits existants.
 
 ## Fiche joueur « À propos » · 20 décembre 2026
 
@@ -221,3 +243,7 @@ Vérification sur iPhone 17 simulé, 85 tests réussis. Deux contrôles temporai
 ## Relecture vidéo · 2026-12-17
 
 Dans le rapport Analyste IA, la vidéo garde sa position en passant du mode intégré au plein écran. Les statistiques défilent sous la vidéo en portrait. Les détails figurent dans [le guide](ios/ANALYSTE.md). Aucun changement du compte ni de la facturation.
+
+## Photos de tournoi · 20 décembre 2026
+
+Galerie SwiftUI paginée, aperçu agrandi et passage au site en Debug. Le dossier voisin BCR-photo-service contient le studio web, la galerie invitée, le paiement Connect et une démo locale. 134 tests iPhone et 13 tests du service réussis. Compilation iPhone Release sans signature réussie. Essais Chrome avec données fictives et Stripe simulé. Aucun déploiement. Préproduction vérifiée en lecture seule, contrat absent, dix photos par photographe. Voir le guide iPhone.

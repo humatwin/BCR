@@ -153,7 +153,6 @@
 "more.players" = "Players";
 "more.settings" = "Settings";
 "settings.language" = "App language";
-"settings.language.footer" = "Choose French or English in BCR's iOS settings.";
 "settings.source" = "Data";
 "settings.source.value" = "Pre-production";
 "settings.source.footer" = "Development build connected to BCR staging.";
@@ -480,6 +479,8 @@
 "analyst.title" = "AI Analyst";
 "analyst.video" = "Match video";
 "analyst.headline" = "Your rallies";
+"analyst.guest.headline" = "Your first free analysis";
+"analyst.guest.detail" = "Sign in or create an account to analyze your shots and court coverage from your match video. No subscription required.";
 "analyst.description" = "See your shots, winners, errors and court coverage. Your first analysis is free.";
 "analyst.sample" = "See a sample report";
 "analyst.sample.detail" = "14-second singles rally · No credit needed";
@@ -657,7 +658,10 @@
 "analyst.shuttle.none" = "No shots attributed to this side.";
 "analyst.shuttle.mix" = "Shot breakdown";
 "analyst.shuttle.visibility" = "Frames with shuttle detected";
-"analyst.shuttle.explain" = "Tracking can miss contacts or split a rally. Close line calls and unclear landings are left undecided. Only estimated points appear here. Your BCR score stays unchanged.";
+"analyst.shuttle.explain" = "The side serving next won the previous point. A clearly detected serve helps verify the result. If the ending is unclear, no winner or fault is counted. Tracking can miss a rally. Your BCR score stays unchanged.";
+"analyst.shuttle.nextMine" = "My side serves next";
+"analyst.shuttle.nextOther" = "The other side serves next";
+"analyst.shuttle.replayServe" = "Replay the next serve";
 "analyst.shuttle.doubles" = "Shot recognition was trained on singles. In doubles, results are experimental and grouped by team.";
 "analyst.shuttle.trail" = "Show shuttle trail";
 "analyst.shuttle.timeline" = "Rally timeline";
@@ -696,7 +700,7 @@
 "analyst.recap.winners" = "Winners";
 "analyst.recap.faults" = "Errors";
 "analyst.recap.score" = "Points won";
-"analyst.recap.unknown %lld" = "Uncertain endings · %lld";
+"analyst.recap.unknown %lld" = "Unassigned points · %lld";
 "analyst.recap.rallies %lld" = "Rallies · %lld";
 
 "analyst.premium.included" = "Enjoy unlimited analyses. You keep your credits and any unused trial.";
@@ -758,3 +762,49 @@
 "about.empty.own" = "Add your age, city, how long you've played, your idol and your playing style. Everyone will see them at the bottom of your profile.";
 "about.visibility" = "Visible to everyone at the bottom of your profile. For accounts under 18 (19 in some provinces), only you can see it.";
 "about.invalid" = "Check your answers: at most 80 characters for the idol and 120 for the city and style, without < or >.";
+"settings.switch" = "Switch account or mode";
+"welcome.language" = "Choose your language";
+"welcome.language.hint" = "You can change your language in Settings.";
+"events.favorites" = "Favourite tournaments";
+"events.favorites.empty" = "No favourite tournaments";
+"events.favorites.hint" = "Tap the star beside a tournament to find it here.";
+"timeline.openTournament" = "Open tournament details";
+"profile.ranks" = "Rank by discipline";
+
+/* Classements et alertes */
+"alerts.title" = "Notifications";
+"alerts.authorize" = "Open iOS settings";
+"alerts.blocked" = "BCR notifications are off on this device.";
+"alerts.you" = "For you";
+"alerts.progress" = "When I move up";
+"alerts.trial" = "My free video analysis";
+"alerts.once" = "One reminder the next day at 6:30 PM (Montréal) if your trial is available.";
+"alerts.account" = "Sign in for the trial reminder. Link your player profile to track your progress.";
+"alerts.bcr" = "BCR news";
+"alerts.leader" = "New BCR leader in Canada";
+"alerts.board" = "Discipline";
+"alerts.video" = "New short videos";
+"alerts.news" = "Announcements and journal";
+"alerts.frequency" = "BCR checks for updates when you open the app and when iOS allows a refresh. Overnight alerts wait until 8 AM (Montréal).";
+"alerts.newLeader" = "New BCR leader in Canada 🏆";
+"alerts.up" = "You’re moving up! 🏸";
+"alerts.clip" = "A new rally to watch 👀";
+"alerts.headline" = "In the BCR headlines";
+"alerts.free" = "Your free analysis is waiting 🏸";
+"alerts.trial.solo" = "Where do you spend the most time on court? Pick a video to see your movement map.";
+"alerts.trial.pair" = "How do you and your partner cover the court on attack? Review your positioning with a doubles video.";
+
+/* Classements et alertes */
+"alerts.widgets" = "Ranking widgets";
+"alerts.widgetTip" = "Add a BCR widget to your Home Screen to see your rating or Badminton Canada points. The medium size shows up to three disciplines.";
+"alerts.clip.body" = "Where would you have placed the shuttle? Watch the clip.";
+"alerts.headline.body" = "There’s a new story for you on the home page.";
+
+"photo.open" = "Enlarge photo";
+"photo.more" = "Show more photos";
+"photo.all" = "All photos on the website";
+"photo.buy" = "Buy";
+"photo.flow" = "Choose a tournament, add your photos and set your price. Select the players shown to also publish on their profiles.";
+"photo.studio" = "Open my web studio";
+"photo.signed" = "Contract accepted";
+"photo.offline" = "The photo service is not configured yet.";

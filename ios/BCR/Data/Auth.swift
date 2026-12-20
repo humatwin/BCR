@@ -38,15 +38,15 @@ enum AuthFailure: Error, Sendable, Equatable {
 
     var text: String {
         switch self {
-        case .invalidCredentials: String(localized: "auth.error.credentials")
-        case .emailNotConfirmed: String(localized: "auth.error.unconfirmed")
-        case .weakPassword: String(localized: "auth.error.weak")
-        case .invalidEmail: String(localized: "auth.error.email")
-        case .rateLimited: String(localized: "auth.error.rate")
-        case .signupClosed: String(localized: "auth.error.closed")
-        case .sessionEnded: String(localized: "auth.error.ended")
-        case .offline: String(localized: "error.offline")
-        case .unavailable: String(localized: "error.generic")
+        case .invalidCredentials: AppLanguage.string("auth.error.credentials")
+        case .emailNotConfirmed: AppLanguage.string("auth.error.unconfirmed")
+        case .weakPassword: AppLanguage.string("auth.error.weak")
+        case .invalidEmail: AppLanguage.string("auth.error.email")
+        case .rateLimited: AppLanguage.string("auth.error.rate")
+        case .signupClosed: AppLanguage.string("auth.error.closed")
+        case .sessionEnded: AppLanguage.string("auth.error.ended")
+        case .offline: AppLanguage.string("error.offline")
+        case .unavailable: AppLanguage.string("error.generic")
         }
     }
 }

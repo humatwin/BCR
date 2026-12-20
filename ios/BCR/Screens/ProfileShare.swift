@@ -263,6 +263,7 @@ struct ProfileStoryCard: View {
         .frame(width: 1080, height: 1920)
         .background(Brand.heroGradient)
         .environment(\.colorScheme, .dark)
+        .environment(\.locale, AppLanguage.current.locale)
     }
 
     private var avatar: some View {

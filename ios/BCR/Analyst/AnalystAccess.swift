@@ -169,7 +169,11 @@ final class AnalystWallet: ObservableObject {
         erased[subject] = UUID()
     }
 
-    @Published private(set) var access: AnalystAccess?
+    @Published private(set) var access: AnalystAccess? {
+        didSet {
+            if let api, let access { PlayerAlerts.shared.updateTrial(access, user: api.subject) }
+        }
+    }
     @Published private(set) var products: [Product] = []
     @Published private(set) var archive = AnalystArchive()
     @Published var busy = false

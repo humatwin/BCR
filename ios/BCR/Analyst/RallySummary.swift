@@ -103,6 +103,10 @@ struct RallySummary: View {
                     if playable {
                         Button("analyst.shuttle.replay") { play(sequence.end-0.75) }
                             .buttonStyle(BCRButtonStyle(.secondary))
+                        if let serve = sequence.nextServe {
+                            Button("analyst.shuttle.replayServe") { play(serve.time) }
+                                .buttonStyle(BCRButtonStyle(.secondary))
+                        }
                     }
                 } label: {
                     VStack(alignment:.leading,spacing:5) {
@@ -115,6 +119,10 @@ struct RallySummary: View {
                         }.font(.subheadline.bold())
                         Text(LocalizedStringKey("analyst.shuttle.finish."+sequence.finish.rawValue))
                             .font(.callout)
+                        if let serve = sequence.nextServe {
+                            Text(serve.mine ? LocalizedStringKey("analyst.shuttle.nextMine") : "analyst.shuttle.nextOther")
+                                .analystNote()
+                        }
                         Text("analyst.shuttle.count \(sequence.strokes.count)").analystNote()
                     }
                 }

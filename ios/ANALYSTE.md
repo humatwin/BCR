@@ -15,10 +15,26 @@ Ouvrir `ios/BCR.xcodeproj` et lancer le schéma BCR en Debug sur iPhone. Dans **
 ## Reconnaissance des échanges
 
 1. [TrackNetV3](https://github.com/qaz812345/TrackNetV3/tree/6eda442ada1740573f200f836d93edc9a541ee86) fournit le réseau de détection TrackNet. Les auteurs incluent explicitement les poids dans la licence MIT. Conversion en Core ML FP16 à partir de \`TrackNet_best.pt\`, SHA-256 \`df867641a02712b021f04548ff4b1208ddfdb47f629ab2094ceb978667e83b1a\`. Le fond médian de neuf images et huit images vidéo successives sont ramenés à 512 × 288 pixels. Une image au maximum tous les 1/32 s. Centre local du maximum dès 0,40. Pas de remplissage des absences par InpaintNet.
-2. Les variations de vitesse et de direction dans l’image sont rapprochées des pieds des joueurs. Les lancements depuis une position stable sont des services probables. Les pauses et les pertes de vue séparent les séquences. De brèves sorties en hauteur peuvent être réunies. Une séquence peut donc être incomplète ou un échange se trouver scindé. Le temps d’une frappe reste approximatif.
+2. Les variations de vitesse et de direction dans l’image sont rapprochées des pieds des joueurs. Les lancements depuis une position stable sont des services probables. Lors d’une courte perte du volant en mouvement, le moteur conserve les fragments ensemble sans interpoler les positions manquantes. Un arrêt confirmé ou un changement de côté interrompt le suivi. Une séquence peut donc être incomplète ou un échange se trouver scindé. Le temps d’une frappe reste approximatif.
 3. Le classifieur BCR embarqué \`AnalystShots.json\` est entraîné avec [ShuttleSet](https://github.com/wywyWang/CoachAI-Projects/tree/45517f7d4cb936b03f3eabf939cc7959d39226fe/ShuttleSet) de Wang et coll., KDD 2023. Les six entrées sont le temps de vol, la profondeur de chaque joueur au moment de sa frappe, leur écart latéral, le temps de vol précédent et la profondeur du frappeur précédent. Les familles comprennent le jeu au filet, le bloc, le lob, le dégagé, l’amorti, le smash ou l’attaque au filet et le drive ou la poussée. Le seuil du réseau est de 0,60 et monte à 0,73 pour le drive. Une trajectoire très haute et longue et les coups terminaux sans retour utilisent des règles géométriques distinctes. Une frappe ambiguë reste non classée. Le double est expérimental, sans distinction individuelle des partenaires.
-4. Les décisions exigent une descente puis un arrêt ou un petit rebond observé. Seule la position terminale est projetée au sol. Volant nettement dans le camp opposé sans reprise détectée, gagnant probable. Sortie claire, faute du dernier frappeur. Décélération brusque près du ruban suivie d’une chute au filet, faute au filet probable. Une marge de 22 cm autour des limites et de 46 cm autour du filet écarte des cas douteux. Ces marges ne garantissent aucune précision. Fin coupée, suivi insuffisant ou doute sur une ligne, issue indécise. Les points sans décision sont exclus du bilan. Un contact discret, une caméra déplacée ou une mauvaise attribution peuvent renverser une estimation. Aucune inférence de faute directe ou provoquée, de vitesse réelle de smash, de blessure ni de score officiel.
+4. Pour qualifier la fin, le moteur cherche une descente puis un arrêt ou un petit rebond. Il projette au sol la position de l’impact. Un volant nettement dans le camp opposé sans reprise détectée indique un coup gagnant probable. Une sortie indique une faute du dernier frappeur. Une décélération brusque près du ruban suivie d’une chute au pied du filet indique une faute au filet probable. Sans autre indice, les marges sont de 22 cm autour des limites et de 46 cm autour du filet. Le service suivant peut préciser le résultat selon les critères ci-dessous. Aucune inférence de faute directe ou provoquée, de vitesse réelle de smash, de blessure ni de score officiel.
 5. Un rapport nécessite les critères de déplacement, au moins douze détections de volant et une séquence exploitable d’au moins deux frappes. Si ces conditions échouent, aucun appel de consommation. Les coordonnées brutes restent en mémoire pendant la séance. Aucun changement aux services de compte ou de paiement pour cette évolution.
+
+### Détecter la mise en jeu en simple
+
+Le moteur cherche deux joueurs stables dans des zones de service en diagonale pendant au moins 0,58 s. Le joueur le plus proche de la ligne centrale est le serveur probable si son placement est suffisamment distinct. Il faut aussi un déplacement du receveur, un vol suivi et une reprise du mouvement du serveur. Une fente plus marquée et un vol mieux suivi peuvent compenser la superposition des joueurs. Ce repérage ne s’applique pas au double.
+
+À partir de trois services séparés en moyenne d’au plus une minute, la série sert à isoler le jeu des préparatifs. Le départ est estimé au dernier placement stable et la fin combine le ralentissement des déplacements, la perte du volant et les arrêts visibles. Le moteur recherche aussi une reprise de jeu entre ces segments avant d’utiliser le service suivant. Si les services sont rares ou absents, il essaie de retrouver les échanges par leurs trajectoires. Il peut manquer un échange entier, inclure une partie de la pause ou confondre deux joueurs proches de l’axe central.
+
+### Vérifier le point avec le service suivant · 20 décembre 2026
+
+Dans **Fil des échanges**, la mention « Mon côté sert ensuite » ou « L’autre côté sert ensuite » indique que le moteur s’est servi de ce service pour attribuer le point précédent. Déplier l’échange puis toucher **Revoir le service suivant** pour vérifier la décision avec la vidéo. En double, le point revient à l’équipe. Les rapports antérieurs restent lisibles et conservent leurs estimations d’origine.
+
+- Seul le premier coup de la séquence suivante peut servir à cette vérification. Si la préparation collective ne peut pas être vérifiée, le moteur exige un départ stable près d’un serveur en position plausible, un déplacement visible du volant puis un retour adverse ou une chute. Il écarte les intervalles hors de 0,75 à 35 secondes, les changements de côté signalés et les trajectoires intermédiaires en mouvement sans contacts reconnus. Le dernier échange garde l’estimation issue de la vidéo seule.
+- Si le service contredit la chute, le côté au service reçoit le point et la cause reste incertaine. Un point peut aussi être attribué quand la fin est coupée. Dans ces deux cas, le bilan ne compte ni faute ni coup gagnant. Seuls les points sans côté gagnant sont exclus du dénominateur de « Points gagnés ».
+- Si la chute et le service concordent, une marge supérieure à 8 cm par rapport aux lignes, un arrêt très peu mobile de 0,12 à 0,18 seconde ou une décélération moins forte suivie d’une chute à moins de 25 cm du filet peuvent suffire à qualifier la fin. Un service seul ne distingue jamais une sortie d’une faute au filet.
+
+Les seuils restent à étalonner. Dans les fichiers locaux de ShuttleSet, 2 176 des 2 178 paires d’échanges consécutifs d’une même manche avec gagnant renseigné et service court ou long identifié donnent le même côté gagnant et serveur. Ce contrôle porte sur les annotations humaines. La précision sur des vidéos de club reste à mesurer, notamment en cas de montage, de point rejoué ou d’échange entièrement manqué.
 
 ## Accès et paiement
 
@@ -45,6 +61,26 @@ Le classifieur seul a été entraîné sur 23 247 coups filtrés, hors services 
 
 Vérifier sur appareil physique le sélecteur Photos, la température et les interruptions pendant un match long, la rotation des vidéos, les deux côtés, les changements de côté et le double avec occultations. Comparer aux mesures annotées avant de fixer les seuils ou de vendre une analyse.
 
+### Comparaison sur deux matchs complets · 20 décembre 2026
+
+Sur Mac, l’analyse vidéo avec Vision et le modèle embarqué a fourni les mêmes observations aux deux versions Swift. La relecture de ces observations avec la version de départ reproduit les séquences initiales. Aucune information de score, de serveur ou de fin ne sert d’entrée. Les seuils ont été ajustés pendant ces essais. Ils restent à vérifier sur des matchs indépendants, notamment en club et sur appareil physique.
+
+**Plan fixe en simple** · Shi Yuqi – Lin Hangyang, 21–14 et 21–12. [Vidéo 0016](https://huggingface.co/datasets/iLearn-Lab/Finebadminton-20K/blob/main/videos/0016.mp4) de FineBadminton-20K, 38 min 10 s à 25 images/s. Sur 1280 × 720, coins saisis (353,255), (927,254), (1023,601), (246,605). Shi côté caméra au départ, changement signalé à 21 min 40 s. Vérification des gagnants par les incréments du score. Le premier serveur est annoté et les suivants correspondent aux gagnants précédents. Les [annotations](https://huggingface.co/datasets/iLearn-Lab/Finebadminton-20K/blob/main/finebadminton-20K/0016_updated.json) couvrent 36 rallyes après un décalage de +10,5 s vérifié à l’image. Les autres limites sont estimées à la vidéo.
+
+| Mesure sur 68 rallyes | Avant | Après |
+| --- | ---: | ---: |
+| Bon serveur à ±1 s | 11 | 68 |
+| Un seul segment associé | 37 | 68 |
+| Un seul segment, début à ±1 s et fin à ±2 s | 13 | 62 |
+| Rallyes fragmentés / manqués | 25 / 6 | 0 / 0 |
+| Séquences hors rallyes | 36 | 0 |
+| Gagnants corrects / erronés / sans réponse | 7 / 1 / 60 | 61 / 0 / 7 |
+| Fins correctes / erronées / sans réponse sur 36 annotées | 3 / 1 / 32 | 5 / 0 / 31 |
+
+Une séquence est associée par sa dernière frappe, entre une seconde avant le début et deux secondes après la fin de référence. Seule la dernière séquence associée compte pour le verdict. Les sept points non attribués correspondent à cinq pauses de plus de 35 s, au changement de côté et au dernier point. Les trois autres types de fin proposés ont été revus à l’image. Les rallyes 36 et 56 semblent corrects, le 14 paraît être un retour au filet compté comme coup gagnant. Le bilan avec ces vérifications visuelles est de sept fins correctes, une erreur probable et 60 fins indéterminées.
+
+**Match télévisé** · An Se Young – Pornpawee Chochuwong, 75 rallyes de référence dans ShuttleSet. Les bons serveurs passent de 1 à 34 et les rallyes en un seul segment de 43 à 59. Les deux versions donnent 16 gagnants corrects, trois erronés et 56 sans réponse. Les coupures limitent la vérification par le service suivant.
+
 ### Contrôle du suivi du volant · 17 décembre 2026
 
 Essai local de la conversion Core ML sur Mac. Les neuf autres vidéos annotées du dossier [raw_data2](https://github.com/alenzenx/TrackNetV3/tree/d1d96f39d275970d3597a45926f4f46e6ee85e2c/raw_data2) ont été utilisées après réglage sur 00013. Les fichiers ont été vérifiés par identifiant de contenu Git. Le sous-ensemble de neuf vidéos est distinct du réglage de l’app. Un recoupement avec les données d’entraînement de TrackNet reste possible.
@@ -68,7 +104,7 @@ Seuil strict de 12 pixels après mise à l’échelle sur 1280 × 720. Le rappel
 
 Après l’analyse, la vidéo reste en haut du rapport en portrait pendant le défilement des statistiques. En paysage et avec les très grandes tailles de texte d’accessibilité, le lecteur défile avec le reste de la page. Les flèches agrandissent la vidéo, un toucher affiche les commandes. La position, la vitesse, le son et le tracé du volant suivent le même lecteur. Le bouton de vitesse permet de ralentir une frappe jusqu’à 0,25×. Les raccourcis de relecture reviennent une seconde avant l’action.
 
-Sous la vidéo, choisir **Mon côté** ou **Autre côté** si les deux sont observables. Le résumé présente les frappes estimées, la distance, la vitesse moyenne, les gagnants, les fautes au filet ou dehors et les points remportés sur les échanges dont la fin a pu être estimée. Les fins indéterminées sont comptées séparément. En double, la distance couvre l’équipe et la vitesse moyenne est donnée par joueur. Les anciens rapports sans données de volant conservent le résumé des déplacements. Les résultats restent des estimations privées.
+Sous la vidéo, choisir **Mon côté** ou **Autre côté** si les deux sont observables. Le résumé présente les frappes estimées, la distance, la vitesse moyenne, les coups gagnants, les fautes au filet ou dehors et les points remportés sur les échanges attribués. Les points non attribués sont comptés séparément. En double, la distance couvre l’équipe et la vitesse moyenne est donnée par joueur. Les anciens rapports sans données de volant conservent le résumé des déplacements. Les résultats restent des estimations privées.
 
 Dans l’historique, **Revoir avec la vidéo d’origine** invite à choisir le même fichier dans Photos. Seule la durée est comparée, deux vidéos de même durée peuvent être confondues. Les horodatages et les statistiques sont réutilisés sans débit ni nouvel envoi. Le tracé image par image reste limité à la première séance, car le rapport ne contient ni la vidéo ni la trajectoire brute. L’exemple inclus avec l’app reste accessible sans vidéo.
 
