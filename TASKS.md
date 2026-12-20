@@ -17,6 +17,8 @@
 
 - [x] Détecter les services quand le volant est masqué à la préparation et conserver les fragments pendant une perte de suivi en vol.
 - [x] Comparer les deux versions sur un match complet à caméra fixe et sur un match télévisé, avec les mêmes observations vidéo.
+- [x] Évaluer sans réglage supplémentaire les 83 points de Shi Yuqi – Su Li-yang et intégrer le meilleur rapport complet dans l’exemple gratuit.
+- [ ] Revoir les services détectés pendant les pauses et les décisions de ligne après contestation, dont le 72e point de Shi – Su.
 - [ ] Mesurer sur un autre match de club en plan fixe et sur iPhone physique les limites des rallyes, les services, les décisions et les abstentions.
 - [x] Distinguer le premier impact du glissement, vérifier la chute au filet et réévaluer les 68 points du même match.
 - [ ] Vérifier les retours bas en diagonale et les contacts masqués au filet sur un autre match annoté.

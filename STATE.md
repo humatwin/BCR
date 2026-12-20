@@ -8,6 +8,10 @@ Bouton « J’y participe » sur la fiche d’un tournoi à venir ou en cours et
 
 L’app lit les cinq fonctions publiques du Journal (migration 44) : carte de l’accueil avec compte à rebours puis nouvelle édition ouverte une fois sur la couverture, écran de l’édition, archive, badges sur la fiche joueur et « Ton mois en chiffres ». L’alerte locale « Annonces et journal » annonce les parutions. Aucun changement du serveur. Voir [le parcours](ios/README.md) et [les fonctions](ios/FONCTIONS.md).
 
+## Analyste IA · exemple de match complet · 20 décembre 2026
+
+Le rapport gratuit affiche les 68 rallyes de Shi Yuqi – Lin Hangyang, sans correction des prédictions. Sur les points annotés, le moteur identifie à la fois le gagnant et la fin pour 24/36 sur ce match de réglage, contre 25/52 sur le nouveau test Shi Yuqi – Su Li-yang. Sur les 83 points du nouveau test, 66 gagnants corrects, une erreur, 16 abstentions et deux points supplémentaires hors rallye. Voir le protocole et les limites dans `ios/ANALYSTE.md`. Aucun changement de moteur, de crédit ou de serveur.
+
 ## Analyste IA · fins des rallyes en simple · 20 décembre 2026
 
 Sur le même match en plan fixe, les fins classées passent de 8 à 49 sur 68. Parmi les 36 fins annotées, 24 sont correctes et 12 indéterminées. La relecture visuelle des 25 autres décisions indique 23 concordances probables, une erreur probable et un cas ambigu. Le moteur retrouve 63 gagnants corrects et laisse cinq points sans réponse. Les 68 services et les limites des segments restent identiques. Les 22 tests du suivi du volant passent. Sur 143 tests de BCR-Staging, seule la parité des traductions échoue comme avant. Voir [le protocole et les réserves](ios/ANALYSTE.md).

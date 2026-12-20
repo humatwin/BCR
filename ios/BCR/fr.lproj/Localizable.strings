@@ -487,8 +487,8 @@
 "analyst.guest.detail" = "Connecte-toi ou crée un compte pour analyser tes coups et tes déplacements à partir de ta vidéo de match. Aucun abonnement requis.";
 "analyst.description" = "Découvre tes coups, tes gagnants, tes fautes et tes déplacements. Ta première analyse est gratuite.";
 "analyst.sample" = "Voir un exemple";
-"analyst.sample.detail" = "Échange de 14 s en simple · Sans crédit";
-"analyst.sample.note" = "Exemple tiré d’un échange public en simple. Les estimations concernent les deux joueurs de cet extrait.";
+"analyst.sample.detail" = "Match complet en simple · 38 min · Sans crédit";
+"analyst.sample.note" = "« Mon côté » correspond à Shi Yuqi et « Autre côté » à Lin Hangyang. Sur les 68 rallyes, l’IA attribue 63 points et identifie 49 fins. Ces estimations peuvent contenir des erreurs.";
 "analyst.privacy" = "La vidéo reste sur cet appareil. Tes rapports sont réservés à ton compte sur cet appareil. Utilise une vidéo que tu as le droit d’analyser.";
 "analyst.plans" = "Plus d’analyses";
 "analyst.single" = "À l’unité";

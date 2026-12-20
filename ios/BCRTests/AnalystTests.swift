@@ -78,13 +78,14 @@ final class AnalystTests: XCTestCase {
         XCTAssertNotNil(Bundle.main.url(forResource:"AnalystPerson",withExtension:"mlmodelc"))
         let url = try XCTUnwrap(Bundle.main.url(forResource:"AnalystSample",withExtension:"json"))
         let sample = try JSONDecoder().decode(AnalystReport.self,from:Data(contentsOf:url))
-        XCTAssertEqual(sample.duration,14.2)
+        XCTAssertEqual(sample.duration, 2290.36, accuracy: 0.01)
+        XCTAssertFalse(sample.doubles)
         XCTAssertTrue(sample.mine.reliable(sample.duration))
         XCTAssertTrue(try XCTUnwrap(sample.opponent).reliable(sample.duration))
         XCTAssertTrue(sample.rallies.isEmpty)
-        for language in ["fr","en"] {
+        for language in ["fr","en","zh-Hans"] {
             let bundle = try XCTUnwrap(Bundle(path:XCTUnwrap(Bundle.main.path(forResource:language,ofType:"lproj"))))
-            for key in ["title","tag.end %@","credits %lld","price.month %@","zone %lld %lld %@"] +
+            for key in ["title","sample","sample.detail","sample.note","tag.end %@","credits %lld","price.month %@","zone %lld %lld %@"] +
                 RallyTag.Shot.allCases.map({ "shot." + $0.rawValue }) +
                 RallyTag.Ending.allCases.map({ "ending." + $0.rawValue }) {
                 let id = "analyst." + key

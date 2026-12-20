@@ -55,11 +55,33 @@ Les trois adaptations Swift suivantes concernent le déplacement. Mentions et li
 
 Le simulateur iOS 26.2 ne contient pas les poids de la pose Vision. Le [MobileNetV2 + SSDLite de TensorFlow converti par Matthijs Hollemans](https://github.com/hollance/coreml-survival-guide/tree/4dfcbb97c065726a3da240c55d90b2075959801d/MobileNetV2%2BSSDLite) est donc inclus dans `AnalystPerson.mlmodel` (8,8 Mio, SHA-256 `63bf091fe5ca85a7bb88b73b1c4f2a88cdcbf4d5252dca695d933aafdc362ab7`). En simulateur ou si la pose système échoue, ce modèle projette le milieu du bas des silhouettes détectées avec au moins 45 % de confiance. L’écran indique alors la précision réduite. Les licences du convertisseur et de TensorFlow Models figurent dans les mentions de l’app.
 
-Les essais locaux sur Mac utilisent deux vidéos publiques de simple, sans redistribution des vidéos. [TrackNetV3](https://github.com/alenzenx/TrackNetV3/blob/d1d96f39d275970d3597a45926f4f46e6ee85e2c/raw_data2/00013.mp4), 2,7 s, avec les [coins fournis](https://github.com/m11ahmed/Badminton-Tracker/blob/34eeaea56ff336cae94a6bffbed73be1a749250f/configs/sample_court.json). [Good-Badminton](https://github.com/dybtom/Good-Badminton/blob/f53e0b8f7bbeda10ba7848cba7a19fa91406861c/videos/demo.mp4), 14,2 s, coins (437,269), (844,268), (981,645), (306,645) sur 1280 × 720. Les deux sommes SHA-256 concordent avec les références de Badminton-Tracker. Le second extrait a fourni le rapport d’exemple. Sur Mac, quatorze contacts dont douze classés et une faute au filet du côté proche. Sur le premier extrait, deux contacts et un gagnant du côté proche. Vérification visuelle des deux fins. Aucun de ces deux essais ne mesure la fiabilité générale des issues.
+Les essais locaux sur Mac utilisent deux vidéos publiques de simple, sans redistribution des vidéos. [TrackNetV3](https://github.com/alenzenx/TrackNetV3/blob/d1d96f39d275970d3597a45926f4f46e6ee85e2c/raw_data2/00013.mp4), 2,7 s, avec les [coins fournis](https://github.com/m11ahmed/Badminton-Tracker/blob/34eeaea56ff336cae94a6bffbed73be1a749250f/configs/sample_court.json). [Good-Badminton](https://github.com/dybtom/Good-Badminton/blob/f53e0b8f7bbeda10ba7848cba7a19fa91406861c/videos/demo.mp4), 14,2 s, coins (437,269), (844,268), (981,645), (306,645) sur 1280 × 720. Les deux sommes SHA-256 concordent avec les références de Badminton-Tracker. Le second extrait a fourni l’ancien exemple de 14 secondes. Sur Mac, quatorze contacts dont douze classés et une faute au filet du côté proche. Sur le premier extrait, deux contacts et un gagnant du côté proche. Vérification visuelle des deux fins. Aucun de ces deux essais ne mesure la fiabilité générale des issues.
 
 Le classifieur seul a été entraîné sur 23 247 coups filtrés, hors services et coups terminaux. Sur les 4 857 exemples admissibles des huit matchs réservés (identifiants divisibles par cinq), il a donné 4 001 bonnes familles en prenant la première prédiction sans seuil, soit 82,4 %. Ce test utilise les temps et les pieds annotés. Il n’évalue ni la détection des contacts dans la vidéo, ni les services, ni les gagnants ou les fautes. Les erreurs peuvent se cumuler dans l’app.
 
 Vérifier sur appareil physique le sélecteur Photos, la température et les interruptions pendant un match long, la rotation des vidéos, les deux côtés, les changements de côté et le double avec occultations. Comparer aux mesures annotées avant de fixer les seuils ou de vendre une analyse.
+
+### Exemple gratuit et deuxième match en plan fixe · 20 décembre 2026
+
+**Plus → Analyste IA → Voir un exemple** charge le rapport local de Shi Yuqi – Lin Hangyang (0016, 38 min 10 s). « Mon côté » suit Shi, « Autre côté » suit Lin. Les deux fiches et la chronologie reprennent l’analyse complète, sans vidéo, données de compte, correction manuelle des prédictions ou consommation de crédit. Le rapport contient 68 rallyes, 63 points attribués dont 61 à l’aide du service suivant, et 49 fins classées. Les valeurs de l’exemple sont des estimations. La date est neutralisée et l’identifiant est propre à l’exemple.
+
+Pour choisir entre les deux plans fixes, on compte les rallyes annotés dont le gagnant et la nature de la fin sont tous deux corrects. Le dénominateur inclut les abstentions. Shi – Lin obtient 24/36 (66,7 %) et Shi – Su 25/52 (48,1 %). Le premier match a servi au réglage du moteur. La sélection de cet exemple ne mesure donc pas la fiabilité générale.
+
+**Test indépendant** · Shi Yuqi – Su Li-yang, Open du Japon 2024, 21–18 et 23–21. [Vidéo 0013](https://huggingface.co/datasets/iLearn-Lab/Finebadminton-20K/blob/main/videos/0013.mp4) de [FineBadminton-20K](https://huggingface.co/datasets/iLearn-Lab/Finebadminton-20K), 54 min 29 s. Lecture intégrale de 81 069 images sur Mac avec le moteur de `809a0f3`. Coins extérieurs en pixels sur 1912 × 1080 (554,480), (1374,480), (1512,1020), (414,1020). Shi commence côté proche. Changement de côté saisi à 26 min 40 s. Aucun changement de plan observé à cinq contrôles par seconde. La cadence du fichier est variable.
+
+La progression du score à l’écran donne les 83 gagnants après stabilisation des décisions. Les 52 annotations publiques donnent les limites et la cause d’après la dernière frappe, en utilisant les temps de présentation des images. Les 31 autres rallyes sont relus visuellement. Le score et les annotations ne sont pas fournis au moteur. Même rapprochement par dernière frappe que pour 0016.
+
+| Mesure | Corrects | Erreurs | Sans réponse |
+| --- | ---: | ---: | ---: |
+| Gagnant sur 83 points | 66 | 1 | 16 |
+| Faute au filet sur 12 annotées | 8 | 0 | 4 |
+| Sortie sur 3 annotées | 0 | 1 | 2 |
+| Coup gagnant sur 37 annotés | 17 | 3 | 17 |
+| Toutes les fins sur 52 annotées | 25 | 4 | 23 |
+
+Les fins en désaccord avec les annotations sont les points 27, 42, 56 et 72. Au point 72, à 45 min 49 s, le moteur donne une sortie en faveur de Shi. Le score passe à 16–17 pour Su sur un coup gagnant. Sur les 31 fins sans annotation, la relecture suggère 18 concordances et trois erreurs probables (8, 28 et 32). La dernière touche au point 41 est difficile à vérifier et neuf fins restent indéterminées. Au total, 51 fins classées et 32 abstentions sur les 83 points.
+
+Le moteur repère le bon serveur à une seconde près sur 77 points. Il produit 89 séquences, avec 81 rallyes en un seul segment dont 70 aux deux limites attendues (±1 s et ±2 s), deux rallyes fragmentés et quatre séquences hors rallye. Deux de ces dernières ajoutent des points fictifs à 9 min 07 s et 23 min 34 s. Ils sont comptés séparément des erreurs sur les 83 points réels. Les 62 points attribués à l’aide du service suivant concordent avec le score, même si cinq liens s’écartent de plus d’une seconde du prochain service de référence.
 
 ### Détection des fins en simple · nouvel essai du 20 décembre 2026
 

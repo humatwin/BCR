@@ -507,8 +507,8 @@
 "analyst.guest.detail" = "登录或注册账号，即可通过比赛视频分析击球和场地覆盖情况。无需订阅。";
 "analyst.description" = "查看击球、制胜球、失误和场地覆盖情况。首次分析免费。";
 "analyst.sample" = "查看示例报告";
-"analyst.sample.detail" = "14 秒单打回合 · 不消耗次数";
-"analyst.sample.note" = "示例来自公开的单打回合，估算结果对应视频中的两名球员。";
+"analyst.sample.detail" = "完整单打比赛 · 38 分钟 · 不消耗次数";
+"analyst.sample.note" = "“我方”为 Shi Yuqi，“对方”为 Lin Hangyang。在 68 个回合中，AI 判断了 63 个回合的得分方和 49 个回合的结束方式。估算结果可能有误。";
 "analyst.privacy" = "视频保留在本设备上。报告仅限本设备上的此账号查看。请使用已获分析许可的视频。";
 "analyst.plans" = "更多分析";
 "analyst.single" = "按次付费";
