@@ -32,7 +32,7 @@ export function Overlay() {
           <Board live={live} />
         </div>
       )}
-      <img className="overlay-mark" src="/bcr-icon.png" alt="BCR" />
+      <img className="overlay-mark" src="/bcr-watermark.png" alt="BCR" />
     </>
   );
 }

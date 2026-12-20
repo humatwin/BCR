@@ -87,7 +87,7 @@ Section « Live YouTube » du site, [migration 40](../db/backend/40_live.sql). U
 4. Pendant le match : « +1 point » (donne aussi le service ; la manche se ferme seule à 21 avec 2 points d'écart, 30 au plus), « −1 », « Au service », « Annuler la dernière action », « Masquer le tableau », « Remettre à zéro ».
 5. « Terminer le live » : il disparaît de l'app et du tableau, et ne peut plus être modifié.
 
-Logo : icône officielle de l'app (`admin-web/public/bcr-icon.png`, 256 px) à gauche du tableau et en filigrane en bas à droite, affiché tant qu'un live est ouvert, même tableau masqué. Si Cloudflare Access est activé plus tard, ajouter une règle « Bypass » pour le chemin `/overlay`, sinon OBS verra la page de connexion de Cloudflare.
+Logo : icône officielle de l'app (`admin-web/public/bcr-icon.png`, 256 px) à gauche du tableau ; en bas à droite, filigrane blanc transparent (55 %) tiré du même logo que les photos (`admin-web/public/bcr-watermark.png`), affiché tant qu'un live est ouvert, même tableau masqué. Si Cloudflare Access est activé plus tard, ajouter une règle « Bypass » pour le chemin `/overlay`, sinon OBS verra la page de connexion de Cloudflare.
 
 ## Configuration du build
 
