@@ -71,7 +71,7 @@ L'appel remplace l'attribution complète. Un rejeu identique ne crée pas de nou
 | `bcr_media_untag_v1` | Titulaire de la fiche ou administrateur | `{"p_media":"…","p_player":"BCR-…"}` | `{"ok":true,"media_id":"…","removed":true}` |
 | `bcr_admin_media_v1` | Administrateur | `{"p_media":"…","p_action":"suspend"}` | `{"ok":true,"media_id":"…","suspended":true}` |
 
-Le retrait d'un nom est immédiat, rejouable et définitif pour cette photo. La suspension retire la publication et empêche l'auteur de republier ou de modifier l'attribution. `restore` lève la suspension, l'auteur doit republier. Chaque décision est tracée dans `media_attribution_log`, supprimée avec la photo. Les parents et entraîneurs n'ont pas de droit de retrait propre avant les étapes 16 et 17.
+Le retrait d'un nom est immédiat, rejouable et définitif pour cette photo. La suspension retire la publication et empêche l'auteur de republier ou de modifier l'attribution. `restore` lève la suspension, l'auteur doit republier. Chaque décision est tracée dans `media_attribution_log`, supprimée avec la photo. Les parents et entraîneurs n'ont pas de droit de retrait propre avant l'étape 17. Le titulaire peut aussi demander le retrait de la photo entière ([étape 16](etape-16-photographes.md)).
 
 ## Refus
 
