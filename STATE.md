@@ -248,3 +248,11 @@ Migration 29 (`bcr_profile_card_headline_v1`) installée sur staging : `bcr_prof
 Staging : suite 29 réussie dans la même transaction que la migration (après correction de deux attentes du test lui-même), puis après l'installation ; retrait vérifié (carte de 23 rétablie à l'identique, empreinte du corps égale) puis annulé. Sur 300 fiches réelles : 109 ont un libellé, dont 25 provinciaux, 41 par catégorie d'âge et 55 Badminton Canada. Production inchangée, aucun cron, aucun coût.
 
 Reste côté app : afficher `headline.label` et `headline.detail` sur la story au lieu de « Rang BCR au Canada ». Non vérifié : appel HTTP réel.
+
+## Changements faits hors dépôt, rendus officiels • 2026-12-20
+
+[Guide](docs/changements-hors-depot-2026-12.md). Du 17 au 19 décembre, le propriétaire a fait appliquer sur staging, avec un autre assistant, six migrations et une fonction Edge, sans commit. À sa demande, elles sont versées telles quelles dans `dev/backend` : 31 liaison avec l'ordre ABC « Nom, Prénom », 32 accès à l'offre analyste (analyse de partie par IA, payante, essai gratuit, ni IA ni paiement branchés), 33 photo des annonces, 34 publication d'un moment fort par un administrateur qui atteste les droits, 35 édition d'un moment fort, 36 `pg_cron` sur staging avec la tâche quotidienne des tournois à venir (10 h 40 UTC). Fonction Edge `bcr-media` (import vidéo et liens signés de 60 s, staging seulement).
+
+Vérifié le 2026-12-20 : SQL des fichiers identique à l'octet près à l'historique de staging (9 tests Node) ; 15 contrôles en lecture seule sur staging réussis (empreintes des fonctions, droits, RLS des tables bcr_app, schéma privé fermé, tâche cron unique et active). Staging : 2 comptes administrateurs, 1 compte analyste, 1 annonce publiée sans photo, 0 moment fort, 0 extrait. Cron : une exécution réussie le 2026-12-19. Production inchangée (5 tâches bcr-*, pas de schéma bcr_app). Aucun coût.
+
+Non vérifié : suites comportementales de 31 à 35, retraits, appel HTTP réel à `bcr-media`, affichage côté app.

@@ -1,4 +1,4 @@
-# Backend work queue • 2026-12-17
+# Backend work queue • 2026-12-20
 
 ## Parcours commercial BCR APP
 
@@ -42,6 +42,11 @@
 - [ ] Avant ouverture — identifiant d'app Facebook (gratuit) côté app pour Instagram Stories ; page web publique si un lien de retour vers BCR est voulu dans la story ; collecte des inscriptions si les tournois doivent apparaître avant le premier match.
 - [x] Annonces « à la une » de l'accueil — [Guide](docs/annonces-accueil.md). Migration 27 installée et testée en staging : annonces de l'administrateur, bilingues, programmables, épinglables, avec lien web, fiche ou tournoi, historique et contrôle de révision. En attente de validation.
 - [ ] Annonces — côté app : brancher le carrousel sur `bcr_home_announcements_v1` et un écran d'administration ; nommer un administrateur sur staging pour l'essai de bout en bout ; push facultatif à la publication sur accord.
+- [x] Changements faits hors dépôt (17–19 déc.) rendus officiels le 2026-12-20 — [Guide](docs/changements-hors-depot-2026-12.md). Migrations 31 à 36 et fonction Edge `bcr-media`, identiques à staging, contrôles d'intégrité et de staging réussis.
+- [ ] 31 à 35 — suites comportementales en transaction annulée sur staging ; rejouer les retraits.
+- [ ] Offre analyste — choisir le fournisseur d'IA et le paiement (accord du propriétaire, coût) ; stockage des rapports.
+- [ ] App — photo des annonces (`photo_id`, `bcr_announcement_photo_v1`), publication et édition des moments forts, offre analyste.
+- [ ] Fusionner les PR ouvertes dont dépendent 31 et 36 : 30 (PR 23) et 26 (PR 16).
 - [ ] Étapes 16–17 — Photographes, consentement et modération.
 - [ ] Étapes 18–20 — Abonnements, reprise des profils BCR existants, validation et documentation de lancement.
 
