@@ -44,9 +44,24 @@ Essai réel sur staging, 2026-12-21 :
 
 Le fichier binaire ne peut pas passer par l'extension `http` de Postgres. L'essai a donc utilisé une fonction Edge temporaire, `bcr-e2e-media` (code dans [`tools/e2e/bcr-e2e-media.ts`](../tools/e2e/bcr-e2e-media.ts)). Après l'essai, elle a effacé l'original fictif, puis a été neutralisée : elle répond 410 à tout. Le propriétaire peut la supprimer dans le tableau de bord Supabase. Les données fictives ont été retirées, sauf le photographe bloqué lié au contrat en lecture seule.
 
-## Ensuite (Claude)
+## Traitement automatique des photos déposées (migration 48, 2026-12-21)
 
-- Brancher l'adresse dans la configuration des clients (site admin et app). Si besoin, autoriser l'origine dans les en-têtes CORS.
-- Planifier `node media/server.mjs process` (traitement des photos déposées) avec Cloud Scheduler ou un job Cloud Run, après accord.
+Choix du propriétaire : « Supabase réveille Cloud Run ». Pas de Cloud Scheduler ni de job Cloud Run.
+
+- Sur Cloud Run, le processeur est coupé dès que la réponse est envoyée. Le service détecte `K_SERVICE` (variable fournie par Cloud Run) et ne lance donc plus le traitement en arrière-plan après `bcr_media_confirm_v1`. En local, rien ne change.
+- Nouvelle route `POST /bcr_media_process_v1`, sans corps ni session. Elle ne fait que vider la file déjà en base (`bcr_media_claim_v1` avec la clé serveur), par lots de 3, pendant 40 s au plus, et répond `{"ok":true}` après la passe pour que Cloud Run garde le processeur. Une passe à la fois. Un second réveil dans les 5 s reçoit 429. Elle ne renvoie aucun identifiant ni compteur. Le journal Cloud Run garde `bcr.media.process` pour chaque photo.
+- Migration [48](../db/backend/48_media_process_wake.sql) sur staging (`bcr_media_process_wake_v1`) : tâche pg_cron `bcr-staging-media-process` chaque minute. La fonction `bcr_app.media_process_wake()` n'appelle Cloud Run **que si une photo attend** (même condition que la file, index partiel `media_processing`). File vide : aucun appel réseau, aucun réveil, aucun coût.
+- Réglage dans `bcr_app.media_process_settings` (une ligne, sans droit client) : `enabled`, `service_url`, et pour le suivi `last_wake_at` et `last_status` (`http_200`, `http_429`, `network_error`…). Suspendre : `update bcr_app.media_process_settings set enabled=false;`.
+- Reprise manuelle toujours possible : `node media/server.mjs process`.
+
+Le nouveau code n'est en ligne qu'après la fusion de la PR dans `dev/backend` (déploiement continu). Avant cela, un réveil reçoit 400 du service actuel, sans effet.
+
+## CORS
+
+Aucune origine autorisée par défaut : l'app iPhone et la fonction Edge n'en ont pas besoin, et le site admin n'appelle pas ce service. Pour un site web (par exemple le studio BCR Photos), ajouter dans Cloud Run la variable `BCR_MEDIA_ORIGINS` avec les origines HTTPS exactes, séparées par des virgules (`https://bcrapp.ca`). Les autres valeurs sont ignorées.
+
+## Ensuite
+
+- Brancher l'adresse dans l'app iPhone (`BCR_MEDIA_URL`, dans `dev/frontend`) : à faire avec l'accord du propriétaire, le frontend n'est pas dans le périmètre backend.
 
 Non couvert ici : les commandes vidéo (`clips`, `sources`) tournent sur la machine qui reçoit les enregistrements, pas sur Cloud Run. Les notifications (`notify`) ont besoin de la clé Apple, à traiter à part.

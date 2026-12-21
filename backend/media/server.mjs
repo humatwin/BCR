@@ -61,7 +61,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href &
     console.log(JSON.stringify({ event:'bcr.media.cleanup.batch', ...result }))
     if (result.attempted !== result.deleted) process.exitCode = 1
   } else if (process.argv[2] === 'process') {
-    // Reprise manuelle de la file de traitement (étape 7). Aucune planification activée.
+    // Reprise manuelle de la file de traitement (étape 7). En continu : route bcr_media_process_v1 (migration 48).
     const result = await service.process(5)
     console.log(JSON.stringify({ event:'bcr.media.process.batch', ...result }))
     if (result.failed > 0) process.exitCode = 1
