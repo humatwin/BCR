@@ -162,3 +162,14 @@ export async function renderVariants(bytes, { use, mime, sha256 = null }) {
     thumb: await watermarked(bytes, LIMITS.thumb, 75)
   }
 }
+
+/**
+ * Migration 47 : version achetée, sans logo. Pleine définition, redressée, sRGB, JPEG qualité 92.
+ * sharp ne recopie aucune métadonnée (EXIF, GPS, XMP, IPTC) sans withMetadata().
+ * @param {Buffer} bytes octets de l'original déjà validé par le traitement de l'étape 7
+ * @returns {Promise<Buffer>}
+ */
+export async function renderClean(bytes) {
+  return sharp(bytes, { limitInputPixels: LIMITS.maxPixels, failOn: 'error' }).rotate()
+    .toColourspace('srgb').jpeg({ quality: 92, chromaSubsampling: '4:4:4' }).toBuffer()
+}

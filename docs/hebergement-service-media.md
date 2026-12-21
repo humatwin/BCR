@@ -1,0 +1,39 @@
+# Héberger le service média sur Google Cloud Run (staging)
+
+Choix du propriétaire, 2026-12-21 : **Google Cloud Run**. Le service a besoin de `sharp` (filigrane, aperçus, téléchargement sans filigrane des photos achetées), qui ne tourne ni dans Supabase Edge Functions ni dans un Worker Cloudflare. Cloud Run se met en veille sans trafic et reste dans le palier gratuit au volume actuel ([tarifs](https://cloud.google.com/run/pricing)).
+
+## Ce qui est prêt dans le dépôt
+
+- [`backend/Dockerfile`](../backend/Dockerfile) : image Node 24 avec seulement les dépendances de production, sans tests ni `.env` ([`.dockerignore`](../backend/.dockerignore)). L'image tourne sous l'utilisateur `node`, pas `root`. Contexte de construction : le dossier `backend/`.
+- [`backend/media/server.mjs`](../backend/media/server.mjs) : `listenAddress()` lit `BCR_MEDIA_PORT` ou `PORT` (fourni par Cloud Run) et `BCR_MEDIA_HOST`. L'image fixe `BCR_MEDIA_HOST=0.0.0.0`, et la valeur par défaut hors conteneur reste `127.0.0.1`. Les autres valeurs sont refusées.
+- Vérifié en local le 2026-12-21 : l'image se construit et écoute sur `PORT` sous l'utilisateur `node`. Sans session, `bcr_photo_download_v1` répond 401 `session_required`. `renderClean` produit un JPEG 4000 × 3000 sans EXIF. 53/53 tests du service média.
+
+## Étapes pour le propriétaire (une seule fois)
+
+Aucune clé ne doit passer par le chat.
+
+0. Fusionner la PR 39 dans `dev/backend`, car Cloud Run déploiera cette branche.
+1. Sur [console.cloud.google.com](https://console.cloud.google.com), créer un projet `bcr-staging` et lui associer un compte de facturation (carte demandée par Google, palier gratuit).
+2. Dans **Facturation › Budgets et alertes**, créer un budget de 5 $ avec alertes à 50 %, 90 % et 100 %.
+3. Dans **Secret Manager** (activer l'API si demandé), créer le secret `bcr-storage-secret` avec la clé secrète Supabase **staging**. On la trouve dans Supabase › Project Settings › API Keys, sous la forme `sb_secret_…`.
+4. Dans **Cloud Run › Déployer un conteneur › Service**, choisir **Déployer en continu depuis un dépôt**, puis **Configurer avec Cloud Build** :
+   - fournisseur GitHub, dépôt `humatwin/bcr` (autoriser l'application Google Cloud Build sur ce dépôt) ;
+   - branche `^dev/backend$`, type de build **Dockerfile**, emplacement de la source `/backend/Dockerfile`.
+5. Réglages du service :
+   - nom `bcr-media`, région `northamerica-northeast1` (Montréal) ;
+   - authentification : **Autoriser l'accès public**, car le service vérifie lui-même la session Supabase de chaque appel ;
+   - instances minimum 0, maximum 2. Le maximum plafonne le coût ;
+   - mémoire 1 Gio, 1 processeur, délai de requête 60 s.
+6. Sous **Conteneurs › Variables et secrets** :
+   - variable `BCR_SUPABASE_URL` = `https://tfhofsevbgrdeypryuqk.supabase.co` ;
+   - variable `BCR_PUBLISHABLE_KEY` = la clé publiable staging (`sb_publishable_…`, non secrète) ;
+   - **référence de secret** `BCR_STORAGE_SECRET` → `bcr-storage-secret`, version `latest`.
+7. Créer le service, puis envoyer à Claude l'adresse `https://bcr-media-….run.app`. Cette adresse n'est pas secrète.
+
+## Ensuite (Claude)
+
+- Essai réel sur staging : photo fictive déposée dans `bcr-originals`, achat test, téléchargement sans filigrane, puis nettoyage.
+- Brancher l'adresse dans la configuration des clients (site admin et app). Si besoin, autoriser l'origine dans les en-têtes CORS.
+- Planifier `node media/server.mjs process` (traitement des photos déposées) avec Cloud Scheduler ou un job Cloud Run, après accord.
+
+Non couvert ici : les commandes vidéo (`clips`, `sources`) tournent sur la machine qui reçoit les enregistrements, pas sur Cloud Run. Les notifications (`notify`) ont besoin de la clé Apple, à traiter à part.

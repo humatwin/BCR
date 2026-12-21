@@ -1,4 +1,4 @@
-# Backend work queue • 2026-12-20
+# Backend work queue • 2026-12-21
 
 ## Parcours commercial BCR APP
 
@@ -17,7 +17,7 @@
 - [x] Déclaration du photographe intégrée au [brouillon de contrat](docs/contrat-photographe-draft.md).
 - [ ] Validation juridique du contrat et de la déclaration, harmonisation des clauses 2, 3 et 6, traduction anglaise.
 - [x] Étape 7/20 — [Traitement et filigrane](docs/etape-07-traitement.md). Migrations 12 et 13 installées et testées en staging (logo BCR seul, vue invité). Validé par le propriétaire.
-- [ ] Avant ouverture — héberger le service média, planifier `node server.mjs process`, contrôler visuellement le logo sur une photo réelle et limiter les liens invités par adresse IP à la passerelle. Galerie publique par photographe : écartée pour l'instant.
+- [ ] Avant ouverture — héberger le service média (Cloud Run choisi le 2026-12-21, image prête, voir [guide](docs/hebergement-service-media.md) ; en attente du projet Google Cloud du propriétaire), planifier `node server.mjs process`, contrôler visuellement le logo sur une photo réelle et limiter les liens invités par adresse IP à la passerelle. Galerie publique par photographe : écartée pour l'instant.
 - [x] Étape 8/20 — [Matchs officiels](docs/etape-08-matchs.md). Migration 14 installée et testée en staging : simple, double, mixte, fiche de match publique, signalements. Validé par le propriétaire (commit 1892e7e).
 - [ ] Avant ouverture — lire les libellés réels après une collecte et classer les restes, limiter les lectures invitées par adresse IP.
 - [x] Étape 9/20 — [Fiabilité des résultats et anti-abus](docs/etape-09-fiabilite.md). Migration 15 installée et testée en staging : état des matchs et de la collecte, suivi des corrections, blocage des associations, alertes, suspension de compte, `rls_auto_enable` fermé. Validé par le propriétaire (commit 78891cb).
@@ -52,6 +52,10 @@
 - [x] Fusionner les PR ouvertes dont dépendent 31 et 36 : 30 (PR 23) et 26 (PR 16). Fait le 2026-12-20 : le SQL des migrations 23 (face-à-face), 24, 25, 26 et 41, resté sur la branche de l'app, est versé dans dev/backend.
 - [x] Étape 16/20 — [Outils des photographes](docs/etape-16-photographes.md). Migration 28 installée et testée en staging : séances de dépôt par tournoi, réservation de 20 photos par appel, attribution et publication en lot (50), recherche de rencontre par nom de joueur, demandes de retrait d'une photo par le titulaire avec file admin et notifications, masquage immédiat si le demandeur est mineur. Parents écartés jusqu'à l'étape 17 par le propriétaire. Validée par le propriétaire le 2026-12-20 (PR 22).
 - [ ] Avant ouverture — relire les textes des notifications de retrait avec le propriétaire ; essai d'un lot réel depuis l'app (TUS) avec un vrai JWT.
+- [x] BCR Photos — [vente sans filigrane avec Stripe Connect](docs/bcr-photos-stripe.md) (demande du propriétaire, 2026-12-21). Migration 47 et fonction Edge `bcr-stripe` sur staging, mode test, photographes payeurs des frais Stripe, commission BCR 10 %. En attente de validation.
+- [ ] BCR Photos — propriétaire : clé `sk_test_` dans les secrets Supabase staging, Connect activé en test, deux webhooks et leurs secrets (voir guide). Puis essai de bout en bout avec une carte de test.
+- [ ] BCR Photos — app : écrans « Vendre mes photos », prix, achat et téléchargement ; pages de retour Stripe ; inscription dans Safari, pas dans une vue web.
+- [ ] BCR Photos — avant ventes réelles : validation juridique de la clause 7 et des conditions d'achat, Radar for Platforms, passage en live avec l'accord du propriétaire.
 - [ ] Étape 17 — Consentement, autorisations parentales (droit de retrait et de demande pour la fiche sous tutelle) et modération.
 - [ ] Étapes 18–20 — Abonnements, reprise des profils BCR existants, validation et documentation de lancement.
 
@@ -133,4 +137,4 @@ Dépend des classements (11), moments forts (13), notifications (14), carte de p
 - [x] Data inventory, isolated pilot, two baseline feeds and local read-only console.
 - [x] Rolling identity registry, historical participation seed, match polling and reconciliation.
 - [x] Historical scores uploaded and linked in private views. See P0 for remaining verification.
-
+- [ ] App publique — pages de retour Stripe `/photographe/stripe/retour`, `/photographe/stripe/relancer` et `/photos/<id>?achat=ok|annule` (hors de ce dépôt ; voir [guide Stripe](docs/bcr-photos-stripe.md)).

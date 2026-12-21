@@ -6,7 +6,16 @@ import { createVideoWorker } from './video.mjs'
 import { createNotifyWorker } from './notify.mjs'
 import { measureHandler } from '../analytics/performance.mjs'
 
-// Écoute locale uniquement. Une passerelle HTTPS est nécessaire pour l'accès externe.
+// Adresse d'écoute : locale par défaut (une passerelle HTTPS est alors nécessaire). En conteneur (Cloud Run),
+// BCR_MEDIA_HOST=0.0.0.0 et le port fourni par la plateforme (PORT) ; la plateforme assure le HTTPS.
+export function listenAddress(env = {}) {
+  const port = Number(env.BCR_MEDIA_PORT ?? env.PORT)
+  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('BCR_MEDIA_PORT invalide')
+  const host = env.BCR_MEDIA_HOST ?? '127.0.0.1'
+  if (!['127.0.0.1', '0.0.0.0', '::1', '::'].includes(host)) throw new Error('BCR_MEDIA_HOST invalide')
+  return { port, host }
+}
+
 export function createLocalServer(service, metrics = { env:{} }) {
   // Désactivé par défaut, y compris pour les tests et les serveurs intégrés.
   const handle = measureHandler(request => service.handle(request), { ...metrics, feature:'media' })
@@ -57,8 +66,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href &
     console.log(JSON.stringify({ event:'bcr.media.process.batch', ...result }))
     if (result.failed > 0) process.exitCode = 1
   } else {
-    const port = Number(process.env.BCR_MEDIA_PORT)
-    if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('BCR_MEDIA_PORT invalide')
-    createLocalServer(service,{ env:process.env }).listen(port,'127.0.0.1')
+    const { port, host } = listenAddress(process.env)
+    createLocalServer(service,{ env:process.env }).listen(port,host)
   }
 }
