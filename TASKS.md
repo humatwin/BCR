@@ -66,7 +66,7 @@
 - [x] Live YouTube — migration 40, section Live du site et tableau `/overlay` pour OBS. En attente de validation.
 - [ ] Live YouTube — essai réel avec OBS ; afficher la vidéo YouTube du live dans l'app (fil iPhone, `bcr_live_v1`).
 
-- [x] Fluidité du backend (demande du propriétaire, 2026-12-21) — [guide](docs/fluidite-backend.md). Migration 49 installée sur staging : rapprochement des identités 23 s → 0,3 s, classements 3,5 fois plus rapides, réponses identiques. En attente de validation.
+- [x] Fluidité du backend (demande du propriétaire, 2026-12-21) — [guide](docs/fluidite-backend.md). Migration 49 installée sur staging : rapprochement des identités 23 s → 0,3 s, classements 3,5 fois plus rapides, réponses identiques. Validé par le propriétaire le 2026-12-21 (PR 44).
 - [ ] Fluidité — production : même requête lente de `rapprocher()` ; à appliquer seulement avec l'accord du propriétaire. Mesurer la latence HTTP réelle et les index inutilisés une fois l'app en usage.
 
 ## Nouvelles demandes du 2026-12-17 (à planifier, rien de commencé)

@@ -386,3 +386,5 @@ Demande du propriétaire : améliorer la fluidité sans changer les fonctions ni
 Tests : suite 49 en quatre transactions annulées sur l'état installé, réussie : réponses identiques aux anciennes versions sur les 5 880 lignes de classement, 1 307 couples de divisions, 2 005 lignes nationales, mêmes choix d'identités, cas limites NULL, `rapprocher()` complet annulé en 420 ms. Retrait vérifié puis annulé. Production inchangée (même requête lente de `rapprocher()` en production, correction sur autorisation distincte), aucun cron ajouté, aucun coût.
 
 Non vérifié : latence HTTP de bout en bout depuis l'app ; effet sur une vraie journée de tournoi en direct.
+
+Validé par le propriétaire le 2026-12-21 à 10 h 04, heure de Montréal (PR 44, fusionnée dans dev/backend).
