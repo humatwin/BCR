@@ -4,10 +4,7 @@
 FROM node:24-slim
 WORKDIR /app
 COPY media/package.json media/package-lock.json media/
-# Le secret « ca » (facultatif) sert seulement aux constructions derrière un proxy d'entreprise ; absent sur Cloud Build.
-RUN --mount=type=secret,id=ca,required=false \
-    cd media && NODE_EXTRA_CA_CERTS=$([ -f /run/secrets/ca ] && echo /run/secrets/ca) \
-    npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
+RUN cd media && npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 COPY analytics/performance.mjs analytics/
 COPY media/assets media/assets
 COPY media/media.mjs media/processing.mjs media/server.mjs media/video.mjs media/notify.mjs media/
