@@ -8,7 +8,7 @@ const handle = createHandler({
   base: Deno.env.get('SUPABASE_URL') ?? '',
   publicKey: keys('SUPABASE_PUBLISHABLE_KEYS') || Deno.env.get('SUPABASE_ANON_KEY') || '',
   secret: keys('SUPABASE_SECRET_KEYS') || Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '',
-  stripeKey: Deno.env.get('STRIPE_SECRET_KEY') ?? '',
+  stripeKey: (Deno.env.get('STRIPE_SECRET_KEY') ?? '').trim(),
   // Un secret par destination de webhook (Connect et événements v2), ou une liste dans STRIPE_WEBHOOK_SECRETS.
   webhookSecrets: ['STRIPE_WEBHOOK_SECRETS', 'STRIPE_WEBHOOK_SECRET', 'STRIPE_WEBHOOK_SECRET_V2']
     .flatMap(name => (Deno.env.get(name) ?? '').split(',')).map(s => s.trim()).filter(Boolean),

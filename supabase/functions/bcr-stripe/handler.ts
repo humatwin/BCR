@@ -26,11 +26,20 @@ const send = (data: object, status = 200) =>
 const error = (code: string, status = 400) => send({ ok: false, code }, status)
 
 // Configuration sûre : bon projet, clés présentes, jamais de clé Stripe live sur staging.
-export function configured(env: Env): boolean {
-  return env.base === env.allowedBase && !!env.publicKey && !!env.secret
-    && /^(sk|rk)_test_[A-Za-z0-9]+$/.test(env.stripeKey) && env.webhookSecrets.every(s => /^whsec_[A-Za-z0-9+/=]+$/.test(s))
-    && /^https:\/\/[a-z0-9.-]+(\/[A-Za-z0-9/_-]*)?$/.test(env.publicUrl)
+// Renvoie le nom des réglages fautifs, jamais leur valeur (journalisable sans risque).
+export function problems(env: Env): string[] {
+  const out: string[] = []
+  if (env.base !== env.allowedBase) out.push('project')
+  if (!env.publicKey) out.push('supabase_public_key')
+  if (!env.secret) out.push('supabase_secret_key')
+  if (!/^(sk|rk)_test_[A-Za-z0-9]+$/.test(env.stripeKey))
+    out.push(/^(sk|rk)_live_/.test(env.stripeKey) ? 'stripe_key_live' : env.stripeKey ? 'stripe_key_format' : 'stripe_key_missing')
+  if (!env.webhookSecrets.length) out.push('webhook_secret_missing')
+  else if (!env.webhookSecrets.every(s => /^whsec_[A-Za-z0-9+/=]+$/.test(s))) out.push('webhook_secret_format')
+  if (!/^https:\/\/[a-z0-9.-]+(\/[A-Za-z0-9/_-]*)?$/.test(env.publicUrl)) out.push('public_url')
+  return out
 }
+export const configured = (env: Env) => problems(env).length === 0
 
 // Encodage application/x-www-form-urlencoded des objets imbriqués (API v1 de Stripe).
 export function form(data: Record<string, unknown>, prefix = ''): string[] {
@@ -225,7 +234,11 @@ export function createHandler(env: Env, deps: Deps) {
 
   return async function handle(req: Request): Promise<Response> {
     const name = new URL(req.url).pathname.split('/').pop()
-    if (!configured(env)) return error('configuration', 503)
+    const wrong = problems(env)
+    if (wrong.length) {
+      console.warn(JSON.stringify({ event: 'bcr.stripe.configuration', missing: wrong }))
+      return error('configuration', 503)
+    }
     if (req.method !== 'POST') return error('invalid_input', 405)
     try {
       if (name === 'webhook') return await webhook(req)

@@ -3,7 +3,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash, createHmac } from 'node:crypto'
-import { createHandler, form, verify, accountState, orderEvent, configured, type Env } from './handler.ts'
+import { createHandler, form, verify, accountState, orderEvent, configured, problems, type Env } from './handler.ts'
 
 const base = 'https://tfhofsevbgrdeypryuqk.supabase.co'
 const env: Env = { base, allowedBase: base, publicKey: 'sb_publishable_x', secret: 'sb_secret_x',
@@ -49,6 +49,12 @@ test('configuration : clé live, mauvais projet ou URL invalide refusés', async
   assert.equal(configured({ ...env, stripeKey: 'rk_live_abc' }), false)
   assert.equal(configured({ ...env, base: 'https://prod.supabase.co' }), false)
   assert.equal(configured({ ...env, publicUrl: 'http://bcrapp.ca' }), false)
+  // Diagnostic : noms des réglages fautifs, jamais leur valeur.
+  assert.deepEqual(problems({ ...env, webhookSecrets: [] }), ['webhook_secret_missing'])
+  assert.deepEqual(problems({ ...env, stripeKey: 'pk_test_abc' }), ['stripe_key_format'])
+  assert.deepEqual(problems({ ...env, stripeKey: 'sk_live_abc' }), ['stripe_key_live'])
+  assert.deepEqual(problems({ ...env, stripeKey: '' }), ['stripe_key_missing'])
+  assert.ok(!JSON.stringify(problems({ ...env, stripeKey: 'pk_test_secretvalue' })).includes('secretvalue'))
   const { post, calls } = fixture({})
   const handle = createHandler({ ...env, stripeKey: 'sk_live_abc' }, { fetch: (() => { throw Error('réseau') }) as any, now: () => NOW })
   const r = await handle(new Request('https://x/bcr-stripe/bcr_stripe_onboard_v1', { method: 'POST' }))
