@@ -11,6 +11,15 @@
 		<key>CFBundleURLSchemes</key>
 		<array><string>bcr-player</string></array>
 	</dict></array>
+	<key>BCREnvironment</key>
+	<string>$(BCR_ENVIRONMENT)</string>
+	<key>BCRSupabaseURL</key>
+	<string>$(BCR_SUPABASE_URL)</string>
+	<key>BCRSupabaseKey</key>
+	<string>$(BCR_SUPABASE_KEY)</string>
+	<!-- HTTPS et chiffrement du système seulement : exempté des formalités d'exportation. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>BCRPhotoURL</key>
 	<string>$(BCR_PHOTO_URL)</string>
 	<key>BCRMediaURL</key>

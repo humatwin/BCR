@@ -1,0 +1,25 @@
+// Réglages de production : projet BCR, configuration Release (archive App Store).
+// Dans un .xcconfig, « // » ouvre un commentaire : les adresses s'écrivent https:/$()/…
+// La phase « Vérifier les réglages BCR » bloque la compilation si l'adresse ou la clé manque.
+
+// Version commerciale et numéro de build, partagés par l'app et le widget.
+// Augmenter CURRENT_PROJECT_VERSION à chaque nouvel envoi à App Store Connect.
+MARKETING_VERSION = 2.0
+CURRENT_PROJECT_VERSION = 20261221
+IPHONEOS_DEPLOYMENT_TARGET = 17.0
+
+// Backend : projet Supabase de production. La clé publiable est faite pour être embarquée.
+BCR_ENVIRONMENT = production
+BCR_SUPABASE_URL = https:/$()/lzqcugneykyvfzttbjdm.supabase.co
+BCR_SUPABASE_KEY = sb_publishable_5Em7s8uYnPwd5actc9zeOw_UTreCChA
+
+// À REMPLIR : passerelle HTTPS du service média de production (fil backend).
+// Vide : les moments forts restent masqués et les aperçus photo passent par la fonction bcr-web.
+BCR_MEDIA_URL =
+// À REMPLIR avant d'ouvrir les achats Analyste : page HTTPS de confidentialité.
+// Vide : l'Analyste reste consultable mais n'offre aucun achat (AnalystAPI.privacy).
+BCR_PRIVACY_URL =
+// Vide : l'Analyste lit ses droits par bcr_analyst_access_v1 sur Supabase.
+BCR_ANALYST_URL =
+// Liens vers le site BCR Photos : Debug seulement, rien à régler en Release.
+BCR_PHOTO_URL =

@@ -16,14 +16,16 @@ struct PublishedHighlight: Decodable, Sendable, Identifiable, Hashable {
 }
 
 enum HighlightMedia {
+    /// Service média : `BCR_MEDIA_URL` s'il est réglé, sinon la fonction Edge `bcr-media`, en
+    /// préproduction seulement. En production sans adresse, les moments forts restent masqués.
     static var base: URL? {
-        let value = Bundle.main.object(forInfoDictionaryKey: "BCRMediaURL") as? String ?? ""
-        if value.isEmpty, BCRConfig.baseURL.host == "tfhofsevbgrdeypryuqk.supabase.co" {
-            return BCRConfig.baseURL.appendingPathComponent("functions/v1/bcr-media")
-        }
-        guard let url = URL(string: value), url.scheme == "https", url.host != nil,
-              url.user == nil, url.password == nil else { return nil }
-        return url
+        resolveBase(configured: Bundle.main.object(forInfoDictionaryKey: "BCRMediaURL") as? String, config: BCRConfig.current)
+    }
+
+    static func resolveBase(configured: String?, config: BCRConfig.Values) -> URL? {
+        if let url = BCRConfig.httpsURL(configured) { return url }
+        guard (configured ?? "").isEmpty, config.environment == .staging else { return nil }
+        return config.baseURL.appendingPathComponent("functions/v1/bcr-media")
     }
 
     private struct Response: Decodable {

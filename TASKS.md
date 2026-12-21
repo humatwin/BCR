@@ -131,6 +131,8 @@ P0 remains open. Production project `lzqcugneykyvfzttbjdm` was verified read-onl
 ## BCR 2.0 · 2026-12-17
 
 - [x] Configurer la version 2.0 et l’identifiant de la fiche existante en Debug et Release.
+- [x] 2026-12-21 · Réglages de build staging / production, build 20261221, manifeste de confidentialité.
+- [ ] Remplir `BCR_MEDIA_URL` et `BCR_PRIVACY_URL` de production.
 - [ ] Valider la migration depuis la 1.0 sur appareil de test, la signature et les services de production avant diffusion.
 
 ## Fiche et médias · 2026-12-17

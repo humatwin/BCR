@@ -8,15 +8,8 @@ enum PhotoSite {
         return url
     }
 
-    static let base: URL? = {
-        let configured = Bundle.main.object(forInfoDictionaryKey: "BCRPhotoURL") as? String ?? ""
-        #if DEBUG
-        if BCRConfig.baseURL.host == "tfhofsevbgrdeypryuqk.supabase.co" {
-            return origin("https://bcrapp.ca")
-        }
-        #endif
-        return origin(configured)
-    }()
+    /// Site BCR Photos (`BCR_PHOTO_URL`), pour les liens d'achat et de studio (Debug seulement).
+    static let base: URL? = origin(Bundle.main.object(forInfoDictionaryKey: "BCRPhotoURL") as? String ?? "")
 
     static func append(_ page: PlayerMediaPage, to previous: [UUID]) -> [UUID] {
         var seen = Set(previous)
@@ -26,10 +19,38 @@ enum PhotoSite {
         }
     }
 
-    static func preview(_ base: URL, id: UUID, large: Bool) -> URL {
-        var query = [URLQueryItem(name: "id", value: id.uuidString.lowercased())]
-        if large { query.append(URLQueryItem(name: "large", value: "1")) }
-        return base.appendingPathComponent("preview").appending(queryItems: query)
+    /// Adresse qui signe un aperçu (`bcr_media_url_v1`, 60 secondes) : le service média
+    /// (`BCR_MEDIA_URL`) s'il est réglé, sinon la fonction Edge `bcr-web` du projet Supabase.
+    static func previewEndpoint(media: String?, config: BCRConfig.Values) -> URL {
+        let base = BCRConfig.httpsURL(media) ?? config.baseURL.appendingPathComponent("functions/v1/bcr-web")
+        return base.appendingPathComponent("bcr_media_url_v1")
+    }
+
+    /// Seul un lien signé du stockage `bcr-previews` du projet configuré est affiché.
+    static func acceptsSigned(_ url: URL, id: UUID, large: Bool, config: BCRConfig.Values) -> Bool {
+        url.scheme == "https" && url.host == config.baseURL.host && url.user == nil && url.password == nil
+            && url.path == "/storage/v1/object/sign/bcr-previews/" + id.uuidString.lowercased()
+            + (large ? "/watermarked" : "/thumb")
+    }
+
+    /// Demande un lien d'aperçu signé, sans session (route invité du service : jamais de téléchargement).
+    static func signedPreview(id: UUID, large: Bool) async throws -> URL {
+        let config = BCRConfig.current
+        let endpoint = previewEndpoint(media: Bundle.main.object(forInfoDictionaryKey: "BCRMediaURL") as? String, config: config)
+        var request = URLRequest(url: endpoint, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
+        request.httpMethod = "POST"
+        if endpoint.host == config.baseURL.host {
+            request.setValue(config.publishableKey, forHTTPHeaderField: "apikey")
+        }
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONEncoder().encode(["p_media": id.uuidString.lowercased(), "p_size": large ? "large" : "thumb"])
+        let (data, response) = try await URLSession.shared.data(for: request)
+        struct Signed: Decodable { let url: URL }
+        guard (response as? HTTPURLResponse)?.statusCode == 200,
+              let signed = try? JSONDecoder().decode(Signed.self, from: data).url,
+              acceptsSigned(signed, id: id, large: large, config: config)
+        else { throw BCRError.format }
+        return signed
     }
 
     #if DEBUG
@@ -58,25 +79,6 @@ enum PhotoSite {
         base.appendingPathComponent("photos").appendingPathComponent(id.uuidString.lowercased())
     }
 
-    static func signedPreview(_ url: URL) async throws -> URL {
-        let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
-        guard let raw = components?.queryItems?.first(where: { $0.name == "id" })?.value,
-              UUID(uuidString: raw) != nil else { throw BCRError.format }
-        let large = components?.queryItems?.contains(where: { $0.name == "large" }) == true
-        var request = URLRequest(url: BCRConfig.baseURL.appendingPathComponent("functions/v1/bcr-web/bcr_media_url_v1"))
-        request.httpMethod = "POST"
-        request.setValue(BCRConfig.publishableKey, forHTTPHeaderField: "apikey")
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try JSONEncoder().encode(["p_media": raw, "p_size": large ? "large" : "thumb"])
-        let (data, response) = try await URLSession.shared.data(for: request)
-        struct Signed: Decodable { let url: URL }
-        guard (response as? HTTPURLResponse)?.statusCode == 200,
-              let signed = try? JSONDecoder().decode(Signed.self, from: data).url,
-              signed.scheme == "https", signed.host == BCRConfig.baseURL.host,
-              signed.path == "/storage/v1/object/sign/bcr-previews/" + raw + (large ? "/watermarked" : "/thumb")
-        else { throw BCRError.format }
-        return signed
-    }
     #endif
 }
 
@@ -87,12 +89,12 @@ struct ProfilePhotos: View {
 
     var body: some View {
         VStack(spacing: Brand.Space.md) {
-            if let base = PhotoSite.base {
+            if !store.photos.isEmpty {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 4)], spacing: 4) {
                     ForEach(store.photos, id: \.self) { id in
                         Button { selected = Selection(id: id) } label: {
                             Color.clear.aspectRatio(1, contentMode: .fit)
-                                .overlay { PhotoImage(url: PhotoSite.preview(base, id: id, large: false), cropped: true) }
+                                .overlay { PhotoImage(id: id, large: false, cropped: true) }
                                 .clipped().contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -100,7 +102,7 @@ struct ProfilePhotos: View {
                     }
                 }
                 .sheet(item: $selected) { item in
-                    PhotoDetail(base: base, id: item.id)
+                    PhotoDetail(id: item.id)
                 }
             }
             switch store.photoPhase {
@@ -113,10 +115,6 @@ struct ProfilePhotos: View {
                 if store.photos.isEmpty {
                     Image(systemName: "camera").font(.largeTitle).accessibilityHidden(true)
                     Text("photos.none")
-                } else if PhotoSite.base == nil {
-                    let key: LocalizedStringKey = store.morePhotos
-                        ? "photos.many \(store.photos.count)" : "photos.count \(store.photos.count)"
-                    Text(key)
                 } else if store.morePhotos {
                     Button("photo.more") { Task { await store.loadPhotos(more: true) } }
                 }
@@ -140,19 +138,15 @@ struct ProfilePhotos: View {
 }
 
 private struct PhotoImage: View {
-    let url: URL
+    let id: UUID
+    let large: Bool
     var cropped = false
     @State private var retry = 0
     @State private var signed: URL?
     @State private var unavailable = false
 
     var body: some View {
-        #if DEBUG
-        let source = signed
-        #else
-        let source = url
-        #endif
-        AsyncImage(url: source) { phase in
+        AsyncImage(url: signed) { phase in
             switch phase {
             case .success(let image):
                 image.resizable().aspectRatio(contentMode: cropped ? .fill : .fit)
@@ -165,25 +159,22 @@ private struct PhotoImage: View {
             }
         }
         .id(retry)
-        #if DEBUG
-        .task(id: url.absoluteString + String(retry)) {
+        .task(id: id.uuidString + (large ? "L" : "S") + String(retry)) {
             unavailable = false
             signed = nil
             do {
-                let newURL = try await PhotoSite.signedPreview(url)
+                let newURL = try await PhotoSite.signedPreview(id: id, large: large)
                 if !Task.isCancelled { signed = newURL }
             } catch {
                 if !Task.isCancelled { unavailable = true }
             }
         }
-        #endif
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Brand.raised)
     }
 }
 
 private struct PhotoDetail: View {
-    let base: URL
     let id: UUID
     @Environment(\.dismiss) private var dismiss
     @State private var cents: Int?
@@ -191,9 +182,9 @@ private struct PhotoDetail: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: Brand.Space.lg) {
-                PhotoImage(url: PhotoSite.preview(base, id: id, large: true))
+                PhotoImage(id: id, large: true)
                 #if DEBUG
-                if let cents {
+                if let cents, let base = PhotoSite.base {
                     Link(destination: PhotoSite.sale(base, id: id)) {
                         HStack {
                             Text("photo.buy")
