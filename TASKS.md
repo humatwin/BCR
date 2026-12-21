@@ -17,7 +17,7 @@
 - [x] Déclaration du photographe intégrée au [brouillon de contrat](docs/contrat-photographe-draft.md).
 - [ ] Validation juridique du contrat et de la déclaration, harmonisation des clauses 2, 3 et 6, traduction anglaise.
 - [x] Étape 7/20 — [Traitement et filigrane](docs/etape-07-traitement.md). Migrations 12 et 13 installées et testées en staging (logo BCR seul, vue invité). Validé par le propriétaire.
-- [ ] Avant ouverture — héberger le service média, planifier `node server.mjs process`, contrôler visuellement le logo sur une photo réelle et limiter les liens invités par adresse IP à la passerelle. Galerie publique par photographe : écartée pour l'instant.
+- [ ] Avant ouverture — héberger le service média (Cloud Run choisi le 2026-12-21, image prête, voir [guide](docs/hebergement-service-media.md) ; en attente du projet Google Cloud du propriétaire), planifier `node server.mjs process`, contrôler visuellement le logo sur une photo réelle et limiter les liens invités par adresse IP à la passerelle. Galerie publique par photographe : écartée pour l'instant.
 - [x] Étape 8/20 — [Matchs officiels](docs/etape-08-matchs.md). Migration 14 installée et testée en staging : simple, double, mixte, fiche de match publique, signalements. Validé par le propriétaire (commit 1892e7e).
 - [ ] Avant ouverture — lire les libellés réels après une collecte et classer les restes, limiter les lectures invitées par adresse IP.
 - [x] Étape 9/20 — [Fiabilité des résultats et anti-abus](docs/etape-09-fiabilite.md). Migration 15 installée et testée en staging : état des matchs et de la collecte, suivi des corrections, blocage des associations, alertes, suspension de compte, `rls_auto_enable` fermé. Validé par le propriétaire (commit 78891cb).
@@ -137,4 +137,4 @@ Dépend des classements (11), moments forts (13), notifications (14), carte de p
 - [x] Data inventory, isolated pilot, two baseline feeds and local read-only console.
 - [x] Rolling identity registry, historical participation seed, match polling and reconciliation.
 - [x] Historical scores uploaded and linked in private views. See P0 for remaining verification.
-
+- [ ] App publique — pages de retour Stripe `/photographe/stripe/retour`, `/photographe/stripe/relancer` et `/photos/<id>?achat=ok|annule` (hors de ce dépôt ; voir [guide Stripe](docs/bcr-photos-stripe.md)).

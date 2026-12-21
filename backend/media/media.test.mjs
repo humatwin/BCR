@@ -449,3 +449,11 @@ test('photo non achetée, invité ou réponse incohérente : aucun fichier',asyn
   assert.equal((await ask(make({ ok:true,path:'autre/source',mime:'image/jpeg' }))).status,503)
   assert.equal((await ask(make({ ok:true }),true,{ p_media:id,p_download:true })).status,400)
 })
+
+test('adresse d’écoute : locale par défaut, 0.0.0.0 et PORT en conteneur, refus des valeurs inconnues', async () => {
+  const { listenAddress } = await import('./server.mjs')
+  assert.deepEqual(listenAddress({ BCR_MEDIA_PORT: '8787' }), { port: 8787, host: '127.0.0.1' })
+  assert.deepEqual(listenAddress({ PORT: '8080', BCR_MEDIA_HOST: '0.0.0.0' }), { port: 8080, host: '0.0.0.0' })
+  assert.throws(() => listenAddress({}), /BCR_MEDIA_PORT/)
+  assert.throws(() => listenAddress({ PORT: '8080', BCR_MEDIA_HOST: 'example.com' }), /BCR_MEDIA_HOST/)
+})
