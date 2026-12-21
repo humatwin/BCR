@@ -82,7 +82,9 @@ Webhooks créés dans le bac à sable par Claude, vers `https://tfhofsevbgrdeypr
 - Fonction Edge : `node --experimental-strip-types --test supabase/functions/bcr-stripe/handler.test.ts`, **13/13**. Couvre signature HMAC (valide, falsifiée, périmée, rotation), refus des clés live, paramètres Stripe (frais et pertes au photographe, `Stripe-Account`, commission, idempotence) et absence de fuite d'erreurs.
 - Service média : `npm test`, **52/52**, dont le rendu sans logo et sans métadonnées et le refus sans achat.
 
-Non vérifié : aucun appel réel de la fonction à Stripe (secrets des webhooks pas encore posés, et le conteneur de travail ne joint ni `api.stripe.com` ni Supabase). Aucun essai de bout en bout, de webhook réel ni de rendu sur une vraie photo. Le service média n'est toujours pas hébergé.
+Essai réel sur staging et bac à sable Stripe (2026-12-21) : inscription hébergée d'un photographe fictif, compte prêt à encaisser, achat de 15 $ payé avec la carte 4242, webhook signé reçu, commande `paid`, commission de 1,50 $ CA reçue par BCR sans frais Stripe pour BCR, second achat refusé. Les appels réels passent par l'extension `http` de Postgres sur staging, avec un utilisateur fictif connecté par mot de passe aléatoire jamais affiché. Le journal nomme les réglages fautifs (`bcr.stripe.configuration`) et les champs refusés par Stripe (`stripe:<statut>:<code>:<champ>`), jamais les valeurs ni les messages.
+
+Non vérifié : téléchargement réel par le service média (pas encore hébergé), remboursement et litige réels. Aucun essai de bout en bout, de webhook réel ni de rendu sur une vraie photo. Le service média n'est toujours pas hébergé.
 
 ## Avant la production
 
