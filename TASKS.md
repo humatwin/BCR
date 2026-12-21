@@ -4,7 +4,7 @@
 
 - [x] « Vendre mes photos » ouvre le site connecté (code à usage unique, migration 50, fonction `bcr-handoff`) ; invitation au catalogue sous Photos.
 - [x] Appliquer la migration 50 sur staging (accord de JN) : `db/tests/50_web_handoff.sql` 13/13.
-- [ ] Déployer `bcr-handoff` sur staging (verify_jwt désactivé).
+- [x] Déployer `bcr-handoff` sur staging (verify_jwt désactivé), refus vérifiés.
 - [ ] Publier le site (`src/handoff.js`), puis tester sur iPhone : un clic, studio ouvert sans connexion ; second clic sur le même lien refusé.
 - [ ] Reporter `db/backend/50` et `supabase/functions/bcr-handoff` sur dev/backend.
 
