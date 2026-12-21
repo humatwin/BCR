@@ -290,7 +290,6 @@ struct MatchGuide: View {
 
     /// Le chiffre du match qui justifie le conseil, quand il existe.
     private func fact(_ advice: MatchProfile.Advice, _ p: MatchProfile) -> LocalizedStringKey? {
-        let one: (Double) -> String = { $0.formatted(.number.precision(.fractionLength(1))) }
         switch advice {
         case .lowerLifts: return key("coach.fact.lift \(pct(p.share(.defence)))")
         case .attack: return key("coach.fact.attack \(pct(p.share(.attack)))")
@@ -305,9 +304,8 @@ struct MatchGuide: View {
         case .rotation, .defence:
             guard let value = p.parallel else { return nil }
             return key("coach.fact.parallel \(pct(value))")
-        case .start, .finish:
-            return p.rallies >= 5 ? key("coach.average \(one(p.average))") : nil
-        case .split: return nil
+        // Le rythme des échanges est déjà affiché juste au-dessus.
+        case .start, .finish, .split: return nil
         }
     }
     private func key(_ value: LocalizedStringKey) -> LocalizedStringKey { value }
