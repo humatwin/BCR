@@ -45,6 +45,7 @@ Les seuils restent à étalonner. Dans les fichiers locaux de ShuttleSet, 2 176 
 ## Accès et paiement
 
 - **Sans URL de paiement**, l’app en Debug et Release appelle directement `bcr_analyst_access_v1` sur BCR-staging. Un essai par compte confirmé, y compris après réinstallation et changement d’appareil. Le serveur revérifie le compte connecté et, pour l’exemption privée, le rôle admin et l’empreinte du courriel confirmé. L’autre administrateur garde son propre solde. La vidéo reste sur l’appareil.
+- Après calcul, avant d’envoyer le rapport pour débit, l’app demande confirmation pour un essai, une unité ou le quota mensuel si elle attribue moins des deux tiers des points détectés, identifie moins des deux tiers des fins ou détecte moins d’un échange par 90 secondes en moyenne. Ces seuils mesurent la quantité de résultats disponibles. Ils ne mesurent ni la justesse des décisions ni le nombre réel de rallyes. L’aperçu montre les trois compteurs et permet de corriger le cadre, d’annuler sans consommation ou d’utiliser une analyse pour ouvrir le rapport. Aucun rapport en attente n’est créé avant cette confirmation. Les comptes illimités et la récupération d’un rapport déjà en attente conservent le fonctionnement précédent.
 - Le premier appel lit les droits, puis seul un rapport utilisable envoie son UUID. Si la connexion se coupe après le débit, « Récupérer » envoie le même identifiant. Aucune consommation en cas d’annulation avant enregistrement.
 - L’achat unitaire coûte 9,99 $ CA. Le forfait à 10,99 $ CA donne cinq analyses par période de facturation, sans report. Coachs / Parents à 29,99 $ CA par mois est illimité et ouvert à tous les comptes. Le forfait est utilisé avant l’essai restant, puis les unités. Les relectures ne consomment rien. Le compteur revient à cinq au renouvellement.
 - Définir les réglages Xcode `BCR_ANALYST_URL` et `BCR_PRIVACY_URL` en HTTPS ou les variables Debug équivalentes. Le service voisin `BCR-analyst-service` centralise les droits, conserve l’essai Supabase et sert la page web autonome `/premium`. Les achats intégrés passent par StoreKit. Les achats web passent par Stripe Checkout avec Apple Pay si admissible. Voir le README de ce service pour les produits et les notifications. La facturation reste désactivée sans configuration.
@@ -67,9 +68,32 @@ Le classifieur seul a été entraîné sur 23 247 coups filtrés, hors services 
 
 Vérifier sur appareil physique le sélecteur Photos, la température et les interruptions pendant un match long, la rotation des vidéos, les deux côtés, les changements de côté et le double avec occultations. Comparer aux mesures annotées avant de fixer les seuils ou de vendre une analyse.
 
-### Nouvelle comparaison sur 200 rallyes en simple · 20 décembre 2026
+### Fins de rallye et contrôle sur un quatrième match · 20 décembre 2026
 
-Les résultats ci-dessous remplacent les mesures historiques pour le moteur actuel. Les rapports enregistrés et l’exemple embarqué gardent leurs données d’origine. Les vidéos complètes ont été lues sur Mac. Les deux moteurs Swift, celui de `e1bb188` et le moteur révisé, ont été exécutés sur les mêmes détections Vision et TrackNet, les mêmes coins et les mêmes changements de côté. L’ancienne version reproduit les séquences sauvegardées à l’identique. Aucun score, nom ou horodatage de référence n’entre dans les décisions. Les trois matchs ont servi au réglage.
+Comparaison avec `6d0020d` sur les mêmes positions de joueurs et du volant, avec les mêmes coins et changements de côté. Le calcul en simple distingue désormais le rebond de la position d’arrêt, cherche une déviation basse en présence d’un déplacement du défenseur et vérifie de quel côté le volant retombe après le ruban. La zone retenue sur caméra basse dépend du sens de la perspective. Le score et les annotations servent uniquement à la vérification. Le moteur embarqué, les vidéos et le code de vérification restent séparés. L’exemple livré et les rapports sauvegardés ne sont pas recalculés.
+
+**Contrôle indépendant.** La version à évaluer a été fixée avant lecture de ses résultats sur [Chou Tien Chen – Rasmus Gemke](https://huggingface.co/datasets/iLearn-Lab/Finebadminton-20K/blob/main/videos/0018.mp4), 55 min 53 s. Lecture intégrale sur Mac. Coins sur 960 × 540, (278,249), (683,248), (785,509), (181,509). Chou côté caméra au départ, changement à 21 min 30 s. Les 76 points ont été transcrits à partir du score, 13–21 et 20–22, avec correction de l’affichage à 10 min 49 s. Les 33 fins publiées dans [FineBadminton-20K](https://huggingface.co/datasets/iLearn-Lab/Finebadminton-20K) sont le seul contrôle des fins de ce match.
+
+Les valeurs sont données dans l’ordre **concordances / erreurs / abstentions**. Les fins sans référence sont exclues du tableau.
+
+| Match | Gagnant avant et après | Fins vérifiables | Fin avant | Fin après |
+|---|---:|---:|---:|---:|
+| Chou – Gemke, contrôle | 58 / 1 / 17 | 33 | 19 / 3 / 11 | 19 / 3 / 11 |
+| Shi – Lin, réglage | 67 / 0 / 1 | 67 | 54 / 0 / 13 | 55 / 0 / 12 |
+| Shi – Su, réglage | 79 / 0 / 4 | 81 | 63 / 1 / 17 | 65 / 0 / 16 |
+| Moncton, réglage | 41 / 0 / 8 | 21 | 15 / 2 / 4 | 17 / 0 / 4 |
+
+Sur Chou – Gemke, la dernière frappe doit se situer entre deux mises à jour du score, au plus 45 s avant la seconde. Pour les points annotés, elle doit également se situer entre une seconde avant le début et deux secondes après la fin de la référence vidéo. Le dernier fragment fournit le verdict. Le premier rallye est manqué, 72 points ont un seul segment et trois fenêtres ont chacune deux segments (10, 18, 24). Aucun fragment supplémentaire ne marque de point. Sur les 43 fins sans référence, 25 réponses sont invérifiables et 18 indéterminées. Les 47 fins renseignées sur 78 segments déclenchent l’aperçu des rapports partiels.
+
+Les 54 points attribués avec le service suivant concordent avec le score. Au point 49, sans cette confirmation, la dernière faute au filet est manquée et une sortie donne le point au mauvais joueur. Au point 38, le coup gagnant est classé au filet. Au dernier point, la faute au filet est classée en coup gagnant. Ces erreurs sont conservées dans le bilan. Aucun réglage sur ce contrôle.
+
+**Trois matchs de réglage.** Même protocole que ci-dessous. Sur les seules 88 fins publiées, les résultats passent de 67 / 1 / 20 à 69 / 0 / 19. Avec les relectures complémentaires et Moncton, 137 concordances, aucune erreur observée, trois réponses invérifiables et 60 abstentions sur 200. Les gagnants restent identiques. Les contrôles de Moncton reposent en partie sur le service suivant, indice partagé avec l’algorithme. Les 200 verdicts de point et de fin sont identiques après réflexion horizontale des trajectoires, des joueurs et du terrain. Le test porte sur ces données, sans relancer le détecteur sur des images inversées.
+
+Le contrôle télévisé avec coupures reste à 21 / 3 / 51 pour les gagnants et 17 / 7 / 51 pour les fins, avec deux points en trop. Ces résultats ne valident pas une utilisation générale en double, sur une vidéo montée ou en club.
+
+### Comparaison historique sur 200 rallyes en simple · 20 décembre 2026
+
+Ces chiffres décrivent la version `6d0020d`. Les rapports enregistrés et l’exemple embarqué gardent leurs données d’origine. Les vidéos complètes ont été lues sur Mac. Les deux moteurs Swift, celui de `e1bb188` et le moteur révisé, ont été exécutés sur les mêmes détections Vision et TrackNet, les mêmes coins et les mêmes changements de côté. L’ancienne version reproduit les séquences sauvegardées à l’identique. Aucun score, nom ou horodatage de référence n’entre dans les décisions. Les trois matchs ont servi au réglage.
 
 Pour chaque verdict, les trois nombres donnent les réponses correctes, les erreurs puis les abstentions. Sur [Shi – Lin](https://huggingface.co/datasets/iLearn-Lab/Finebadminton-20K/blob/main/videos/0016.mp4) et [Shi – Su](https://huggingface.co/datasets/iLearn-Lab/Finebadminton-20K/blob/main/videos/0013.mp4), le score affiché fournit les gagnants et [FineBadminton-20K](https://huggingface.co/datasets/iLearn-Lab/Finebadminton-20K) fournit 88 fins annotées.
 

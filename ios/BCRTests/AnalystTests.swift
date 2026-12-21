@@ -85,7 +85,9 @@ final class AnalystTests: XCTestCase {
         XCTAssertTrue(sample.rallies.isEmpty)
         for language in ["fr","en","zh-Hans"] {
             let bundle = try XCTUnwrap(Bundle(path:XCTUnwrap(Bundle.main.path(forResource:language,ofType:"lproj"))))
-            for key in ["title","sample","sample.detail","sample.note","tag.end %@","credits %lld","price.month %@","zone %lld %lld %@"] +
+            for key in ["title","sample","sample.detail","sample.note","tag.end %@","credits %lld","price.month %@","zone %lld %lld %@",
+                        "preview.title","preview.found %lld","preview.points %lld %lld","preview.ends %lld %lld",
+                        "preview.detail","preview.open","preview.adjust"] +
                 RallyTag.Shot.allCases.map({ "shot." + $0.rawValue }) +
                 RallyTag.Ending.allCases.map({ "ending." + $0.rawValue }) {
                 let id = "analyst." + key

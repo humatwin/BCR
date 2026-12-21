@@ -556,7 +556,14 @@
 "analyst.changes.info" = "Move the slider to each change of ends and add the time. Tap a time to remove it.";
 "analyst.addChange %@" = "Switch sides at %@";
 "analyst.confirm" = "The corners match the outer lines";
-"analyst.charge" = "One analysis is used only when a report is ready. Reopening a saved report is free.";
+"analyst.charge" = "We’ll flag a report with many missing results before using an analysis. Reopening a report is free.";
+"analyst.preview.title" = "Partial report";
+"analyst.preview.found %lld" = "Rallies detected · %lld";
+"analyst.preview.points %lld %lld" = "Winners estimated · %lld of %lld";
+"analyst.preview.ends %lld %lld" = "Endings identified · %lld of %lld";
+"analyst.preview.detail" = "Some rallies may be missing. No analysis has been used yet. You can adjust the court and try again or cancel at no cost.";
+"analyst.preview.open" = "Use one analysis and open";
+"analyst.preview.adjust" = "Adjust the court";
 "analyst.start" = "Analyze my video";
 "analyst.report" = "Match analysis";
 "analyst.compare" = "Compare sides";

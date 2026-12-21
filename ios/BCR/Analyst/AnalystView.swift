@@ -53,6 +53,7 @@ struct AnalystView: View {
     @State private var showReport = false
     @State private var deleteReport: AnalystReport?
     @State private var unlocking = false
+    @State private var preview: AnalystReport?
 
     private var signedIn: Bool { account.signedIn && account.entry == .account }
     private var busy: Bool { operation != nil || wallet.busy || unlocking }
@@ -72,6 +73,8 @@ struct AnalystView: View {
                         Text("analyst.foreground").analystNote()
                         if !unlocking { Button("analyst.cancel", role: .cancel) { operation?.cancel() } }
                     }.analystCard()
+                } else if signedIn, let preview, let review = preview.shuttle {
+                    partialReport(preview, review: review)
                 } else if signedIn, let frame, let clip {
                     CourtSetupView(clip: clip, duration: duration, frame: frame,
                                    setup: $setup, confirmed: $confirmed, unlimited: wallet.access?.hasUnlimitedAccess == true)
@@ -118,6 +121,12 @@ struct AnalystView: View {
         }
         .onChange(of: showReport) { _, visible in
             if !visible { clearClip(); report = nil }
+        }
+        .onChange(of: wallet.access?.token) { old, new in
+            if old != nil && old != new { clearClip() }
+        }
+        .onChange(of: signedIn) { _, active in
+            if !active { operation?.cancel(); clearClip() }
         }
         .onChange(of: selection) { _, item in if let item { load(item) } }
         .onDisappear { if !unlocking { operation?.cancel() } }
@@ -331,6 +340,7 @@ struct AnalystView: View {
     }
 
     private func clearClip() {
+        preview = nil
         selection = nil
         frame = nil
         clip = nil
@@ -362,7 +372,7 @@ struct AnalystView: View {
     }
 
     private func analyze(_ movie: AnalystClip) {
-        guard signedIn else { return }
+        guard signedIn, let owner = wallet.access?.token else { return }
         wallet.issue = nil
         progress = 0
         scanning = true
@@ -375,10 +385,45 @@ struct AnalystView: View {
                     await MainActor.run { progress = fraction }
                 }
                 try Task.checkCancellation()
+                guard signedIn, let access = wallet.access, access.token == owner else { throw AnalystError.account }
                 progress = 1
-                await finish(result)
+                if result.requiresConfirmation(for:access) {
+                    // Rien dans l’archive ni dans la file de débit avant confirmation.
+                    preview = result
+                } else {
+                    await finish(result)
+                }
             } catch { if !Task.isCancelled { wallet.issue = error as? AnalystError ?? .unreadable } }
         }
+    }
+
+    private func partialReport(_ result: AnalystReport, review: ShuttleReview) -> some View {
+        let counts = AnalystRallyHighlights(review, opponent:false)
+        return VStack(alignment:.leading, spacing:Brand.Space.md) {
+            Label("analyst.preview.title", systemImage:"exclamationmark.triangle")
+                .font(Brand.TypeStyle.section).foregroundStyle(Brand.accent)
+            Text("analyst.preview.found \(counts.rallies)").font(.headline)
+            Text("analyst.preview.points \(counts.decided) \(counts.rallies)")
+            Text("analyst.preview.ends \(counts.endings) \(counts.rallies)")
+            Text("analyst.preview.detail").analystNote()
+            Button("analyst.preview.open") {
+                guard !busy, preview?.id == result.id else { return }
+                preview = nil
+                scanning = true
+                operation = Task {
+                    defer { scanning = false; operation = nil }
+                    guard !Task.isCancelled, signedIn else { return }
+                    await finish(result)
+                }
+            }.buttonStyle(BCRButtonStyle(.important))
+            Button("analyst.preview.adjust") {
+                preview = nil
+                trajectory = []
+                confirmed = false
+            }.buttonStyle(BCRButtonStyle(.secondary))
+            Button("analyst.cancel", role:.cancel) { clearClip() }
+                .buttonStyle(BCRButtonStyle(.secondary))
+        }.analystCard().disabled(busy)
     }
 
     private func finish(_ result: AnalystReport) async {

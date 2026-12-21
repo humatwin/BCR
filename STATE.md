@@ -1,5 +1,13 @@
 # BCR handoff • 2026-12-20
 
+## Analyste IA · fins de rallye et rapports partiels · 20 décembre 2026
+
+L’Analyste examine le premier rebond et le déplacement du défenseur. Les 200 points des trois plans fixes de réglage donnent les mêmes décisions en miroir. Sur 169 fins vérifiables, les concordances passent de 132 à 137, les erreurs de 3 à 0 et les abstentions de 34 à 32. Les gagnants restent à 187 concordances et 13 abstentions. La référence est en partie visuelle.
+
+Sur Chou – Gemke, match distinct réservé au contrôle, les deux versions donnent 58 gagnants corrects, une erreur et 17 abstentions pour 76 points. Sur 33 fins annotées, 19 correctes, 3 erreurs et 11 abstentions. Voir `ios/ANALYSTE.md` pour le protocole et les limites. L’écran de confirmation des rapports partiels précède l’utilisation d’un essai ou d’un crédit. Aucun changement des tarifs, du serveur ou de l’exemple gratuit.
+
+Sur simulateur iPhone 17 Pro, les 49 tests de l’Analyste passent, y compris les achats StoreKit simulés. Suite complète, 172/173. Le test antérieur `AppLanguageTests.testAllLanguagesHaveMatchingStringKeys` reste en échec. Les nouvelles clés de l’Analyste sont vérifiées dans les trois langues.
+
 ## Analyste IA · contrôle de 200 rallyes en simple · 20 décembre 2026
 
 La préparation au service, la continuité de jeu et la perspective du dernier vol sont réévaluées sur l’appareil. Le mode de secours sur caméra basse utilise les placements répétés au premier plan. Sur les deux matchs avec score, 146 gagnants corrects sur 151, aucune attribution erronée observée et cinq abstentions. Sur 88 fins annotées, 67 correctes, une erreur et 20 abstentions. À Moncton, contrôle visuel séparé, 41 gagnants concordants et huit abstentions sur 49. Ces trois vidéos ont servi aux réglages. Voir `ios/ANALYSTE.md` pour le protocole. L’exemple gratuit reste celui de `e1bb188`.

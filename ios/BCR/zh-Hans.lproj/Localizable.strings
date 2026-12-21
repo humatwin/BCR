@@ -576,7 +576,14 @@
 "analyst.changes.info" = "将滑块移到每次交换场地的位置并添加时间。点击时间即可移除。";
 "analyst.addChange %@" = "在 %@ 交换场地";
 "analyst.confirm" = "四个角点均与外边线对齐";
-"analyst.charge" = "报告生成后才扣除一次分析额度。重新打开已保存的报告免费。";
+"analyst.charge" = "如果报告缺少较多结果，系统会在扣除分析次数前提示你。重新打开报告免费。";
+"analyst.preview.title" = "报告不完整";
+"analyst.preview.found %lld" = "检测到的回合 · %lld";
+"analyst.preview.points %lld %lld" = "已估计得分方 · %lld / %lld";
+"analyst.preview.ends %lld %lld" = "已识别结束方式 · %lld / %lld";
+"analyst.preview.detail" = "部分回合可能未被检测到。尚未扣除分析次数。你可以调整场地范围后重新分析，或免费取消。";
+"analyst.preview.open" = "使用一次分析额度并打开";
+"analyst.preview.adjust" = "调整场地范围";
 "analyst.start" = "分析我的视频";
 "analyst.report" = "比赛分析";
 "analyst.compare" = "比较双方";

@@ -22,6 +22,7 @@ struct AnalystRallyHighlights {
     var shots = 0
     var won = 0
     var decided = 0
+    var endings = 0
     var winners = 0
     var faults = 0
 
@@ -31,6 +32,7 @@ struct AnalystRallyHighlights {
             for stroke in sequence.strokes where stroke.mine != opponent { shots += 1 }
             guard let result = sequence.won else { continue }
             decided += 1
+            if sequence.finish != .unknown { endings += 1 }
             if result != opponent { won += 1 }
             // Le service peut confirmer le point malgré une reprise cachée.
             // Conserver les frappes réellement observées dans leur camp.
@@ -40,6 +42,22 @@ struct AnalystRallyHighlights {
             default: break
             }
         }
+    }
+}
+
+extension AnalystRallyHighlights {
+    /// Cette alerte décrit la couverture des résultats, pas leur précision.
+    /// Elle ne modifie ni les droits ni les règles de consommation.
+    func needsPreview(duration: Double) -> Bool {
+        rallies == 0 || min(decided,endings)*3 < rallies*2 || duration > Double(rallies)*90
+    }
+}
+
+extension AnalystReport {
+    func requiresConfirmation(for access: AnalystAccess) -> Bool {
+        guard !access.hasUnlimitedAccess, let shuttle else { return false }
+        let results = AnalystRallyHighlights(shuttle,opponent:false)
+        return results.needsPreview(duration:duration)
     }
 }
 
@@ -97,6 +115,9 @@ struct AnalystSummary: View {
                         metric("analyst.recap.winners", String(rally.winners), compact: true)
                         metric("analyst.recap.faults", String(rally.faults), compact: true)
                         metric("analyst.recap.score", rally.decided > 0 ? "\(rally.won)/\(rally.decided)" : "—", compact: true)
+                    }
+                    if rally.rallies > rally.endings {
+                        Text("analyst.preview.ends \(rally.endings) \(rally.rallies)").font(Brand.TypeStyle.caption)
                     }
                     if rally.rallies > rally.decided {
                         Text("analyst.recap.unknown \(rally.rallies - rally.decided)").font(Brand.TypeStyle.caption)

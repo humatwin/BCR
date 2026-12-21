@@ -556,7 +556,14 @@
 "analyst.changes.info" = "Place le curseur à chaque changement de côté et ajoute le moment. Touche un moment pour le retirer.";
 "analyst.addChange %@" = "Changer de côté à %@";
 "analyst.confirm" = "Les points suivent les lignes extérieures";
-"analyst.charge" = "Une analyse est utilisée seulement quand le rapport est prêt. Tu peux le relire gratuitement.";
+"analyst.charge" = "Un rapport très incomplet te sera signalé avant de décompter une analyse. La relecture reste gratuite.";
+"analyst.preview.title" = "Rapport partiel";
+"analyst.preview.found %lld" = "Échanges détectés · %lld";
+"analyst.preview.points %lld %lld" = "Points attribués · %lld sur %lld";
+"analyst.preview.ends %lld %lld" = "Fins identifiées · %lld sur %lld";
+"analyst.preview.detail" = "Des échanges peuvent manquer. Aucune analyse utilisée pour le moment. Tu peux ajuster le terrain et relancer le calcul ou annuler sans frais.";
+"analyst.preview.open" = "Utiliser une analyse et ouvrir";
+"analyst.preview.adjust" = "Ajuster le terrain";
 "analyst.start" = "Analyser ma vidéo";
 "analyst.report" = "Analyse du match";
 "analyst.compare" = "Comparer les côtés";

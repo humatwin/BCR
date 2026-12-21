@@ -462,4 +462,96 @@ final class AnalystShuttleTests: XCTestCase {
         XCTAssertEqual([a.shots,a.winners,a.faults,a.won],[1,1,0,2])
         XCTAssertEqual([b.shots,b.winners,b.faults,b.won],[1,0,1,0])
     }
+
+    func testPartialResultsRequireConfirmationForMeteredAccess() {
+        let service = AutoStroke(time:1,mine:true,shot:.serve)
+        let unknown = AutoRally(strokes:[service],end:4,finish:.unknown)
+        let report = AnalystReport(id:UUID(),date:Date(),duration:10,doubles:false,
+                                   mine:Movement(),opponent:nil,
+                                   shuttle:ShuttleReview(sampled:100,visible:80,sequences:[unknown]))
+        var state = AnalystAccess(token:UUID(),free:true,credits:0,member:false,store:true)
+        XCTAssertTrue(report.requiresConfirmation(for:state))
+        state.free = false
+        state.credits = 1
+        XCTAssertTrue(report.requiresConfirmation(for:state))
+        state.member = true
+        state.plan = "monthly"
+        state.remaining = 3
+        XCTAssertTrue(report.requiresConfirmation(for:state))
+        state.plan = "coach"
+        XCTAssertFalse(report.requiresConfirmation(for:state))
+        state.member = false
+        state.unlimited = true
+        XCTAssertFalse(report.requiresConfirmation(for:state))
+    }
+
+    func testPartialReportSeparatesWinnersFromEndingsBeforeUnlock() {
+        let service = AutoStroke(time:10,mine:true,shot:.serve)
+        let known = AutoRally(strokes:[service],end:12,finish:.winner)
+        let pointOnly = AutoRally(strokes:[service],end:12,finish:.unknown,nextServe:service)
+        let lost = AutoRally(strokes:[service],end:12,finish:.unknown)
+        func summary(_ rallies: [AutoRally]) -> AnalystRallyHighlights {
+            AnalystRallyHighlights(ShuttleReview(sampled:100,visible:80,sequences:rallies),opponent:false)
+        }
+        let partial = summary([known,pointOnly,lost])
+        XCTAssertEqual([partial.rallies,partial.decided,partial.endings],[3,2,1])
+        XCTAssertTrue(partial.needsPreview(duration:60))
+        XCTAssertFalse(summary([known,known,pointOnly]).needsPreview(duration:60))
+        XCTAssertTrue(summary([known]).needsPreview(duration:300))
+        XCTAssertTrue(summary([]).needsPreview(duration:0))
+    }
+
+    func testDeflectionRequiresLowReversalAndDefenderMovement() throws {
+        let map = try XCTUnwrap(CourtMap(setup.corners))
+        let start = screen(5.2,2.5), rest = screen(4,6.7)
+        let arc = (0...30).map { i -> ShuttleDot in
+            let image: FloorPoint
+            if i <= 6 { image = start-FloorPoint(0.009,0.012)*Double(6-i) }
+            else if i <= 10 { image = start-FloorPoint(0.005,0.012)*Double(i-6) }
+            else { image = start-FloorPoint(0.020,0.048) + (rest-start+FloorPoint(0.020,0.048))*Double(i-10)/20 }
+            return ShuttleDot(time:Double(i)*0.04,image:image,confidence:0.95)
+        } + [ShuttleDot(time:1.8,image:rest,confidence:0.95)]
+        func deflected(_ x: Double, near: Bool) throws -> Bool {
+            let players = [PlayerFrame(time:0.25,feet:[FloorPoint(3.8,2.5)]),
+                           PlayerFrame(time:0.8,feet:[FloorPoint(x,2.5)])]
+            let engine = ShuttleAnalysis(map:map,setup:setup,players:players,
+                                         classifier:try StrokeClassifier.load(),aspect:16.0/9)
+            return engine.lowDeflection(arc,stop:1.8,defenderNear:near)
+        }
+        XCTAssertTrue(try deflected(5.1,near:false))
+        XCTAssertFalse(try deflected(3.8,near:false))
+        XCTAssertFalse(try deflected(5.1,near:true))
+    }
+
+    func testReboundAfterBriefSlowdownNeedsStableEvidence() throws {
+        let engine = ShuttleAnalysis(map:try XCTUnwrap(CourtMap(setup.corners)),setup:setup,
+                                     players:[],classifier:try StrokeClassifier.load(),aspect:16.0/9)
+        let impact = screen(3,2.3)
+        let offsets = [0.110,0.086,0.060,0.056,0.036,0.016,0,0.007,0.009,0.006,0,0,0,0,0,0,0,0,0]
+        let dots = offsets.enumerated().map { i,y in
+            ShuttleDot(time:Double(i)*0.04,image:impact-FloorPoint(0,y),confidence:i == 4 ? 0.47 : 0.94)
+        }
+        XCTAssertEqual(engine.finalFlight(dots,end:0.3,winnerNear:true,initial:.unknown),.winner)
+        let weak = dots.map { ShuttleDot(time:$0.time,image:$0.image,confidence:0.42) }
+        XCTAssertEqual(engine.finalFlight(weak,end:0.3,winnerNear:true,initial:.unknown),.unknown)
+        XCTAssertEqual(engine.finalFlight(Array(dots.prefix(7)),end:0.3,winnerNear:true,initial:.unknown),.unknown)
+    }
+
+    func testFlightCorridorReflectsWithObliqueCamera() throws {
+        var left = setup, right = setup
+        left.corners = [FloorPoint(0.53,0.42),FloorPoint(0.79,0.43),
+                        FloorPoint(0.96,0.88),FloorPoint(0.03,0.75)]
+        right.corners = [1,0,3,2].map { i in FloorPoint(1-left.corners[i].x,left.corners[i].y) }
+        let classifier = try StrokeClassifier.load()
+        func engine(_ config: AnalystSetup) throws -> ShuttleAnalysis {
+            ShuttleAnalysis(map:try XCTUnwrap(CourtMap(config.corners)),setup:config,
+                            players:[],classifier:classifier)
+        }
+        for launch in [true,false] {
+            let a = try engine(left).flightCorridor(launch:launch)
+            let b = try engine(right).flightCorridor(launch:launch)
+            XCTAssertEqual(a.lowerBound,1-b.upperBound,accuracy:0.0001)
+            XCTAssertEqual(a.upperBound,1-b.lowerBound,accuracy:0.0001)
+        }
+    }
 }

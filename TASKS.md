@@ -1,5 +1,12 @@
 # Work queue
 
+## Analyste IA · contrôle indépendant et crédits · 20 décembre 2026
+
+- [x] Revoir les fins près du filet et des lignes, comparer les résultats sur 200 rallyes et vérifier leur symétrie. Mesurer séparément sur 76 points de Chou – Gemke avec score à l’écran.
+- [x] Afficher les points et fins renseignés avant de décompter une analyse partielle. Permettre de reprendre le cadrage ou d’annuler.
+- [ ] Sur iPhone, vérifier les trois actions de l’aperçu avec essai, crédit et quota mensuel, y compris après interruption et changement de compte.
+- [ ] Étudier les dernières frappes masquées au filet et la détection du premier échange dès le début de la vidéo. Réserver un autre match de club annoté à une nouvelle mesure indépendante.
+
 ## Analyste IA · 20 décembre 2026 · plan fixe en simple
 
 - [x] Améliorer la reprise après occultation, les services en vue oblique et l’identification de la fin. Comparer les 151 points avec score et 49 points de Moncton sur les mêmes trajectoires.

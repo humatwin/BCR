@@ -228,15 +228,50 @@ struct ShuttleAnalysis {
         }
     }
 
+    /// Après une défense en extension, la dernière position peut être
+    /// celle d'un volant qui a roulé jusqu'au filet. Chercher une déviation
+    /// basse, un déplacement du joueur vers le point et une perte de suivi
+    /// entre le vol en diagonale et la position de repos.
+    func lowDeflection(_ dots: [ShuttleDot], stop: Double, defenderNear: Bool) -> Bool {
+        guard let camera else { return false }
+        let arc = dots.filter { (0...2.4).contains(stop-$0.time) && $0.confidence >= 0.5 }
+        guard arc.count >= 12, let rest = arc.last, let floor = map.floor(rest.image),
+              abs(floor.y-6.7) < 0.45 else { return false }
+        let gap = zip(arc,arc.dropFirst()).first { a,b in b.time-a.time > 0.28 && stop-b.time < 0.28 }
+        guard let (before,after) = gap, after.time-before.time < 1,
+              stop-after.time < 0.28, simd_length((before.image-rest.image)*scale) < 90 else { return false }
+        for i in 3..<(arc.count-4) {
+            let dot = arc[i], a = arc[i-3], b = arc[i+3]
+            guard (0.4...1.4).contains(before.time-dot.time),
+                  (0.08...0.19).contains(dot.time-a.time), (0.08...0.19).contains(b.time-dot.time),
+                  let p = map.floor(dot.image), (p.y > 6.7) == defenderNear,
+                  abs(p.y-6.7) > 2, (0.46...5.64).contains(p.x) else { continue }
+            let incoming = (dot.image-a.image)*scale
+            let returnPath = (b.image-dot.image)*scale
+            guard incoming.y > 14, returnPath.y < -15, abs(incoming.x) > 12,
+                  incoming.x*returnPath.x < 0, (rest.image.x-dot.image.x)*incoming.x < 0 else { continue }
+            let nearby = feet(at:dot.time+0.10).filter { ($0.y > 6.7) == defenderNear }
+            guard nearby.contains(where: { foot in
+                guard let section = camera.section(dot.image,depth:foot.y) else { return false }
+                return abs(section.x-foot.x) < 1.9 && abs(section.height) < 0.55
+            }) else { continue }
+            if feet(at:dot.time+0.55).contains(where: { foot in
+                (foot.y > 6.7) == defenderNear && abs(foot.x-p.x) < 0.85 &&
+                nearby.contains { abs(foot.x-$0.x) > 1.1 }
+            }) { return true }
+        }
+        return false
+    }
+
     /// Rattraper les impacts brièvement masqués et contrôler les chutes
     /// près des lignes avec le prochain service. En l’absence de freinage
     /// ou de stabilisation mesurable, garder le verdict initial.
-    private func finalFlight(_ dots: [ShuttleDot], end: Double, winnerNear: Bool,
+    func finalFlight(_ dots: [ShuttleDot], end: Double, winnerNear: Bool,
                              initial: AutoRally.Finish) -> AutoRally.Finish {
         guard !setup.doubles, let camera, dots.count >= 8 else { return initial }
         let width = (screen(FloorPoint(6.1,6.7)).x-screen(FloorPoint(0,6.7)).x)*scale.x
         guard width > 0 else { return initial }
-        var candidates = [(time:Double,point:FloorPoint,stop:FloorPoint,side:Double)]()
+        var candidates = [(time:Double,point:FloorPoint,stop:FloorPoint,side:Double,rebound:Bool)]()
         for i in 2..<(dots.count-4) {
             let hit = dots[i]
             guard (-3.2...1.3).contains(hit.time-end), hit.confidence >= 0.50 else { continue }
@@ -256,12 +291,33 @@ struct ShuttleAnalysis {
                 let h = map.inverse * SIMD3(dot.image,1)
                 return FloorPoint(h.x*6.1,h.y*13.4)/max(h.z,0.00001)
             }
+            // Lissage du détecteur : le premier ralentissement peut
+            // précéder le bas du rebond de quelques images. Conserver
+            // uniquement une descente continue vers ce premier minimum.
+            var bottom = hit
+            var weak = 0
+            for sample in post.prefix(4) {
+                if sample.confidence < 0.5 { weak += 1 }
+                guard sample.time-hit.time <= 0.17, weak <= 1, sample.confidence >= 0.45,
+                      sample.image.y >= bottom.image.y,
+                      simd_length((sample.image-bottom.image)*scale) < 22 else { break }
+                bottom = sample
+            }
             let p = projected(hit), q = projected(last)
+            let low = projected(bottom)
+            if initial == .unknown, bottom.confidence >= 0.6, abs(p.y-6.7) > 3.5, (low.y > 6.7) != winnerNear,
+               min(low.x-0.46,5.64-low.x,low.y,13.4-low.y) > 0.28,
+               (bottom.image.y-hit.image.y)*scale.y > 12, simd_distance(low,q) < 0.55,
+               post.contains(where:{ $0.time > bottom.time && (bottom.image.y-$0.image.y)*scale.y > 3 }) {
+                candidates.append((bottom.time,low,q,v.x,true))
+                continue
+            }
             guard (-1...7.1).contains(p.x), (-1.6...15).contains(p.y) else { continue }
             if let prev = candidates.last, hit.time-prev.time < 0.55 { continue }
-            candidates.append((hit.time,p,q,v.x))
+            candidates.append((hit.time,p,q,v.x,false))
         }
         guard let impact = candidates.last else { return initial }
+        if impact.rebound { return .winner }
         let p = impact.point, rest = impact.stop
         let near = p.y > 6.7
         let netDistance = abs(p.y-6.7)
@@ -273,9 +329,32 @@ struct ShuttleAnalysis {
             return .out
         }
         let approach = dots.filter { (0.04...0.7).contains(impact.time-$0.time) && $0.confidence >= 0.50 }
+        // Près du poteau, un vol qui tombe sans freinage du côté du
+        // gagnant longe parfois la ligne au lieu de heurter le filet.
+        if initial == .unknown && near == winnerNear && netDistance > 1 && abs(margin) < 0.18 &&
+            abs(stopMargin) < 0.28 && abs(impact.side) > 20 && margin < stopMargin,
+           let first = approach.first, let last = approach.last, last.time-first.time > 0.42,
+           zip(approach,approach.dropFirst()).allSatisfy({ a,b in
+               b.time-a.time <= 0.10 && b.image.y > a.image.y
+           }) { return .out }
         if netDistance < 2.1 && abs(rest.y-6.7) < 1.7 {
             if margin < -0.1 && stopMargin < -0.1 && netDistance > 0.65 {
                 return .out
+            }
+            // Le ruban peut dévier le volant sans arrêter l'échange.
+            // Vérifier de quel côté il rebondit et finit sa course.
+            if initial == .net, near != winnerNear, netDistance > 0.60,
+               (rest.y-6.7)*(p.y-6.7) > 0, abs(rest.y-6.7) > netDistance,
+               margin > 0.12, stopMargin > 0.12, approach.count >= 7,
+               let early = approach.first, let late = approach.last,
+               abs(early.image.x-late.image.x)*scale.x > 15,
+               dots.contains(where: { sample in
+                   (0.7...1.4).contains(impact.time-sample.time) && sample.confidence >= 0.5 &&
+                   abs(sample.image.x-late.image.x)*scale.x > width*0.10 &&
+                   (sample.image.x-early.image.x)*(early.image.x-late.image.x) > 0
+               }),
+               approach.contains(where:{ reachable($0,near:near) }) {
+                return .winner
             }
             // Un amorti qui file en diagonale sous le ruban avec une
             // fente du receveur peut s'arrêter près du pied du filet.
@@ -296,6 +375,10 @@ struct ShuttleAnalysis {
         if netDistance < 5.8 && abs(rest.y-p.y) < 0.55 && abs(impact.side) < 150 { return initial }
         if near != winnerNear && margin > -0.5 && (margin > 0.04 || stopMargin < -0.1) && stopMargin > -1.35 { return .winner }
         if near == winnerNear && margin < -0.04 && stopMargin < -0.1 { return .out }
+        if near == winnerNear, netDistance > 6.45, abs(margin) < 0.16,
+           abs(stopMargin) < 0.14, abs(rest.y-6.7) > netDistance, abs(impact.side) < 80 {
+            return .out
+        }
         return initial
     }
 
@@ -318,7 +401,12 @@ struct ShuttleAnalysis {
         let agrees = finish.pointWon(last:rally.strokes.last) == serve.mine
         let inferred = detection.terminal?.finish(winnerNear:serve.mine == setup.isNear(at:rally.end)) ?? .unknown
         let cause = inferred != .unknown ? inferred : (agrees ? finish : .unknown)
-        let decision = finalFlight(detection.tail,end:rally.end,winnerNear:serve.mine == setup.isNear(at:rally.end),initial:cause)
+        let winnerNear = serve.mine == setup.isNear(at:rally.end)
+        var decision = finalFlight(detection.tail,end:rally.end,winnerNear:winnerNear,initial:cause)
+        if decision == .net, let trace = detection.terminal, trace.settledAtNet,
+           lowDeflection(detection.tail,stop:trace.time,defenderNear:!winnerNear) {
+            decision = .winner
+        }
         return AutoRally(strokes:rally.strokes,end:rally.end,finish:decision,nextServe:serve)
     }
 
@@ -374,6 +462,18 @@ struct ShuttleAnalysis {
         return 6.83076*lateral + 0.07326*(a-b) + 0.17860*(a*a-b*b)
     }
 
+    /// Le couloir de vol s'élargit du côté où les lignes divergent le
+    /// plus. Une caméra placée à droite doit donner le reflet de la vue
+    /// prise à gauche, y compris pour l’exclusion d’un terrain voisin.
+    func flightCorridor(launch: Bool) -> ClosedRange<Double> {
+        let left = screen(FloorPoint(0,6.7)).x, right = screen(FloorPoint(6.1,6.7)).x
+        let c = setup.corners
+        let skew = (c[0].x-c[3].x) - (c[2].x-c[1].x)
+        let offset = min(1,max(-1,skew/0.30)) * (launch ? 0.0575 : 0.02)
+        let margin = launch ? 0.0825 : 0.10
+        return (left-margin-offset)...(right+margin-offset)
+    }
+
     /// Caméra basse en simple. Le joueur éloigné peut rester masqué durant
     /// presque tout le match. N'utiliser alors que des préparations répétées
     /// au premier plan, avec déplacement puis vol dans le couloir du terrain.
@@ -386,7 +486,7 @@ struct ShuttleAnalysis {
         }
         let feet = players.map(foreground)
         guard feet.compactMap({ $0 }).count*3 > players.count else { return [] }
-        let left = screen(FloorPoint(0,6.7)).x, right = screen(FloorPoint(6.1,6.7)).x
+        let corridor = flightCorridor(launch:true)
         var cursor = 0, poses = [(time:Double,foot:FloorPoint)]()
         for i in players.indices where i >= 3 {
             if i.isMultiple(of:512) { try Task.checkCancellation() }
@@ -406,7 +506,7 @@ struct ShuttleAnalysis {
             guard response >= 0.34, travel >= 0.62 else { continue }
             while cursor < dots.count, dots[cursor].time < t-0.2 { cursor += 1 }
             let launch = dots[cursor...].prefix { $0.time < t+3.5 }.filter {
-                $0.image.x >= left-0.14 && $0.image.x <= right+0.025
+                corridor.contains($0.image.x)
             }
             guard flight(launch.prefix { $0.time < t+1.7 }) > 0.16,
                   flight(launch[...]) > 0.44 else { continue }
@@ -670,12 +770,12 @@ struct ShuttleAnalysis {
         let starts = try serviceStarts(dots)
         guard !starts.isEmpty else { return try reviewFlights(dots[...],sampled:sampled,following:nil) }
         if starts.contains(where:{ $0.receiverOnly }) {
-            let left = screen(FloorPoint(0,6.7)).x, right = screen(FloorPoint(6.1,6.7)).x
+            let corridor = flightCorridor(launch:false)
             // Limiter la contamination des terrains voisins en hauteur,
             // sans tronquer les chutes près des lignes latérales.
             let baseline = min(setup.corners[0].y,setup.corners[1].y)
             let filtered = dots.filter { dot in
-                (dot.image.x >= left-0.12 && dot.image.x <= right+0.08) || dot.image.y > baseline+0.025
+                corridor.contains(dot.image.x) || dot.image.y > baseline+0.025
             }
             let result = try reviewMatch(filtered,sampled:sampled,starts:starts)
             return ShuttleReview(sampled:sampled,visible:dots.count,sequences:result.sequences)
