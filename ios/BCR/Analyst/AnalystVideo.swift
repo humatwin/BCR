@@ -44,6 +44,7 @@ enum AnalystVideo {
         let detectorNet = try ShuttleDetector()
         try await detectorNet.background(asset,duration:duration)
         var players: [PlayerFrame] = []
+        var aspect: Double?
         var nextShuttle = 0.0
         let reader = try AVAssetReader(asset: asset)
         let output = AVAssetReaderTrackOutput(track: track, outputSettings: [
@@ -88,6 +89,7 @@ enum AnalystVideo {
                 guard let pixel = CMSampleBufferGetImageBuffer(buffer) else { return [] }
                 let image = CIImage(cvPixelBuffer: pixel).oriented(orientation)
                 let size = image.extent.size
+                if aspect == nil, size.height > 0 { aspect = Double(size.width/size.height) }
                 let crop = CGRect(x: minX * size.width, y: bottom * size.height,
                                   width: (maxX-minX) * size.width, height: (top-bottom) * size.height).integral
                 func locate(_ request: VNDetectHumanBodyPoseRequest, _ region: CGRect) throws -> [FloorPoint] {
@@ -154,7 +156,7 @@ enum AnalystVideo {
         try detectorNet.flush()
         let primary = mine.finish(), opponent = other.finish()
         guard primary.reliable(duration) else { throw AnalystError.insufficient }
-        let analyzer = ShuttleAnalysis(map:map,setup:setup,players:players,classifier:try StrokeClassifier.load())
+        let analyzer = ShuttleAnalysis(map:map,setup:setup,players:players,classifier:try StrokeClassifier.load(),aspect:aspect)
         let review = try analyzer.review(detectorNet.dots,sampled:detectorNet.sampled)
         guard review.usable else { throw AnalystError.shuttleLost }
         await trajectory?(detectorNet.dots)

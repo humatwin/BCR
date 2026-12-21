@@ -1,5 +1,11 @@
 # BCR handoff • 2026-12-20
 
+## Analyste IA · contrôle de 200 rallyes en simple · 20 décembre 2026
+
+La préparation au service, la continuité de jeu et la perspective du dernier vol sont réévaluées sur l’appareil. Le mode de secours sur caméra basse utilise les placements répétés au premier plan. Sur les deux matchs avec score, 146 gagnants corrects sur 151, aucune attribution erronée observée et cinq abstentions. Sur 88 fins annotées, 67 correctes, une erreur et 20 abstentions. À Moncton, contrôle visuel séparé, 41 gagnants concordants et huit abstentions sur 49. Ces trois vidéos ont servi aux réglages. Voir `ios/ANALYSTE.md` pour le protocole. L’exemple gratuit reste celui de `e1bb188`.
+
+Les 44 tests de l’Analyste passent sur le simulateur iPhone 17 Pro. Suite complète, 167/168. Échec antérieur de `AppLanguageTests.testAllLanguagesHaveMatchingStringKeys`. Aucun changement au serveur, aux achats ni aux clés de traduction.
+
 ## Mes tournois dans l’app iPhone · 20 décembre 2026
 
 Bouton « J’y participe » sur la fiche d’un tournoi à venir ou en cours et rangée « Mes tournois » en haut de l’accueil (migration 46, comptes connectés). Aucun changement du serveur.

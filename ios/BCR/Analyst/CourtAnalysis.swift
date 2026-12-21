@@ -257,3 +257,41 @@ struct RallyTag: Codable, Sendable, Identifiable {
         start >= 0 && end > start && end <= duration && existing.allSatisfy { end <= $0.start || start >= $0.end }
     }
 }
+
+/// Modèle sténopé à pixels carrés et centre optique au milieu de l’image.
+/// Les deux directions du terrain doivent donner la même échelle métrique.
+/// La hauteur estimée n'est valable que dans le plan de profondeur demandé.
+struct CourtCamera {
+    private let ground: simd_double3x3
+    private let vertical: SIMD3<Double>
+
+    init?(map: CourtMap, aspect: Double) {
+        guard aspect.isFinite, aspect > 0 else { return nil }
+        let projection = map.inverse.inverse
+        func centered(_ v: SIMD3<Double>) -> FloorPoint {
+            FloorPoint((v.x - 0.5*v.z)*aspect, v.y - 0.5*v.z)
+        }
+        let x = projection.columns.0/6.1, y = projection.columns.1/13.4
+        let denominator = y.z*y.z - x.z*x.z
+        guard abs(denominator) > 1e-10 else { return nil }
+        let f2 = (simd_length_squared(centered(x)) - simd_length_squared(centered(y)))/denominator
+        guard (0.04...100).contains(f2) else { return nil }
+        let f = sqrt(f2)
+        let a = SIMD3(centered(x), x.z*f), b = SIMD3(centered(y), y.z*f)
+        let length = simd_length(a)
+        guard length > 0, abs(simd_dot(a,b)) < 0.12*length*length else { return nil }
+        let up = simd_normalize(simd_cross(b,a))*length
+        let z = up.z/f
+        vertical = SIMD3(up.x/aspect+0.5*z, up.y+0.5*z, z)
+        ground = simd_double3x3(columns:(x,y,projection.columns.2))
+    }
+
+    /// Intersection du rayon de visée et du plan vertical à la profondeur y.
+    func section(_ image: FloorPoint, depth: Double) -> (x: Double, height: Double)? {
+        let plane = simd_double3x3(columns:(ground.columns.0,vertical,ground.columns.2+depth*ground.columns.1))
+        guard abs(plane.determinant) > 1e-10 else { return nil }
+        let h = plane.inverse * SIMD3(image,1)
+        guard h.z > 0.00001 else { return nil }
+        return (h.x/h.z,h.y/h.z)
+    }
+}

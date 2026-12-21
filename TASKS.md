@@ -1,5 +1,11 @@
 # Work queue
 
+## Analyste IA · 20 décembre 2026 · plan fixe en simple
+
+- [x] Améliorer la reprise après occultation, les services en vue oblique et l’identification de la fin. Comparer les 151 points avec score et 49 points de Moncton sur les mêmes trajectoires.
+- [ ] Mesurer sur un autre match de club avec score indépendant, sans nouveau réglage. Vérifier les volants qui touchent le ruban et les sorties près du poteau.
+- [ ] Vérifier le suivi sur iPhone réel avec les deux côtés sélectionnés, particulièrement quand les chevilles du joueur du fond sont rarement visibles.
+
 ## Mes tournois · 20 décembre 2026
 
 - [x] « J’y participe » sur la fiche du tournoi et rangée « Mes tournois » sur l’accueil.

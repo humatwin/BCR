@@ -26,11 +26,17 @@ Le moteur cherche deux joueurs stables dans des zones de service en diagonale pe
 
 À partir de trois services séparés en moyenne d’au plus une minute, la série sert à isoler le jeu des préparatifs. Le départ est estimé au dernier placement stable et la fin combine le ralentissement des déplacements, la perte du volant et les arrêts visibles. Le moteur recherche aussi une reprise de jeu entre ces segments avant d’utiliser le service suivant. Si les services sont rares ou absents, il essaie de retrouver les échanges par leurs trajectoires. Il peut manquer un échange entier, inclure une partie de la pause ou confondre deux joueurs proches de l’axe central.
 
+En simple, un modèle de placement départage les préparations moins stables en comparant les distances à la ligne médiane et au filet. Pour recalculer les trois coefficients avec NumPy, exécuter `python3 ios/Tools/fit_service.py /chemin/ShuttleSet/set`. Les 1 934 positions de service de 36 matchs servent à l’ajustement. Huit matchs distincts (identifiant divisible par cinq) fournissent 459 positions annotées filtrées pour le contrôle. Ce test sur coordonnées connues ne mesure pas la capacité à retrouver un service dans une vidéo.
+
+Sur une longue vidéo où le joueur du fond est rarement détecté, le moteur recherche des positions stables répétées au premier plan, suivies d’un déplacement et d’un vol. Il estime le décalage latéral du centre d’après ces positions. Il peut identifier le receveur sans inventer une position pour le serveur masqué. Les préparations isolées et les postures ambiguës sont écartées. Une série de services peu habituels ou une activité sur le court voisin peut encore tromper le moteur. Le suivi des déplacements conserve ses critères de visibilité.
+
+La géométrie du court et le format de l’image permettent, si la perspective est exploitable, d’estimer une hauteur à la profondeur supposée du filet ou d’un joueur. La profondeur réelle d’un volant en vol reste inconnue. La dernière descente, le freinage, le glissement, la distance aux lignes et le prochain serveur servent à interpréter la fin. Un contact avec le ruban qui passe de l’autre côté peut encore être pris pour une faute.
+
 ### Vérifier le point avec le service suivant · 20 décembre 2026
 
 Dans **Fil des échanges**, la mention « Mon côté sert ensuite » ou « L’autre côté sert ensuite » indique que le moteur s’est servi de ce service pour attribuer le point précédent. Déplier l’échange puis toucher **Revoir le service suivant** pour vérifier la décision avec la vidéo. En double, le point revient à l’équipe. Les rapports antérieurs restent lisibles et conservent leurs estimations d’origine.
 
-- Seul le premier coup de la séquence suivante peut servir à cette vérification. Si la préparation collective ne peut pas être vérifiée, le moteur exige un départ stable près d’un serveur en position plausible, un déplacement visible du volant puis un retour adverse ou une chute. Il écarte les intervalles hors de 0,75 à 35 secondes, les changements de côté signalés et les trajectoires intermédiaires en mouvement sans contacts reconnus. Le dernier échange garde l’estimation issue de la vidéo seule.
+- Seul le premier coup de la séquence suivante peut servir à cette vérification. Si la préparation collective ne peut pas être vérifiée, le moteur exige un départ stable près d’un serveur en position plausible, un déplacement visible du volant puis un retour adverse ou une chute. Il écarte les changements de côté signalés et cherche les reprises de jeu intermédiaires avant de relier deux échanges. Le délai accepté est de 0,75 à 35 secondes. Il peut atteindre 100 secondes pour une série régulière de services avec préparation des deux joueurs et sans reprise détectée. Le dernier échange garde l’estimation issue de la vidéo seule.
 - Si le service contredit la dernière frappe observée, le côté au service reçoit le point. Sans autre indice fiable sur la chute, la cause reste incertaine. Un point peut aussi être attribué quand la fin est coupée. Dans ces deux cas, le bilan ne compte ni faute ni coup gagnant. Seuls les points sans côté gagnant sont exclus du dénominateur de « Points gagnés ».
 - Pour la détection par trajectoire seule, si la chute et le service concordent, une marge supérieure à 8 cm par rapport aux lignes, un arrêt très peu mobile de 0,12 à 0,18 seconde ou une décélération moins forte suivie d’une chute à moins de 25 cm du filet peuvent suffire à qualifier la fin. Un service seul ne distingue jamais une sortie d’une faute au filet.
 
@@ -60,6 +66,35 @@ Les essais locaux sur Mac utilisent deux vidéos publiques de simple, sans redis
 Le classifieur seul a été entraîné sur 23 247 coups filtrés, hors services et coups terminaux. Sur les 4 857 exemples admissibles des huit matchs réservés (identifiants divisibles par cinq), il a donné 4 001 bonnes familles en prenant la première prédiction sans seuil, soit 82,4 %. Ce test utilise les temps et les pieds annotés. Il n’évalue ni la détection des contacts dans la vidéo, ni les services, ni les gagnants ou les fautes. Les erreurs peuvent se cumuler dans l’app.
 
 Vérifier sur appareil physique le sélecteur Photos, la température et les interruptions pendant un match long, la rotation des vidéos, les deux côtés, les changements de côté et le double avec occultations. Comparer aux mesures annotées avant de fixer les seuils ou de vendre une analyse.
+
+### Nouvelle comparaison sur 200 rallyes en simple · 20 décembre 2026
+
+Les résultats ci-dessous remplacent les mesures historiques pour le moteur actuel. Les rapports enregistrés et l’exemple embarqué gardent leurs données d’origine. Les vidéos complètes ont été lues sur Mac. Les deux moteurs Swift, celui de `e1bb188` et le moteur révisé, ont été exécutés sur les mêmes détections Vision et TrackNet, les mêmes coins et les mêmes changements de côté. L’ancienne version reproduit les séquences sauvegardées à l’identique. Aucun score, nom ou horodatage de référence n’entre dans les décisions. Les trois matchs ont servi au réglage.
+
+Pour chaque verdict, les trois nombres donnent les réponses correctes, les erreurs puis les abstentions. Sur [Shi – Lin](https://huggingface.co/datasets/iLearn-Lab/Finebadminton-20K/blob/main/videos/0016.mp4) et [Shi – Su](https://huggingface.co/datasets/iLearn-Lab/Finebadminton-20K/blob/main/videos/0013.mp4), le score affiché fournit les gagnants et [FineBadminton-20K](https://huggingface.co/datasets/iLearn-Lab/Finebadminton-20K) fournit 88 fins annotées.
+
+| Référence | Avant | Après |
+|---|---:|---:|
+| Gagnant Shi – Lin, 68 points | 63 / 0 / 5 | 67 / 0 / 1 |
+| Gagnant Shi – Su, 83 points | 66 / 1 / 16 | 79 / 0 / 4 |
+| Fin annotée Shi – Lin, 36 points | 24 / 0 / 12 | 28 / 0 / 8 |
+| Fin annotée Shi – Su, 52 points | 25 / 4 / 23 | 39 / 1 / 12 |
+
+Avec la relecture visuelle des points complémentaires, les 151 fins donnent 90 puis 117 réponses concordantes, 8 puis 1 erreur, 2 réponses invérifiables dans les deux versions et 51 puis 31 abstentions. Sur Shi – Su, le point 56 reste classé au filet pour un coup gagnant annoté. Le bilan exclut les points fictifs, détaillés séparément.
+
+| Match | Serveur à ±1 s | Un segment | Limites à ±1 s et ±2 s | Points fictifs |
+|---|---:|---:|---:|---:|
+| Shi – Lin | 68 → 68 | 68 → 68 | 62 → 62 | 0 → 0 |
+| Shi – Su | 77 → 78 | 81 → 83 | 70 → 72 | 2 → 0 |
+| Moncton | 0 → 47 | 21 → 49 | 3 → 39 | 1 → 0 |
+
+Association par la dernière frappe entre une seconde avant le début et deux secondes après la fin. Le dernier fragment associé fournit le verdict. Les autres points comptés en trop sont des points fictifs. Les cinq autres services de Shi – Su et les deux autres à Moncton sont décalés de plus d’une seconde.
+
+**[Moncton](https://youtu.be/ob7njBgXCeQ)** · Plan fixe oblique, 21 min 52 s, sans score incrusté. Repères approximatifs sur 1280 × 720, (729,355), (1079,365), (1279,676), (55,521). Le coin droit proche est au bord du cadre. Sun côté caméra au départ, changement signalé à 13 min 36 s. Sur 4 289 observations des joueurs, seules 158 montrent la paire. Après un premier essai sans aucun service détecté, le mode au premier plan a été réglé sur cette vidéo.
+
+Les 49 rallyes ont été repérés manuellement. Le serveur suivant observé à l’image et les fins de manche servent de contrôle. Cette méthode partage un indice avec le moteur et reste moins fiable qu’un score indépendant. Les gagnants passent de 4 / 1 / 44 à 41 / 0 / 8. La relecture des fins proposées donne 4 puis 15 concordances, 0 puis 2 erreurs probables, 1 cas ambigu dans les deux versions et 44 puis 31 abstentions. Les points 1 et 40 ont été classés au filet au lieu d’une sortie et d’un coup gagnant probables. Le point 34 est incertain.
+
+En contrôle complémentaire sur le match télévisé avec coupures de 75 rallyes, les deux versions donnent les mêmes nombres de gagnants (21 / 3 / 51) et de fins (17 / 7 / 51). Le gain observé concerne les plans fixes en simple.
 
 ### Exemple gratuit et deuxième match en plan fixe · 20 décembre 2026
 

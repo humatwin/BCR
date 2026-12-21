@@ -249,7 +249,7 @@ final class AnalystShuttleTests: XCTestCase {
     }
 
     private func preparedSingles(starts: [Double], hidden: Bool = false, moving: Bool = true) throws -> ShuttleAnalysis {
-        let frames = (0...180).map { i -> PlayerFrame in
+        let frames = (0...max(180,Int((starts.last ?? 0)*5)+20)).map { i -> PlayerFrame in
             let t = Double(i)/5
             let elapsed = t - (starts.last { $0 <= t } ?? -10)
             let returnTime = moving && (0.65...2.2).contains(elapsed)
@@ -258,6 +258,68 @@ final class AnalystShuttleTests: XCTestCase {
             return PlayerFrame(time:t,feet:hidden && returnTime ? [receiver] : [receiver,server])
         }
         return try analysis(players:frames)
+    }
+
+    func testCameraSectionUsesCourtDepthAndRejectsAffineViews() throws {
+        let map = try XCTUnwrap(CourtMap(setup.corners))
+        let camera = try XCTUnwrap(CourtCamera(map:map,aspect:16.0/9))
+        let foot = screen(2.1,6.7)
+        let base = try XCTUnwrap(camera.section(foot,depth:6.7))
+        XCTAssertEqual(base.x,2.1,accuracy:0.001)
+        XCTAssertEqual(base.height,0,accuracy:0.001)
+        let above = try XCTUnwrap(camera.section(foot-FloorPoint(0,0.08),depth:6.7))
+        XCTAssertGreaterThan(above.height,0)
+        let flat = try XCTUnwrap(CourtMap([FloorPoint(0.2,0.2),FloorPoint(0.8,0.2),
+                                           FloorPoint(0.8,0.8),FloorPoint(0.2,0.8)]))
+        XCTAssertNil(CourtCamera(map:flat,aspect:1.5))
+        XCTAssertNil(CourtCamera(map:map,aspect:.nan))
+    }
+
+    func testServicePreferenceFollowsTheServerAcrossEnds() {
+        let score = ShuttleAnalysis.servicePreference(near:FloorPoint(2.85,9.2),far:FloorPoint(4,3))
+        let mirrored = ShuttleAnalysis.servicePreference(near:FloorPoint(2.1,10.4),far:FloorPoint(3.25,4.2))
+        XCTAssertGreaterThan(score,2.5)
+        XCTAssertEqual(score,-mirrored,accuracy:0.0001)
+    }
+
+    func testLongBreakRequiresRegularServesAndDoesNotScoreTheLastPoint() throws {
+        let starts = [3.0,50,62]
+        let dots = starts.flatMap { Array(rally(at:$0).dropFirst(9).prefix(41)) }
+        let engine = try preparedSingles(starts:starts)
+        let results = try engine.review(dots,sampled:dots.count).sequences
+        XCTAssertEqual(results.map(\.won),[false,false,nil])
+        let two = try preparedSingles(starts:[3,50])
+        let clips = try two.review(dots.filter { $0.time < 60 },sampled:dots.count)
+        XCTAssertNil(clips.sequences.first?.nextServe)
+    }
+
+    func testRepeatedForegroundPositionsRequireFlightAndDistinguishReceiver() throws {
+        let times = (0..<8).map { 4.0 + Double($0)*13 }
+        let frames = (0...520).map { i -> PlayerFrame in
+            let t = Double(i)/5
+            let n = times.lastIndex(where:{ $0 <= t+4 }) ?? 0
+            let dt = t-times[n]
+            let x = n.isMultiple(of:2) ? 3.1 : 4.2
+            let y = (0.6...2.0).contains(dt) ? 8.1 : 9.3
+            return PlayerFrame(time:t,feet:[FloorPoint(x,y)])
+        }
+        let dots = times.enumerated().flatMap { n,t in
+            Array(rally(at:t,nearServe:n.isMultiple(of:2)).dropFirst(9).prefix(41))
+        }
+        let engine = try analysis(players:frames)
+        let results = try engine.review(dots,sampled:dots.count).sequences
+        XCTAssertEqual(results.count,times.count)
+        for (i,result) in results.enumerated() {
+            XCTAssertEqual(result.strokes.first?.shot,.serve)
+            XCTAssertEqual(result.strokes.first?.mine,i.isMultiple(of:2))
+        }
+        XCTAssertNil(results.last?.nextServe)
+        XCTAssertTrue(results.dropLast().allSatisfy { $0.nextServe?.shot == .serve })
+        let still = dots.map { ShuttleDot(time:$0.time,image:FloorPoint(0.5,0.4),confidence:0.9) }
+        XCTAssertTrue(try engine.review(still,sampled:dots.count).sequences.isEmpty)
+        let doubles = try analysis(doubles:true,players:frames)
+        let clips = try doubles.review(dots,sampled:dots.count)
+        XCTAssertFalse(clips.sequences.contains { $0.nextServe != nil })
     }
 
     func testMovingLaunchAfterReadyPositionAndReturnIdentifiesServer() throws {
