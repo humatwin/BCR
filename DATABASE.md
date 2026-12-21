@@ -229,3 +229,8 @@ player_claims accepte linked et withdrawn sans preuve. approved et revoked exige
 ## Réveil du traitement des photos 48
 
 [Migration](db/backend/48_media_process_wake.sql), [retrait](db/rollback/48_media_process_wake.down.sql), [tests](db/tests/48_media_process_wake.sql) et [guide](docs/hebergement-service-media.md#traitement-automatique-des-photos-déposées-migration-48-2026-12-21). Installée sur staging le 2026-12-21 (`bcr_media_process_wake_v1`). Table privée sous RLS, sans droit client : `bcr_app.media_process_settings` (ligne unique : `enabled`, `service_url` HTTPS sans chemin, `last_wake_at`, `last_status`). Fonction privée `bcr_app.media_process_wake()` (security definer, aucun droit client) : `disabled`, `idle` sans appel si aucune photo `uploaded` due, sinon `POST <service_url>/bcr_media_process_v1` par l'extension `http` (55 s au plus) et statut `http_<code>` ou `network_error`, sans exception. Tâche pg_cron `bcr-staging-media-process`, chaque minute. Aucune modification des tables ni des RPC existantes.
+
+## Fluidité 49
+
+[Migration](db/backend/49_fluidite.sql), [retrait](db/rollback/49_fluidite.down.sql), [tests](db/tests/49_fluidite.sql) et [guide](docs/fluidite-backend.md). Installée sur staging le 2026-12-21 (`bcr_fluidite_v1`). Aucun objet créé ni supprimé, aucun droit modifié. `bcr_actif.rapprocher()` : requête de choix réécrite, même résultat. `bcr_app.ranking_item`, `ranking_member`, `division_card`, `division_name`, `national_item` et `national_players` passent de SQL à plpgsql, même corps, même volatilité (`stable`) et même `search_path`.
+
