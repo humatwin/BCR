@@ -507,3 +507,37 @@ test('CORS : origines HTTPS listées seulement, aucune par défaut', async()=>{
     headers:{ origin:'https://evil.example','content-type':'application/json' },body:'{}' }))
   assert.equal(other.headers.get('access-control-allow-origin'),null)
 })
+test('migration 49 : invité muni de sa clé, sans session, fichier rendu ; refus sinon',async()=>{
+  const key='a'.repeat(64)
+  const calls=[]
+  let reply={ ok:true,path:id+'/source',mime:'image/jpeg',filename:'x' }
+  const transport=async (input,init) => {
+    const request=new Request(input,init)
+    const path=new URL(request.url).pathname
+    const body=await request.text()
+    calls.push({ path, bearer:request.headers.get('authorization'), body })
+    if (path.endsWith('/bcr_photo_guest_download_v1')) return Response.json(reply)
+    if (path.endsWith('/object/bcr-originals/'+id+'/source')) return new Response(new Uint8Array([1,2,3]))
+    return Response.json({ ok:false })
+  }
+  const service=createMediaService({ env,transport,clean:async () => Buffer.from('JPEG') })
+  const ask=(body,headers={}) => service.handle(new Request('http://localhost/bcr_photo_guest_download_v1',{ method:'POST',
+    headers:{ 'content-type':'application/json',...headers },body:JSON.stringify(body) }))
+  const ok=await ask({ p_media:id,p_key:key })
+  assert.equal(ok.status,200)
+  assert.equal(ok.headers.get('content-disposition'),'attachment; filename="bcr-00000000.jpg"')
+  // La base reçoit la clé avec la seule clé publiable (rôle anon), jamais la clé serveur.
+  const rpc=calls.find(c=>c.path.endsWith('/bcr_photo_guest_download_v1'))
+  assert.deepEqual(JSON.parse(rpc.body),{ p_media:id,p_key:key })
+  assert.notEqual(rpc.bearer,'Bearer '+env.BCR_STORAGE_SECRET)
+  const before=calls.length
+  assert.equal((await ask({ p_media:id,p_key:'ABC' })).status,400)
+  assert.equal((await ask({ p_media:id })).status,400)
+  assert.equal((await ask({ p_media:id,p_key:key,p_download:true })).status,400)
+  assert.equal((await ask({ p_media:id,p_key:key },{ authorization:'Basic x' })).status,401)
+  assert.equal(calls.length,before)
+  reply={ ok:false,code:'purchase_required',message:{ fr:'a',en:'b' } }
+  assert.equal((await ask({ p_media:id,p_key:key })).status,402)
+  reply={ ok:false,code:'rate_limited',message:{ fr:'a',en:'b' } }
+  assert.equal((await ask({ p_media:id,p_key:key })).status,429)
+})

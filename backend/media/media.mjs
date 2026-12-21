@@ -27,7 +27,9 @@ const fields = {
   // Étape 16 : réservation en lot d'une séance de dépôt (20 photos de galerie au plus).
   bcr_photo_session_reserve_v1: ['p_session','p_items'],
   // Migration 47 : photo achetée, sans logo, rendue à la demande depuis l'original (aucune copie stockée).
-  bcr_photo_download_v1: ['p_media']
+  bcr_photo_download_v1: ['p_media'],
+  // Migration 49 : achat d'un invité, prouvé par la clé reçue au retour de Stripe (aucune session).
+  bcr_photo_guest_download_v1: ['p_media','p_key']
 }
 const batchSize = 20
 // Corps plus grand pour un lot : 20 éléments d'environ 120 octets chacun.
@@ -58,6 +60,8 @@ function valid(action, input) {
   if (action === 'bcr_video_url_v1' || action === 'bcr_highlight_url_v1')
     return typeof input.p_clip === 'string' && uuid.test(input.p_clip) &&
       (!('p_part' in input) || ['clip','poster'].includes(input.p_part))
+  if (action === 'bcr_photo_guest_download_v1')
+    return typeof input.p_media === 'string' && uuid.test(input.p_media) && sha256.test(input.p_key ?? '')
   if (action === 'bcr_media_upload_v1') {
     return ['avatar','cover','portfolio','player'].includes(input.p_use) &&
       ['image/jpeg','image/webp','image/png'].includes(input.p_mime) &&
@@ -272,7 +276,7 @@ export function createMediaService({ env = process.env, transport = fetch, log =
         return error('media_unavailable')
       return { ok:true, url:signed.data.signedUrl, expires_in:ttl }
     }
-    if (action === 'bcr_photo_download_v1') {
+    if (action === 'bcr_photo_download_v1' || action === 'bcr_photo_guest_download_v1') {
       // La base a vérifié l'achat payé (ou l'auteur) et la visibilité ; l'original n'est jamais signé ni servi tel quel.
       if (data.path !== input.p_media+'/source' || !['image/jpeg','image/png','image/webp'].includes(data.mime))
         return error('media_unavailable')
@@ -345,8 +349,8 @@ export function createMediaService({ env = process.env, transport = fetch, log =
       return send(error('invalid_input'),400)
     const header = request.headers.get('authorization')
     const token = /^Bearer ([^\s]+)$/i.exec(header ?? '')?.[1] ?? null
-    // Sans session : seule la consultation d'une image publiée ou d'un moment fort diffusable est permise.
-    if (!token && (header || !['bcr_media_url_v1','bcr_highlight_url_v1'].includes(action)))
+    // Sans session : consultation d'une image publiée ou d'un moment fort, ou téléchargement d'un invité muni de sa clé (49).
+    if (!token && (header || !['bcr_media_url_v1','bcr_highlight_url_v1','bcr_photo_guest_download_v1'].includes(action)))
       return send(error('session_required'),401)
     // Les fichiers passent directement par Storage. Limiter même les corps sans Content-Length.
     let raw = ''

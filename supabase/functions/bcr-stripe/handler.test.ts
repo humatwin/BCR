@@ -244,3 +244,62 @@ test('erreur Stripe v2 : noms des champs fautifs sans les messages', () => {
   assert.deepEqual(errorInfo({}), [])
   assert.deepEqual(errorInfo({ error: { code: 'x y<script>' } }), ['xyscript'])
 })
+
+test('invité : caisse sans session, seule l’empreinte de la clé va à la base, la clé revient par Stripe', async () => {
+  const seen: any[] = []
+  const { post, calls } = fixture({
+    bcr_photo_guest_checkout_v1: (b, h) => { seen.push({ b, key: h.get('apikey') }); return { ok: true, order_id: order, amount_cents: 700, currency: 'cad' } },
+    bcr_photo_order_stripe_v1: () => ({ ok: true, order_id: order, buyer_id: null, account_id: 'acct_1TestPhoto00001', amount_cents: 700, fee_cents: 70, currency: 'cad' }),
+    bcr_photo_order_session_v1: b => ({ ok: b.p_session === 'cs_test_guest' })
+  }, { 'POST /v1/checkout/sessions': () => ({ id: 'cs_test_guest', url: 'https://checkout.stripe.com/c/pay/cs_test_guest' }) })
+  const r = await post('bcr_photo_guest_checkout_v1', { p_media: media }, '')
+  assert.equal(r.status, 200)
+  assert.equal((await r.json()).url, 'https://checkout.stripe.com/c/pay/cs_test_guest')
+  // La base reçoit l'empreinte par la clé serveur, jamais la clé.
+  assert.equal(seen[0].key, env.secret)
+  assert.match(seen[0].b.p_key_hash, /^[0-9a-f]{64}$/)
+  const p = new URLSearchParams(calls.find(c => c.url.endsWith('/v1/checkout/sessions'))!.body)
+  const back = new URL(p.get('success_url')!)
+  assert.equal(back.origin + back.pathname, 'https://bcrapp.ca/photos/' + media)
+  assert.equal(back.searchParams.get('achat'), 'ok')
+  const key = back.searchParams.get('cle')!
+  assert.match(key, /^[0-9a-f]{64}$/)
+  assert.equal(createHash('sha256').update(key).digest('hex'), seen[0].b.p_key_hash)
+  assert.ok(!calls.filter(c => c.url.includes('/rest/v1/')).some(c => c.body.includes(key)))
+  assert.equal(p.get('payment_intent_data[application_fee_amount]'), '70')
+  assert.equal(calls.find(c => c.url.endsWith('/v1/checkout/sessions'))!.headers.get('stripe-account'), 'acct_1TestPhoto00001')
+})
+
+test('invité : deux caisses ont deux clés, plafond et refus sans appel à Stripe', async () => {
+  const hashes: string[] = []
+  const { post, calls } = fixture({
+    bcr_photo_guest_checkout_v1: b => { hashes.push(b.p_key_hash); return hashes.length === 1
+      ? { ok: false, code: 'not_for_sale' } : { ok: false, code: 'rate_limited' } }
+  })
+  assert.equal((await post('bcr_photo_guest_checkout_v1', { p_media: media }, '')).status, 409)
+  assert.equal((await post('bcr_photo_guest_checkout_v1', { p_media: media }, '')).status, 429)
+  assert.notEqual(hashes[0], hashes[1])
+  assert.equal((await post('bcr_photo_guest_checkout_v1', { p_media: 'x' }, '')).status, 400)
+  assert.equal(calls.some(c => c.url.includes('api.stripe.com')), false)
+})
+
+test('CORS : le site BCR (origine de BCR_PUBLIC_URL) seulement', async () => {
+  const { handle } = fixture({ bcr_photo_guest_checkout_v1: () => ({ ok: false, code: 'not_for_sale' }) })
+  const pre = (origin: string) => handle(new Request('https://x.supabase.co/functions/v1/bcr-stripe/bcr_photo_guest_checkout_v1',
+    { method: 'OPTIONS', headers: { origin } }))
+  const ok = await pre('https://bcrapp.ca')
+  assert.equal(ok.status, 204)
+  assert.equal(ok.headers.get('access-control-allow-origin'), 'https://bcrapp.ca')
+  assert.match(ok.headers.get('access-control-allow-headers')!, /authorization/)
+  assert.equal((await pre('https://evil.example')).status, 403)
+  const body = JSON.stringify({ p_media: media })
+  const r = await handle(new Request('https://x.supabase.co/functions/v1/bcr-stripe/bcr_photo_guest_checkout_v1',
+    { method: 'POST', headers: { origin: 'https://bcrapp.ca', 'content-type': 'application/json', 'content-length': String(body.length) }, body }))
+  assert.equal(r.status, 409)
+  assert.equal(r.headers.get('access-control-allow-origin'), 'https://bcrapp.ca')
+  const other = createHandler({ ...env, origins: ['https://photos.example', 'http://insecure.example'] }, { fetch: fetch, now: () => NOW })
+  const o = (origin: string) => other(new Request('https://x/functions/v1/bcr-stripe/x', { method: 'OPTIONS', headers: { origin } }))
+  assert.equal((await o('https://photos.example')).status, 204)
+  assert.equal((await o('http://insecure.example')).status, 403)
+  assert.equal((await o('https://bcrapp.ca')).status, 403)
+})
