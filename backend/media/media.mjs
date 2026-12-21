@@ -77,8 +77,10 @@ function valid(action, input) {
 
 // À instancier exclusivement sur le serveur. Les RPC de décision reçoivent le JWT utilisateur.
 // Seul le serveur peut signer un aperçu ou terminer une suppression déjà autorisée.
+// Sur Cloud Run (K_SERVICE fourni par la plateforme), le processeur est coupé après la réponse :
+// le traitement passe alors par la route de réveil bcr_media_process_v1 (tâche pg_cron, migration 48).
 export function createMediaService({ env = process.env, transport = fetch, log = () => {},
-  processInline = true, render = renderVariants, clean = renderClean } = {}) {
+  processInline = !env.K_SERVICE, render = renderVariants, clean = renderClean } = {}) {
   const { BCR_SUPABASE_URL: url, BCR_PUBLISHABLE_KEY: key, BCR_STORAGE_SECRET: secret } = env
   if (!url || !key?.startsWith('sb_publishable_') || !secret?.startsWith('sb_secret_') ||
       new URL(url).protocol !== 'https:' || new URL(url).origin !== url) {
@@ -188,10 +190,10 @@ export function createMediaService({ env = process.env, transport = fetch, log =
 
   // Une seule passe à la fois dans ce processus. Les reprises passent par `node server.mjs process`.
   let running = null
-  function schedule() {
+  function schedule(deadline = Infinity) {
     if (running) return running
     running = (async () => {
-      try { while ((await processBatch(3)).claimed > 0) { /* vider la file disponible */ } }
+      try { while (Date.now() < deadline && (await processBatch(3)).claimed > 0) { /* vider la file disponible */ } }
       catch { log({ event:'bcr.media.process', ok:false, code:'media_unavailable' }) }
       finally { running = null }
     })()
@@ -293,8 +295,47 @@ export function createMediaService({ env = process.env, transport = fetch, log =
     return data
   }
 
+  // Migration 48. Réveil du traitement : sans corps ni session, ne fait que vider la file déjà en base
+  // (photos déposées par des comptes autorisés). Une passe à la fois, au plus une toutes les 5 s,
+  // et la réponse attend la fin de la passe pour que Cloud Run garde le processeur alloué.
+  const kickSpacing = 5000, kickBudget = 40000
+  let lastKick = 0
+  async function kick(request) {
+    const reply = (body,status) => {
+      log({ event:'bcr.media', action:'bcr_media_process_v1', ok:body.ok, code:body.code })
+      return Response.json(body,{ status, headers:{ 'Cache-Control':'no-store' } })
+    }
+    if (request.method !== 'POST') return reply(error('invalid_input'),405)
+    const now = Date.now()
+    if (!running && now - lastKick < kickSpacing) return reply(error('rate_limited'),429)
+    lastKick = now
+    await schedule(now + kickBudget)
+    return reply({ ok:true },200)
+  }
+
+  // CORS facultatif : BCR_MEDIA_ORIGINS liste les origines HTTPS des sites autorisés (vide par défaut).
+  // L'app iPhone n'en a pas besoin ; un site web (studio BCR Photos) oui.
+  const origins = new Set(String(env.BCR_MEDIA_ORIGINS ?? '').split(',').map(o => o.trim()).filter(o => {
+    try { return new URL(o).protocol === 'https:' && new URL(o).origin === o } catch { return false }
+  }))
+  function cors(request) {
+    const origin = request.headers.get('origin')
+    if (!origin || !origins.has(origin)) return null
+    return { 'Access-Control-Allow-Origin':origin, 'Vary':'Origin', 'Access-Control-Allow-Methods':'POST, OPTIONS',
+      'Access-Control-Allow-Headers':'authorization, content-type', 'Access-Control-Expose-Headers':'content-disposition',
+      'Access-Control-Max-Age':'600' }
+  }
   async function handle(request) {
+    const allow = cors(request)
+    if (request.method === 'OPTIONS') return new Response(null,{ status:allow ? 204 : 403, headers:allow ?? {} })
+    const response = await route(request)
+    if (allow) for (const [k,v] of Object.entries(allow)) response.headers.set(k,v)
+    return response
+  }
+
+  async function route(request) {
     const action = new URL(request.url).pathname.slice(1)
+    if (action === 'bcr_media_process_v1') return kick(request)
     const send = (body,status) => {
       log({ event:'bcr.media', action:Object.hasOwn(fields,action) ? action : 'invalid', ok:body.ok, code:body.code })
       return Response.json(body,{ status, headers:{ 'Cache-Control':'private, no-store' } })
@@ -337,6 +378,6 @@ export function createMediaService({ env = process.env, transport = fetch, log =
       return send(body,body.ok ? 200 : (status[body.code] ?? 400))
     } catch { return send(error('media_unavailable'),503) }
   }
-  // Aucun routage HTTP vers cette opération de maintenance privée.
+  // Nettoyage : aucun routage HTTP. Traitement : seulement le réveil bcr_media_process_v1, sans paramètre.
   return { handle, cleanup: () => purge(null), process: processBatch, idle: () => running ?? Promise.resolve() }
 }

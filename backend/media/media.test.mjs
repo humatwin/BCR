@@ -457,3 +457,53 @@ test('adresse d’écoute : locale par défaut, 0.0.0.0 et PORT en conteneur, re
   assert.throws(() => listenAddress({}), /BCR_MEDIA_PORT/)
   assert.throws(() => listenAddress({ PORT: '8080', BCR_MEDIA_HOST: 'example.com' }), /BCR_MEDIA_HOST/)
 })
+
+test('migration 48 : réveil du traitement sans session, une passe à la fois, espacé', async()=>{
+  const { service,calls,logs }=fixture({ bcr_media_claim_v1:()=>Response.json({ ok:true,items:[] }) })
+  const kick=(method='POST') => service.handle(new Request('http://localhost/bcr_media_process_v1',{ method }))
+  const first=await kick()
+  assert.equal(first.status,200)
+  assert.deepEqual(await first.json(),{ ok:true })
+  const claim=calls.find(c=>c.path.endsWith('/bcr_media_claim_v1'))
+  assert.equal(claim.key,env.BCR_STORAGE_SECRET)
+  assert.equal(claim.body.p_limit,3)
+  // Un second réveil immédiat est refusé sans nouvel appel à la base.
+  const before=calls.length
+  assert.equal((await kick()).status,429)
+  assert.equal(calls.length,before)
+  assert.equal((await kick('GET')).status,405)
+  assert.ok(logs.every(l=>!JSON.stringify(l).includes('items')))
+})
+test('migration 48 : sur Cloud Run, la confirmation ne lance pas de traitement en arrière-plan', async()=>{
+  const calls=[]
+  const transport=async (input,init)=>{
+    const path=new URL(new Request(input,init).url).pathname
+    calls.push(path)
+    return Response.json(path.endsWith('bcr_media_confirm_v1') ? { ok:true,state:'uploaded' } : { ok:true,items:[] })
+  }
+  const service=createMediaService({ env:{ ...env,K_SERVICE:'bcr-media' },transport })
+  const response=await service.handle(new Request('http://localhost/bcr_media_confirm_v1',{ method:'POST',
+    headers:{ 'content-type':'application/json',authorization:'Bearer example-user' },body:JSON.stringify({ p_media:id }) }))
+  assert.equal(response.status,200)
+  await service.idle()
+  assert.ok(!calls.some(p=>p.endsWith('bcr_media_claim_v1')))
+})
+test('CORS : origines HTTPS listées seulement, aucune par défaut', async()=>{
+  const site='https://photos.bcrapp.ca'
+  const make=extra => createMediaService({ env:{ ...env,...extra },transport:async()=>Response.json({ ok:true }) })
+  const preflight=(service,origin) => service.handle(new Request('http://localhost/bcr_photo_download_v1',
+    { method:'OPTIONS',headers:{ origin } }))
+  assert.equal((await preflight(make({}),site)).status,403)
+  const service=make({ BCR_MEDIA_ORIGINS:site+', http://insecure.example, *' })
+  const ok=await preflight(service,site)
+  assert.equal(ok.status,204)
+  assert.equal(ok.headers.get('access-control-allow-origin'),site)
+  assert.equal((await preflight(service,'http://insecure.example')).status,403)
+  const refused=await service.handle(new Request('http://localhost/bcr_photo_download_v1',{ method:'POST',
+    headers:{ origin:site,'content-type':'application/json' },body:'{}' }))
+  assert.equal(refused.status,401)
+  assert.equal(refused.headers.get('access-control-allow-origin'),site)
+  const other=await service.handle(new Request('http://localhost/bcr_photo_download_v1',{ method:'POST',
+    headers:{ origin:'https://evil.example','content-type':'application/json' },body:'{}' }))
+  assert.equal(other.headers.get('access-control-allow-origin'),null)
+})

@@ -76,6 +76,19 @@ Webhooks créés dans le bac à sable par Claude, vers `https://tfhofsevbgrdeypr
 2. **Secrets des webhooks.** Dans Stripe (bac à sable) › Workbench › Webhooks, révéler le secret `whsec_…` de chaque destination ci-dessus. Celui de la destination Connect va dans `STRIPE_WEBHOOK_SECRET`, celui des comptes photographes dans `STRIPE_WEBHOOK_SECRET_V2` (ou les deux, séparés par une virgule, dans `STRIPE_WEBHOOK_SECRETS`).
 3. Facultatif : `BCR_PUBLIC_URL` si les pages de retour ne sont pas sur `https://bcrapp.ca`. Les pages `/photographe/stripe/retour`, `/photographe/stripe/relancer` et `/photos/<id>` restent à créer côté site ou app (liens universels).
 
+## Pages de retour sur bcrapp.ca
+
+Adresses envoyées à Stripe par `bcr-stripe` (base `BCR_PUBLIC_URL`, par défaut `https://bcrapp.ca`). Elles ne sont pas dans ce dépôt (site public et app). Tant qu'elles n'existent pas, Stripe renvoie vers une page introuvable, sans effet sur le paiement : seul le webhook rend une commande payée.
+
+| Adresse | Quand | Ce que la page doit faire |
+| --- | --- | --- |
+| `/photographe/stripe/retour` | Fin de l'inscription Stripe du photographe (`return_url`) | Ouvrir l'app (lien universel) puis appeler `bcr-stripe/bcr_stripe_status_v1`. Le retour ne veut pas dire que tout est fourni : afficher `charges_ready` et, sinon, proposer de reprendre. |
+| `/photographe/stripe/relancer` | Lien expiré ou déjà utilisé (`refresh_url`) | Rappeler `bcr-stripe/bcr_stripe_onboard_v1` et rediriger vers le nouveau lien. Sans session, demander la connexion. |
+| `/photos/<id>?achat=ok&session_id=cs_…` | Paiement terminé (`success_url`) | Afficher « Paiement reçu », puis relire `bcr_photo_offer_v1` jusqu'à `purchased: true` (le webhook peut arriver quelques secondes après). Ne jamais se fier au paramètre `achat=ok` seul. |
+| `/photos/<id>?achat=annule` | Caisse abandonnée (`cancel_url`) | Revenir à la photo, sans message d'erreur. |
+
+Sur iPhone, ces adresses doivent être des liens universels (fichier `apple-app-site-association` servi par bcrapp.ca, chemins `/photographe/stripe/*` et `/photos/*`). Pour une autre adresse de site, poser `BCR_PUBLIC_URL` dans les secrets de la fonction `bcr-stripe`.
+
 ## Tests
 
 - Suite SQL [47](../db/tests/47_photo_sales.sql) sur staging, en transaction annulée : **69 contrôles réussis, aucun échec**. Couvre droits, prix, offre, caisse, commission de 10 %, webhook rejoué, compte ou montant faux, double paiement, remboursement, litige, photo masquée, vente fermée, compte suspendu. Retrait [47](../db/rollback/47_photo_sales.down.sql) vérifié sur staging puis annulé.
