@@ -188,7 +188,6 @@ struct MatchProfile {
 
     func count(_ group: Group) -> Int { group.shots.reduce(0) { $0 + (counts[$1] ?? 0) } }
     func share(_ group: Group) -> Double { Double(count(group)) / Double(max(1, classified)) }
-    func share(_ shot: RallyTag.Shot) -> Double { Double(counts[shot] ?? 0) / Double(max(1, classified)) }
 
     var style: Group? {
         guard reliable else { return nil }
