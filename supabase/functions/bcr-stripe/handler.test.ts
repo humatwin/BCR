@@ -1,0 +1,214 @@
+// node --experimental-strip-types --test supabase/functions/bcr-stripe/handler.test.ts
+// Supabase et Stripe sont simulés : aucun appel réseau, aucune clé réelle.
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { createHash, createHmac } from 'node:crypto'
+import { createHandler, form, verify, accountState, orderEvent, configured, type Env } from './handler.ts'
+
+const base = 'https://tfhofsevbgrdeypryuqk.supabase.co'
+const env: Env = { base, allowedBase: base, publicKey: 'sb_publishable_x', secret: 'sb_secret_x',
+  stripeKey: 'sk_test_fake', webhookSecrets: ['whsec_fakesecret'], publicUrl: 'https://bcrapp.ca' }
+const NOW = 1_800_000_000_000
+const jwt = 'Bearer eyJfake.token.sig'
+const media = '00000000-0000-4000-a000-000000000001'
+const order = '00000000-0000-4000-b000-000000000001'
+const user = '00000000-0000-4000-c000-000000000001'
+
+type Call = { url: string, method: string, headers: Headers, body: string }
+function fixture(rpcs: Record<string, (body: any, h: Headers) => any>, stripe: Record<string, (body: string, h: Headers) => any> = {}) {
+  const calls: Call[] = []
+  const fetch = async (input: any, init: any = {}) => {
+    const url = String(input), headers = new Headers(init.headers), body = init.body ?? ''
+    calls.push({ url, method: init.method, headers, body })
+    if (url.startsWith(base + '/rest/v1/rpc/')) {
+      const name = url.split('/').pop()!
+      const fn = rpcs[name]
+      if (!fn) return new Response('{}', { status: 404 })
+      return Response.json(fn(JSON.parse(body), headers))
+    }
+    const path = url.replace('https://api.stripe.com', '').split('?')[0]
+    const key = `${init.method} ${path}`
+    const fn = stripe[key]
+    if (!fn) return new Response('{"error":{}}', { status: 400 })
+    return Response.json(fn(body, headers))
+  }
+  const handle = createHandler(env, { fetch: fetch as typeof globalThis.fetch, now: () => NOW })
+  const post = (name: string, body: unknown = {}, auth = jwt, extra: Record<string, string> = {}) => {
+    const text = typeof body === 'string' ? body : JSON.stringify(body)
+    return handle(new Request('https://x.supabase.co/functions/v1/bcr-stripe/' + name, { method: 'POST',
+      headers: { authorization: auth, 'content-type': 'application/json', 'content-length': String(text.length), ...extra }, body: text }))
+  }
+  return { post, calls, handle }
+}
+const sign = (body: string, t = NOW / 1000, secret = 'whsec_fakesecret') =>
+  `t=${t},v1=${createHmac('sha256', secret).update(`${t}.${body}`).digest('hex')}`
+
+test('configuration : clé live, mauvais projet ou URL invalide refusés', async () => {
+  assert.equal(configured(env), true)
+  assert.equal(configured({ ...env, stripeKey: 'sk_live_abc' }), false)
+  assert.equal(configured({ ...env, stripeKey: 'rk_live_abc' }), false)
+  assert.equal(configured({ ...env, base: 'https://prod.supabase.co' }), false)
+  assert.equal(configured({ ...env, publicUrl: 'http://bcrapp.ca' }), false)
+  const { post, calls } = fixture({})
+  const handle = createHandler({ ...env, stripeKey: 'sk_live_abc' }, { fetch: (() => { throw Error('réseau') }) as any, now: () => NOW })
+  const r = await handle(new Request('https://x/bcr-stripe/bcr_stripe_onboard_v1', { method: 'POST' }))
+  assert.equal(r.status, 503); assert.equal((await r.json()).code, 'configuration')
+  assert.equal(calls.length, 0); void post
+})
+
+test('formulaire imbriqué de l’API v1', () => {
+  assert.deepEqual(form({ a: 1, b: { c: 'x y' }, d: [{ e: 2 }], f: null }),
+    ['a=1', 'b%5Bc%5D=x%20y', 'd%5B0%5D%5Be%5D=2'])
+})
+
+test('signature du webhook : valide, falsifiée, périmée, autre secret', async () => {
+  const body = '{"id":"evt_1"}'
+  assert.equal(await verify(body, sign(body), ['whsec_fakesecret'], NOW / 1000), true)
+  assert.equal(await verify(body + ' ', sign(body), ['whsec_fakesecret'], NOW / 1000), false)
+  assert.equal(await verify(body, sign(body, NOW / 1000 - 301), ['whsec_fakesecret'], NOW / 1000), false)
+  assert.equal(await verify(body, sign(body, NOW / 1000, 'whsec_other'), ['whsec_fakesecret'], NOW / 1000), false)
+  assert.equal(await verify(body, sign(body, NOW / 1000, 'whsec_other'), ['whsec_fakesecret', 'whsec_other'], NOW / 1000), true)
+  assert.equal(await verify(body, '', ['whsec_fakesecret'], NOW / 1000), false)
+})
+
+test('état du compte v2 et correspondance des événements', () => {
+  assert.deepEqual(accountState({ configuration: { merchant: { capabilities: { card_payments: { status: 'active' },
+    stripe_balance: { payouts: { status: 'pending' } } } } }, requirements: { summary: { minimum_deadline: { status: 'eventually_due' } } } }),
+    { charges: true, payouts: false, requirements: 'eventually_due' })
+  assert.deepEqual(accountState({}), { charges: false, payouts: false, requirements: 'none' })
+  assert.equal(orderEvent({ type: 'checkout.session.completed', data: { object: { payment_status: 'unpaid' } } }), null)
+  assert.deepEqual(orderEvent({ type: 'checkout.session.completed', data: { object: { id: 'cs_1', payment_status: 'paid', payment_intent: 'pi_1', amount_total: 500 } } }),
+    { status: 'paid', session: 'cs_1', intent: 'pi_1', amount: 500 })
+  assert.equal(orderEvent({ type: 'charge.refunded', data: { object: { amount: 500, amount_refunded: 100 } } }), null)
+  assert.equal(orderEvent({ type: 'charge.refunded', data: { object: { amount: 500, amount_refunded: 500, payment_intent: 'pi_1' } } })?.status, 'refunded')
+  assert.equal(orderEvent({ type: 'payout.paid', data: { object: {} } }), null)
+})
+
+test('inscription : création du compte (frais et pertes au photographe) puis lien Stripe', async () => {
+  const { post, calls } = fixture({
+    bcr_stripe_account_v1: () => ({ ok: true, user_id: user, sales_open: true, connected: false }),
+    bcr_stripe_account_get_v1: () => ({ ok: true, account_id: null }),
+    bcr_stripe_account_save_v1: b => ({ ok: true, account_id: b.p_account, created: true })
+  }, {
+    'POST /v2/core/accounts': () => ({ id: 'acct_1TestPhoto00001' }),
+    'POST /v2/core/account_links': () => ({ url: 'https://connect.stripe.com/setup/x', expires_at: 'z' })
+  })
+  const r = await post('bcr_stripe_onboard_v1')
+  assert.equal(r.status, 200)
+  assert.deepEqual(await r.json(), { ok: true, url: 'https://connect.stripe.com/setup/x', expires_at: 'z' })
+  const create = calls.find(c => c.url.endsWith('/v2/core/accounts'))!
+  const body = JSON.parse(create.body)
+  assert.deepEqual(body.defaults.responsibilities, { fees_collector: 'stripe', losses_collector: 'stripe' })
+  assert.equal(body.dashboard, 'full')
+  assert.equal(body.configuration.merchant.capabilities.card_payments.requested, true)
+  assert.equal(create.headers.get('idempotency-key'), 'bcr-account-' + user)
+  assert.equal(create.headers.get('authorization'), 'Bearer sk_test_fake')
+  const link = JSON.parse(calls.find(c => c.url.endsWith('/v2/core/account_links'))!.body)
+  assert.equal(link.account, 'acct_1TestPhoto00001')
+  assert.equal(link.use_case.account_onboarding.return_url, 'https://bcrapp.ca/photographe/stripe/retour')
+  // Le JWT de l'utilisateur ne sert qu'à sa propre RPC ; les RPC serveur utilisent la clé serveur.
+  const own = calls.find(c => c.url.endsWith('/bcr_stripe_account_v1'))!
+  assert.equal(own.headers.get('authorization'), jwt)
+  assert.equal(calls.find(c => c.url.endsWith('/bcr_stripe_account_save_v1'))!.headers.get('apikey'), 'sb_secret_x')
+})
+
+test('inscription : compte existant réutilisé, non-photographe refusé', async () => {
+  const { post, calls } = fixture({
+    bcr_stripe_account_v1: () => ({ ok: true, user_id: user, sales_open: true, connected: true }),
+    bcr_stripe_account_get_v1: () => ({ ok: true, account_id: 'acct_1TestPhoto00001' })
+  }, { 'POST /v2/core/account_links': () => ({ url: 'https://connect.stripe.com/setup/y' }) })
+  assert.equal((await post('bcr_stripe_onboard_v1')).status, 200)
+  assert.equal(calls.some(c => c.url.endsWith('/v2/core/accounts')), false)
+  const denied = fixture({ bcr_stripe_account_v1: () => ({ ok: false, code: 'photographer_required' }) })
+  const r = await denied.post('bcr_stripe_onboard_v1')
+  assert.equal(r.status, 403); assert.equal((await r.json()).code, 'photographer_required')
+  assert.equal(denied.calls.some(c => c.url.includes('api.stripe.com')), false)
+})
+
+test('statut : relecture du compte chez Stripe et synchronisation', async () => {
+  let synced: any
+  const { post } = fixture({
+    bcr_stripe_account_v1: () => ({ ok: true, user_id: user, connected: true, charges_ready: synced?.p_charges ?? false }),
+    bcr_stripe_account_get_v1: () => ({ ok: true, account_id: 'acct_1TestPhoto00001' }),
+    bcr_stripe_account_sync_v1: b => { synced = b; return { ok: true } }
+  }, { 'GET /v2/core/accounts/acct_1TestPhoto00001': () => ({ configuration: { merchant: { capabilities: { card_payments: { status: 'active' } } } } }) })
+  const r = await post('bcr_stripe_status_v1')
+  const data = await r.json()
+  assert.equal(data.charges_ready, true)
+  assert.equal(data.dashboard_url, 'https://dashboard.stripe.com/')
+  assert.deepEqual(synced, { p_account: 'acct_1TestPhoto00001', p_charges: true, p_payouts: false, p_requirements: 'none' })
+})
+
+test('caisse : charge directe sur le compte du photographe avec la commission BCR', async () => {
+  const { post, calls } = fixture({
+    bcr_photo_checkout_v1: () => ({ ok: true, order_id: order, amount_cents: 500, currency: 'cad' }),
+    bcr_photo_order_stripe_v1: () => ({ ok: true, order_id: order, account_id: 'acct_1TestPhoto00001', amount_cents: 500, fee_cents: 50, currency: 'cad' }),
+    bcr_photo_order_session_v1: b => ({ ok: b.p_session === 'cs_test_abc' })
+  }, { 'POST /v1/checkout/sessions': () => ({ id: 'cs_test_abc', url: 'https://checkout.stripe.com/c/pay/cs_test_abc' }) })
+  const r = await post('bcr_photo_checkout_v1', { p_media: media })
+  assert.equal(r.status, 200)
+  assert.deepEqual(await r.json(), { ok: true, url: 'https://checkout.stripe.com/c/pay/cs_test_abc', order_id: order })
+  const s = calls.find(c => c.url.endsWith('/v1/checkout/sessions'))!
+  assert.equal(s.headers.get('stripe-account'), 'acct_1TestPhoto00001')
+  assert.equal(s.headers.get('idempotency-key'), 'bcr-order-' + order)
+  const p = new URLSearchParams(s.body)
+  assert.equal(p.get('payment_intent_data[application_fee_amount]'), '50')
+  assert.equal(p.get('line_items[0][price_data][unit_amount]'), '500')
+  assert.equal(p.get('line_items[0][price_data][currency]'), 'cad')
+  assert.equal(p.get('mode'), 'payment')
+  assert.equal(p.get('expires_at'), String(NOW / 1000 + 1800))
+  assert.equal(p.get('metadata[bcr_order]'), order)
+  assert.ok(p.get('success_url')!.includes('{CHECKOUT_SESSION_ID}'))
+})
+
+test('caisse : refus de la base sans appel à Stripe, entrée invalide, sans session', async () => {
+  const { post, calls } = fixture({ bcr_photo_checkout_v1: () => ({ ok: false, code: 'already_purchased' }) })
+  const r = await post('bcr_photo_checkout_v1', { p_media: media })
+  assert.equal(r.status, 409); assert.equal((await r.json()).code, 'already_purchased')
+  assert.equal((await post('bcr_photo_checkout_v1', { p_media: 'x' })).status, 400)
+  assert.equal((await post('bcr_photo_checkout_v1', { p_media: media }, '')).status, 401)
+  assert.equal((await post('inconnu')).status, 404)
+  assert.equal(calls.some(c => c.url.includes('api.stripe.com')), false)
+})
+
+test('caisse : panne Stripe sans fuite de détail', async () => {
+  const { post } = fixture({
+    bcr_photo_checkout_v1: () => ({ ok: true, order_id: order }),
+    bcr_photo_order_stripe_v1: () => ({ ok: true, order_id: order, account_id: 'acct_1TestPhoto00001', amount_cents: 500, fee_cents: 50, currency: 'cad' })
+  })
+  const r = await post('bcr_photo_checkout_v1', { p_media: media })
+  assert.equal(r.status, 503); assert.deepEqual(await r.json(), { ok: false, code: 'payment_unavailable' })
+})
+
+test('webhook : paiement Connect signé transmis à la base, signature invalide refusée', async () => {
+  let got: any
+  const { post } = fixture({ bcr_stripe_event_v1: b => { got = b; return { ok: true, state: 'paid' } } })
+  const event = JSON.stringify({ id: 'evt_test_1', type: 'checkout.session.completed', account: 'acct_1TestPhoto00001',
+    data: { object: { id: 'cs_test_abc', payment_status: 'paid', payment_intent: 'pi_test_abc', amount_total: 500 } } })
+  const bad = await post('webhook', event, '', { 'stripe-signature': sign(event, NOW / 1000, 'whsec_wrong') })
+  assert.equal(bad.status, 400); assert.equal(got, undefined)
+  const ok = await post('webhook', event, '', { 'stripe-signature': sign(event) })
+  assert.equal(ok.status, 200)
+  assert.deepEqual(got, { p_event: 'evt_test_1', p_type: 'checkout.session.completed', p_status: 'paid',
+    p_account: 'acct_1TestPhoto00001', p_session: 'cs_test_abc', p_intent: 'pi_test_abc', p_amount: 500 })
+})
+
+test('webhook : événement de la plateforme ou sans intérêt ignoré, événement v2 synchronise le compte', async () => {
+  let synced = 0
+  const { post, calls } = fixture({ bcr_stripe_account_sync_v1: () => { synced++; return { ok: true } } },
+    { 'GET /v2/core/accounts/acct_1TestPhoto00001': () => ({}) })
+  const platform = JSON.stringify({ id: 'evt_2', type: 'checkout.session.completed', data: { object: { payment_status: 'paid' } } })
+  assert.deepEqual(await (await post('webhook', platform, '', { 'stripe-signature': sign(platform) })).json(), { ok: true, ignored: true })
+  const thin = JSON.stringify({ id: 'evt_3', object: 'v2.core.event', type: 'v2.core.account[requirements].updated',
+    related_object: { id: 'acct_1TestPhoto00001', type: 'v2.core.account' } })
+  assert.equal((await post('webhook', thin, '', { 'stripe-signature': sign(thin) })).status, 200)
+  assert.equal(synced, 1)
+  assert.equal(calls.some(c => c.url.includes('bcr_stripe_event_v1')), false)
+})
+
+test('aucune empreinte de secret dans le module', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const src = await readFile(new URL('./handler.ts', import.meta.url), 'utf8')
+  assert.equal(/sk_(test|live)_[A-Za-z0-9]{10,}|whsec_[A-Za-z0-9]{10,}/.test(src), false)
+  void createHash
+})

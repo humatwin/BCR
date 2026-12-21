@@ -346,3 +346,13 @@ Tests : suite 45 réussie sur staging avec la migration dans la même transactio
 PR 36 (notifications du Journal) fusionnée sur l'accord du propriétaire. Groupe B : le propriétaire a choisi le bouton « J'y participe » plutôt que la collecte des inscriptions. Migration 46 installée sur staging (`bcr_event_plans_v1`) : enregistrement par le joueur, rappel sur l'accueil jusqu'à la fin du tournoi, plus les tournois en cours où une de ses fiches a un match publié. [Guide](docs/mes-tournois.md).
 
 Tests : suite 46 réussie sur staging dans la transaction de la migration (deux contrôles du test corrigés : même instantané dans une seule requête, code du compte suspendu), puis après installation, annulée ; accueil 4 ms. Retrait vérifié sur PostgreSQL 16 local. Non vérifié : plafond de 50 (4 tournois à venir sur staging), écrans de l'app. Production inchangée, aucun coût.
+
+## BCR Photos : vente sans filigrane avec Stripe Connect • 2026-12-21
+
+Demande du propriétaire : « connectons le Stripe sur BCR Photos… je veux que ce soit les photographes qui paient Stripe ». Elle remplace, pour la vente des photos, la règle « l'achat sans filigrane viendra après le lancement ». Choix du propriétaire : prix fixé par le photographe (3 $ à 100 $ CA), commission BCR de 10 %. [Guide](docs/bcr-photos-stripe.md).
+
+Migration 47 installée sur staging (`bcr_photo_sales_v1`) : comptes Stripe des photographes, prix, commandes figées, événements Stripe idempotents, téléchargement réservé à l'acheteur payé. Fonction Edge `bcr-stripe` v1 déployée sur staging (inscription Stripe hébergée, Checkout en charge directe avec `application_fee_amount`, webhook signé). Accounts v2 avec `fees_collector` et `losses_collector` à `stripe` : frais, remboursements et litiges à la charge du photographe. Service média : route `bcr_photo_download_v1`, JPEG pleine définition sans logo ni métadonnées, rendu à la demande, rien de stocké. Ajout de la clause 7 (vente) au brouillon de contrat.
+
+Tests : suite 47 sur staging en transaction annulée, 69 contrôles, aucun échec. Retrait vérifié sur staging puis annulé. `bcr-stripe` 13/13 (Node, Stripe et Supabase simulés). Service média 52/52.
+
+Non vérifié : aucun appel réel à Stripe. La clé secrète de test n'est pas encore posée par le propriétaire, et le conteneur de travail ne joint pas `api.stripe.com`. Le connecteur Stripe ne voit que le compte live BCR, auquel rien n'a été fait. La clé publique fournie appartient à un autre compte de test. Pas d'essai de bout en bout ni de webhook réel. Pages de retour à créer. Production inchangée, aucun coût.

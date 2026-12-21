@@ -1,4 +1,4 @@
-# Backend work queue • 2026-12-20
+# Backend work queue • 2026-12-21
 
 ## Parcours commercial BCR APP
 
@@ -52,6 +52,10 @@
 - [x] Fusionner les PR ouvertes dont dépendent 31 et 36 : 30 (PR 23) et 26 (PR 16). Fait le 2026-12-20 : le SQL des migrations 23 (face-à-face), 24, 25, 26 et 41, resté sur la branche de l'app, est versé dans dev/backend.
 - [x] Étape 16/20 — [Outils des photographes](docs/etape-16-photographes.md). Migration 28 installée et testée en staging : séances de dépôt par tournoi, réservation de 20 photos par appel, attribution et publication en lot (50), recherche de rencontre par nom de joueur, demandes de retrait d'une photo par le titulaire avec file admin et notifications, masquage immédiat si le demandeur est mineur. Parents écartés jusqu'à l'étape 17 par le propriétaire. Validée par le propriétaire le 2026-12-20 (PR 22).
 - [ ] Avant ouverture — relire les textes des notifications de retrait avec le propriétaire ; essai d'un lot réel depuis l'app (TUS) avec un vrai JWT.
+- [x] BCR Photos — [vente sans filigrane avec Stripe Connect](docs/bcr-photos-stripe.md) (demande du propriétaire, 2026-12-21). Migration 47 et fonction Edge `bcr-stripe` sur staging, mode test, photographes payeurs des frais Stripe, commission BCR 10 %. En attente de validation.
+- [ ] BCR Photos — propriétaire : clé `sk_test_` dans les secrets Supabase staging, Connect activé en test, deux webhooks et leurs secrets (voir guide). Puis essai de bout en bout avec une carte de test.
+- [ ] BCR Photos — app : écrans « Vendre mes photos », prix, achat et téléchargement ; pages de retour Stripe ; inscription dans Safari, pas dans une vue web.
+- [ ] BCR Photos — avant ventes réelles : validation juridique de la clause 7 et des conditions d'achat, Radar for Platforms, passage en live avec l'accord du propriétaire.
 - [ ] Étape 17 — Consentement, autorisations parentales (droit de retrait et de demande pour la fiche sous tutelle) et modération.
 - [ ] Étapes 18–20 — Abonnements, reprise des profils BCR existants, validation et documentation de lancement.
 

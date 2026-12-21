@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { pipeline } from 'node:stream/promises'
-import { renderVariants, Rejection, WatermarkUnavailable } from './processing.mjs'
+import { renderVariants, renderClean, Rejection, WatermarkUnavailable } from './processing.mjs'
 
 // Réservé au processus interne des lives. Aucun endpoint vidéo, objet Storage ni fichier local.
 // L'analyseur consommateur doit travailler en flux et ne pas archiver les octets.
@@ -25,7 +25,9 @@ const fields = {
   // Étape 13 : lecture d'un moment fort diffusable, ouverte aux invités.
   bcr_highlight_url_v1: ['p_clip','p_part'],
   // Étape 16 : réservation en lot d'une séance de dépôt (20 photos de galerie au plus).
-  bcr_photo_session_reserve_v1: ['p_session','p_items']
+  bcr_photo_session_reserve_v1: ['p_session','p_items'],
+  // Migration 47 : photo achetée, sans logo, rendue à la demande depuis l'original (aucune copie stockée).
+  bcr_photo_download_v1: ['p_media']
 }
 const batchSize = 20
 // Corps plus grand pour un lot : 20 éléments d'environ 120 octets chacun.
@@ -76,7 +78,7 @@ function valid(action, input) {
 // À instancier exclusivement sur le serveur. Les RPC de décision reçoivent le JWT utilisateur.
 // Seul le serveur peut signer un aperçu ou terminer une suppression déjà autorisée.
 export function createMediaService({ env = process.env, transport = fetch, log = () => {},
-  processInline = true, render = renderVariants } = {}) {
+  processInline = true, render = renderVariants, clean = renderClean } = {}) {
   const { BCR_SUPABASE_URL: url, BCR_PUBLISHABLE_KEY: key, BCR_STORAGE_SECRET: secret } = env
   if (!url || !key?.startsWith('sb_publishable_') || !secret?.startsWith('sb_secret_') ||
       new URL(url).protocol !== 'https:' || new URL(url).origin !== url) {
@@ -268,6 +270,15 @@ export function createMediaService({ env = process.env, transport = fetch, log =
         return error('media_unavailable')
       return { ok:true, url:signed.data.signedUrl, expires_in:ttl }
     }
+    if (action === 'bcr_photo_download_v1') {
+      // La base a vérifié l'achat payé (ou l'auteur) et la visibilité ; l'original n'est jamais signé ni servi tel quel.
+      if (data.path !== input.p_media+'/source' || !['image/jpeg','image/png','image/webp'].includes(data.mime))
+        return error('media_unavailable')
+      const original = await admin.storage.from('bcr-originals').download(data.path)
+      if (original.error || !original.data) return error('media_unavailable')
+      const file = await clean(Buffer.from(await original.data.arrayBuffer()))
+      return { ok:true, file, filename:'bcr-'+input.p_media.slice(0,8)+'.jpg' }
+    }
     if (action === 'bcr_media_delete_v1') {
       if (input.p_confirm !== true || data.state !== 'deleting') return error('invalid_input')
       try {
@@ -313,9 +324,16 @@ export function createMediaService({ env = process.env, transport = fetch, log =
     }
     try {
       const body = await execute(action,input,token)
+      if (body.ok && body.file) {
+        log({ event:'bcr.media', action, ok:true })
+        return new Response(body.file,{ status:200, headers:{ 'Cache-Control':'private, no-store',
+          'Content-Type':'image/jpeg', 'Content-Disposition':`attachment; filename="${body.filename}"`,
+          'X-Content-Type-Options':'nosniff' } })
+      }
       const status = { session_required:401, role_denied:403, storage_quota:409, confirm_deletion:409,
         cleanup_pending:202, rate_limited:429, media_unavailable:503, duplicate_photo:409,
-        highlight_unavailable:404, session_unavailable:404 }
+        highlight_unavailable:404, session_unavailable:404,
+        purchase_required:402 }
       return send(body,body.ok ? 200 : (status[body.code] ?? 400))
     } catch { return send(error('media_unavailable'),503) }
   }

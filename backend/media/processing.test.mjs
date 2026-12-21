@@ -192,3 +192,19 @@ test('photo supprimée pendant le traitement : versions retirées, aucune orphel
   assert.deepEqual(calls.filter(c=>c.method==='DELETE').map(c=>c.body.prefixes),[[id+'/watermarked',id+'/thumb']])
   assert.ok(calls.findIndex(c=>c.method==='DELETE') > calls.findIndex(c=>c.path.endsWith('/bcr_media_ready_v1')))
 })
+
+// Migration 47 : version achetée sans logo.
+test('photo achetée : pleine définition, sans logo, redressée, sans métadonnées',async()=>{
+  const { renderClean } = await import('./processing.mjs')
+  const original = await image(3000,2000).withExif({ IFD0:{ Make:'Fabricant', Model:'Modèle' } })
+    .withMetadata({ orientation:6, icc:'p3' }).jpeg().toBuffer()
+  const bytes = await renderClean(original)
+  const meta = await sharp(bytes).metadata()
+  assert.equal(meta.format,'jpeg')
+  assert.deepEqual([meta.width,meta.height],[2000,3000])
+  assert.equal(meta.exif,undefined)
+  assert.equal(meta.icc,undefined)
+  assert.equal(meta.orientation,undefined)
+  // Aplat gris intact dans le coin où se trouverait le logo.
+  assert.ok(await spread(bytes,{ left:1700,top:2700,width:280,height:280 }) < 2)
+})

@@ -409,3 +409,43 @@ test('étape 16 : un lot de 20 tient dans le corps, une réponse incohérente es
   const unknown=batchFixture(()=>({ ok:false, code:'session_unavailable', message:{ fr:'x', en:'x' } }))
   assert.equal((await unknown.postBatch({ p_session:session, p_items:[batchItem(1)] })).status,404)
 })
+
+// Migration 47 : téléchargement d'une photo achetée.
+test('photo achetée : fichier JPEG rendu depuis l’original, jamais de lien signé',async()=>{
+  let rendered
+  const calls=[]
+  const transport=async (input,init) => {
+    const request=new Request(input,init)
+    const path=new URL(request.url).pathname
+    calls.push({ path, bearer:request.headers.get('authorization'), key:request.headers.get('apikey') })
+    if (path.endsWith('/bcr_photo_download_v1')) return Response.json({ ok:true,path:id+'/source',mime:'image/jpeg',filename:'x' })
+    if (path.endsWith('/object/bcr-originals/'+id+'/source')) return new Response(new Uint8Array([1,2,3]))
+    return Response.json({ ok:false })
+  }
+  const service=createMediaService({ env,transport,clean:async bytes => { rendered=bytes; return Buffer.from('JPEG') } })
+  const r=await service.handle(new Request('http://localhost/bcr_photo_download_v1',{ method:'POST',
+    headers:{ 'content-type':'application/json',authorization:'Bearer example-user' },body:JSON.stringify({ p_media:id }) }))
+  assert.equal(r.status,200)
+  assert.equal(r.headers.get('content-type'),'image/jpeg')
+  assert.equal(r.headers.get('content-disposition'),'attachment; filename="bcr-00000000.jpg"')
+  assert.equal(Buffer.from(await r.arrayBuffer()).toString(),'JPEG')
+  assert.deepEqual([...rendered],[1,2,3])
+  assert.equal(calls[0].bearer,'Bearer example-user')
+  assert.equal(calls[0].key,env.BCR_PUBLISHABLE_KEY)
+  assert.equal(calls.some(c=>c.path.includes('/object/sign/')),false)
+})
+test('photo non achetée, invité ou réponse incohérente : aucun fichier',async()=>{
+  const make=reply => createMediaService({ env, transport:async (input,init) => {
+    const path=new URL(new Request(input,init).url).pathname
+    if (path.endsWith('/bcr_photo_download_v1')) return Response.json(reply)
+    throw new Error('Aucun accès Storage attendu')
+  }, clean:async () => { throw new Error('Aucun rendu attendu') } })
+  const ask=(service,session=true,body={ p_media:id }) => service.handle(new Request('http://localhost/bcr_photo_download_v1',{
+    method:'POST',headers:{ 'content-type':'application/json',...(session ? {authorization:'Bearer example-user'}:{}) },body:JSON.stringify(body) }))
+  const denied=await ask(make({ ok:false,code:'purchase_required',message:{ fr:'a',en:'b' } }))
+  assert.equal(denied.status,402)
+  assert.equal((await denied.json()).code,'purchase_required')
+  assert.equal((await ask(make({ ok:true }),false)).status,401)
+  assert.equal((await ask(make({ ok:true,path:'autre/source',mime:'image/jpeg' }))).status,503)
+  assert.equal((await ask(make({ ok:true }),true,{ p_media:id,p_download:true })).status,400)
+})
