@@ -3,7 +3,7 @@
 ## Mise en production (2026-12-21, autorisée par JN) — voir docs/mise-en-production.md
 
 - [x] Sauvegarde dans la base, migrations 01 à 51 installées, fonctions Edge bcr-stripe, bcr-media, bcr-handoff, tâches planifiées.
-- [ ] Fin de la reprise de l'historique, puis retrait de `bcr-reprise-historique`, `rapprocher_historique` et `refresh_v1`.
+- [x] Fin de la reprise de l'historique, puis retrait de `bcr-reprise-historique`, `rapprocher_historique` et `refresh_v1`.
 - [ ] JN : service Cloud Run de production, Auth (Site URL, SMTP), secrets et webhooks Stripe live.
 - [ ] Fil du site : `bcr-web` en production. Fil de l'app : bascule sur la production et envoi à l'App Store.
 

@@ -41,7 +41,7 @@ Webhooks Stripe de production (à créer par JN dans le tableau de bord Stripe, 
 
 ## Reste à faire
 
-1. Reprise de l'historique : quand `bcr_sync.history_report()` n'a plus de file `todo`, retirer `bcr-reprise-historique`, lancer `bcr_actif.rapprocher_historique(...)` puis `bcr_stats.refresh_v1()`.
+1. ~~Reprise de l'historique~~ : terminée le 2026-12-21 vers 21 h 45 UTC (201 journées, 99 tournois). Tâche `bcr-reprise-historique` retirée ; `rapprocher_historique('2025-08-01')` a porté les rencontres intégrées de 7 384 à 17 661 ; `refresh_v1()` : 17 324 matchs, 1 575 lignes de classement, 972 joueurs classés.
 2. Service Cloud Run de production (`bcr-media-prod`, par JN) ; puis insérer l'adresse dans `bcr_app.media_process_settings` et planifier `bcr-media-process` (`select bcr_app.media_process_wake();` chaque minute).
 3. Supabase Auth de production : Site URL `https://bcrapp.ca`, redirection `/recuperation`, SMTP.
 4. Secrets Stripe et webhooks (ci-dessus).
