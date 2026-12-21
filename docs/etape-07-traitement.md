@@ -21,7 +21,7 @@ La migration [12](../db/backend/12_media_processing.sql) et le module [processin
 | Intégrité | Décodage complet. Un fichier tronqué ou corrompu est refusé (`not_an_image`). Images animées refusées (`animated`). |
 | Métadonnées | Aucune n'est recopiée : EXIF (GPS, appareil, numéro de série, date), XMP, IPTC, profil ICC. L'image est redressée selon l'orientation EXIF puis convertie en sRGB. |
 | Sorties | WebP sous 5 Mio, qualité 82 (75 pour la vignette), réduite au besoin. Avatar 512×512 recadré, couverture 1600 px au plus, tous deux sans logo. |
-| Logo | Image fournie avec le service, aucune police requise. Si le logo est absent ou illisible, la photo n'est **jamais** diffusée sans logo (échec `watermark_unavailable`). |
+| Logo | Photos : logo **rouge** (225, 20, 30) à 80 %, 18 % de la largeur, ombre noire diffuse (choix du propriétaire, 2026-12-21 ; avant : blanc à 45 %, 14 %). Les photos déjà traitées gardent l'ancien logo tant qu'elles ne sont pas retraitées. Vidéos : blanc à 45 %, inchangé. Image fournie avec le service, aucune police requise. Si le logo est absent ou illisible, la photo n'est **jamais** diffusée sans logo (échec `watermark_unavailable`). |
 
 L'original reste privé dans `bcr-originals`. Il n'est ni réécrit, ni copié, ni servi. Un fichier refusé est retiré de Storage avant que la base enregistre le refus.
 

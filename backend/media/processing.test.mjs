@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import sharp from 'sharp'
-import { renderVariants, Rejection, WatermarkUnavailable, LIMITS } from './processing.mjs'
+import { renderVariants, markLayer, Rejection, WatermarkUnavailable, LIMITS } from './processing.mjs'
 import { createMediaService } from './media.mjs'
 
 // Images réelles générées en mémoire. Aucun fichier, aucun réseau.
@@ -39,11 +39,11 @@ test('photo de photographe : redressée, métadonnées retirées, logo en bas à
     const corner = Math.round(meta.width*0.3)
     const zone = { left:meta.width-corner,top:meta.height-corner,width:corner,height:corner }
     assert.ok(await spread(bytes,zone) > 5,'logo')
-    // Logo sans couleur : sur un fond gris, les trois canaux restent égaux.
+    // Logo rouge (2026-12-21) : sur un fond gris, le rouge domine nettement là où le logo est dessiné.
     const { data } = await sharp(bytes).extract(zone).raw().toBuffer({ resolveWithObject:true })
-    let drift = 0
-    for (let i=0;i<data.length;i+=3) drift = Math.max(drift,Math.abs(data[i]-data[i+1]),Math.abs(data[i+1]-data[i+2]))
-    assert.ok(drift <= 6,'aucune couleur')
+    let red = 0
+    for (let i=0;i<data.length;i+=3) red = Math.max(red,data[i]-data[i+1])
+    assert.ok(red > 100,'logo rouge')
     assert.ok(await spread(bytes,{ left:0,top:0,width:corner,height:corner }) < 2,'reste de la photo intact')
   }
 })
@@ -207,4 +207,15 @@ test('photo achetée : pleine définition, sans logo, redressée, sans métadonn
   assert.equal(meta.orientation,undefined)
   // Aplat gris intact dans le coin où se trouverait le logo.
   assert.ok(await spread(bytes,{ left:1700,top:2700,width:280,height:280 }) < 2)
+})
+
+test('vidéos : logo blanc inchangé, sans couleur',async()=>{
+  const { data,info } = await sharp(await markLayer(1280,720)).raw().toBuffer({ resolveWithObject:true })
+  assert.equal(info.channels,4)
+  let drawn = 0, drift = 0
+  for (let i=0;i<data.length;i+=4) if (data[i+3] > 60) {
+    drawn++; drift = Math.max(drift,Math.abs(data[i]-data[i+1]),Math.abs(data[i+1]-data[i+2]))
+  }
+  assert.ok(drawn > 100,'logo présent')
+  assert.ok(drift <= 6,'aucune couleur')
 })

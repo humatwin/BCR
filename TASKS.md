@@ -55,6 +55,8 @@
 - [x] BCR Photos — [vente sans filigrane avec Stripe Connect](docs/bcr-photos-stripe.md) (demande du propriétaire, 2026-12-21). Migration 47 et fonction Edge `bcr-stripe` sur staging, mode test, photographes payeurs des frais Stripe, commission BCR 10 %. En attente de validation.
 - [ ] BCR Photos — propriétaire : clé `sk_test_` dans les secrets Supabase staging, Connect activé en test, deux webhooks et leurs secrets (voir guide). Puis essai de bout en bout avec une carte de test.
 - [x] BCR Photos — achat par un invité sur le site (migration 50, 2026-12-21, staging).
+- [x] BCR Photos — attribution photo par photo dans un lot (migration 51), logo rouge plus visible sur les photos, contrôle serveur « photographes seulement » (2026-12-21, staging). En attente de validation.
+- [ ] BCR Photos — site : grille d'attribution par photo avec `bcr_media_attribute_each_v1` ; retraiter les photos déjà publiées si le propriétaire veut le logo rouge partout.
 - [ ] BCR Photos — app : écrans « Vendre mes photos », prix, achat et téléchargement ; pages de retour Stripe ; inscription dans Safari, pas dans une vue web.
 - [ ] BCR Photos — avant ventes réelles : validation juridique de la clause 7 et des conditions d'achat, Radar for Platforms, passage en live avec l'accord du propriétaire.
 - [ ] Étape 17 — Consentement, autorisations parentales (droit de retrait et de demande pour la fiche sous tutelle) et modération.
