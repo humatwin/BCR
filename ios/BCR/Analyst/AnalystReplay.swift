@@ -229,7 +229,10 @@ struct AnalystReattach: View {
 
     var body: some View {
         let loading = selection != nil
-        VStack(alignment: .leading, spacing: Brand.Space.sm) {
+        // Même place et même format que le lecteur : la vidéo suivie est le premier élément du rapport.
+        VStack(spacing: Brand.Space.sm) {
+            Image(systemName: "scope").font(.title).foregroundStyle(Brand.accent).accessibilityHidden(true)
+            Text("analyst.replay.title").font(.headline).multilineTextAlignment(.center)
             PhotosPicker(selection: $selection, matching: .videos, preferredItemEncoding: .current) {
                 if !loading {
                     Label("analyst.replay.choose", systemImage: "play.rectangle")
@@ -237,8 +240,15 @@ struct AnalystReattach: View {
                     ProgressView("analyst.wait")
                 }
             }.buttonStyle(BCRButtonStyle(.secondary)).disabled(selection != nil)
-            Text(failed ? LocalizedStringKey("analyst.replay.mismatch") : "analyst.replay.hint").analystNote()
+            Text(failed ? LocalizedStringKey("analyst.replay.mismatch") : "analyst.replay.hint")
+                .analystNote().multilineTextAlignment(.center)
         }
+        .padding(Brand.Space.lg)
+        .frame(maxWidth: .infinity, minHeight: 200)
+        .background(Brand.night.overlay { BCRCourtMotif(opacity: 0.08, width: 180) })
+        .clipShape(RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Brand.radius, style: .continuous).strokeBorder(Brand.hairline))
+        .foregroundStyle(Brand.white)
         .task(id: selection) {
             guard let selection else { return }
             failed = false

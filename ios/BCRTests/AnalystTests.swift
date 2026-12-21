@@ -113,50 +113,73 @@ final class AnalystTests: XCTestCase {
 }
 
 extension AnalystTests {
-    func testOverviewOfBundledMatch() throws {
+    func testProfileOfBundledMatchUsesOnlyRecognisedShots() throws {
         let url = try XCTUnwrap(Bundle.main.url(forResource:"AnalystSample",withExtension:"json"))
         let report = try JSONDecoder().decode(AnalystReport.self,from:Data(contentsOf:url))
         let review = try XCTUnwrap(report.shuttle)
-        let a = MatchOverview(review,opponent:false), b = MatchOverview(review,opponent:true)
+        let a = MatchProfile(review,opponent:false,doubles:false,movement:report.mine)
+        let b = MatchProfile(review,opponent:true,doubles:false,movement:report.opponent)
         XCTAssertEqual(a.rallies,68)
         XCTAssertEqual(a.average,6.5)
         XCTAssertEqual(a.longest?.strokes.count,22)
-        XCTAssertEqual(a.strength,.long)
-        XCTAssertEqual(a.focus,.short)
-        XCTAssertEqual(b.focus,.long)
-        XCTAssertNil(b.strength)
-        XCTAssertEqual([a.earlyServe,a.earlyReceive,b.earlyServe,b.earlyReceive],[8,2,4,7])
-        XCTAssertEqual([a.record(.net).won,a.record(.net).decided],[19,26])
-        XCTAssertEqual([a.unknown,b.unknown],[96,98])
-        XCTAssertEqual([a.rear,a.rushed,b.rear,b.rushed],[26,8,23,5])
-        XCTAssertEqual([a.highRear,b.highRear],[2,1])
-        XCTAssertEqual(b.best,.short)
-        XCTAssertEqual(a.ratio,"—")
-        XCTAssertEqual(a.errors.count+b.errors.count,36)
-        XCTAssertEqual(a.winners+b.winners,20)
+        // Services et frappes non reconnues sont exclus de la répartition.
+        XCTAssertEqual([a.classified,b.classified],[87,93])
+        XCTAssertNil(a.counts[.unknown])
+        XCTAssertNil(a.counts[.serve])
+        XCTAssertEqual(a.style,.net)
+        XCTAssertEqual(b.style,.net)
+        XCTAssertEqual(a.share(.net),36.0/87,accuracy:0.0001)
+        XCTAssertEqual(a.advice,[.split,.start])
+        XCTAssertEqual(b.advice,[.rear,.split,.start])
     }
 
-    func testReviewDoesNotInferUnforcedErrors() throws {
-        let serve = AutoStroke(time:0,mine:false,shot:.serve)
-        let reply = AutoStroke(time:0.7,mine:true,shot:.unknown,rearCourt:true)
-        let loss = AutoRally(strokes:[serve,reply],end:1,finish:.net)
-        let win = AutoRally(strokes:[serve,reply],end:1,finish:.winner)
-        let missing = AutoRally(strokes:[serve,reply],end:1,finish:.unknown)
-        var data = ShuttleReview(sampled:20,visible:20,sequences:[loss,loss,win,missing])
-        data.sequences[0].unforced = true
-        let before = MatchOverview(data,opponent:false)
-        XCTAssertEqual(before.ratio,"—")
-        XCTAssertEqual(before.earlyReceive,2)
-        XCTAssertEqual(before.record(.short).decided,3)
-        XCTAssertEqual(before.rushed,4)
-        XCTAssertNil(before.focus)
-        data.sequences[1].unforced = false
-        let copy = try JSONDecoder().decode(ShuttleReview.self,from:JSONEncoder().encode(data))
-        let after = MatchOverview(copy,opponent:false)
-        XCTAssertEqual(after.direct,1)
-        XCTAssertNotEqual(after.ratio,"—")
-        XCTAssertEqual(MatchOverview(copy,opponent:true).direct,0)
-        data.sequences[0].unforced = false
-        XCTAssertEqual(MatchOverview(data,opponent:false).ratio,"—")
+    func testAdviceFollowsShotMixAndFormation() {
+        func rally(_ shots: [RallyTag.Shot], at t: Double) -> AutoRally {
+            AutoRally(strokes:shots.enumerated().map { AutoStroke(time:t+Double($0.offset),mine:$0.offset % 2 == 0,shot:$0.element) },
+                      end:t+Double(shots.count),finish:.unknown)
+        }
+        // Mon côté joue les indices pairs : beaucoup de lobs, aucune attaque, peu de filet.
+        let defensive = (0..<12).map { rally([.serve,.smash,.lift,.smash,.lift,.drop,.clear,.smash],at:Double($0*20)) }
+        let review = ShuttleReview(sampled:100,visible:100,sequences:defensive)
+        let mine = MatchProfile(review,opponent:false,doubles:false,movement:nil)
+        XCTAssertEqual(mine.style,.defence)
+        XCTAssertEqual(mine.advice,[.lowerLifts,.attack,.net])
+        let other = MatchProfile(review,opponent:true,doubles:false,movement:nil)
+        XCTAssertEqual(other.style,.attack)
+        XCTAssertNil(other.counts[.lift])
+
+        // Trop peu de frappes reconnues : aucun style ni conseil tiré de la répartition.
+        let short = MatchProfile(ShuttleReview(sampled:10,visible:10,sequences:[rally([.serve,.lift,.lift],at:0)]),
+                                 opponent:false,doubles:false,movement:nil)
+        XCTAssertNil(short.style)
+        XCTAssertEqual(short.advice,[.split,.start])
+
+        var side = Movement()
+        side.seconds = 100
+        side.parallel = 80
+        let doubles = MatchProfile(ShuttleReview(sampled:10,visible:10,sequences:[]),opponent:false,doubles:true,movement:side)
+        XCTAssertEqual(doubles.advice.first,.rotation)
+        side.parallel = 20
+        XCTAssertEqual(MatchProfile(ShuttleReview(sampled:10,visible:10,sequences:[]),opponent:false,doubles:true,movement:side).advice.first,.defence)
+    }
+
+    func testShuttleTrackSurvivesSavingAndIsErased() throws {
+        let dots = [ShuttleDot(time:0.5,image:FloorPoint(0.25,0.75),confidence:0.9),
+                    ShuttleDot(time:1.25,image:FloorPoint(0.5,0.125),confidence:0.6)]
+        let decoded = AnalystTrack.decode(AnalystTrack.encode(dots))
+        XCTAssertEqual(decoded.map(\.time),[0.5,1.25])
+        XCTAssertEqual(decoded.map(\.image.x),[0.25,0.5])
+        XCTAssertEqual(decoded.map(\.image.y),[0.75,0.125])
+        XCTAssertEqual(AnalystTrack.decode(Data([1,2,3])).count,0)
+        let subject = UUID(), report = UUID()
+        defer { AnalystTrack.erase(subject:subject) }
+        try AnalystTrack.save(dots,report:report,subject:subject)
+        XCTAssertEqual(AnalystTrack.load(report:report,subject:subject).count,2)
+        XCTAssertTrue(AnalystTrack.load(report:report,subject:UUID()).isEmpty)
+        AnalystTrack.remove(report:report,subject:subject)
+        XCTAssertTrue(AnalystTrack.load(report:report,subject:subject).isEmpty)
+        try AnalystTrack.save(dots,report:report,subject:subject)
+        AnalystTrack.erase(subject:subject)
+        XCTAssertTrue(AnalystTrack.load(report:report,subject:subject).isEmpty)
     }
 }

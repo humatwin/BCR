@@ -44,18 +44,9 @@ struct AnalystReportView: View {
                             }
                         }
                         AnalystSummary(report: report, opponent: $opponent)
-                        if report.usedBoxes == true { Text("analyst.boxes").analystNote() }
-                        if stats.seconds / report.duration < 0.65 {
-                            Label("analyst.partial", systemImage: "exclamationmark.triangle")
-                                .foregroundStyle(Brand.accent)
-                        }
                         let guide = report.shuttle.map { review in
-                            MatchGuide(review:review,opponent:opponent,doubles:d,sample:sample,
-                                       playable:player != nil,play:{ play($0,reader) },mark:{ i, value in
-                                var copy = report
-                                copy.shuttle?.sequences[i].unforced = value
-                                if sample { report = copy } else { save(copy) }
-                            })
+                            MatchGuide(review:review,opponent:opponent,doubles:d,mine:report.mine,other:report.opponent,
+                                       playable:player != nil,play:{ play($0,reader) })
                         }
                         if let guide { guide }
                         DisclosureGroup("coach.more") {
@@ -170,8 +161,6 @@ struct AnalystReportView: View {
         VStack(alignment:.leading,spacing:Brand.Space.md) {
             Text("analyst.pace").font(Brand.TypeStyle.section)
             row(d ? "analyst.recap.team" : "analyst.recap.distance",metres(stats.distance))
-            row("analyst.coverage",pct(stats.seconds / report.duration))
-            row("analyst.observed",number(stats.seconds)+" / "+number(report.duration)+" s")
             row("analyst.average",pace(stats.speed / (d ? 2 : 1)))
             if stats.peak > 0 { row("analyst.peak",pace(stats.peak)) }
             row("analyst.lateral",metres(stats.lateral))
@@ -265,7 +254,8 @@ struct AnalystReportView: View {
             row("analyst.longest",number(lengths.max() ?? 0)+" s")
             if !shots.isEmpty { row("analyst.shots",number(Double(shots.reduce(0,+))/Double(shots.count))) }
             row("analyst.inPlay",pct(total/report.duration))
-            ForEach(RallyTag.Ending.allCases.dropFirst(),id:\.self) { reason in
+            // Anciennes annotations manuelles : seuls les coups gagnants, erreurs provoquées et fautes restent affichés.
+            ForEach(RallyTag.Ending.allCases.dropFirst().filter { $0 != .unforced },id:\.self) { reason in
                 let count = entries.filter { $0.ending == reason && $0.won == (reason == .winner) }.count
                 row(LocalizedStringKey("analyst.outcome."+reason.rawValue),String(count))
             }
