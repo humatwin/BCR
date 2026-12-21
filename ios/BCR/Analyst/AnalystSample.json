@@ -343,16 +343,19 @@
         "strokes": [
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "serve",
             "time": 243.04999999999998
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 244.44
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 246.36
           }
@@ -369,16 +372,19 @@
         "strokes": [
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "serve",
             "time": 260.65000000000003
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 261.72
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 263.16
           }
@@ -395,16 +401,19 @@
         "strokes": [
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "serve",
             "time": 275.05
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "unknown",
             "time": 276.88
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "unknown",
             "time": 278
           }
@@ -421,16 +430,19 @@
         "strokes": [
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "serve",
             "time": 299.69
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "lift",
             "time": 300.2
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 303.16
           }
@@ -438,7 +450,7 @@
       },
       {
         "end": 314.12,
-        "finish": "unknown",
+        "finish": "winner",
         "nextServe": {
           "mine": true,
           "shot": "serve",
@@ -447,21 +459,25 @@
         "strokes": [
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "serve",
             "time": 311.21000000000004
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "smash",
             "time": 311.92
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "drive",
             "time": 312.28
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 312.56
           }
@@ -469,7 +485,7 @@
       },
       {
         "end": 335.88,
-        "finish": "winner",
+        "finish": "net",
         "nextServe": {
           "mine": true,
           "shot": "serve",
@@ -478,36 +494,43 @@
         "strokes": [
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "serve",
             "time": 329.45000000000005
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "drive",
             "time": 329.76
           },
           {
             "mine": true,
-            "shot": "unknown",
+            "rearCourt": false,
+            "shot": "block",
             "time": 330.12
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "lift",
             "time": 330.8
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "smash",
             "time": 333.36
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 334.08
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 334.8
           }
@@ -524,16 +547,19 @@
         "strokes": [
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "serve",
             "time": 348.65000000000003
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "net",
             "time": 349.28
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 350.08
           }
@@ -550,21 +576,25 @@
         "strokes": [
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "serve",
             "time": 363.37
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 363.92
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "lift",
             "time": 365.32
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "lift",
             "time": 367.84
           },
@@ -576,15 +606,17 @@
           {
             "mine": false,
             "shot": "net",
-            "time": 370.08
+            "time": 370.12
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 371.04
           },
           {
             "mine": true,
+            "rearCourt": true,
             "shot": "unknown",
             "time": 374.12
           }
@@ -601,16 +633,19 @@
         "strokes": [
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "serve",
             "time": 387.05
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "net",
             "time": 387.84
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 388.64
           }
@@ -627,56 +662,67 @@
         "strokes": [
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "serve",
             "time": 406.89000000000004
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "net",
             "time": 407.4
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "net",
             "time": 408.32
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 409.12
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "drop",
             "time": 410.2
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 411.64
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 412.52
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "lift",
             "time": 413.48
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "drop",
             "time": 415.88
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "lift",
             "time": 417.4
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 419.16
           }
@@ -693,36 +739,43 @@
         "strokes": [
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "serve",
             "time": 436.65000000000003
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 438.04
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "drop",
             "time": 440.52
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "net",
             "time": 441.56
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "net",
             "time": 442.36
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 443.28
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 446.68
           }
@@ -739,21 +792,25 @@
         "strokes": [
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "serve",
             "time": 463.85
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 464.44
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "drop",
-            "time": 465.8
+            "time": 465.84
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 467.28
           }
@@ -770,16 +827,19 @@
         "strokes": [
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "serve",
             "time": 487.21000000000004
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 488.6
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 494.04
           }
@@ -796,31 +856,37 @@
         "strokes": [
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "serve",
             "time": 508.97
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "lift",
             "time": 509.76
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "drop",
             "time": 512.2
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 513.48
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 514.44
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "drop",
             "time": 515.96
           },
@@ -842,16 +908,19 @@
         "strokes": [
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "serve",
             "time": 533.9300000000001
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 534.64
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 535.08
           }
@@ -868,26 +937,31 @@
         "strokes": [
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "serve",
             "time": 556.01
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "drop",
             "time": 558.48
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "lift",
             "time": 559.56
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 561.36
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 563.6
           },
@@ -898,16 +972,19 @@
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "drop",
-            "time": 566.2
+            "time": 566.24
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "net",
             "time": 567.56
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "lift",
             "time": 568.48
           },
@@ -918,11 +995,13 @@
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "block",
             "time": 570.32
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "lift",
             "time": 571.28
           },
@@ -933,26 +1012,31 @@
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "drop",
             "time": 576.6
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 577.92
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "net",
             "time": 578.84
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 579.84
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 581.96
           }
@@ -969,11 +1053,13 @@
         "strokes": [
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "serve",
             "time": 612.97
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 614.56
           }
@@ -990,18 +1076,21 @@
         "strokes": [
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "serve",
             "time": 632.1700000000001
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "net",
             "time": 632.76
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
-            "time": 633.52
+            "time": 633.48
           },
           {
             "mine": false,
@@ -1026,36 +1115,43 @@
         "strokes": [
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "serve",
             "time": 667.37
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
-            "time": 668.32
+            "time": 668.28
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "smash",
             "time": 669.44
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 669.84
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "smash",
             "time": 671.44
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 671.72
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 673.68
           },
@@ -1066,31 +1162,37 @@
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "unknown",
             "time": 676.28
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "net",
             "time": 677.96
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "net",
             "time": 678.96
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 679.92
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 682.2
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "unknown",
             "time": 683.08
           }
@@ -1098,40 +1200,52 @@
       },
       {
         "end": 723.64,
-        "finish": "unknown",
+        "finish": "winner",
+        "nextServe": {
+          "mine": true,
+          "shot": "serve",
+          "time": 795.37
+        },
         "strokes": [
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "serve",
             "time": 708.97
           },
           {
             "mine": true,
+            "rearCourt": true,
             "shot": "drop",
             "time": 712.48
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 713.36
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "unknown",
             "time": 714.6
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 716.12
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "lift",
             "time": 717.04
           },
           {
             "mine": true,
+            "rearCourt": true,
             "shot": "clear",
             "time": 718.72
           },
@@ -1142,6 +1256,7 @@
           },
           {
             "mine": true,
+            "rearCourt": true,
             "shot": "unknown",
             "time": 722.32
           }
@@ -1158,11 +1273,13 @@
         "strokes": [
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "serve",
             "time": 795.37
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 796
           },
@@ -1173,16 +1290,19 @@
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 798.76
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "lift",
             "time": 800.6
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "unknown",
             "time": 802.56
           }
@@ -1190,65 +1310,82 @@
       },
       {
         "end": 836.76,
-        "finish": "unknown",
+        "finish": "winner",
+        "nextServe": {
+          "mine": true,
+          "shot": "serve",
+          "time": 873.13
+        },
         "strokes": [
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "serve",
             "time": 817.77
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 818.96
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 820.44
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "unknown",
             "time": 821.4
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "net",
             "time": 822.16
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 823.6
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "smash",
             "time": 826.52
           },
           {
             "mine": true,
+            "rearCourt": true,
             "shot": "unknown",
             "time": 827.2
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "unknown",
             "time": 828.12
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "lift",
             "time": 829.08
           },
           {
             "mine": false,
-            "shot": "unknown",
-            "time": 830.44
+            "rearCourt": true,
+            "shot": "drop",
+            "time": 830.48
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "lift",
             "time": 832.16
           },
@@ -1261,60 +1398,76 @@
       },
       {
         "end": 886.72,
-        "finish": "unknown",
+        "finish": "out",
+        "nextServe": {
+          "mine": true,
+          "shot": "serve",
+          "time": 926.89
+        },
         "strokes": [
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "serve",
             "time": 873.13
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 873.76
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 874.64
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 876.56
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 877.6
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "net",
             "time": 878.32
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "net",
             "time": 879.16
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 880.12
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "drop",
             "time": 882.68
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "net",
             "time": 883.68
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 884.68
           }
@@ -1331,36 +1484,43 @@
         "strokes": [
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "serve",
             "time": 926.89
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 927.56
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "drop",
             "time": 928.68
           },
           {
             "mine": true,
-            "shot": "drive",
+            "rearCourt": false,
+            "shot": "unknown",
             "time": 929.36
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
-            "time": 930.12
+            "time": 930.2
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "smash",
             "time": 931.48
           },
           {
             "mine": true,
+            "rearCourt": true,
             "shot": "unknown",
             "time": 932
           }
@@ -1377,71 +1537,85 @@
         "strokes": [
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "serve",
             "time": 951.53
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "net",
             "time": 953.04
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 954
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "unknown",
             "time": 955.72
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 957.24
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "unknown",
             "time": 958.04
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "smash",
             "time": 959.32
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "drive",
             "time": 959.72
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 960
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "smash",
             "time": 960.68
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "drive",
             "time": 961.04
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 961.52
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "drive",
             "time": 961.84
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 962.44
           }
@@ -1458,26 +1632,31 @@
         "strokes": [
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "serve",
             "time": 989.9300000000001
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 991.44
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 993.28
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "lift",
             "time": 995.2
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "unknown",
             "time": 997.96
           }
@@ -1494,21 +1673,25 @@
         "strokes": [
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "serve",
             "time": 1016.1700000000001
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1016.84
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "net",
             "time": 1018.64
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1019.4
           }
@@ -1525,41 +1708,49 @@
         "strokes": [
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "serve",
             "time": 1036.9699999999998
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "net",
             "time": 1037.4
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "lift",
             "time": 1038.28
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "smash",
             "time": 1041.92
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1042.52
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "drive",
             "time": 1042.92
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "drive",
             "time": 1043.32
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1043.56
           }
@@ -1576,11 +1767,13 @@
         "strokes": [
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "serve",
             "time": 1059.37
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1060.68
           }
@@ -1597,31 +1790,37 @@
         "strokes": [
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "serve",
             "time": 1075.37
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "net",
             "time": 1076.12
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1076.92
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1079.24
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1080.84
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "unknown",
             "time": 1081.84
           }
@@ -1629,7 +1828,7 @@
       },
       {
         "end": 1144.56,
-        "finish": "unknown",
+        "finish": "out",
         "nextServe": {
           "mine": true,
           "shot": "serve",
@@ -1638,26 +1837,31 @@
         "strokes": [
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "serve",
             "time": 1118.25
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "drive",
             "time": 1118.88
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1119.48
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "net",
             "time": 1120.24
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "lift",
             "time": 1121.04
           },
@@ -1668,6 +1872,7 @@
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1123.72
           },
@@ -1678,16 +1883,19 @@
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1125.72
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "lift",
             "time": 1127.96
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "smash",
             "time": 1130.68
           },
@@ -1698,46 +1906,55 @@
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "block",
             "time": 1132.16
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "lift",
             "time": 1133.2
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "unknown",
             "time": 1134.76
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "drop",
             "time": 1135.84
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "net",
             "time": 1136.8
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1137.8
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "unknown",
             "time": 1139.24
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "clear",
             "time": 1140.44
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1141.64
           },
@@ -1759,36 +1976,43 @@
         "strokes": [
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "serve",
             "time": 1171.6899999999998
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "block",
             "time": 1172.12
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1172.96
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "clear",
             "time": 1174.68
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "smash",
             "time": 1175.6
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1175.96
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1176.44
           }
@@ -1810,21 +2034,25 @@
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1195.36
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1195.88
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "smash",
             "time": 1197.44
           },
           {
             "mine": true,
+            "rearCourt": true,
             "shot": "unknown",
             "time": 1198.04
           }
@@ -1841,6 +2069,7 @@
         "strokes": [
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "serve",
             "time": 1213.29
           },
@@ -1851,31 +2080,37 @@
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1215.08
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "lift",
             "time": 1215.92
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "drop",
             "time": 1217.16
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "net",
             "time": 1218.04
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "net",
             "time": 1219.04
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1219.72
           }
@@ -1887,16 +2122,19 @@
         "strokes": [
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "serve",
             "time": 1235.37
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "net",
             "time": 1236.8
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1238.68
           }
@@ -1913,56 +2151,73 @@
         "strokes": [
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "serve",
             "time": 1345.77
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1346.32
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1348.24
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "net",
             "time": 1348.96
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "net",
             "time": 1349.64
           },
           {
             "mine": true,
-            "shot": "unknown",
-            "time": 1350.8
+            "rearCourt": false,
+            "shot": "smash",
+            "time": 1350.6
+          },
+          {
+            "mine": false,
+            "rearCourt": false,
+            "shot": "lift",
+            "time": 1350.84
           },
           {
             "mine": true,
+            "rearCourt": true,
             "shot": "drop",
             "time": 1352.36
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1353.88
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1355.6
           },
           {
             "mine": true,
+            "rearCourt": true,
             "shot": "unknown",
             "time": 1356.52
           },
           {
             "mine": true,
+            "rearCourt": true,
             "shot": "unknown",
             "time": 1358.48
           }
@@ -1984,16 +2239,19 @@
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "net",
             "time": 1376.4
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "net",
             "time": 1377.16
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1377.76
           }
@@ -2010,11 +2268,13 @@
         "strokes": [
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "serve",
             "time": 1394.4099999999999
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1395.04
           }
@@ -2036,21 +2296,25 @@
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "net",
             "time": 1411.56
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "lift",
             "time": 1412.4
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "clear",
             "time": 1414.64
           },
           {
             "mine": true,
+            "rearCourt": true,
             "shot": "clear",
             "time": 1415.56
           },
@@ -2061,31 +2325,37 @@
           },
           {
             "mine": true,
+            "rearCourt": true,
             "shot": "block",
             "time": 1418.4
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "net",
             "time": 1419.4
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "lift",
             "time": 1420.28
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "smash",
             "time": 1421.44
           },
           {
             "mine": true,
+            "rearCourt": true,
             "shot": "unknown",
             "time": 1421.88
           },
           {
             "mine": true,
+            "rearCourt": true,
             "shot": "unknown",
             "time": 1423.72
           }
@@ -2102,6 +2372,7 @@
         "strokes": [
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "serve",
             "time": 1459.05
           }
@@ -2118,26 +2389,31 @@
         "strokes": [
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "serve",
             "time": 1471.2099999999998
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "net",
             "time": 1471.8
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "net",
             "time": 1472.56
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "net",
             "time": 1473.52
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "net",
             "time": 1474.16
           }
@@ -2175,11 +2451,13 @@
         "strokes": [
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "serve",
             "time": 1511.2099999999998
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1513.24
           }
@@ -2196,26 +2474,31 @@
         "strokes": [
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "serve",
             "time": 1541.9299999999998
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "block",
             "time": 1542.56
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "net",
             "time": 1543.28
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "net",
             "time": 1544.08
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1544.8
           }
@@ -2232,21 +2515,25 @@
         "strokes": [
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "serve",
             "time": 1561.4499999999998
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "net",
             "time": 1562.12
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "net",
             "time": 1562.96
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1563.68
           },
@@ -2268,16 +2555,19 @@
         "strokes": [
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "serve",
             "time": 1588.33
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "net",
             "time": 1589.2
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1590.16
           }
@@ -2299,41 +2589,49 @@
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1605.92
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "net",
             "time": 1606.64
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "lift",
             "time": 1607.6
           },
           {
             "mine": true,
+            "rearCourt": true,
             "shot": "unknown",
             "time": 1608.8
           },
           {
             "mine": true,
+            "rearCourt": true,
             "shot": "drop",
             "time": 1610
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1611.76
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1613.12
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1615
           }
@@ -2350,11 +2648,13 @@
         "strokes": [
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "serve",
             "time": 1632.1699999999998
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1632.88
           },
@@ -2365,26 +2665,31 @@
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1636.16
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "lift",
             "time": 1637.64
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "drop",
             "time": 1639.32
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1640.16
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1641.64
           }
@@ -2401,41 +2706,49 @@
         "strokes": [
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "serve",
             "time": 1659.37
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "net",
             "time": 1659.92
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1660.72
           },
           {
             "mine": true,
+            "rearCourt": true,
             "shot": "drop",
             "time": 1662.44
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1663.56
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "unknown",
             "time": 1665.6
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1667.48
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1668.6
           },
@@ -2457,6 +2770,7 @@
         "strokes": [
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "serve",
             "time": 1707.05
           },
@@ -2467,31 +2781,37 @@
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "block",
             "time": 1708.68
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1709.52
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1710.36
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "net",
             "time": 1712.56
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1713.52
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1714.8
           }
@@ -2508,41 +2828,49 @@
         "strokes": [
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "serve",
             "time": 1732.9699999999998
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "net",
             "time": 1733.76
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "lift",
             "time": 1734.52
           },
           {
             "mine": true,
+            "rearCourt": true,
             "shot": "unknown",
             "time": 1735.8
           },
           {
             "mine": true,
+            "rearCourt": true,
             "shot": "drop",
             "time": 1737.24
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "drive",
             "time": 1738.28
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1738.84
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1739.2
           }
@@ -2559,23 +2887,26 @@
         "strokes": [
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "serve",
             "time": 1756.6499999999999
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "block",
             "time": 1757.12
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "lift",
             "time": 1757.76
           },
           {
             "mine": true,
             "shot": "unknown",
-            "time": 1760.16
+            "time": 1760.2
           }
         ]
       },
@@ -2590,11 +2921,13 @@
         "strokes": [
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "serve",
             "time": 1779.05
           },
           {
             "mine": true,
+            "rearCourt": true,
             "shot": "smash",
             "time": 1781.4
           },
@@ -2607,10 +2940,16 @@
       },
       {
         "end": 1813.12,
-        "finish": "unknown",
+        "finish": "net",
+        "nextServe": {
+          "mine": true,
+          "shot": "serve",
+          "time": 1877.61
+        },
         "strokes": [
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "serve",
             "time": 1799.2099999999998
           },
@@ -2621,26 +2960,31 @@
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1802.4
           },
           {
             "mine": true,
+            "rearCourt": true,
             "shot": "unknown",
             "time": 1803.36
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "lift",
             "time": 1804.2
           },
           {
             "mine": true,
+            "rearCourt": true,
             "shot": "drop",
             "time": 1806.44
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1808.36
           }
@@ -2657,56 +3001,67 @@
         "strokes": [
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "serve",
             "time": 1877.61
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "net",
             "time": 1878.12
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "net",
             "time": 1878.88
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1879.68
           },
           {
             "mine": false,
-            "shot": "lift",
+            "rearCourt": false,
+            "shot": "unknown",
             "time": 1881.56
           },
           {
-            "mine": true,
-            "shot": "unknown",
+            "mine": false,
+            "rearCourt": false,
+            "shot": "lift",
             "time": 1882.64
           },
           {
             "mine": true,
+            "rearCourt": true,
             "shot": "smash",
             "time": 1883.96
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "unknown",
             "time": 1884.44
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "net",
             "time": 1885.52
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "net",
             "time": 1886.4
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "lift",
             "time": 1887.2
           },
@@ -2717,31 +3072,37 @@
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "net",
             "time": 1889.76
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "net",
             "time": 1890.64
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "net",
             "time": 1891.44
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "lift",
             "time": 1892.44
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "smash",
             "time": 1894.44
           },
           {
             "mine": true,
+            "rearCourt": true,
             "shot": "unknown",
             "time": 1894.68
           }
@@ -2758,11 +3119,13 @@
         "strokes": [
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "serve",
             "time": 1917.29
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "net",
             "time": 1917.6
           }
@@ -2779,36 +3142,43 @@
         "strokes": [
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "serve",
             "time": 1938.73
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1939.28
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "smash",
             "time": 1940.76
           },
           {
             "mine": true,
+            "rearCourt": true,
             "shot": "unknown",
             "time": 1941.28
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "block",
             "time": 1941.64
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "net",
             "time": 1942.48
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "lift",
             "time": 1943.28
           },
@@ -2819,11 +3189,13 @@
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1946.32
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1948.04
           }
@@ -2840,11 +3212,13 @@
         "strokes": [
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "serve",
             "time": 1963.05
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1963.44
           }
@@ -2853,6 +3227,11 @@
       {
         "end": 1998.4,
         "finish": "net",
+        "nextServe": {
+          "mine": true,
+          "shot": "serve",
+          "time": 2041.1299999999999
+        },
         "strokes": [
           {
             "mine": true,
@@ -2861,11 +3240,13 @@
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1985.28
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "drop",
             "time": 1987.6
           },
@@ -2876,16 +3257,19 @@
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "net",
             "time": 1989.28
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1990
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1990.8
           },
@@ -2896,16 +3280,19 @@
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "lift",
             "time": 1992.4
           },
           {
             "mine": true,
+            "rearCourt": true,
             "shot": "drop",
             "time": 1994.56
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 1996.4
           }
@@ -2922,51 +3309,61 @@
         "strokes": [
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "serve",
             "time": 2041.1299999999999
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "net",
             "time": 2041.8
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "net",
             "time": 2042.48
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "lift",
             "time": 2043.28
           },
           {
             "mine": true,
+            "rearCourt": true,
             "shot": "drop",
             "time": 2045.68
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 2046.92
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 2047.68
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 2048.28
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "lift",
             "time": 2050.56
           },
           {
             "mine": true,
+            "rearCourt": true,
             "shot": "smash",
             "time": 2053
           },
@@ -2977,16 +3374,19 @@
           },
           {
             "mine": false,
-            "shot": "lift",
+            "rearCourt": false,
+            "shot": "unknown",
             "time": 2054.64
           },
           {
-            "mine": true,
+            "mine": false,
+            "rearCourt": true,
             "shot": "drop",
             "time": 2057.68
           },
           {
-            "mine": false,
+            "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 2058.6
           }
@@ -3008,11 +3408,13 @@
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "smash",
             "time": 2079.64
           },
           {
             "mine": true,
+            "rearCourt": true,
             "shot": "unknown",
             "time": 2079.96
           }
@@ -3029,26 +3431,31 @@
         "strokes": [
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "serve",
             "time": 2093.61
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "drive",
             "time": 2094.04
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "drive",
             "time": 2094.48
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "block",
             "time": 2094.84
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 2095.52
           }
@@ -3065,31 +3472,37 @@
         "strokes": [
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "serve",
             "time": 2110.5699999999997
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "lift",
             "time": 2111.6
           },
           {
             "mine": false,
+            "rearCourt": true,
             "shot": "unknown",
             "time": 2112.72
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 2114.84
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 2115.68
           },
           {
             "mine": true,
+            "rearCourt": true,
             "shot": "unknown",
             "time": 2116.88
           }
@@ -3106,11 +3519,13 @@
         "strokes": [
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "serve",
             "time": 2143.5299999999997
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 2144.96
           }
@@ -3118,7 +3533,7 @@
       },
       {
         "end": 2168.92,
-        "finish": "unknown",
+        "finish": "winner",
         "nextServe": {
           "mine": false,
           "shot": "serve",
@@ -3127,21 +3542,25 @@
         "strokes": [
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "serve",
             "time": 2162.73
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "lift",
             "time": 2163.4
           },
           {
             "mine": true,
+            "rearCourt": true,
             "shot": "drop",
             "time": 2166.52
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 2166.92
           }
@@ -3158,11 +3577,13 @@
         "strokes": [
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "serve",
             "time": 2180.33
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 2180.8
           },
@@ -3173,6 +3594,7 @@
           },
           {
             "mine": true,
+            "rearCourt": true,
             "shot": "unknown",
             "time": 2183.4
           }
@@ -3189,21 +3611,25 @@
         "strokes": [
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "serve",
             "time": 2198.25
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 2199.68
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "drop",
             "time": 2202.92
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 2203.96
           }
@@ -3215,26 +3641,31 @@
         "strokes": [
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "serve",
             "time": 2218.73
           },
           {
-            "mine": true,
-            "shot": "unknown",
+            "mine": false,
+            "rearCourt": false,
+            "shot": "lift",
             "time": 2219.84
           },
           {
             "mine": true,
+            "rearCourt": true,
             "shot": "drop",
             "time": 2221
           },
           {
             "mine": false,
+            "rearCourt": false,
             "shot": "net",
             "time": 2221.92
           },
           {
             "mine": true,
+            "rearCourt": false,
             "shot": "unknown",
             "time": 2222.88
           },
@@ -3245,6 +3676,7 @@
           },
           {
             "mine": true,
+            "rearCourt": true,
             "shot": "unknown",
             "time": 2225.24
           }

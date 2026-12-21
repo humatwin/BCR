@@ -120,9 +120,18 @@ Les 49 rallyes ont été repérés manuellement. Le serveur suivant observé à 
 
 En contrôle complémentaire sur le match télévisé avec coupures de 75 rallyes, les deux versions donnent les mêmes nombres de gagnants (21 / 3 / 51) et de fins (17 / 7 / 51). Le gain observé concerne les plans fixes en simple.
 
-### Exemple gratuit et deuxième match en plan fixe · 20 décembre 2026
+### Vue d’ensemble et exemple gratuit · 21 décembre 2026
 
-**Plus → Analyste IA → Voir un exemple** charge le rapport local de Shi Yuqi – Lin Hangyang (0016, 38 min 10 s). « Mon côté » suit Shi, « Autre côté » suit Lin. Les deux fiches et la chronologie reprennent l’analyse complète, sans vidéo, données de compte, correction manuelle des prédictions ou consommation de crédit. Le rapport contient 68 rallyes, 63 points attribués dont 61 à l’aide du service suivant, et 49 fins classées. Les valeurs de l’exemple sont des estimations. La date est neutralisée et l’identifiant est propre à l’exemple.
+Pour ajuster les coins, agrandir l’image du terrain puis déplacer les repères à 1× ou 2×. Confirmer le cadre après modification. « Mon côté » et « Autre côté » changent les exercices. En double, les résultats concernent la paire. Le bilan compare les taux de réussite au service, en réception, selon la longueur et avec au moins un coup au filet. Il faut six points attribués et deux tiers de résultats connus dans une catégorie. Le meilleur taux à partir de 55 % est présenté comme point fort. Un taux inférieur peut être affiché comme meilleur taux relatif. Les exercices proposés suivent les catégories retenues. Ces seuils sont des choix de présentation.
+
+« Plus » contient la comparaison, les échanges de 1 à 3, 4 à 8 et 9 frappes ou plus, le plus long en nombre de frappes et la chronologie. Les pertes rapides exigent un service détecté. Les frappes non classées comptent dans la longueur. Pour le fond en simple, le dernier tiers est estimé avec les pieds du frappeur. Une réponse en 0,8 s ou moins indique un délai court, sans prouver la pression. La part des lobs et dégagements utilise uniquement les réponses classées. Les anciens rapports sans position par frappe gardent cette donnée vide.
+
+Une sortie ou une faute au filet ne permet pas à elle seule de distinguer une faute directe d’une faute provoquée. La vérification manuelle est enregistrée localement sur les vidéos personnelles et temporaire dans l’exemple. W/UE exige la vérification de toutes les fautes détectées du côté et un dénominateur positif. Les fins inconnues sont exclues.
+
+
+**Plus → Analyste IA → Voir un exemple** charge le rapport local de Shi Yuqi – Lin Hangyang (0016, 38 min 10 s). « Mon côté » suit Shi, « Autre côté » suit Lin. Les deux fiches et la chronologie reprennent l’analyse complète, sans vidéo, données de compte, correction manuelle des prédictions ou consommation de crédit. Le rapport contient 68 rallyes, 67 points attribués dont 66 à l’aide du service suivant, et 56 fins classées. Les 442 frappes donnent une moyenne de 6,5. Le plus long échange compte 22 frappes à 18 min 38 s. Les valeurs de l’exemple sont des estimations. La date est neutralisée et l’identifiant est propre à l’exemple.
+
+### Sélection initiale du match exemple · 20 décembre 2026
 
 Pour choisir entre les deux plans fixes, on compte les rallyes annotés dont le gagnant et la nature de la fin sont tous deux corrects. Le dénominateur inclut les abstentions. Shi – Lin obtient 24/36 (66,7 %) et Shi – Su 25/52 (48,1 %). Le premier match a servi au réglage du moteur. La sélection de cet exemple ne mesure donc pas la fiabilité générale.
 

@@ -1,5 +1,9 @@
 # BCR handoff • 2026-12-20
 
+## Analyste IA · vue d’ensemble · 21 décembre 2026
+
+Les conseils varient selon le côté. « Plus » regroupe la comparaison, la longueur des échanges, la vérification des fautes et les détails. L’exemple Shi – Lin a été recalculé avec le moteur actuel. Les coins du terrain se règlent aussi en plein écran. Voir `ios/ANALYSTE.md`. Aucun changement au serveur ni aux crédits.
+
 ## Analyste IA · fins de rallye et rapports partiels · 20 décembre 2026
 
 L’Analyste examine le premier rebond et le déplacement du défenseur. Les 200 points des trois plans fixes de réglage donnent les mêmes décisions en miroir. Sur 169 fins vérifiables, les concordances passent de 132 à 137, les erreurs de 3 à 0 et les abstentions de 34 à 32. Les gagnants restent à 187 concordances et 13 abstentions. La référence est en partie visuelle.

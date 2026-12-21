@@ -1,5 +1,10 @@
 # Work queue
 
+## Analyste IA · 21 décembre 2026
+
+- [x] Ajouter les exercices par côté, la comparaison, le contrôle manuel des fautes directes, le zoom du terrain et actualiser le match exemple.
+- [ ] Vérifier le déplacement des quatre coins à 1× et 2× sur iPhone physique et la relecture des fautes avec une vidéo personnelle.
+
 ## Analyste IA · contrôle indépendant et crédits · 20 décembre 2026
 
 - [x] Revoir les fins près du filet et des lignes, comparer les résultats sur 200 rallyes et vérifier leur symétrie. Mesurer séparément sur 76 points de Chou – Gemke avec score à l’écran.

@@ -466,33 +466,31 @@ private struct CourtSetupView: View {
         VStack(alignment:.leading,spacing:Brand.Space.md) {
             Text("analyst.corners").font(Brand.TypeStyle.section)
             Text("analyst.corners.info").analystNote()
-            Image(uiImage: still ?? frame).resizable().scaledToFit()
-                .overlay {
-                    GeometryReader { proxy in
-                        let w = proxy.size.width, h = proxy.size.height
-                        let dots = setup.corners.map { CGPoint(x:$0.x*w, y:$0.y*h) }
-                        Path { path in path.addLines(dots); path.closeSubpath() }
-                            .stroke(Brand.white,style:StrokeStyle(lineWidth:2,dash:[5,3]))
-                        ForEach(0..<4, id:\.self) { i in
-                            Text("\(i+1)").font(.caption.bold())
-                                .frame(width:24,height:24).background(Brand.action,in:Circle())
-                                .overlay(Circle().stroke(Brand.white,lineWidth:2))
-                                .frame(width:44,height:44).contentShape(Rectangle())
-                                .position(dots[i])
-                                .gesture(DragGesture(minimumDistance:0,coordinateSpace:.named("court")).onChanged { drag in
-                                    setup.corners[i] = FloorPoint(min(1,max(0,drag.location.x/w)),
-                                                                  min(1,max(0,drag.location.y/h)))
-                                    confirmed = false
-                                })
-                                .accessibilityLabel("analyst.corner \(i+1)")
-                                .accessibilityAction(named:Text("analyst.left")) { nudge(i,-0.005,0) }
-                                .accessibilityAction(named:Text("analyst.right")) { nudge(i,0.005,0) }
-                                .accessibilityAction(named:Text("analyst.up")) { nudge(i,0,-0.005) }
-                                .accessibilityAction(named:Text("analyst.down")) { nudge(i,0,0.005) }
+            courtImage
+            Button { editingCourt = true } label: {
+                Label("coach.enlarge",systemImage:"arrow.up.left.and.arrow.down.right")
+            }
+            .fullScreenCover(isPresented:$editingCourt) {
+                VStack {
+                    HStack {
+                        Button { zoom = zoom == 1 ? 2 : 1 } label: {
+                            Label(zoom == 1 ? "2×" : "1×",systemImage:"plus.magnifyingglass")
                         }
-                    }.coordinateSpace(name:"court")
+                        Spacer()
+                        Button("coach.done") { editingCourt = false }.bold()
+                    }.padding()
+                    GeometryReader { proxy in
+                        let image = still ?? frame
+                        let ratio = image.size.width / max(1,image.size.height)
+                        let width = max(1,min(proxy.size.width-48,(proxy.size.height-48)*ratio))*zoom
+                        ScrollView([.horizontal,.vertical]) {
+                            courtImage.frame(width:width).padding(24)
+                                .frame(minWidth:proxy.size.width,minHeight:proxy.size.height)
+                        }
+                    }
+                    Text("coach.zoomHelp").font(.caption).padding()
                 }
-                .padding(.vertical, Brand.Space.sm)
+            }
             HStack {
                 Text(time.clockLabel).monospacedDigit()
                 Slider(value:$time, in:0...max(0.1,duration-0.1),onEditingChanged:{ active in
@@ -535,6 +533,38 @@ private struct CourtSetupView: View {
                 still = UIImage(cgImage:preview.0)
             }
         }
+    }
+
+    @State private var editingCourt = false
+    @State private var zoom: CGFloat = 2
+    private var courtImage: some View {
+            Image(uiImage: still ?? frame).resizable().scaledToFit()
+                .overlay {
+                    GeometryReader { proxy in
+                        let w = proxy.size.width, h = proxy.size.height
+                        let dots = setup.corners.map { CGPoint(x:$0.x*w, y:$0.y*h) }
+                        Path { path in path.addLines(dots); path.closeSubpath() }
+                            .stroke(Brand.white,style:StrokeStyle(lineWidth:2,dash:[5,3]))
+                        ForEach(0..<4, id:\.self) { i in
+                            Text("\(i+1)").font(.caption.bold())
+                                .frame(width:24,height:24).background(Brand.action,in:Circle())
+                                .overlay(Circle().stroke(Brand.white,lineWidth:2))
+                                .frame(width:44,height:44).contentShape(Rectangle())
+                                .position(dots[i])
+                                .highPriorityGesture(DragGesture(minimumDistance:0,coordinateSpace:.named("court")).onChanged { drag in
+                                    setup.corners[i] = FloorPoint(min(1,max(0,drag.location.x/w)),
+                                                                  min(1,max(0,drag.location.y/h)))
+                                    confirmed = false
+                                })
+                                .accessibilityLabel("analyst.corner \(i+1)")
+                                .accessibilityAction(named:Text("analyst.left")) { nudge(i,-0.005,0) }
+                                .accessibilityAction(named:Text("analyst.right")) { nudge(i,0.005,0) }
+                                .accessibilityAction(named:Text("analyst.up")) { nudge(i,0,-0.005) }
+                                .accessibilityAction(named:Text("analyst.down")) { nudge(i,0,0.005) }
+                        }
+                    }.coordinateSpace(name:"court")
+                }
+                .padding(.vertical, Brand.Space.sm)
     }
 
     private func nudge(_ i: Int, _ dx: Double, _ dy: Double) {

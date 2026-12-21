@@ -74,6 +74,7 @@ struct RallySummary: View {
                     }
                 }
             }
+            if shots.contains(where:{ $0.shot == .unknown }) { Text("coach.unknown").analystNote() }
             if shots.isEmpty { Text("analyst.shuttle.none").analystNote() }
             Divider()
             metric("analyst.shuttle.visibility",coverage.formatted(.percent.precision(.fractionLength(0))))

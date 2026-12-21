@@ -49,15 +49,31 @@ struct AnalystReportView: View {
                             Label("analyst.partial", systemImage: "exclamationmark.triangle")
                                 .foregroundStyle(Brand.accent)
                         }
-                        moments(reader)
-                        if let review = report.shuttle {
-                            RallySummary(review: review, opponent: opponent, doubles: d, playable: player != nil) {
-                                play($0, reader)
-                            }
+                        let guide = report.shuttle.map { review in
+                            MatchGuide(review:review,opponent:opponent,doubles:d,sample:sample,
+                                       playable:player != nil,play:{ play($0,reader) },mark:{ i, value in
+                                var copy = report
+                                copy.shuttle?.sequences[i].unforced = value
+                                if sample { report = copy } else { save(copy) }
+                            })
                         }
-                        court
-                        details
-                        if !report.rallies.isEmpty { rallyReview(reader) }
+                        if let guide { guide }
+                        DisclosureGroup("coach.more") {
+                            VStack(alignment:.leading,spacing:Brand.Space.md) {
+                                if let guide { guide.statistics }
+                                if !opponent || report.opponent != nil { moments(reader) }
+                                if let review = report.shuttle {
+                                    RallySummary(review:review,opponent:opponent,doubles:d,playable:player != nil) {
+                                        play($0,reader)
+                                    }
+                                }
+                                if !opponent || report.opponent != nil {
+                                    court
+                                    details
+                                }
+                                if !report.rallies.isEmpty { rallyReview(reader) }
+                            }.padding(.top,Brand.Space.md)
+                        }.font(.headline)
                         Text("analyst.limitations").analystNote()
                     }
                     .padding(.horizontal, Brand.Space.lg)
@@ -153,6 +169,7 @@ struct AnalystReportView: View {
     private var details: some View {
         VStack(alignment:.leading,spacing:Brand.Space.md) {
             Text("analyst.pace").font(Brand.TypeStyle.section)
+            row(d ? "analyst.recap.team" : "analyst.recap.distance",metres(stats.distance))
             row("analyst.coverage",pct(stats.seconds / report.duration))
             row("analyst.observed",number(stats.seconds)+" / "+number(report.duration)+" s")
             row("analyst.average",pace(stats.speed / (d ? 2 : 1)))

@@ -90,7 +90,7 @@ final class AnalystShuttleTests: XCTestCase {
         let rallies = review.sequences
         XCTAssertEqual(rallies.count, 68)
         XCTAssertTrue(rallies.allSatisfy { $0.strokes.first?.shot == .serve })
-        XCTAssertEqual(rallies.filter { $0.nextServe != nil }.count, 61)
+        XCTAssertEqual(rallies.filter { $0.nextServe != nil }.count, 66)
         for (current, next) in zip(rallies, rallies.dropFirst()) {
             XCTAssertLessThanOrEqual(current.end, next.id)
             if let serve = current.nextServe {
@@ -101,10 +101,10 @@ final class AnalystShuttleTests: XCTestCase {
         XCTAssertNil(rallies.last?.nextServe)
         let mine = AnalystRallyHighlights(review, opponent: false)
         let other = AnalystRallyHighlights(review, opponent: true)
-        XCTAssertEqual(mine.decided, 63)
-        XCTAssertEqual(mine.won, 37)
+        XCTAssertEqual(mine.decided, 67)
+        XCTAssertEqual(mine.won, 41)
         XCTAssertEqual(other.won, 26)
-        XCTAssertEqual(mine.winners + other.winners + mine.faults + other.faults, 49)
+        XCTAssertEqual(mine.winners + other.winners + mine.faults + other.faults, 56)
         for locale in ["fr","en","zh-Hans"] {
             let path = try XCTUnwrap(Bundle.main.path(forResource:locale,ofType:"lproj"))
             let bundle = try XCTUnwrap(Bundle(path:path))

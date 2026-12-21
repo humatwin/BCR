@@ -10,6 +10,8 @@ struct AutoStroke: Codable, Sendable, Identifiable {
     let time: Double
     let mine: Bool
     let shot: RallyTag.Shot
+    // Position du frappeur en simple, absente si le suivi est ambigu.
+    var rearCourt: Bool?
     var id: Double { time }
 }
 
@@ -31,6 +33,8 @@ struct AutoRally: Codable, Sendable, Identifiable {
     let finish: Finish
     // Indice indépendant de la chute, absent des anciens rapports.
     var nextServe: AutoStroke?
+    // Qualification manuelle uniquement, sans altérer le verdict du moteur.
+    var unforced: Bool?
     var id: Double { strokes.first?.time ?? end }
     var won: Bool? { nextServe?.mine ?? finish.pointWon(last:strokes.last) }
 }
@@ -38,7 +42,7 @@ struct AutoRally: Codable, Sendable, Identifiable {
 struct ShuttleReview: Codable, Sendable {
     let sampled: Int
     let visible: Int
-    let sequences: [AutoRally]
+    var sequences: [AutoRally]
 
     var usable: Bool {
         visible >= 12 && sequences.contains {
@@ -767,6 +771,26 @@ struct ShuttleAnalysis {
     }
 
     func review(_ dots: [ShuttleDot], sampled: Int) throws -> ShuttleReview {
+        let raw = try segment(dots, sampled: sampled)
+        guard !setup.doubles else { return raw }
+        let enriched = raw.sequences.map { rally in
+            let strokes = rally.strokes.map { stroke in
+                var shot = stroke
+                let near = stroke.mine == setup.isNear(at:stroke.time)
+                let distances = feet(at:stroke.time).filter {
+                    ($0.y > 6.7) == near && (0...13.4).contains($0.y) && (0...6.1).contains($0.x)
+                }.map { abs($0.y - 6.7) }
+                if let first = distances.first, distances.allSatisfy({ ($0 >= 4.47) == (first >= 4.47) }) {
+                    shot.rearCourt = first >= 4.47
+                }
+                return shot
+            }
+            return AutoRally(strokes:strokes,end:rally.end,finish:rally.finish,nextServe:rally.nextServe)
+        }
+        return ShuttleReview(sampled:sampled,visible:raw.visible,sequences:enriched)
+    }
+
+    private func segment(_ dots: [ShuttleDot], sampled: Int) throws -> ShuttleReview {
         let starts = try serviceStarts(dots)
         guard !starts.isEmpty else { return try reviewFlights(dots[...],sampled:sampled,following:nil) }
         if starts.contains(where:{ $0.receiverOnly }) {

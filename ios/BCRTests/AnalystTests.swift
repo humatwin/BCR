@@ -111,3 +111,52 @@ final class AnalystTests: XCTestCase {
         XCTAssertNil(try AnalystArchive.load(AnalystAPI(subject:user,base:nil)).pending)
     }
 }
+
+extension AnalystTests {
+    func testOverviewOfBundledMatch() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource:"AnalystSample",withExtension:"json"))
+        let report = try JSONDecoder().decode(AnalystReport.self,from:Data(contentsOf:url))
+        let review = try XCTUnwrap(report.shuttle)
+        let a = MatchOverview(review,opponent:false), b = MatchOverview(review,opponent:true)
+        XCTAssertEqual(a.rallies,68)
+        XCTAssertEqual(a.average,6.5)
+        XCTAssertEqual(a.longest?.strokes.count,22)
+        XCTAssertEqual(a.strength,.long)
+        XCTAssertEqual(a.focus,.short)
+        XCTAssertEqual(b.focus,.long)
+        XCTAssertNil(b.strength)
+        XCTAssertEqual([a.earlyServe,a.earlyReceive,b.earlyServe,b.earlyReceive],[8,2,4,7])
+        XCTAssertEqual([a.record(.net).won,a.record(.net).decided],[19,26])
+        XCTAssertEqual([a.unknown,b.unknown],[96,98])
+        XCTAssertEqual([a.rear,a.rushed,b.rear,b.rushed],[26,8,23,5])
+        XCTAssertEqual([a.highRear,b.highRear],[2,1])
+        XCTAssertEqual(b.best,.short)
+        XCTAssertEqual(a.ratio,"—")
+        XCTAssertEqual(a.errors.count+b.errors.count,36)
+        XCTAssertEqual(a.winners+b.winners,20)
+    }
+
+    func testReviewDoesNotInferUnforcedErrors() throws {
+        let serve = AutoStroke(time:0,mine:false,shot:.serve)
+        let reply = AutoStroke(time:0.7,mine:true,shot:.unknown,rearCourt:true)
+        let loss = AutoRally(strokes:[serve,reply],end:1,finish:.net)
+        let win = AutoRally(strokes:[serve,reply],end:1,finish:.winner)
+        let missing = AutoRally(strokes:[serve,reply],end:1,finish:.unknown)
+        var data = ShuttleReview(sampled:20,visible:20,sequences:[loss,loss,win,missing])
+        data.sequences[0].unforced = true
+        let before = MatchOverview(data,opponent:false)
+        XCTAssertEqual(before.ratio,"—")
+        XCTAssertEqual(before.earlyReceive,2)
+        XCTAssertEqual(before.record(.short).decided,3)
+        XCTAssertEqual(before.rushed,4)
+        XCTAssertNil(before.focus)
+        data.sequences[1].unforced = false
+        let copy = try JSONDecoder().decode(ShuttleReview.self,from:JSONEncoder().encode(data))
+        let after = MatchOverview(copy,opponent:false)
+        XCTAssertEqual(after.direct,1)
+        XCTAssertNotEqual(after.ratio,"—")
+        XCTAssertEqual(MatchOverview(copy,opponent:true).direct,0)
+        data.sequences[0].unforced = false
+        XCTAssertEqual(MatchOverview(data,opponent:false).ratio,"—")
+    }
+}
