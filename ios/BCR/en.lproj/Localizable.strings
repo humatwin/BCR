@@ -790,10 +790,11 @@
 
 "photo.open" = "Enlarge photo";
 "photo.more" = "Show more photos";
-"photo.all" = "All photos on the website";
+"photo.all" = "Browse the photo catalogue";
+"photo.all.invite" = "Want a keepsake from your matches? Browse the full BCR Photos catalogue at bcrapp.ca and take home your best shots in high resolution, without a watermark.";
 "photo.buy" = "Buy";
 "photo.flow" = "Choose a tournament, add your photos and set your price. Select the players shown to also publish on their profiles.";
-"photo.studio" = "Open my web studio";
+"photo.studio" = "Sell my photos";
 "photo.signed" = "Contract accepted";
 "photo.offline" = "The photo service is not configured yet.";
 

@@ -18,4 +18,16 @@ final class PhotoGalleryTests: XCTestCase {
             .map { .init(mediaId: $0, publishedAt: nil) })
         XCTAssertEqual(PhotoSite.append(page, to: [first]), [first, next])
     }
+
+    func testStudioLinkCarriesOnlyAOneTimeCodeInTheFragment() throws {
+        let base = try XCTUnwrap(PhotoSite.origin("https://bcrapp.ca"))
+        let code = String(repeating: "0123456789abcdef", count: 4)
+        let link = PhotoSite.studio(base, code: code)
+        XCTAssertEqual(link.absoluteString, "https://bcrapp.ca/photographe#connexion=" + code)
+        XCTAssertNil(link.query)
+        // Code inattendu : le site s'ouvre sans code et propose la connexion.
+        for bad in ["", "abc", code.uppercased(), String(code.dropLast()) + "&", code + "0", "eyJhbGciOi.jwt.sig"] {
+            XCTAssertEqual(PhotoSite.studio(base, code: bad).absoluteString, "https://bcrapp.ca/photographe")
+        }
+    }
 }
