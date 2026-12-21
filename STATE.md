@@ -1,5 +1,9 @@
 # BCR handoff • 2026-12-20
 
+## BCR Photos · « Vendre mes photos » sans reconnexion · 21 décembre 2026
+
+Dans l’espace photographe de l’app (versions de test), « Vendre mes photos » ouvre bcrapp.ca/photographe déjà connecté au même compte. L’app demande un code de 2 minutes à usage unique (`bcr_web_handoff_v1`, migration 50) et le place dans le fragment `#connexion=` : aucun serveur Web ne le reçoit, le site l’efface aussitôt et l’échange via la fonction Edge `bcr-handoff`, qui génère une connexion Supabase sans courriel. Aucun jeton de session dans le lien. Code expiré ou déjà utilisé : le site affiche la connexion habituelle. Sous Photos, la fiche des joueurs invite à parcourir le catalogue sur bcrapp.ca. Intègre le correctif iPhone de ChatGPT (`BCR-Photos-Web-iOS.patch`, aperçus signés) en visant bcrapp.ca. Migration 50 et `bcr-handoff` sont à appliquer sur staging après accord ; le site (`src/handoff.js`) est à publier par JN. Suite iPhone 177/178 (échec antérieur `AppLanguageTests`, clés zh-Hans d’annonces et de moments forts).
+
 ## Analyste IA · analyse du match prête à vendre · 21 décembre 2026
 
 La vidéo avec la trajectoire du volant ouvre le rapport, y compris pour un rapport rouvert (trajectoire enregistrée sur l’appareil). Le résumé ne garde que des valeurs mesurées. Le profil du match décrit le style de jeu et donne des recommandations d’entraînement de badminton. Fautes directes, ratio, vérification des fautes et textes d’incertitude retirés, remplacés par une note sur la qualité de la vidéo. Détails dans `ios/ANALYSTE.md`. Aucun changement au serveur, aux crédits ni au moteur.

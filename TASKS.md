@@ -1,5 +1,12 @@
 # Work queue
 
+## BCR Photos · passage app → site · 21 décembre 2026
+
+- [x] « Vendre mes photos » ouvre le site connecté (code à usage unique, migration 50, fonction `bcr-handoff`) ; invitation au catalogue sous Photos.
+- [ ] Appliquer la migration 50 et déployer `bcr-handoff` sur staging (accord de JN), lancer `db/tests/50_web_handoff.sql`.
+- [ ] Publier le site (`src/handoff.js`), puis tester sur iPhone : un clic, studio ouvert sans connexion ; second clic sur le même lien refusé.
+- [ ] Reporter `db/backend/50` et `supabase/functions/bcr-handoff` sur dev/backend.
+
 ## Analyste IA · 21 décembre 2026
 
 - [x] Ajouter les exercices par côté, la comparaison, le contrôle manuel des fautes directes, le zoom du terrain et actualiser le match exemple.
