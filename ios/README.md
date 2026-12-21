@@ -31,7 +31,7 @@ Aucune adresse ni clé n’est écrite dans le code Swift. `BCRConfig` lit `BCRE
 Dans un `.xcconfig`, `//` ouvre un commentaire : écrire les adresses `https:/$()/hôte`. La phase « Vérifier les réglages BCR » de la cible BCR arrête la compilation si l’environnement, l’adresse Supabase ou la clé publiable manque, si la production pointe vers BCR-staging, ou si l’identifiant App Store est compilé en Release avec les réglages de préproduction. Elle avertit si `BCR_MEDIA_URL` ou `BCR_PRIVACY_URL` est vide en production.
 
 - Moments forts : `BCR_MEDIA_URL`, sinon la fonction Edge `bcr-media` en préproduction seulement. Vide en production, ils restent masqués.
-- Aperçus photo : toujours un lien signé de 60 s par `bcr_media_url_v1`, au service média (`BCR_MEDIA_URL`) s’il est réglé, sinon à la fonction Edge `bcr-web` du projet configuré. Plus aucune route `/preview`. Seul un lien `bcr-previews` du même projet est affiché.
+- Aperçus photo : toujours un lien signé de 60 s par `bcr_media_url_v1`, au service média (`BCR_MEDIA_URL`) s’il est réglé, sinon à la fonction Edge `bcr-web` en préproduction seulement. En production sans service média, la fiche annonce le nombre de photos sans les afficher. Plus aucune route `/preview`. Seul un lien `bcr-previews` du même projet est affiché.
 - `BCR_PHOTO_URL` (site BCR Photos) ne sert qu’aux liens d’achat et de studio, toujours réservés au Debug en attendant la validation App Store.
 - `BCR_PRIVACY_URL` vide : l’Analyste n’offre aucun achat.
 

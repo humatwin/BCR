@@ -14,7 +14,8 @@ BCR_SUPABASE_URL = https:/$()/lzqcugneykyvfzttbjdm.supabase.co
 BCR_SUPABASE_KEY = sb_publishable_5Em7s8uYnPwd5actc9zeOw_UTreCChA
 
 // À REMPLIR : passerelle HTTPS du service média de production (fil backend).
-// Vide : les moments forts restent masqués et les aperçus photo passent par la fonction bcr-web.
+// Vide : moments forts masqués, et la fiche annonce le nombre de photos sans les afficher
+// (bcr-web n'existe que sur BCR-staging).
 BCR_MEDIA_URL =
 // À REMPLIR avant d'ouvrir les achats Analyste : page HTTPS de confidentialité.
 // Vide : l'Analyste reste consultable mais n'offre aucun achat (AnalystAPI.privacy).

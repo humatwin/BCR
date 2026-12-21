@@ -20,10 +20,16 @@ enum PhotoSite {
     }
 
     /// Adresse qui signe un aperçu (`bcr_media_url_v1`, 60 secondes) : le service média
-    /// (`BCR_MEDIA_URL`) s'il est réglé, sinon la fonction Edge `bcr-web` du projet Supabase.
-    static func previewEndpoint(media: String?, config: BCRConfig.Values) -> URL {
-        let base = BCRConfig.httpsURL(media) ?? config.baseURL.appendingPathComponent("functions/v1/bcr-web")
-        return base.appendingPathComponent("bcr_media_url_v1")
+    /// (`BCR_MEDIA_URL`) s'il est réglé, sinon la fonction Edge `bcr-web`, déployée sur BCR-staging
+    /// seulement. En production sans service média, nil : la fiche annonce le nombre de photos.
+    static func previewEndpoint(media: String?, config: BCRConfig.Values) -> URL? {
+        if let url = BCRConfig.httpsURL(media) { return url.appendingPathComponent("bcr_media_url_v1") }
+        guard config.environment == .staging else { return nil }
+        return config.baseURL.appendingPathComponent("functions/v1/bcr-web/bcr_media_url_v1")
+    }
+
+    static var previewsAvailable: Bool {
+        previewEndpoint(media: Bundle.main.object(forInfoDictionaryKey: "BCRMediaURL") as? String, config: BCRConfig.current) != nil
     }
 
     /// Seul un lien signé du stockage `bcr-previews` du projet configuré est affiché.
@@ -36,7 +42,8 @@ enum PhotoSite {
     /// Demande un lien d'aperçu signé, sans session (route invité du service : jamais de téléchargement).
     static func signedPreview(id: UUID, large: Bool) async throws -> URL {
         let config = BCRConfig.current
-        let endpoint = previewEndpoint(media: Bundle.main.object(forInfoDictionaryKey: "BCRMediaURL") as? String, config: config)
+        guard let endpoint = previewEndpoint(media: Bundle.main.object(forInfoDictionaryKey: "BCRMediaURL") as? String,
+                                             config: config) else { throw BCRError.format }
         var request = URLRequest(url: endpoint, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
         request.httpMethod = "POST"
         if endpoint.host == config.baseURL.host {
@@ -89,7 +96,7 @@ struct ProfilePhotos: View {
 
     var body: some View {
         VStack(spacing: Brand.Space.md) {
-            if !store.photos.isEmpty {
+            if PhotoSite.previewsAvailable, !store.photos.isEmpty {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 4)], spacing: 4) {
                     ForEach(store.photos, id: \.self) { id in
                         Button { selected = Selection(id: id) } label: {
@@ -115,6 +122,10 @@ struct ProfilePhotos: View {
                 if store.photos.isEmpty {
                     Image(systemName: "camera").font(.largeTitle).accessibilityHidden(true)
                     Text("photos.none")
+                } else if !PhotoSite.previewsAvailable {
+                    let key: LocalizedStringKey = store.morePhotos
+                        ? "photos.many \(store.photos.count)" : "photos.count \(store.photos.count)"
+                    Text(key)
                 } else if store.morePhotos {
                     Button("photo.more") { Task { await store.loadPhotos(more: true) } }
                 }
