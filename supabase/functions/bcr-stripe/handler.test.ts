@@ -3,7 +3,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash, createHmac } from 'node:crypto'
-import { createHandler, form, verify, accountState, orderEvent, configured, problems, type Env } from './handler.ts'
+import { createHandler, form, verify, accountState, orderEvent, configured, problems, errorInfo, type Env } from './handler.ts'
 
 const base = 'https://tfhofsevbgrdeypryuqk.supabase.co'
 const env: Env = { base, allowedBase: base, publicKey: 'sb_publishable_x', secret: 'sb_secret_x',
@@ -30,7 +30,8 @@ function fixture(rpcs: Record<string, (body: any, h: Headers) => any>, stripe: R
     const key = `${init.method} ${path}`
     const fn = stripe[key]
     if (!fn) return new Response('{"error":{}}', { status: 400 })
-    return Response.json(fn(body, headers))
+    const out = fn(body, headers)
+    return Response.json(out?.__body ?? out, { status: out?.__status ?? 200 })
   }
   const handle = createHandler(env, { fetch: fetch as typeof globalThis.fetch, now: () => NOW })
   const post = (name: string, body: unknown = {}, auth = jwt, extra: Record<string, string> = {}) => {
@@ -112,6 +113,7 @@ test('inscription : création du compte (frais et pertes au photographe) puis li
   const link = JSON.parse(calls.find(c => c.url.endsWith('/v2/core/account_links'))!.body)
   assert.equal(link.account, 'acct_1TestPhoto00001')
   assert.equal(link.use_case.account_onboarding.return_url, 'https://bcrapp.ca/photographe/stripe/retour')
+  assert.equal('configurations' in link.use_case.account_onboarding, false)
   // Le JWT de l'utilisateur ne sert qu'à sa propre RPC ; les RPC serveur utilisent la clé serveur.
   const own = calls.find(c => c.url.endsWith('/bcr_stripe_account_v1'))!
   assert.equal(own.headers.get('authorization'), jwt)
@@ -186,6 +188,22 @@ test('caisse : panne Stripe sans fuite de détail', async () => {
   assert.equal(r.status, 503); assert.deepEqual(await r.json(), { ok: false, code: 'payment_unavailable' })
 })
 
+test('erreur Stripe : seuls le code et le paramètre sont journalisés', async () => {
+  const { post } = fixture({
+    bcr_photo_checkout_v1: () => ({ ok: true, order_id: order }),
+    bcr_photo_order_stripe_v1: () => ({ ok: true, order_id: order, account_id: 'acct_1TestPhoto00001', amount_cents: 500, fee_cents: 50, currency: 'cad' })
+  }, { 'POST /v1/checkout/sessions': () => ({ __status: 400, __body: { error: { code: 'parameter_invalid',
+    param: 'payment_intent_data[application_fee_amount]', message: 'secret sk_test_leak buyer@example.com' } } }) })
+  const logged: string[] = []
+  const warn = console.warn
+  console.warn = (...a: unknown[]) => { logged.push(a.join(' ')) }
+  try {
+    const r = await post('bcr_photo_checkout_v1', { p_media: media })
+    assert.equal(r.status, 503); assert.deepEqual(await r.json(), { ok: false, code: 'payment_unavailable' })
+  } finally { console.warn = warn }
+  assert.deepEqual(logged, ['stripe:400:parameter_invalid:payment_intent_data[application_fee_amount]'])
+})
+
 test('webhook : paiement Connect signé transmis à la base, signature invalide refusée', async () => {
   let got: any
   const { post } = fixture({ bcr_stripe_event_v1: b => { got = b; return { ok: true, state: 'paid' } } })
@@ -217,4 +235,12 @@ test('aucune empreinte de secret dans le module', async () => {
   const src = await readFile(new URL('./handler.ts', import.meta.url), 'utf8')
   assert.equal(/sk_(test|live)_[A-Za-z0-9]{10,}|whsec_[A-Za-z0-9]{10,}/.test(src), false)
   void createHash
+})
+
+test('erreur Stripe v2 : noms des champs fautifs sans les messages', () => {
+  assert.deepEqual(errorInfo({ error: { type: 'invalid_request_error', code: 'invalid_fields', message: 'sk_test_leak',
+    invalid_fields: [{ field: 'use_case.account_onboarding.configurations', message: 'secret' }] } }),
+    ['invalid_fields', 'use_case.account_onboarding.configurations'])
+  assert.deepEqual(errorInfo({}), [])
+  assert.deepEqual(errorInfo({ error: { code: 'x y<script>' } }), ['xyscript'])
 })

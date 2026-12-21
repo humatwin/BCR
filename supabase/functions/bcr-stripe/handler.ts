@@ -108,6 +108,15 @@ export function orderEvent(e: any): null | { status: string, session?: string, i
   }
 }
 
+// Erreur Stripe journalisable : code et noms des champs fautifs (v1 : param ; v2 : liste de champs), jamais les messages.
+export function errorInfo(body: any): string[] {
+  const e = body?.error ?? {}
+  const fields = Object.values(e).filter(Array.isArray).flat()
+    .map((f: any) => f?.field ?? f?.name ?? f?.param ?? f?.path)
+  return [e.code, e.param, ...fields].filter(x => typeof x === 'string')
+    .map(x => x.replace(/[^A-Za-z0-9_.\[\]-]/g, '').slice(0, 80)).filter(Boolean).slice(0, 6)
+}
+
 export function createHandler(env: Env, deps: Deps) {
   function headers(admin: boolean, auth?: string) {
     const key = admin ? env.secret : env.publicKey
@@ -132,7 +141,10 @@ export function createHandler(env: Env, deps: Deps) {
     if (body && path.startsWith('/v2/')) { h.set('Content-Type', 'application/json'); payload = JSON.stringify(body) }
     else if (body) { h.set('Content-Type', 'application/x-www-form-urlencoded'); payload = form(body).join('&') }
     const r = await deps.fetch(STRIPE + path, { method, headers: h, body: payload })
-    if (!r.ok) throw Error('stripe:' + r.status)
+    if (!r.ok) {
+      // Seuls le code et le nom du paramètre fautif sont gardés : jamais le message ni le corps complet.
+      throw Error(['stripe', r.status, ...errorInfo(await r.json().catch(() => ({})))].join(':'))
+    }
     return await r.json()
   }
   async function sync(id: string) {
@@ -162,10 +174,10 @@ export function createHandler(env: Env, deps: Deps) {
       if (!saved.ok) return send(saved, 403)
       id = saved.account_id
     }
+    // Stripe déduit les informations à demander des configurations du compte (2026-12-16 refuse `configurations` ici).
     const link = await stripe('POST', '/v2/core/account_links', {
       account: id,
       use_case: { type: 'account_onboarding', account_onboarding: {
-        configurations: ['merchant'],
         return_url: env.publicUrl + '/photographe/stripe/retour',
         refresh_url: env.publicUrl + '/photographe/stripe/relancer' } }
     })
@@ -254,7 +266,7 @@ export function createHandler(env: Env, deps: Deps) {
       const reason = String((e as Error)?.message ?? '')
       if (reason.endsWith(':401')) return error('session_required', 401)
       // Jamais de secret ni de corps de réponse Stripe dans les journaux : seulement l'étape et le statut.
-      console.warn(/^(rpc:[a-z0-9_]+|stripe):[0-9]+$/.test(reason) ? reason : 'payment_error')
+      console.warn(/^(rpc:[a-z0-9_]+:[0-9]+|stripe:[0-9]+(:[A-Za-z0-9_.[\]-]{1,80}){0,6})$/.test(reason) ? reason : 'payment_error')
       return error('payment_unavailable', 503)
     }
   }
