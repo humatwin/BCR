@@ -507,7 +507,7 @@ test('CORS : origines HTTPS listées seulement, aucune par défaut', async()=>{
     headers:{ origin:'https://evil.example','content-type':'application/json' },body:'{}' }))
   assert.equal(other.headers.get('access-control-allow-origin'),null)
 })
-test('migration 49 : invité muni de sa clé, sans session, fichier rendu ; refus sinon',async()=>{
+test('migration 50 : invité muni de sa clé, sans session, fichier rendu ; refus sinon',async()=>{
   const key='a'.repeat(64)
   const calls=[]
   let reply={ ok:true,path:id+'/source',mime:'image/jpeg',filename:'x' }

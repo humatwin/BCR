@@ -381,10 +381,22 @@ PR 42 fusionnée sur l'accord du propriétaire. Cloud Run redéployé : depuis s
 
 Non vérifié : retrait de 48 sur staging (le connecteur Supabase demande une confirmation pour les `drop`, restée sans réponse ; script symétrique de trois lignes) ; traitement réel d'une photo par le réveil, après le déploiement de la PR ; adresse du service dans l'app (frontend, accord du propriétaire requis).
 
+## Fluidité du backend • 2026-12-21
+
+Demande du propriétaire : améliorer la fluidité sans changer les fonctions ni le frontend. [Guide](docs/fluidite-backend.md). Migration 49 installée sur staging (`bcr_fluidite_v1`) : aucune RPC, aucun contrat, aucune table ni aucun droit modifié. `bcr_actif.rapprocher()` (pg_cron, 5 min) : requête de choix des identités réécrite (NOT EXISTS scindés), 23,6 s → 0,26 s, mêmes 1 102 choix ; premier passage planifié réel 3,3 s au lieu de 20 à 33 s, et la collecte en direct, qui partage son verrou, n'est plus bloquée. Chaîne des classements (`ranking_item`, `ranking_member`, `division_card`, `division_name`, `national_item`, `national_players`) passée en plpgsql : page de 50 du classement BCR 3,5 fois plus rapide (simple 244 → 66 ms, double 341 → 102 ms), national 31 → 25 ms.
+
+Tests : suite 49 en quatre transactions annulées sur l'état installé, réussie : réponses identiques aux anciennes versions sur les 5 880 lignes de classement, 1 307 couples de divisions, 2 005 lignes nationales, mêmes choix d'identités, cas limites NULL, `rapprocher()` complet annulé en 420 ms. Retrait vérifié puis annulé. Production inchangée (même requête lente de `rapprocher()` en production, correction sur autorisation distincte), aucun cron ajouté, aucun coût.
+
+Non vérifié : latence HTTP de bout en bout depuis l'app ; effet sur une vraie journée de tournoi en direct.
+
+Validé par le propriétaire le 2026-12-21 à 10 h 04, heure de Montréal (PR 44, fusionnée dans dev/backend).
+
 ## Achat de photos par les invités • 2026-12-21
 
-Demande du propriétaire : « il faut que les utilisateurs puissent aller sur le site acheter des photos, même les invités ». [Guide](docs/bcr-photos-stripe.md#achat-par-un-invité-migration-49-2026-12-21). Migration 49 installée sur staging (`bcr_photo_guest_sales_v1`) : commande d'invité liée à l'empreinte d'une clé aléatoire de 256 bits, rendue à l'acheteur dans l'adresse de retour de Stripe ; téléchargement 30 jours, 20 fois au plus ; plafond de 30 caisses d'invités par minute ; aucun courriel ni nom stocké. `bcr-stripe` v11 déployée : route `bcr_photo_guest_checkout_v1` sans session, et CORS pour l'origine de `BCR_PUBLIC_URL` (bcrapp.ca) ou `BCR_SITE_ORIGINS`. Service média : route `bcr_photo_guest_download_v1` (en ligne après fusion dans dev/backend).
+Numéro de migration : 50 (le numéro 49 est pris par la fluidité, PR 44). Le nom installé sur staging reste `bcr_photo_guest_sales_v1`.
 
-Tests : suite 49 réussie sur staging dans la transaction de la migration, annulée (droits, empreinte seule, contrainte membre ou invité, avant et après paiement, compteur, plafond, expiration, photo suspendue, remboursement, historique du photographe, plafond par minute, fermeture, parcours membre inchangé). `bcr-stripe` 18/18, service média 57/57. Appel réel à `bcr-stripe` v11 depuis l'origine bcrapp.ca : 409 `not_for_sale` sur une photo inexistante. Production inchangée, aucun coût.
+Demande du propriétaire : « il faut que les utilisateurs puissent aller sur le site acheter des photos, même les invités ». [Guide](docs/bcr-photos-stripe.md#achat-par-un-invité-migration-50-2026-12-21). Migration 50 installée sur staging (`bcr_photo_guest_sales_v1`) : commande d'invité liée à l'empreinte d'une clé aléatoire de 256 bits, rendue à l'acheteur dans l'adresse de retour de Stripe ; téléchargement 30 jours, 20 fois au plus ; plafond de 30 caisses d'invités par minute ; aucun courriel ni nom stocké. `bcr-stripe` v11 déployée : route `bcr_photo_guest_checkout_v1` sans session, et CORS pour l'origine de `BCR_PUBLIC_URL` (bcrapp.ca) ou `BCR_SITE_ORIGINS`. Service média : route `bcr_photo_guest_download_v1` (en ligne après fusion dans dev/backend).
 
-Non vérifié : achat réel d'un invité de bout en bout avec Stripe et téléchargement réel ; suite 47 rejouée après 49 ; retrait de 49 sur staging. À poser par le propriétaire : `BCR_MEDIA_ORIGINS=https://bcrapp.ca` dans Cloud Run quand le site sera en ligne.
+Tests : suite 50 réussie sur staging dans la transaction de la migration, annulée (droits, empreinte seule, contrainte membre ou invité, avant et après paiement, compteur, plafond, expiration, photo suspendue, remboursement, historique du photographe, plafond par minute, fermeture, parcours membre inchangé). `bcr-stripe` 18/18, service média 57/57. Appel réel à `bcr-stripe` v11 depuis l'origine bcrapp.ca : 409 `not_for_sale` sur une photo inexistante. Production inchangée, aucun coût.
+
+Non vérifié : achat réel d'un invité de bout en bout avec Stripe et téléchargement réel ; suite 47 rejouée après 50 ; retrait de 50 sur staging. À poser par le propriétaire : `BCR_MEDIA_ORIGINS=https://bcrapp.ca` dans Cloud Run quand le site sera en ligne.

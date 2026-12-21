@@ -1,8 +1,8 @@
--- Suite 49, en entier, en une transaction annulée. Photographe, photo et commandes fictifs ; aucun appel à Stripe.
+-- Suite 50, en entier, en une transaction annulée. Photographe, photo et commandes fictifs ; aucun appel à Stripe.
 begin;
 set local statement_timeout='60s';
 do $$ begin
- if to_regprocedure('public.bcr_photo_guest_checkout_v1(uuid,text)') is null then raise exception 'Migration 49 requise'; end if;
+ if to_regprocedure('public.bcr_photo_guest_checkout_v1(uuid,text)') is null then raise exception 'Migration 50 requise'; end if;
  if exists(select from auth.users where id=md5('bcr-49-1')::uuid) then raise exception 'Compte de test 49 présent'; end if;
 end $$;
 create temporary table failures(n serial,label text);

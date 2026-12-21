@@ -223,7 +223,7 @@ export function createHandler(env: Env, given: Deps) {
     return send({ ok: true, url: session.url, order_id: o.order_id })
   }
 
-  // Invité (migration 49) : sans compte. Une clé aléatoire de 256 bits devient son droit de téléchargement.
+  // Invité (migration 50) : sans compte. Une clé aléatoire de 256 bits devient son droit de téléchargement.
   // La base n'en garde que l'empreinte ; la clé revient à l'acheteur dans l'adresse de retour de Stripe.
   async function guestCheckout(req: Request) {
     const { p_media } = await req.json()

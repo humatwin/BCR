@@ -1,4 +1,4 @@
--- Migration 49 • BCR Photos : achat par un invité, sans compte (staging).
+-- Migration 50 • BCR Photos : achat par un invité, sans compte (staging).
 -- Demande du propriétaire, 2026-12-21 : « il faut que les utilisateurs puissent aller sur le site acheter des photos,
 -- même les invités ». Le parcours des membres (47) ne change pas.
 --
@@ -10,7 +10,7 @@
 do $$ begin
   if to_regclass('bcr_app.photo_orders') is null then raise exception 'Migration 47 requise' using errcode='55000'; end if;
   if exists(select from information_schema.columns where table_schema='bcr_app' and table_name='photo_orders'
-    and column_name='guest_key') then raise exception 'Migration 49 déjà installée' using errcode='55000'; end if;
+    and column_name='guest_key') then raise exception 'Migration 50 déjà installée' using errcode='55000'; end if;
 end $$;
 
 -- Une commande appartient soit à un membre, soit à un invité (empreinte de sa clé), jamais aux deux.

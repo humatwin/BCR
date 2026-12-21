@@ -76,7 +76,7 @@ Webhooks créés dans le bac à sable par Claude, vers `https://tfhofsevbgrdeypr
 2. **Secrets des webhooks.** Dans Stripe (bac à sable) › Workbench › Webhooks, révéler le secret `whsec_…` de chaque destination ci-dessus. Celui de la destination Connect va dans `STRIPE_WEBHOOK_SECRET`, celui des comptes photographes dans `STRIPE_WEBHOOK_SECRET_V2` (ou les deux, séparés par une virgule, dans `STRIPE_WEBHOOK_SECRETS`).
 3. Facultatif : `BCR_PUBLIC_URL` si les pages de retour ne sont pas sur `https://bcrapp.ca`. Les pages `/photographe/stripe/retour`, `/photographe/stripe/relancer` et `/photos/<id>` restent à créer côté site ou app (liens universels).
 
-## Achat par un invité (migration 49, 2026-12-21)
+## Achat par un invité (migration 50, 2026-12-21)
 
 Demande du propriétaire : « il faut que les utilisateurs puissent aller sur le site acheter des photos, même les invités ». Un visiteur sans compte peut acheter une photo sur le site. Le parcours des membres ne change pas.
 
@@ -89,7 +89,7 @@ Garde-fous : BCR ne stocke ni courriel ni nom de l'invité (Stripe envoie son re
 
 CORS : `bcr-stripe` accepte maintenant les appels du navigateur depuis l'origine de `BCR_PUBLIC_URL` (`https://bcrapp.ca`), ou depuis la liste `BCR_SITE_ORIGINS`. Pour le service média, ajouter `BCR_MEDIA_ORIGINS=https://bcrapp.ca` dans Cloud Run.
 
-Tests : suite [49](../db/tests/49_photo_guest_sales.sql) réussie sur staging dans la transaction de la migration (aucun échec), annulée. `bcr-stripe` 18/18 (dont caisse invité, clé jamais envoyée à la base, CORS). Service média 57/57. Fonction `bcr-stripe` v11 déployée sur staging : un appel réel depuis l'origine bcrapp.ca sur une photo inexistante répond 409 `not_for_sale`. Non vérifié : achat réel d'un invité de bout en bout avec Stripe.
+Tests : suite [50](../db/tests/50_photo_guest_sales.sql) réussie sur staging dans la transaction de la migration (aucun échec), annulée. `bcr-stripe` 18/18 (dont caisse invité, clé jamais envoyée à la base, CORS). Service média 57/57. Fonction `bcr-stripe` v11 déployée sur staging : un appel réel depuis l'origine bcrapp.ca sur une photo inexistante répond 409 `not_for_sale`. Non vérifié : achat réel d'un invité de bout en bout avec Stripe.
 
 ## Pages de retour sur bcrapp.ca
 

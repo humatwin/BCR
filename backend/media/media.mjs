@@ -28,7 +28,7 @@ const fields = {
   bcr_photo_session_reserve_v1: ['p_session','p_items'],
   // Migration 47 : photo achetée, sans logo, rendue à la demande depuis l'original (aucune copie stockée).
   bcr_photo_download_v1: ['p_media'],
-  // Migration 49 : achat d'un invité, prouvé par la clé reçue au retour de Stripe (aucune session).
+  // Migration 50 : achat d'un invité, prouvé par la clé reçue au retour de Stripe (aucune session).
   bcr_photo_guest_download_v1: ['p_media','p_key']
 }
 const batchSize = 20
@@ -349,7 +349,7 @@ export function createMediaService({ env = process.env, transport = fetch, log =
       return send(error('invalid_input'),400)
     const header = request.headers.get('authorization')
     const token = /^Bearer ([^\s]+)$/i.exec(header ?? '')?.[1] ?? null
-    // Sans session : consultation d'une image publiée ou d'un moment fort, ou téléchargement d'un invité muni de sa clé (49).
+    // Sans session : consultation d'une image publiée ou d'un moment fort, ou téléchargement d'un invité muni de sa clé (50).
     if (!token && (header || !['bcr_media_url_v1','bcr_highlight_url_v1','bcr_photo_guest_download_v1'].includes(action)))
       return send(error('session_required'),401)
     // Les fichiers passent directement par Storage. Limiter même les corps sans Content-Length.

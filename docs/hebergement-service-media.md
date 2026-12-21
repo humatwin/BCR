@@ -58,7 +58,7 @@ Le nouveau code n'est en ligne qu'après la fusion de la PR dans `dev/backend` (
 
 ## CORS
 
-Aucune origine autorisée par défaut : l'app iPhone et la fonction Edge n'en ont pas besoin, et le site admin n'appelle pas ce service. Pour un site web (par exemple le studio BCR Photos), ajouter dans Cloud Run la variable `BCR_MEDIA_ORIGINS` avec les origines HTTPS exactes, séparées par des virgules (`https://bcrapp.ca`). Les autres valeurs sont ignorées.
+L'image autorise `https://bcrapp.ca` (variable `BCR_MEDIA_ORIGINS` du Dockerfile, ajoutée le 2026-12-21 avec l'accord du propriétaire pour le téléchargement des photos achetées depuis le site). Sans cette variable, aucune origine n'est autorisée. Pour changer la liste, poser `BCR_MEDIA_ORIGINS` dans Cloud Run (origines HTTPS exactes, séparées par des virgules) : elle remplace celle de l'image. Les autres valeurs sont ignorées.
 
 ## Ensuite
 

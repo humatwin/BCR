@@ -1,4 +1,4 @@
--- Retrait de 49 : refusé dès qu'une commande d'invité existe.
+-- Retrait de 50 : refusé dès qu'une commande d'invité existe.
 do $$ begin
   if exists(select from bcr_app.photo_orders where buyer_id is null) then
     raise exception 'Des commandes d''invités existent : retrait refusé' using errcode='55000'; end if;

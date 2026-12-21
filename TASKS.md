@@ -54,7 +54,7 @@
 - [ ] Avant ouverture — relire les textes des notifications de retrait avec le propriétaire ; essai d'un lot réel depuis l'app (TUS) avec un vrai JWT.
 - [x] BCR Photos — [vente sans filigrane avec Stripe Connect](docs/bcr-photos-stripe.md) (demande du propriétaire, 2026-12-21). Migration 47 et fonction Edge `bcr-stripe` sur staging, mode test, photographes payeurs des frais Stripe, commission BCR 10 %. En attente de validation.
 - [ ] BCR Photos — propriétaire : clé `sk_test_` dans les secrets Supabase staging, Connect activé en test, deux webhooks et leurs secrets (voir guide). Puis essai de bout en bout avec une carte de test.
-- [x] BCR Photos — achat par un invité sur le site (migration 49, 2026-12-21, staging).
+- [x] BCR Photos — achat par un invité sur le site (migration 50, 2026-12-21, staging).
 - [ ] BCR Photos — app : écrans « Vendre mes photos », prix, achat et téléchargement ; pages de retour Stripe ; inscription dans Safari, pas dans une vue web.
 - [ ] BCR Photos — avant ventes réelles : validation juridique de la clause 7 et des conditions d'achat, Radar for Platforms, passage en live avec l'accord du propriétaire.
 - [ ] Étape 17 — Consentement, autorisations parentales (droit de retrait et de demande pour la fiche sous tutelle) et modération.
@@ -66,6 +66,9 @@
 - [ ] App iPhone — retirer les écrans d'administration (fil iPhone) ; côté serveur, ils sont déjà fermés aux sessions sans 2FA.
 - [x] Live YouTube — migration 40, section Live du site et tableau `/overlay` pour OBS. En attente de validation.
 - [ ] Live YouTube — essai réel avec OBS ; afficher la vidéo YouTube du live dans l'app (fil iPhone, `bcr_live_v1`).
+
+- [x] Fluidité du backend (demande du propriétaire, 2026-12-21) — [guide](docs/fluidite-backend.md). Migration 49 installée sur staging : rapprochement des identités 23 s → 0,3 s, classements 3,5 fois plus rapides, réponses identiques. Validé par le propriétaire le 2026-12-21 (PR 44).
+- [ ] Fluidité — production : même requête lente de `rapprocher()` ; à appliquer seulement avec l'accord du propriétaire. Mesurer la latence HTTP réelle et les index inutilisés une fois l'app en usage.
 
 ## Nouvelles demandes du 2026-12-17 (à planifier, rien de commencé)
 
