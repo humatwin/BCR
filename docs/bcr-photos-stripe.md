@@ -65,15 +65,16 @@ Règles de la base :
 
 ## À faire par le propriétaire (aucun coût)
 
-1. **Clé secrète de test.** Elle ne doit jamais passer par le chat. Stripe ne permet à aucun outil de la lire : elle s'affiche une seule fois dans le tableau de bord. Copier la clé `sk_test_…` du compte de test (Développeurs › Clés API, en mode test) dans Supabase staging › Edge Functions › Secrets, sous le nom `STRIPE_SECRET_KEY`. Une clé restreinte `rk_test_…` avec les droits Connect, Checkout Sessions et Accounts fonctionne aussi.
-2. **Activer Connect** sur le compte de test (Connect › Commencer), profil de plateforme « Marketplace », pays Canada.
-3. **Webhooks** (Développeurs › Webhooks, en mode test), URL `https://tfhofsevbgrdeypryuqk.supabase.co/functions/v1/bcr-stripe/webhook` :
-   - une destination **Comptes connectés** (Connect) avec `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `charge.refunded`, `charge.dispute.created` ;
-   - une destination d'**événements v2** avec `v2.core.account[requirements].updated` et `v2.core.account[configuration.merchant].capability_status_updated`.
-   Copier les deux secrets `whsec_…` dans le secret `STRIPE_WEBHOOK_SECRETS`, séparés par une virgule.
-4. Facultatif : `BCR_PUBLIC_URL` si les pages de retour ne sont pas sur `https://bcrapp.ca`. Les pages `/photographe/stripe/retour`, `/photographe/stripe/relancer` et `/photos/<id>` restent à créer côté site ou app (liens universels).
+État au 2026-12-21 : le connecteur Stripe voit maintenant le bac à sable « Bac à sable de BCR » (`acct_1UokQ5Do8zf0O6Gk`, celui de la clé `pk_test_51UokQ5…`). Connect y est déjà actif. Rien n'a été fait sur le compte live (`acct_1Uosr4RfzQxA7Xfw`). Fonction `bcr-stripe` déployée sur staging en version 3.
 
-Le connecteur Stripe de Claude ne voit aujourd'hui que le compte **live** BCR. La clé publique `pk_test_51UokQ5…` fournie appartient à un autre compte (bac à sable). Aucune action n'a été faite sur le compte live.
+Webhooks créés dans le bac à sable par Claude, vers `https://tfhofsevbgrdeypryuqk.supabase.co/functions/v1/bcr-stripe/webhook` :
+
+- `we_1UouoRDo8zf0O6GkvgQ2exzs`, « BCR Photos staging : paiements des photographes (Connect) » : `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `charge.refunded`, `charge.dispute.created` ;
+- `ed_test_61VyIluVbbFNriJL716Vy8NSSnA8p6wTKQoBynBQW5QO`, « BCR Photos staging - comptes photographes » (événements v2 thin des comptes connectés) : `v2.core.account[requirements].updated`, `v2.core.account[configuration.merchant].capability_status_updated`.
+
+1. **Clé secrète de test.** Elle ne doit jamais passer par le chat. Supabase a suspendu l'enregistrement de secrets par les outils de Claude, donc le propriétaire la pose lui-même : clé `sk_test_…` du bac à sable (Développeurs › Clés API) dans Supabase staging › Edge Functions › Secrets, sous le nom `STRIPE_SECRET_KEY`. Une clé restreinte `rk_test_…` avec les droits Connect, Checkout Sessions et Accounts fonctionne aussi. Un secret `STRIPE_SECRET_KEY` existe déjà sur staging, mais sa valeur n'a pas été vérifiée.
+2. **Secrets des webhooks.** Dans Stripe (bac à sable) › Workbench › Webhooks, révéler le secret `whsec_…` de chaque destination ci-dessus. Celui de la destination Connect va dans `STRIPE_WEBHOOK_SECRET`, celui des comptes photographes dans `STRIPE_WEBHOOK_SECRET_V2` (ou les deux, séparés par une virgule, dans `STRIPE_WEBHOOK_SECRETS`).
+3. Facultatif : `BCR_PUBLIC_URL` si les pages de retour ne sont pas sur `https://bcrapp.ca`. Les pages `/photographe/stripe/retour`, `/photographe/stripe/relancer` et `/photos/<id>` restent à créer côté site ou app (liens universels).
 
 ## Tests
 
@@ -81,7 +82,7 @@ Le connecteur Stripe de Claude ne voit aujourd'hui que le compte **live** BCR. L
 - Fonction Edge : `node --experimental-strip-types --test supabase/functions/bcr-stripe/handler.test.ts`, **13/13**. Couvre signature HMAC (valide, falsifiée, périmée, rotation), refus des clés live, paramètres Stripe (frais et pertes au photographe, `Stripe-Account`, commission, idempotence) et absence de fuite d'erreurs.
 - Service média : `npm test`, **52/52**, dont le rendu sans logo et sans métadonnées et le refus sans achat.
 
-Non vérifié : aucun appel réel à Stripe (clé secrète absente, et le conteneur de travail ne joint pas `api.stripe.com`). Aucun essai de bout en bout, de webhook réel ni de rendu sur une vraie photo. Le service média n'est toujours pas hébergé.
+Non vérifié : aucun appel réel de la fonction à Stripe (secrets des webhooks pas encore posés, et le conteneur de travail ne joint ni `api.stripe.com` ni Supabase). Aucun essai de bout en bout, de webhook réel ni de rendu sur une vraie photo. Le service média n'est toujours pas hébergé.
 
 ## Avant la production
 
