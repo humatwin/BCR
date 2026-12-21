@@ -375,4 +375,6 @@ Service média : route `POST /bcr_media_process_v1` (sans session ni paramètre,
 
 Tests : `npm test` du service média 56/56 (dont réveil, espacement, refus GET, absence de traitement en arrière-plan sur Cloud Run, CORS). Suite 48 réussie sur staging dans la transaction de la migration, annulée : droits, contraintes, désactivé, file vide sans appel, photo due avec appel tracé (`network_error` vers un hôte `.invalid`), aucune tentative consommée, photo en pause ou à bout d'essais ignorée. Dans la même transaction, un appel réel au service actuel a répondu `http_400` (route pas encore déployée) : staging joint bien Cloud Run. Production inchangée, aucun coût (aucun appel sans photo en attente).
 
-Non vérifié : suite 48 et retrait sur la migration installée (la confirmation demandée par le connecteur Supabase pour le retrait est restée sans réponse) ; traitement réel d'une photo par le réveil, après le déploiement de la PR ; adresse du service dans l'app (frontend, accord du propriétaire requis).
+Suite 48 rejouée sur la migration installée, annulée : réussie. Tâche pg_cron exécutée chaque minute avec succès, sans appel (file vide, `last_wake_at` vide). Aucune donnée de test restante.
+
+Non vérifié : retrait de 48 sur staging (le connecteur Supabase demande une confirmation pour les `drop`, restée sans réponse ; script symétrique de trois lignes) ; traitement réel d'une photo par le réveil, après le déploiement de la PR ; adresse du service dans l'app (frontend, accord du propriétaire requis).
