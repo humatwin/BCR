@@ -20,11 +20,11 @@ enum PhotoSite {
     }
 
     /// Adresse qui signe un aperçu (`bcr_media_url_v1`, 60 secondes) : le service média
-    /// (`BCR_MEDIA_URL`) s'il est réglé, sinon la fonction Edge `bcr-web`, déployée sur BCR-staging
-    /// seulement. En production sans service média, nil : la fiche annonce le nombre de photos.
+    /// (`BCR_MEDIA_URL`) s'il est réglé, sinon la fonction Edge `bcr-web` du projet configuré
+    /// (déployée sur BCR-staging et en production). Une adresse de service non chiffrée : nil.
     static func previewEndpoint(media: String?, config: BCRConfig.Values) -> URL? {
         if let url = BCRConfig.httpsURL(media) { return url.appendingPathComponent("bcr_media_url_v1") }
-        guard config.environment == .staging else { return nil }
+        guard (media ?? "").isEmpty else { return nil }
         return config.baseURL.appendingPathComponent("functions/v1/bcr-web/bcr_media_url_v1")
     }
 

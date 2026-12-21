@@ -20,9 +20,9 @@ final class PhotoGalleryTests: XCTestCase {
     func testPreviewsAreSignedByTheMediaServiceOrBcrWeb() {
         XCTAssertEqual(PhotoSite.previewEndpoint(media: "", config: staging)?.absoluteString,
                        "https://tfhofsevbgrdeypryuqk.supabase.co/functions/v1/bcr-web/bcr_media_url_v1")
-        // bcr-web n'existe que sur BCR-staging : en production, seulement le service média.
-        XCTAssertNil(PhotoSite.previewEndpoint(media: nil, config: production))
-        XCTAssertNil(PhotoSite.previewEndpoint(media: "", config: production))
+        XCTAssertEqual(PhotoSite.previewEndpoint(media: nil, config: production)?.absoluteString,
+                       "https://lzqcugneykyvfzttbjdm.supabase.co/functions/v1/bcr-web/bcr_media_url_v1")
+        XCTAssertEqual(PhotoSite.previewEndpoint(media: "", config: production)?.host, "lzqcugneykyvfzttbjdm.supabase.co")
         XCTAssertEqual(PhotoSite.previewEndpoint(media: "https://media.example.org", config: production)?.absoluteString,
                        "https://media.example.org/bcr_media_url_v1")
         // Adresse de service non chiffrée : refusée, jamais en clair.
