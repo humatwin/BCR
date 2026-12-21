@@ -4,7 +4,7 @@ Choix du propriétaire, 2026-12-21 : **Google Cloud Run**. Le service a besoin d
 
 ## Ce qui est prêt dans le dépôt
 
-- [`backend/Dockerfile`](../backend/Dockerfile) : image Node 24 avec seulement les dépendances de production, sans tests ni `.env` ([`.dockerignore`](../backend/.dockerignore)). L'image tourne sous l'utilisateur `node`, pas `root`. Contexte de construction : le dossier `backend/`.
+- [`backend/Dockerfile`](../backend/Dockerfile) : image Node 24 avec seulement les dépendances de production, sans tests ni `.env` ([`.dockerignore`](../backend/.dockerignore)). L'image tourne sous l'utilisateur `node`, pas `root`. Contexte de construction : le dossier `backend/`. Le Dockerfile n'utilise aucune option propre à BuildKit, car Cloud Build construit avec l'ancien moteur (`RUN --mount` y échoue).
 - [`backend/media/server.mjs`](../backend/media/server.mjs) : `listenAddress()` lit `BCR_MEDIA_PORT` ou `PORT` (fourni par Cloud Run) et `BCR_MEDIA_HOST`. L'image fixe `BCR_MEDIA_HOST=0.0.0.0`, et la valeur par défaut hors conteneur reste `127.0.0.1`. Les autres valeurs sont refusées.
 - Vérifié en local le 2026-12-21 : l'image se construit et écoute sur `PORT` sous l'utilisateur `node`. Sans session, `bcr_photo_download_v1` répond 401 `session_required`. `renderClean` produit un JPEG 4000 × 3000 sans EXIF. 53/53 tests du service média.
 
@@ -24,6 +24,7 @@ Aucune clé ne doit passer par le chat.
    - authentification : **Autoriser l'accès public**, car le service vérifie lui-même la session Supabase de chaque appel ;
    - instances minimum 0, maximum 2. Le maximum plafonne le coût ;
    - mémoire 1 Gio, 1 processeur, délai de requête 60 s.
+   - Le compte de service de la révision (par défaut `<numéro>-compute@developer.gserviceaccount.com`) doit avoir le rôle **Accesseur de secrets Secret Manager** sur `bcr-storage-secret` : Secret Manager › `bcr-storage-secret` › Autorisations › Accorder l'accès.
 6. Sous **Conteneurs › Variables et secrets** :
    - variable `BCR_SUPABASE_URL` = `https://tfhofsevbgrdeypryuqk.supabase.co` ;
    - variable `BCR_PUBLISHABLE_KEY` = la clé publiable staging (`sb_publishable_…`, non secrète) ;
