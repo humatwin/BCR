@@ -1,4 +1,4 @@
-// Service réservé à la préproduction. Les droits viennent des RPC avec le JWT utilisateur.
+// Service des vidéos (staging et production). Les droits viennent des RPC avec le JWT utilisateur.
 // La clé serveur ne sert qu'à écrire, vérifier et signer les objets privés déjà autorisés.
 import { ImageMagick, initializeImageMagick, MagickFormat } from "npm:@imagemagick/magick-wasm@0.0.37";
 
@@ -107,7 +107,7 @@ async function upload(req:Request,auth:string,size:number) {
 async function handle(req:Request):Promise<Response> {
   const name=new URL(req.url).pathname.split('/').pop();
   const size=Number(req.headers.get('content-length'));
-  if(base!=='https://tfhofsevbgrdeypryuqk.supabase.co'||!publicKey||!secret) return error('configuration',503);
+  if(!['https://tfhofsevbgrdeypryuqk.supabase.co','https://lzqcugneykyvfzttbjdm.supabase.co'].includes(base)||!publicKey||!secret) return error('configuration',503);
   if(req.method!=='POST'||!Number.isSafeInteger(size)||size<1) return error('invalid_input');
   const auth=req.headers.get('authorization')||'';
   const guest=name==='bcr_highlight_url_v1';

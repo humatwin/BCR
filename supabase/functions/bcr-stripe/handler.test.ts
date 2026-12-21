@@ -6,7 +6,8 @@ import { createHash, createHmac } from 'node:crypto'
 import { createHandler, form, verify, accountState, orderEvent, configured, problems, errorInfo, type Env } from './handler.ts'
 
 const base = 'https://tfhofsevbgrdeypryuqk.supabase.co'
-const env: Env = { base, allowedBase: base, publicKey: 'sb_publishable_x', secret: 'sb_secret_x',
+const prod = 'https://lzqcugneykyvfzttbjdm.supabase.co'
+const env: Env = { base, allowedBases: [base, prod], liveBase: prod, publicKey: 'sb_publishable_x', secret: 'sb_secret_x',
   stripeKey: 'sk_test_fake', webhookSecrets: ['whsec_fakesecret'], publicUrl: 'https://bcrapp.ca' }
 const NOW = 1_800_000_000_000
 const jwt = 'Bearer eyJfake.token.sig'
@@ -44,11 +45,16 @@ function fixture(rpcs: Record<string, (body: any, h: Headers) => any>, stripe: R
 const sign = (body: string, t = NOW / 1000, secret = 'whsec_fakesecret') =>
   `t=${t},v1=${createHmac('sha256', secret).update(`${t}.${body}`).digest('hex')}`
 
-test('configuration : clé live, mauvais projet ou URL invalide refusés', async () => {
+test('configuration : clé live hors production, mauvais projet ou URL invalide refusés', async () => {
   assert.equal(configured(env), true)
   assert.equal(configured({ ...env, stripeKey: 'sk_live_abc' }), false)
   assert.equal(configured({ ...env, stripeKey: 'rk_live_abc' }), false)
-  assert.equal(configured({ ...env, base: 'https://prod.supabase.co' }), false)
+  assert.equal(configured({ ...env, base: 'https://autre.supabase.co' }), false)
+  // Production : clé de test ou live acceptée ; la clé live reste refusée sur staging.
+  assert.equal(configured({ ...env, base: prod }), true)
+  assert.equal(configured({ ...env, base: prod, stripeKey: 'sk_live_abc' }), true)
+  assert.equal(configured({ ...env, base: prod, stripeKey: 'rk_live_abc' }), true)
+  assert.deepEqual(problems({ ...env, base: prod, stripeKey: 'sk_live_' }), ['stripe_key_format'])
   assert.equal(configured({ ...env, publicUrl: 'http://bcrapp.ca' }), false)
   // Diagnostic : noms des réglages fautifs, jamais leur valeur.
   assert.deepEqual(problems({ ...env, webhookSecrets: [] }), ['webhook_secret_missing'])

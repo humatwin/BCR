@@ -1,5 +1,7 @@
 # BCR handoff • 2026-12-15
 
+**2026-12-21 : le backend complet est installé en production** (`lzqcugneykyvfzttbjdm`) avec l'accord de JN. Détails, sauvegarde et reste à faire : [docs/mise-en-production.md](docs/mise-en-production.md).
+
 **Backend branch** `dev/backend`. Production is read-only. Staging uses disposable fixtures only. Never replay the historical import in production.
 
 ## Production check at 17:46 UTC

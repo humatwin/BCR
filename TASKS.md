@@ -1,5 +1,12 @@
 # Backend work queue • 2026-12-21
 
+## Mise en production (2026-12-21, autorisée par JN) — voir docs/mise-en-production.md
+
+- [x] Sauvegarde dans la base, migrations 01 à 51 installées, fonctions Edge bcr-stripe, bcr-media, bcr-handoff, tâches planifiées.
+- [x] Fin de la reprise de l'historique, puis retrait de `bcr-reprise-historique`, `rapprocher_historique` et `refresh_v1`.
+- [ ] JN : service Cloud Run de production, Auth (Site URL, SMTP), secrets et webhooks Stripe live.
+- [ ] Fil du site : `bcr-web` en production. Fil de l'app : bascule sur la production et envoi à l'App Store.
+
 ## Parcours commercial BCR APP
 
 - [x] Classements BCR des doubles et du mixte par paires (demande du propriétaire, 2026-12-20) — [guide](docs/classements-paires.md). Migration 42 installée sur staging. À valider par le propriétaire ; affichage des deux noms à faire dans l'app.
