@@ -1,0 +1,52 @@
+# Mise en production du backend BCR • 2026-12-21
+
+Autorisation : JN, 2026-12-21 17:40 UTC (« go je te laisse libre mets tout en mode production et prêt pour être publié sur App Store »). Cette autorisation lève, pour cette mise en production, la règle « jamais la production ».
+
+Projet de production : Supabase `lzqcugneykyvfzttbjdm` (ca-central-1, plan gratuit : aucune sauvegarde automatique).
+Clé publiable (non secrète) : `sb_publishable_5Em7s8uYnPwd5actc9zeOw_UTreCChA`.
+
+## Avant l'installation
+
+- **Dérive** : fonctions `bcr_actif` identiques à leur empreinte connue ; fonctions `bcr_sync` et colonnes `bcr_actif`/`bcr_sync` identiques au staging. Objets propres à la production conservés : schéma `bcr_sherbrooke`, `bcr_sync.console_devices`, `bcr_sync.stage`, `bcr_sync.search`, `public.bcr_console` et les tâches `bcr-qc-abc`, `bcr-actifs-bilan`, `bcr-ca-calendar`, `bcr-matchs-ca`, `bcr-identites`.
+- **Sauvegarde** (migration `bcr_sauvegarde_20261221`) : schéma privé `bcr_sauvegarde_20261221` avec une copie des 18 tables `bcr_actif`/`bcr_sync`, la définition des 17 fonctions (`fonctions`) et les tâches pg_cron (`taches`). Comptes vérifiés égaux (ex. participations 30 838). À supprimer quand la production aura été validée quelques semaines.
+
+## Installation
+
+Installateur `bcr_deploy.install(p_path, p_sha256, p_edits)` : lit le fichier au commit `5b26e83` de `dev/backend` sur raw.githubusercontent.com, vérifie son SHA-256, applique des remplacements exacts (chacun doit apparaître une seule fois) puis l'exécute. Aucun fichier non vérifié n'est exécuté.
+
+| Migration Supabase | Contenu |
+| --- | --- |
+| `bcr_deploy_installer` | installateur ci-dessus |
+| `bcr_prod_01_05_statistiques` | 01 à 05 |
+| `bcr_prod_06_18_comptes_profils_photos_classements` | 06 à 18 ; compartiments `bcr-originals` et `bcr-previews` créés avant 08 |
+| `bcr_prod_historique_19_35_contenus` | `historique.sql`, puis 19 à 35 ; `bcr_sync.history_purge()` retirée (jamais de purge en production) ; 36 non installée (tâches du staging) |
+| `bcr_prod_37_48_tableaux_live_journal_vente` | 37 à 48 ; aucune tâche `bcr-staging-*` ; aucun réglage de réveil Cloud Run (48) tant que le service de production n'existe pas |
+| `bcr_prod_50_51_invites_site_fluidite` | 50, 49, 51 ; commandes Checkout `cs_test_` ou `cs_live_` ; commission 11 % |
+| `bcr_prod_reprise_historique_lancement` | `history_start('2025-08-01')` et tâche temporaire `bcr-reprise-historique` (`history_step(40)` chaque minute) |
+| `bcr_prod_taches_planifiees` | `bcr-stats` (*/15), `bcr-journal` (*/5), `bcr-upcoming-14d` (10 h 50 UTC) |
+
+Comparaison au staging après installation : colonnes (831), index (223), politiques (5), déclencheurs (28) et vues (17) identiques ; fonctions identiques hors commentaires et espaces, à l'exception des objets propres à la production.
+
+## Fonctions Edge (production, `verify_jwt` désactivé, contrôles dans le code)
+
+| Fonction | Source | État |
+| --- | --- | --- |
+| `bcr-stripe` | `supabase/functions/bcr-stripe` (accepte staging et production ; clé `sk_live_` seulement en production) | 503 `configuration` tant que `STRIPE_SECRET_KEY` et les secrets de webhook ne sont pas posés |
+| `bcr-media` | `supabase/functions/bcr-media` | répond (moment fort inconnu : 404) |
+| `bcr-handoff` | `dev/frontend`, avec `allowedBase` de production et origines `https://bcrapp.ca`, `https://www.bcrapp.ca`, site ChatGPT | répond (code invalide : 400) |
+| `bcr-web` | fil du site (hors dépôt) | à déployer par le fil du site |
+
+Webhooks Stripe de production (à créer par JN dans le tableau de bord Stripe, mode live) :
+`https://lzqcugneykyvfzttbjdm.supabase.co/functions/v1/bcr-stripe/webhook`, une destination Connect (événements `checkout.session.*`, `charge.refunded`, `charge.dispute.created`) et une destination d'événements v2 (`v2.core.account.*`). Secrets : `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_WEBHOOK_SECRET_V2`.
+
+## Reste à faire
+
+1. Reprise de l'historique : quand `bcr_sync.history_report()` n'a plus de file `todo`, retirer `bcr-reprise-historique`, lancer `bcr_actif.rapprocher_historique(...)` puis `bcr_stats.refresh_v1()`.
+2. Service Cloud Run de production (`bcr-media-prod`, par JN) ; puis insérer l'adresse dans `bcr_app.media_process_settings` et planifier `bcr-media-process` (`select bcr_app.media_process_wake();` chaque minute).
+3. Supabase Auth de production : Site URL `https://bcrapp.ca`, redirection `/recuperation`, SMTP.
+4. Secrets Stripe et webhooks (ci-dessus).
+5. App iPhone et site : basculer sur l'adresse et la clé publiable de production.
+
+## Retour arrière
+
+Les tables d'origine sont copiées dans `bcr_sauvegarde_20261221`. Les fichiers `db/rollback/*.down.sql` retirent chaque migration. Les fonctions Edge peuvent être supprimées sans effet sur les données.

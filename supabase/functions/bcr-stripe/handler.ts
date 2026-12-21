@@ -8,10 +8,11 @@ export type Env = {
   base: string            // SUPABASE_URL
   publicKey: string       // clé publiable Supabase
   secret: string          // clé serveur Supabase
-  stripeKey: string       // STRIPE_SECRET_KEY (sk_test_ seulement sur staging)
+  stripeKey: string       // STRIPE_SECRET_KEY (sk_test_ partout ; sk_live_ seulement sur liveBase)
   webhookSecrets: string[] // STRIPE_WEBHOOK_SECRETS, séparées par des virgules (Connect v1 et événements v2)
   publicUrl: string       // BCR_PUBLIC_URL : pages de retour (défaut https://bcrapp.ca)
-  allowedBase: string     // seul projet Supabase autorisé
+  allowedBases: string[]  // projets Supabase autorisés (staging et production)
+  liveBase: string        // seul projet où une clé Stripe live est acceptée (production)
   origins?: string[]      // BCR_SITE_ORIGINS : sites web autorisés à appeler la fonction (CORS), défaut BCR_PUBLIC_URL
 }
 export type Deps = { fetch: typeof fetch, now: () => number, random?: (n: number) => Uint8Array }
@@ -26,15 +27,16 @@ const send = (data: object, status = 200) =>
   Response.json(data, { status, headers: { 'Cache-Control': 'private, no-store' } })
 const error = (code: string, status = 400) => send({ ok: false, code }, status)
 
-// Configuration sûre : bon projet, clés présentes, jamais de clé Stripe live sur staging.
+// Configuration sûre : bon projet, clés présentes, clé Stripe live seulement en production.
 // Renvoie le nom des réglages fautifs, jamais leur valeur (journalisable sans risque).
 export function problems(env: Env): string[] {
   const out: string[] = []
-  if (env.base !== env.allowedBase) out.push('project')
+  if (!env.allowedBases.includes(env.base)) out.push('project')
   if (!env.publicKey) out.push('supabase_public_key')
   if (!env.secret) out.push('supabase_secret_key')
-  if (!/^(sk|rk)_test_[A-Za-z0-9]+$/.test(env.stripeKey))
-    out.push(/^(sk|rk)_live_/.test(env.stripeKey) ? 'stripe_key_live' : env.stripeKey ? 'stripe_key_format' : 'stripe_key_missing')
+  if (/^(sk|rk)_live_/.test(env.stripeKey) && env.base !== env.liveBase) out.push('stripe_key_live')
+  else if (!/^(sk|rk)_(test|live)_[A-Za-z0-9]+$/.test(env.stripeKey))
+    out.push(env.stripeKey ? 'stripe_key_format' : 'stripe_key_missing')
   if (!env.webhookSecrets.length) out.push('webhook_secret_missing')
   else if (!env.webhookSecrets.every(s => /^whsec_[A-Za-z0-9+/=]+$/.test(s))) out.push('webhook_secret_format')
   if (!/^https:\/\/[a-z0-9.-]+(\/[A-Za-z0-9/_-]*)?$/.test(env.publicUrl)) out.push('public_url')
