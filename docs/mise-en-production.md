@@ -34,7 +34,7 @@ Comparaison au staging après installation : colonnes (831), index (223), politi
 | `bcr-stripe` | `supabase/functions/bcr-stripe` (accepte staging et production ; clé `sk_live_` seulement en production) | 503 `configuration` tant que `STRIPE_SECRET_KEY` et les secrets de webhook ne sont pas posés |
 | `bcr-media` | `supabase/functions/bcr-media` | répond (moment fort inconnu : 404) |
 | `bcr-handoff` | `dev/frontend`, avec `allowedBase` de production et origines `https://bcrapp.ca`, `https://www.bcrapp.ca`, site ChatGPT | répond (code invalide : 400) |
-| `bcr-web` | fil du site (hors dépôt) | à déployer par le fil du site |
+| `bcr-web` | `supabase/functions/bcr-web` (reprise du code du site déployé sur staging, adapté : production seulement, site principal `https://bcrapp.ca`, abonnement en mode live si la clé est live, service média lu dans le secret `BCR_MEDIA_SERVICE`, jamais celui du staging) | galerie 200 ; médias 503 `media_unavailable` tant que `BCR_MEDIA_SERVICE` est vide ; paiements 503 tant que Stripe n'est pas configuré |
 
 Webhooks Stripe de production (à créer par JN dans le tableau de bord Stripe, mode live) :
 `https://lzqcugneykyvfzttbjdm.supabase.co/functions/v1/bcr-stripe/webhook`, une destination Connect (événements `checkout.session.*`, `charge.refunded`, `charge.dispute.created`) et une destination d'événements v2 (`v2.core.account.*`). Secrets : `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_WEBHOOK_SECRET_V2`.
@@ -42,7 +42,11 @@ Webhooks Stripe de production (à créer par JN dans le tableau de bord Stripe, 
 ## Reste à faire
 
 1. ~~Reprise de l'historique~~ : terminée le 2026-12-21 vers 21 h 45 UTC (201 journées, 99 tournois). Tâche `bcr-reprise-historique` retirée ; `rapprocher_historique('2025-08-01')` a porté les rencontres intégrées de 7 384 à 17 661 ; `refresh_v1()` : 17 324 matchs, 1 575 lignes de classement, 972 joueurs classés.
-2. Service Cloud Run de production (`bcr-media-prod`, par JN) ; puis insérer l'adresse dans `bcr_app.media_process_settings` et planifier `bcr-media-process` (`select bcr_app.media_process_wake();` chaque minute).
+2. Service Cloud Run de production, par JN, dans le même projet Google Cloud que le staging (même facturation, budget de 5 $ déjà en place). Mêmes étapes que [hebergement-service-media.md](hebergement-service-media.md), avec ces différences :
+   - Secret Manager : nouveau secret `bcr-storage-secret-prod` = clé secrète Supabase **de production** (`sb_secret_…`, Supabase › projet de production › Project Settings › API Keys), et rôle « Accesseur de secrets » pour le compte de service ;
+   - service `bcr-media-prod`, région `northamerica-northeast1`, même dépôt, branche `^dev/backend$`, `/backend/Dockerfile`, accès public, instances 0 à 2, 1 Gio ;
+   - variables : `BCR_SUPABASE_URL` = `https://lzqcugneykyvfzttbjdm.supabase.co`, `BCR_PUBLISHABLE_KEY` = `sb_publishable_5Em7s8uYnPwd5actc9zeOw_UTreCChA`, secret `BCR_STORAGE_SECRET` → `bcr-storage-secret-prod`.
+   Avec l'adresse (non secrète) : secret Edge `BCR_MEDIA_SERVICE` (adresse + `/`), ligne `bcr_app.media_process_settings` et tâche `bcr-media-process` (`select bcr_app.media_process_wake();` chaque minute), `BCR_MEDIA_URL` de l'app.
 3. Supabase Auth de production : Site URL `https://bcrapp.ca`, redirection `/recuperation`, SMTP.
 4. Secrets Stripe et webhooks (ci-dessus).
 5. App iPhone et site : basculer sur l'adresse et la clé publiable de production.
