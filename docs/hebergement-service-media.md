@@ -31,9 +31,21 @@ Aucune clé ne doit passer par le chat.
    - **référence de secret** `BCR_STORAGE_SECRET` → `bcr-storage-secret`, version `latest`.
 7. Créer le service, puis envoyer à Claude l'adresse `https://bcr-media-….run.app`. Cette adresse n'est pas secrète.
 
+## Déploiement (2026-12-21)
+
+Service `bcr-media` en ligne : `https://bcr-media-471983012835.northamerica-northeast1.run.app` (Montréal), déployé en continu depuis `dev/backend`. Le premier essai a échoué pour deux raisons : `RUN --mount` n'est pas reconnu par Cloud Build (corrigé, PR 40), et le compte de service n'avait pas accès au secret (rôle accordé par le propriétaire).
+
+Essai réel sur staging, 2026-12-21 :
+- Sans session : 401 `session_required`.
+- Photographe fictif : original JPEG 1600 × 1200 avec EXIF déposé dans `bcr-originals` par la vraie politique RLS (`may_insert_original`).
+- Acheteur payé : 200, `image/jpeg`, `attachment; filename="bcr-3c411d14.jpg"`, 1600 × 1200, **sans EXIF**.
+- Auteur : 200, même fichier.
+- Compte sans achat : 402 `purchase_required`.
+
+Le fichier binaire ne peut pas passer par l'extension `http` de Postgres. L'essai a donc utilisé une fonction Edge temporaire, `bcr-e2e-media` (code dans [`tools/e2e/bcr-e2e-media.ts`](../tools/e2e/bcr-e2e-media.ts)). Après l'essai, elle a effacé l'original fictif, puis a été neutralisée : elle répond 410 à tout. Le propriétaire peut la supprimer dans le tableau de bord Supabase. Les données fictives ont été retirées, sauf le photographe bloqué lié au contrat en lecture seule.
+
 ## Ensuite (Claude)
 
-- Essai réel sur staging : photo fictive déposée dans `bcr-originals`, achat test, téléchargement sans filigrane, puis nettoyage.
 - Brancher l'adresse dans la configuration des clients (site admin et app). Si besoin, autoriser l'origine dans les en-têtes CORS.
 - Planifier `node media/server.mjs process` (traitement des photos déposées) avec Cloud Scheduler ou un job Cloud Run, après accord.
 
