@@ -17,3 +17,6 @@ api/media/
 # OS
 .DS_Store
 
+
+# Extrait vidéo de démonstration de l’Analyste (droits de diffusion non acquis, jamais versionné)
+ios/BCR/Analyst/Demo/

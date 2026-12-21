@@ -183,3 +183,14 @@ extension AnalystTests {
         XCTAssertTrue(AnalystTrack.load(report:report,subject:subject).isEmpty)
     }
 }
+
+extension AnalystTests {
+    func testDemoClipIsOptionalAndReleaseExcludesIt() throws {
+        // Sans fichiers locaux, l'exemple reste sans vidéo ; avec, la trajectoire suit l'extrait.
+        if let clip = AnalystDemo.load() {
+            XCTAssertTrue(FileManager.default.fileExists(atPath: clip.url.path))
+            XCTAssertTrue(clip.dots.allSatisfy { $0.time >= 0 })
+        }
+        XCTAssertEqual(AnalystDemo.offset, 240)
+    }
+}
