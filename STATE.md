@@ -1,5 +1,9 @@
 # BCR handoff • 2026-12-20
 
+## Analyste IA · analyse du match prête à vendre · 21 décembre 2026
+
+La vidéo avec la trajectoire du volant ouvre le rapport, y compris pour un rapport rouvert (trajectoire enregistrée sur l’appareil). Le résumé ne garde que des valeurs mesurées. Le profil du match décrit le style de jeu et donne des recommandations d’entraînement de badminton. Fautes directes, ratio, vérification des fautes et textes d’incertitude retirés, remplacés par une note sur la qualité de la vidéo. Détails dans `ios/ANALYSTE.md`. Aucun changement au serveur, aux crédits ni au moteur.
+
 ## Analyste IA · vue d’ensemble · 21 décembre 2026
 
 Les conseils varient selon le côté. « Plus » regroupe la comparaison, la longueur des échanges, la vérification des fautes et les détails. L’exemple Shi – Lin a été recalculé avec le moteur actuel. Les coins du terrain se règlent aussi en plein écran. Voir `ios/ANALYSTE.md`. Aucun changement au serveur ni aux crédits.
