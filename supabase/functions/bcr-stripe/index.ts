@@ -1,6 +1,6 @@
 // Service de paiement BCR Photos, préproduction seulement (voir handler.ts et docs/bcr-photos-stripe.md).
 // Secrets attendus (tableau de bord Supabase › Edge Functions › Secrets) : STRIPE_SECRET_KEY (sk_test_),
-// STRIPE_WEBHOOK_SECRET (destination Connect), STRIPE_WEBHOOK_SECRET_V2 (événements v2) et, au besoin, BCR_PUBLIC_URL.
+// STRIPE_WEBHOOK_SECRET (destination Connect), STRIPE_WEBHOOK_SECRET_V2 (événements v2) et, au besoin, BCR_PUBLIC_URL et BCR_SITE_ORIGINS.
 import { createHandler } from './handler.ts'
 
 const keys = (name: string) => JSON.parse(Deno.env.get(name) || '{}').default
@@ -13,7 +13,9 @@ const handle = createHandler({
   webhookSecrets: ['STRIPE_WEBHOOK_SECRETS', 'STRIPE_WEBHOOK_SECRET', 'STRIPE_WEBHOOK_SECRET_V2']
     .flatMap(name => (Deno.env.get(name) ?? '').split(',')).map(s => s.trim()).filter(Boolean),
   publicUrl: Deno.env.get('BCR_PUBLIC_URL') || 'https://bcrapp.ca',
-  allowedBase: 'https://tfhofsevbgrdeypryuqk.supabase.co'
+  allowedBase: 'https://tfhofsevbgrdeypryuqk.supabase.co',
+  // Sites autorisés en CORS, séparés par des virgules. Par défaut : l'origine de BCR_PUBLIC_URL (https://bcrapp.ca).
+  origins: Deno.env.get('BCR_SITE_ORIGINS') ? Deno.env.get('BCR_SITE_ORIGINS')!.split(',').map(s => s.trim()) : undefined
 }, { fetch: (input, init) => fetch(input, init), now: () => Date.now() })
 
 Deno.serve(handle)

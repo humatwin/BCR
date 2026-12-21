@@ -12,8 +12,9 @@ export type Env = {
   webhookSecrets: string[] // STRIPE_WEBHOOK_SECRETS, séparées par des virgules (Connect v1 et événements v2)
   publicUrl: string       // BCR_PUBLIC_URL : pages de retour (défaut https://bcrapp.ca)
   allowedBase: string     // seul projet Supabase autorisé
+  origins?: string[]      // BCR_SITE_ORIGINS : sites web autorisés à appeler la fonction (CORS), défaut BCR_PUBLIC_URL
 }
-export type Deps = { fetch: typeof fetch, now: () => number }
+export type Deps = { fetch: typeof fetch, now: () => number, random?: (n: number) => Uint8Array }
 
 export const STRIPE_VERSION = '2026-12-16.endive'
 const STRIPE = 'https://api.stripe.com'
@@ -117,7 +118,8 @@ export function errorInfo(body: any): string[] {
     .map(x => x.replace(/[^A-Za-z0-9_.\[\]-]/g, '').slice(0, 80)).filter(Boolean).slice(0, 6)
 }
 
-export function createHandler(env: Env, deps: Deps) {
+export function createHandler(env: Env, given: Deps) {
+  const deps = { random: (n: number) => crypto.getRandomValues(new Uint8Array(n)), ...given }
   function headers(admin: boolean, auth?: string) {
     const key = admin ? env.secret : env.publicKey
     const h = new Headers({ apikey: key, 'Content-Type': 'application/json' })
@@ -221,6 +223,35 @@ export function createHandler(env: Env, deps: Deps) {
     return send({ ok: true, url: session.url, order_id: o.order_id })
   }
 
+  // Invité (migration 50) : sans compte. Une clé aléatoire de 256 bits devient son droit de téléchargement.
+  // La base n'en garde que l'empreinte ; la clé revient à l'acheteur dans l'adresse de retour de Stripe.
+  async function guestCheckout(req: Request) {
+    const { p_media } = await req.json()
+    if (typeof p_media !== 'string' || !uuid.test(p_media)) return error('invalid_input')
+    const key = hex(deps.random(32).buffer as ArrayBuffer)
+    const hash = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key)))
+    const order = await rpc('bcr_photo_guest_checkout_v1', { p_media, p_key_hash: hash }, undefined, true)
+    if (!order.ok) return send(order, order.code === 'rate_limited' ? 429 : 409)
+    const o = await rpc('bcr_photo_order_stripe_v1', { p_order: order.order_id }, undefined, true)
+    if (!o.ok || !account.test(o.account_id)) throw Error('order')
+    const back = `${env.publicUrl}/photos/${p_media}`
+    const session = await stripe('POST', '/v1/checkout/sessions', {
+      mode: 'payment',
+      client_reference_id: o.order_id,
+      line_items: [{ quantity: 1, price_data: { currency: o.currency, unit_amount: o.amount_cents,
+        product_data: { name: 'Photo BCR sans filigrane', description: 'Téléchargement numérique, usage personnel.' } } }],
+      payment_intent_data: { application_fee_amount: o.fee_cents, metadata: { bcr_order: o.order_id } },
+      metadata: { bcr_order: o.order_id },
+      expires_at: Math.floor(deps.now() / 1000) + 30 * 60,
+      success_url: `${back}?achat=ok&cle=${key}`,
+      cancel_url: `${back}?achat=annule`
+    }, { connected: o.account_id, idempotency: 'bcr-order-' + o.order_id })
+    if (!/^cs_/.test(session?.id ?? '') || typeof session.url !== 'string') throw Error('session')
+    const linked = await rpc('bcr_photo_order_session_v1', { p_order: o.order_id, p_session: session.id }, undefined, true)
+    if (!linked.ok) throw Error('session_link')
+    return send({ ok: true, url: session.url, order_id: o.order_id })
+  }
+
   // Webhook : signature vérifiée sur le corps brut, puis traitement idempotent en base.
   async function webhook(req: Request) {
     const body = await req.text()
@@ -244,7 +275,24 @@ export function createHandler(env: Env, deps: Deps) {
     return send({ ok: true })
   }
 
+  // CORS : seuls les sites listés (le site BCR Photos) peuvent appeler la fonction depuis un navigateur.
+  // Le webhook de Stripe et l'app iPhone n'en ont pas besoin.
+  const origins = new Set((env.origins ?? [new URL(env.publicUrl).origin]).filter(o => /^https:\/\/[a-z0-9.-]+$/.test(o)))
+  function cors(req: Request): Record<string, string> | null {
+    const origin = req.headers.get('origin')
+    if (!origin || !origins.has(origin)) return null
+    return { 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin', 'Access-Control-Allow-Methods': 'POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info', 'Access-Control-Max-Age': '600' }
+  }
   return async function handle(req: Request): Promise<Response> {
+    const allow = cors(req)
+    if (req.method === 'OPTIONS') return new Response(null, { status: allow ? 204 : 403, headers: allow ?? {} })
+    const response = await route(req)
+    if (allow) for (const [k, v] of Object.entries(allow)) response.headers.set(k, v)
+    return response
+  }
+
+  async function route(req: Request): Promise<Response> {
     const name = new URL(req.url).pathname.split('/').pop()
     const wrong = problems(env)
     if (wrong.length) {
@@ -256,6 +304,7 @@ export function createHandler(env: Env, deps: Deps) {
       if (name === 'webhook') return await webhook(req)
       const size = Number(req.headers.get('content-length') ?? '0')
       if (size > 2048) return error('invalid_input', 413)
+      if (name === 'bcr_photo_guest_checkout_v1') return await guestCheckout(req)
       const auth = req.headers.get('authorization') ?? ''
       if (!/^Bearer eyJ[^\s]+$/i.test(auth)) return error('session_required', 401)
       if (name === 'bcr_stripe_onboard_v1') return await onboard(auth)

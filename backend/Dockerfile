@@ -8,6 +8,7 @@ RUN cd media && npm ci --omit=dev --no-audit --no-fund && npm cache clean --forc
 COPY analytics/performance.mjs analytics/
 COPY media/assets media/assets
 COPY media/media.mjs media/processing.mjs media/server.mjs media/video.mjs media/notify.mjs media/
-ENV NODE_ENV=production BCR_MEDIA_HOST=0.0.0.0
+# Site BCR Photos autorisé à télécharger depuis le navigateur (CORS). Une variable posée dans Cloud Run la remplace.
+ENV NODE_ENV=production BCR_MEDIA_HOST=0.0.0.0 BCR_MEDIA_ORIGINS=https://bcrapp.ca
 USER node
 CMD ["node", "media/server.mjs"]

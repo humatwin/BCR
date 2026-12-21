@@ -76,6 +76,21 @@ Webhooks créés dans le bac à sable par Claude, vers `https://tfhofsevbgrdeypr
 2. **Secrets des webhooks.** Dans Stripe (bac à sable) › Workbench › Webhooks, révéler le secret `whsec_…` de chaque destination ci-dessus. Celui de la destination Connect va dans `STRIPE_WEBHOOK_SECRET`, celui des comptes photographes dans `STRIPE_WEBHOOK_SECRET_V2` (ou les deux, séparés par une virgule, dans `STRIPE_WEBHOOK_SECRETS`).
 3. Facultatif : `BCR_PUBLIC_URL` si les pages de retour ne sont pas sur `https://bcrapp.ca`. Les pages `/photographe/stripe/retour`, `/photographe/stripe/relancer` et `/photos/<id>` restent à créer côté site ou app (liens universels).
 
+## Achat par un invité (migration 50, 2026-12-21)
+
+Demande du propriétaire : « il faut que les utilisateurs puissent aller sur le site acheter des photos, même les invités ». Un visiteur sans compte peut acheter une photo sur le site. Le parcours des membres ne change pas.
+
+1. `POST bcr-stripe/bcr_photo_guest_checkout_v1`, corps `{"p_media":"<uuid>"}`, **sans** `Authorization` : la fonction tire une clé aléatoire de 256 bits, envoie à la base seulement son empreinte SHA-256 (`bcr_photo_guest_checkout_v1`, rôle serveur), puis ouvre la caisse Stripe comme pour un membre (même commission, même compte du photographe). Réponse `{"ok":true,"url":"https://checkout.stripe.com/…"}`.
+2. Retour de Stripe : `/photos/<id>?achat=ok&cle=<64 caractères hexadécimaux>`. **La clé est le droit de téléchargement** : la page doit la garder (stockage local du navigateur) et proposer de copier le lien.
+3. `supabase.rpc('bcr_photo_guest_status_v1', { p_media, p_key })` (anon) : `status` (`pending`, `paid`, `refunded`…), `expires_at`, `downloads_left`. La page relit jusqu'à `paid`.
+4. `POST <service média>/bcr_photo_guest_download_v1`, corps `{"p_media":"…","p_key":"…"}`, sans session : JPEG sans logo, comme pour un membre. Valable **30 jours** après le paiement, **20 téléchargements** au plus (402 `purchase_required` après expiration ou remboursement, 429 `rate_limited` après 20).
+
+Garde-fous : BCR ne stocke ni courriel ni nom de l'invité (Stripe envoie son reçu), seulement l'empreinte de la clé. Une commande a soit un membre, soit une clé (contrainte `photo_orders_buyer`). Plafond global de 30 caisses d'invités par minute. Réglages dans `bcr_app.photo_sale_settings` : `guest_enabled`, `guest_days`, `guest_downloads`, `guest_checkouts_per_minute`. Le webhook, les remboursements et litiges fonctionnent comme pour les membres. Les ventes aux invités apparaissent dans `bcr_photo_sales_v1` du photographe.
+
+CORS : `bcr-stripe` accepte maintenant les appels du navigateur depuis l'origine de `BCR_PUBLIC_URL` (`https://bcrapp.ca`), ou depuis la liste `BCR_SITE_ORIGINS`. Pour le service média, ajouter `BCR_MEDIA_ORIGINS=https://bcrapp.ca` dans Cloud Run.
+
+Tests : suite [50](../db/tests/50_photo_guest_sales.sql) réussie sur staging dans la transaction de la migration (aucun échec), annulée. `bcr-stripe` 18/18 (dont caisse invité, clé jamais envoyée à la base, CORS). Service média 57/57. Fonction `bcr-stripe` v11 déployée sur staging : un appel réel depuis l'origine bcrapp.ca sur une photo inexistante répond 409 `not_for_sale`. Non vérifié : achat réel d'un invité de bout en bout avec Stripe.
+
 ## Pages de retour sur bcrapp.ca
 
 Adresses envoyées à Stripe par `bcr-stripe` (base `BCR_PUBLIC_URL`, par défaut `https://bcrapp.ca`). Elles ne sont pas dans ce dépôt (site public et app). Tant qu'elles n'existent pas, Stripe renvoie vers une page introuvable, sans effet sur le paiement : seul le webhook rend une commande payée.
@@ -84,7 +99,7 @@ Adresses envoyées à Stripe par `bcr-stripe` (base `BCR_PUBLIC_URL`, par défau
 | --- | --- | --- |
 | `/photographe/stripe/retour` | Fin de l'inscription Stripe du photographe (`return_url`) | Ouvrir l'app (lien universel) puis appeler `bcr-stripe/bcr_stripe_status_v1`. Le retour ne veut pas dire que tout est fourni : afficher `charges_ready` et, sinon, proposer de reprendre. |
 | `/photographe/stripe/relancer` | Lien expiré ou déjà utilisé (`refresh_url`) | Rappeler `bcr-stripe/bcr_stripe_onboard_v1` et rediriger vers le nouveau lien. Sans session, demander la connexion. |
-| `/photos/<id>?achat=ok&session_id=cs_…` | Paiement terminé (`success_url`) | Afficher « Paiement reçu », puis relire `bcr_photo_offer_v1` jusqu'à `purchased: true` (le webhook peut arriver quelques secondes après). Ne jamais se fier au paramètre `achat=ok` seul. |
+| `/photos/<id>?achat=ok&session_id=cs_…` (membre) ou `?achat=ok&cle=…` (invité) | Paiement terminé (`success_url`) | Afficher « Paiement reçu », puis relire `bcr_photo_offer_v1` jusqu'à `purchased: true` (le webhook peut arriver quelques secondes après). Ne jamais se fier au paramètre `achat=ok` seul. |
 | `/photos/<id>?achat=annule` | Caisse abandonnée (`cancel_url`) | Revenir à la photo, sans message d'erreur. |
 
 Sur iPhone, ces adresses doivent être des liens universels (fichier `apple-app-site-association` servi par bcrapp.ca, chemins `/photographe/stripe/*` et `/photos/*`). Pour une autre adresse de site, poser `BCR_PUBLIC_URL` dans les secrets de la fonction `bcr-stripe`.
