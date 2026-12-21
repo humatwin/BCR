@@ -24,6 +24,7 @@ Les fonctions de séance, de lot et de retrait passent par PostgREST : `POST /re
 | `bcr_photo_session_v1` | auteur de la séance | Photos d'une séance, pour reprendre un lot interrompu |
 | `bcr_event_matches_v2` | session | Choisir une rencontre, filtrée par nom de joueur |
 | `bcr_media_attribute_many_v1` | photographe | Attribuer une sélection de photos |
+| `bcr_media_attribute_each_v1` | photographe | Attribuer chaque photo d'un lot à ses propres joueurs (migration 51) |
 | `bcr_media_publish_many_v1` | auteur | Publier ou retirer une sélection |
 | `bcr_media_takedown_v1` | titulaire d'une fiche | « Demander le retrait de cette photo » |
 | `bcr_media_takedown_withdraw_v1` | demandeur | Annuler sa demande |
@@ -80,6 +81,28 @@ Les codes d'un élément sont ceux de l'étape 6 (doublon, plafond de stockage, 
 {"ok":true,"attributed":2,"items":[{"media_id":"…","ok":true},{"media_id":"…","ok":true},
   {"media_id":"…","ok":false,"code":"media_unavailable","message":{"fr":"…","en":"…"}}]}
 ```
+
+### Attribuer chaque photo à ses joueurs (migration 51, 2026-12-21)
+
+Demande du propriétaire : dans un lot, le photographe choisit quelle photo appartient à quel joueur ; chaque photo n'apparaît que sur le profil de ses joueurs. `bcr_media_attribute_many_v1` donne la même liste de joueurs à toutes les photos ; `bcr_media_attribute_each_v1` donne à chaque photo la sienne, en un seul appel :
+
+```json
+{"p_event":"…","p_items":[
+  {"media":"…","players":["BCR-…"],"day":"2025-01-03","match":"R16-3"},
+  {"media":"…","players":["BCR-…","BCR-…"]},
+  {"media":"…","players":[]}]}
+```
+
+`p_items` : 1 à 50 éléments (`bulk_size`), photos distinctes, clés `media` et `players` obligatoires, `day` et `match` facultatifs mais ensemble (avec `p_event`). `players` : 0 à 4 fiches ; une liste vide retire tous les joueurs de la photo. Les règles sont celles de `bcr_media_attribute_v1` (auteur photographe, fiches publiques, blocages, journal). Une erreur sur une photo n'empêche pas les autres :
+
+```json
+{"ok":true,"attributed":2,"items":[{"media_id":"…","ok":true,"players":["BCR-…"]},
+  {"media_id":"…","ok":true,"players":[]},{"media_id":"…","ok":false,"code":"role_denied","message":{"fr":"…","en":"…"}}]}
+```
+
+Parcours conseillé côté site ou app : grille du lot, sélection de plusieurs vignettes, « Attribuer à… » (recherche par `bcr_event_matches_v2` ou le répertoire), puis un seul appel `bcr_media_attribute_each_v1` pour tout le lot, puis `bcr_media_publish_many_v1`. Une photo publiée sans joueur reste dans la galerie du photographe et n'apparaît sur aucun profil.
+
+Seul un photographe adulte dont le contrat signé est le dernier en vigueur peut déposer, attribuer ou publier une photo de galerie ou de fiche : vérifié par la suite [publication_photographes](../db/tests/publication_photographes.sql) (joueur et photographe au contrat dépassé refusés au dépôt, à l'attribution, à la publication, à l'écriture directe en base et au dépôt direct d'un fichier original).
 
 `bcr_media_publish_many_v1` avec `{"p_media":["…","…"],"p_publish":true}` renvoie un élément par photo, au format de `bcr_media_publish_v1`. Une photo masquée par une demande de retrait répond `"held":true` et n'est pas publiée tant que la demande est ouverte.
 

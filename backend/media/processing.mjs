@@ -52,28 +52,35 @@ async function logoAlpha(width) {
   return logoCache.get(width)
 }
 
-// Calque RGBA d'une seule teinte grise, alpha = alpha du logo × opacité, décalé de pad pixels.
-function tint(base, grey, opacity, pad) {
+// Calque RGBA d'une seule couleur, alpha = alpha du logo × opacité, décalé de pad pixels.
+function tint(base, [red, green, blue], opacity, pad) {
   const width = base.width + 2 * pad, height = base.height + 2 * pad
   const data = Buffer.alloc(width * height * 4)
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
     const o = (y * width + x) * 4
-    data[o] = data[o + 1] = data[o + 2] = grey
+    data[o] = red; data[o + 1] = green; data[o + 2] = blue
     const sx = x - pad, sy = y - pad
     if (sx >= 0 && sy >= 0 && sx < base.width && sy < base.height) data[o + 3] = Math.round(base.alpha[sy * base.width + sx] * opacity)
   }
   return { data, width, height }
 }
 
-// Logo en bas à droite : blanc à 45 % avec une ombre grise diffuse à 25 % pour rester lisible sur fond clair.
-async function renderMark(imageWidth, imageHeight) {
+// Styles du logo. Photos : rouge, plus grand et plus opaque (décision du propriétaire, 2026-12-21 : « mets le filigrane
+// en rouge pour qu'il paraisse plus »). Vidéos (étape 12) : blanc à 45 %, inchangé.
+export const MARKS = Object.freeze({
+  photo: Object.freeze({ color: [225, 20, 30], opacity: 0.8, scale: 0.18 }),
+  video: Object.freeze({ color: [255, 255, 255], opacity: 0.45, scale: 0.14 })
+})
+
+// Logo en bas à droite, avec une ombre noire diffuse à 25 % pour rester lisible sur tous les fonds.
+async function renderMark(imageWidth, imageHeight, style = MARKS.photo) {
   const margin = Math.max(6, Math.round(Math.min(imageWidth, imageHeight) * 0.025))
-  const size = Math.max(40, Math.round(Math.min(imageWidth, imageHeight * 1.5) * 0.14))
+  const size = Math.max(40, Math.round(Math.min(imageWidth, imageHeight * 1.5) * style.scale))
   const base = await logoAlpha(size)
   if (base.width > imageWidth - 2 * margin || base.height > imageHeight - 2 * margin) throw new WatermarkUnavailable()
   const blur = Math.max(1, Math.round(size / 60)), pad = blur * 2
-  const white = tint(base, 255, 0.45, 0)
-  const soft = tint(base, 0, 0.25, pad)
+  const logo = tint(base, style.color, style.opacity, 0)
+  const soft = tint(base, [0, 0, 0], 0.25, pad)
   const shadow = await sharp(soft.data, { raw: { width: soft.width, height: soft.height, channels: 4 } })
     .blur(blur).raw().toBuffer()
   const left = imageWidth - base.width - margin, top = imageHeight - base.height - margin
@@ -88,14 +95,14 @@ async function renderMark(imageWidth, imageHeight) {
     .png().toBuffer()
   return [
     { input: shadowLayer, left: sx, top: sy },
-    { input: white.data, raw: raw(white), left, top }
+    { input: logo.data, raw: raw(logo), left, top }
   ]
 }
 
 // Étape 12. Calque transparent de la taille d'une image vidéo, logo déjà placé en bas à droite :
-// même rendu que sur les photos. ffmpeg le superpose à chaque image de l'extrait.
+// logo blanc à 45 % (MARKS.video), comme avant le passage des photos au rouge. ffmpeg le superpose à chaque image de l'extrait.
 export async function markLayer(width, height) {
-  const marks = await renderMark(width, height)
+  const marks = await renderMark(width, height, MARKS.video)
   return sharp({ create:{ width, height, channels:4, background:{ r:0, g:0, b:0, alpha:0 } } })
     .composite(marks).png().toBuffer()
 }
