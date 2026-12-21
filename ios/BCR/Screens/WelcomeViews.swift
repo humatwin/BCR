@@ -202,15 +202,16 @@ private struct WelcomeHome: View {
                         }
                         .buttonStyle(.plain)
                     }
+                    // Le mode invité reste toujours proposé, même avec un compte connecté.
+                    // Le compte reste enregistré sur l'appareil et se reprend depuis cet accueil.
+                    Button { account.continueAsGuest() } label: {
+                        ModeCard(icon: "eye", title: "welcome.guest", detail: "welcome.guest.detail", quiet: true)
+                    }
+                    .buttonStyle(.plain)
                     if account.signedIn {
                         // Compte déjà connecté qui change de mode : retour sans rien changer.
                         Button { account.finish() } label: { Text("welcome.back") }
                             .buttonStyle(BCRButtonStyle(.secondary))
-                    } else {
-                        Button { account.continueAsGuest() } label: {
-                            ModeCard(icon: "eye", title: "welcome.guest", detail: "welcome.guest.detail", quiet: true)
-                        }
-                        .buttonStyle(.plain)
                     }
                 }
 
