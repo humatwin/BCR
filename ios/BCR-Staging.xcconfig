@@ -1,9 +1,20 @@
-// Réglages des lancements sur iPhone. Le projet BCR garde ses réglages Release.
+// Réglages de préproduction : projet BCR-Staging (Debug et Release) et projet BCR en Debug.
+// Le projet BCR en Release (archive App Store) utilise BCR-Production.xcconfig.
+// Dans un .xcconfig, « // » ouvre un commentaire : les adresses s'écrivent https:/$()/…
 PRODUCT_BUNDLE_IDENTIFIER = ca.bcrapp.designpreview
 INFOPLIST_KEY_CFBundleDisplayName = BCR Staging
 MARKETING_VERSION = 2.0
 CURRENT_PROJECT_VERSION = 121803
 IPHONEOS_DEPLOYMENT_TARGET = 17.0
+
+// Backend : projet Supabase BCR-staging. La clé publiable est faite pour être embarquée.
+BCR_ENVIRONMENT = staging
+BCR_SUPABASE_URL = https:/$()/tfhofsevbgrdeypryuqk.supabase.co
+BCR_SUPABASE_KEY = sb_publishable_2V083zJ4EuhMT8MbEJpQCg_Sqj5Ap9M
+// Vide : moments forts par la fonction Edge bcr-media, aperçus photo par bcr-web.
+BCR_MEDIA_URL =
+// Site BCR Photos (liens d'achat et studio, Debug seulement).
+BCR_PHOTO_URL = https:/$()/bcrapp.ca
 
 // L’équipe de signature est propre au Mac.
 #include? "BCR-Signing.local.xcconfig"

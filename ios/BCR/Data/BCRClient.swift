@@ -1,14 +1,60 @@
 import Foundation
 
-// Accès aux fonctions du backend BCR (Supabase de préproduction). En invité, aucun jeton.
+// Accès aux fonctions du backend BCR. En invité, aucun jeton.
 // Une fois connecté, le jeton de la session (trousseau) accompagne chaque appel : le serveur
 // revérifie lui-même le compte et le rôle à chaque fonction.
+//
+// L'adresse et la clé viennent des réglages de build, recopiés dans Info.plist :
+// `BCR-Staging.xcconfig` (schéma BCR-Staging et Debug du projet BCR) pointe vers la préproduction,
+// `BCR-Production.xcconfig` (Release du projet BCR, archive App Store) vers la production.
+// Rien n'est écrit en dur ici : une compilation ne peut pas mélanger les deux environnements.
 enum BCRConfig {
-    /// Projet de préproduction (staging). Jamais la production depuis l'app.
-    static let baseURL = URL(string: "https://tfhofsevbgrdeypryuqk.supabase.co")!
-    /// Clé publiable : conçue pour être embarquée dans une app cliente. Les droits sont
-    /// contrôlés côté serveur (RLS et privilèges des fonctions). Aucune clé secrète ici.
-    static let publishableKey = "sb_publishable_2V083zJ4EuhMT8MbEJpQCg_Sqj5Ap9M"
+    enum Environment: String, Sendable {
+        case staging
+        case production
+    }
+
+    struct Values: Sendable, Equatable {
+        let environment: Environment
+        let baseURL: URL
+        /// Clé publiable : conçue pour être embarquée dans une app cliente. Les droits sont
+        /// contrôlés côté serveur (RLS et privilèges des fonctions). Jamais de clé secrète.
+        let publishableKey: String
+    }
+
+    static let current: Values = {
+        guard let values = resolve(Bundle.main.infoDictionary ?? [:]) else {
+            // La phase « Vérifier les réglages BCR » bloque déjà la compilation dans ce cas.
+            fatalError("Réglages BCR absents ou invalides : voir ios/README.md, « Environnements ».")
+        }
+        return values
+    }()
+
+    static var environment: Environment { current.environment }
+    static var baseURL: URL { current.baseURL }
+    static var publishableKey: String { current.publishableKey }
+    static var isStaging: Bool { current.environment == .staging }
+
+    /// Lit les clés `BCREnvironment`, `BCRSupabaseURL` et `BCRSupabaseKey`. Refuse une adresse
+    /// autre que `https://<projet>.supabase.co`, une clé secrète ou un emplacement non rempli.
+    static func resolve(_ info: [String: Any]) -> Values? {
+        guard let environment = (info["BCREnvironment"] as? String).flatMap(Environment.init(rawValue:)),
+              let raw = info["BCRSupabaseURL"] as? String,
+              let url = URL(string: raw), url.scheme == "https",
+              let host = url.host, host.hasSuffix(".supabase.co"),
+              url.user == nil, url.password == nil, url.query == nil, url.fragment == nil,
+              url.path.isEmpty || url.path == "/",
+              let key = info["BCRSupabaseKey"] as? String, key.hasPrefix("sb_publishable_"), key.count > 20
+        else { return nil }
+        return Values(environment: environment, baseURL: URL(string: "https://" + host)!, publishableKey: key)
+    }
+
+    /// Réglage facultatif d'Info.plist : adresse `https` sans identifiants, sinon nil.
+    static func httpsURL(_ value: String?) -> URL? {
+        guard let value, let url = URL(string: value), url.scheme == "https", url.host != nil,
+              url.user == nil, url.password == nil else { return nil }
+        return url
+    }
 }
 
 /// Valeur JSON simple pour les paramètres des fonctions.

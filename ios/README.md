@@ -19,11 +19,29 @@ Ouvrir [BCR-Staging.xcodeproj](BCR-Staging.xcodeproj), choisir le schéma **BCR-
 
 Le fichier [BCR-Staging.xcconfig](BCR-Staging.xcconfig) fixe le nom « BCR Staging », l’identifiant `ca.bcrapp.designpreview` et la version de préproduction. Le fichier facultatif `ios/BCR-Signing.local.xcconfig`, ignoré par Git, peut fournir `DEVELOPMENT_TEAM` sur chaque Mac. Le bouton Exécuter reconstruit les fichiers modifiés. La commande Exécuter sans compiler réutilise le binaire précédent.
 
+### Environnements · 21 décembre 2026
+
+Aucune adresse ni clé n’est écrite dans le code Swift. `BCRConfig` lit `BCREnvironment`, `BCRSupabaseURL` et `BCRSupabaseKey` dans Info.plist, remplis par les réglages de build :
+
+| Compilation | Fichier | Backend |
+| --- | --- | --- |
+| BCR-Staging (Debug et Release), BCR en Debug | [BCR-Staging.xcconfig](BCR-Staging.xcconfig) | BCR-staging `tfhofsevbgrdeypryuqk` |
+| BCR en Release (archive App Store) | [BCR-Production.xcconfig](BCR-Production.xcconfig) | production `lzqcugneykyvfzttbjdm` |
+
+Dans un `.xcconfig`, `//` ouvre un commentaire : écrire les adresses `https:/$()/hôte`. La phase « Vérifier les réglages BCR » de la cible BCR arrête la compilation si l’environnement, l’adresse Supabase ou la clé publiable manque, si la production pointe vers BCR-staging, ou si l’identifiant App Store est compilé en Release avec les réglages de préproduction. Elle avertit si `BCR_MEDIA_URL` ou `BCR_PRIVACY_URL` est vide en production.
+
+- Moments forts : `BCR_MEDIA_URL`, sinon la fonction Edge `bcr-media` en préproduction seulement. Vide en production, ils restent masqués.
+- Aperçus photo : toujours un lien signé de 60 s par `bcr_media_url_v1`, au service média (`BCR_MEDIA_URL`) s’il est réglé, sinon à la fonction Edge `bcr-web` du projet configuré (staging et production). Plus aucune route `/preview`. Seul un lien `bcr-previews` du même projet est affiché.
+- `BCR_PHOTO_URL` (site BCR Photos) ne sert qu’aux liens d’achat et de studio, toujours réservés au Debug en attendant la validation App Store.
+- `BCR_PRIVACY_URL` vide : l’Analyste n’offre aucun achat.
+
 ### Archiver pour l’App Store
 
-Utiliser le projet **BCR.xcodeproj** et le schéma **BCR**. Sa configuration Release conserve `com.badmintoncanada.bcr` pour la [fiche Apple existante](https://appstoreconnect.apple.com/apps/6758222166/distribution/info). Version commerciale 2.0, premier build local 1. Le projet BCR-Staging reste en préproduction dans les deux configurations. Les produits Analyste conservent leurs identifiants. Pour les notifications d’achat, le service doit vérifier `BCR_BUNDLE_ID=com.badmintoncanada.bcr` et en production `BCR_APP_ID=6758222166`.
+Utiliser le projet **BCR.xcodeproj** et le schéma **BCR**. Sa configuration Release conserve `com.badmintoncanada.bcr` pour la [fiche Apple existante](https://appstoreconnect.apple.com/apps/6758222166/distribution/info) et lit `BCR-Production.xcconfig` pour l’app et le widget : version 2.0, build `20261221`, à augmenter à chaque envoi. Le projet BCR-Staging reste en préproduction dans les deux configurations. Les produits Analyste conservent leurs identifiants. Pour les notifications d’achat, le service doit vérifier `BCR_BUNDLE_ID=com.badmintoncanada.bcr` et en production `BCR_APP_ID=6758222166`.
 
-Le code utilise encore la préproduction. Utiliser un simulateur ou un appareil de test dédié, car une installation sous cet identifiant peut remplacer la version 1.0 sur cet appareil. Avant diffusion, vérifier la signature, la mise à jour depuis 1.0, les comptes et les données locales, le serveur de production et les achats Sandbox.
+L’extrait vidéo de l’exemple Analyste n’entre jamais dans l’archive : dossier `BCR/Analyst/Demo` ignoré par Git, `EXCLUDED_SOURCE_FILE_NAMES` en Release et `AnalystDemo.load()` vide hors Debug. L’app déclare `ITSAppUsesNonExemptEncryption = NO` (HTTPS du système seulement) et un manifeste de confidentialité `BCR/PrivacyInfo.xcprivacy` (aucun pistage, UserDefaults pour ses propres réglages).
+
+Une installation sous l’identifiant App Store remplace la version publiée sur l’appareil. Avant diffusion, vérifier la signature, la mise à jour depuis la version publiée, les comptes et les données locales, le serveur de production et les achats Sandbox.
 
 ## Mes tournois · 20 décembre 2026
 
@@ -92,7 +110,7 @@ Texte du classement sur l'image de partage (2026-12-17) : la story affiche en tr
 
 Tests unitaires : cible `BCRTests` (dossier `ios/BCRTests`), lancée avec ⌘U dans Xcode ou `xcodebuild test -project ios/BCR.xcodeproj -scheme BCR -destination 'platform=iOS Simulator,name=iPhone 16'`. Elle couvre la variation de rang, l'état des tournois d'après leurs dates, la mise en forme des cotes et des dates, le contrat des divisions et des jalons, la courbe hebdomadaire, l'effet d'une semaine de tournoi, le bilan de l'année, les manches gagnées, le contrat du face-à-face, la photo de profil, la recherche mise en avant, les circuits, l'image de partage, la vidéo d'ouverture et les annonces (contrat, liens sûrs, état, actions, contrôles et champs envoyés).
 
-Lancer avec ⌘R : l'app s'ouvre sur l'accueil sombre. Elle lit le staging BCR en invité (clé publiable, aucune session). Sans réseau ou sans données, chaque écran montre un état vide ou une erreur avec « Réessayer ».
+Lancer avec ⌘R : l'app s'ouvre sur l'accueil sombre. En Debug, elle lit le staging BCR en invité (clé publiable, aucune session). Sans réseau ou sans données, chaque écran montre un état vide ou une erreur avec « Réessayer ».
 
 - `BCR/App` : racine, barre du bas, destinations de navigation communes.
 - `BCR/Screens` : accueil, classements, tournois et match, joueurs et fiche, Ma fiche, Plus et réglages.
