@@ -8,7 +8,15 @@ enum PhotoSite {
         return url
     }
 
-    static let base = origin(Bundle.main.object(forInfoDictionaryKey: "BCRPhotoURL") as? String ?? "")
+    static let base: URL? = {
+        let configured = Bundle.main.object(forInfoDictionaryKey: "BCRPhotoURL") as? String ?? ""
+        #if DEBUG
+        if BCRConfig.baseURL.host == "tfhofsevbgrdeypryuqk.supabase.co" {
+            return origin("https://bcrapp.ca")
+        }
+        #endif
+        return origin(configured)
+    }()
 
     static func append(_ page: PlayerMediaPage, to previous: [UUID]) -> [UUID] {
         var seen = Set(previous)
@@ -25,19 +33,49 @@ enum PhotoSite {
     }
 
     #if DEBUG
-    // Le navigateur échange le code éphémère. Le jeton BCR reste hors du lien.
-    static func studio(_ base: URL) async throws -> URL {
-        guard let token = try await AuthVault.shared.accessToken() else { throw BCRError.http(401) }
-        var request = URLRequest(url: base.appendingPathComponent("ticket"))
+    // Safari utilise sa propre session. Aucun jeton ni paiement ne transite par le lien.
+    static func studio(_ base: URL) -> URL {
+        base.appendingPathComponent("photographe")
+    }
+
+    /// Lien « Vendre mes photos » déjà connecté : code de 2 minutes à usage unique (migration 50),
+    /// placé dans le fragment pour qu'il n'atteigne aucun serveur Web. Le site l'efface aussitôt.
+    static func studio(_ base: URL, code: String) -> URL {
+        guard code.count == 64, code.allSatisfy({ ("0"..."9").contains($0) || ("a"..."f").contains($0) }),
+              var parts = URLComponents(url: studio(base), resolvingAgainstBaseURL: false) else { return studio(base) }
+        parts.fragment = "connexion=" + code
+        return parts.url ?? studio(base)
+    }
+
+    /// Demande le code au serveur. En cas d'échec, le site s'ouvre quand même et propose la connexion.
+    static func signedStudio(_ base: URL) async -> URL {
+        struct Handoff: Decodable, Sendable { let code: String }
+        guard let result: Handoff = try? await BCRClient.shared.call("bcr_web_handoff_v1") else { return studio(base) }
+        return studio(base, code: result.code)
+    }
+
+    static func sale(_ base: URL, id: UUID) -> URL {
+        base.appendingPathComponent("photos").appendingPathComponent(id.uuidString.lowercased())
+    }
+
+    static func signedPreview(_ url: URL) async throws -> URL {
+        let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        guard let raw = components?.queryItems?.first(where: { $0.name == "id" })?.value,
+              UUID(uuidString: raw) != nil else { throw BCRError.format }
+        let large = components?.queryItems?.contains(where: { $0.name == "large" }) == true
+        var request = URLRequest(url: BCRConfig.baseURL.appendingPathComponent("functions/v1/bcr-web/bcr_media_url_v1"))
         request.httpMethod = "POST"
-        request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
+        request.setValue(BCRConfig.publishableKey, forHTTPHeaderField: "apikey")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONEncoder().encode(["p_media": raw, "p_size": large ? "large" : "thumb"])
         let (data, response) = try await URLSession.shared.data(for: request)
-        struct Ticket: Decodable { let ticket: String }
+        struct Signed: Decodable { let url: URL }
         guard (response as? HTTPURLResponse)?.statusCode == 200,
-              let code = try? JSONDecoder().decode(Ticket.self, from: data).ticket,
-              code.count == 64, code.allSatisfy({ $0.isHexDigit }),
-              let link = URL(string: "/?studio#ticket=" + code, relativeTo: base) else { throw BCRError.format }
-        return link.absoluteURL
+              let signed = try? JSONDecoder().decode(Signed.self, from: data).url,
+              signed.scheme == "https", signed.host == BCRConfig.baseURL.host,
+              signed.path == "/storage/v1/object/sign/bcr-previews/" + raw + (large ? "/watermarked" : "/thumb")
+        else { throw BCRError.format }
+        return signed
     }
     #endif
 }
@@ -85,6 +123,10 @@ struct ProfilePhotos: View {
             }
             #if DEBUG
             if let base = PhotoSite.base {
+                // Invitation à parcourir le catalogue complet sur le site.
+                Text("photo.all.invite")
+                    .font(.subheadline)
+                    .fixedSize(horizontal: false, vertical: true)
                 Link(destination: base) { Label("photo.all", systemImage: "photo.on.rectangle") }
                     .buttonStyle(BCRButtonStyle(.secondary))
             }
@@ -101,19 +143,40 @@ private struct PhotoImage: View {
     let url: URL
     var cropped = false
     @State private var retry = 0
+    @State private var signed: URL?
+    @State private var unavailable = false
 
     var body: some View {
-        AsyncImage(url: url) { phase in
+        #if DEBUG
+        let source = signed
+        #else
+        let source = url
+        #endif
+        AsyncImage(url: source) { phase in
             switch phase {
             case .success(let image):
                 image.resizable().aspectRatio(contentMode: cropped ? .fill : .fit)
             case .failure:
                 if cropped { Image(systemName: "photo.badge.exclamationmark") }
                 else { Button("retry") { retry += 1 } }
-            default: ProgressView()
+            default:
+                if unavailable { Button("retry") { retry += 1 } }
+                else { ProgressView() }
             }
         }
         .id(retry)
+        #if DEBUG
+        .task(id: url.absoluteString + String(retry)) {
+            unavailable = false
+            signed = nil
+            do {
+                let newURL = try await PhotoSite.signedPreview(url)
+                if !Task.isCancelled { signed = newURL }
+            } catch {
+                if !Task.isCancelled { unavailable = true }
+            }
+        }
+        #endif
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Brand.raised)
     }
@@ -131,7 +194,7 @@ private struct PhotoDetail: View {
                 PhotoImage(url: PhotoSite.preview(base, id: id, large: true))
                 #if DEBUG
                 if let cents {
-                    Link(destination: base.appending(queryItems: [.init(name: "photo", value: id.uuidString.lowercased())])) {
+                    Link(destination: PhotoSite.sale(base, id: id)) {
                         HStack {
                             Text("photo.buy")
                             Text(Decimal(cents) / 100, format: .currency(code: "CAD"))
@@ -146,15 +209,17 @@ private struct PhotoDetail: View {
             .toolbar { Button("announcement.close") { dismiss() } }
             #if DEBUG
             .task {
-                struct Offer: Decodable { let id: UUID; let price: Int }
-                var request = URLRequest(url: base.appendingPathComponent("photo"))
-                request.httpMethod = "POST"
-                request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-                request.setValue(base.absoluteString.trimmingCharacters(in: CharacterSet(charactersIn: "/")), forHTTPHeaderField: "Origin")
-                request.httpBody = try? JSONEncoder().encode(["id": id.uuidString.lowercased()])
-                if let (data, _) = try? await URLSession.shared.data(for: request),
-                   let offer = try? JSONDecoder().decode(Offer.self, from: data), offer.id == id, offer.price >= 50 {
-                    cents = offer.price
+                struct Offer: Decodable, Sendable {
+                    let forSale: Bool
+                    let priceCents: Int?
+                    let own: Bool?
+                    let purchased: Bool
+                }
+                let offer: Offer? = try? await BCRClient.shared.call(
+                    "bcr_photo_offer_v1", ["p_media": .string(id.uuidString.lowercased())]
+                )
+                if let offer, offer.forSale, !offer.purchased, offer.own != true {
+                    cents = offer.priceCents
                 }
             }
             #endif
@@ -165,8 +230,7 @@ private struct PhotoDetail: View {
 struct PhotographerView: View {
     @Environment(\.openURL) private var openURL
     @ObservedObject private var account = AccountStore.shared
-    @State private var loading = false
-    @State private var failed = false
+    @State private var opening = false
 
     var body: some View {
         ScrollView {
@@ -178,16 +242,21 @@ struct PhotographerView: View {
                     Label("photo.signed", systemImage: "checkmark.circle.fill").foregroundStyle(Brand.gain)
                     #if DEBUG
                     if let base = PhotoSite.base {
-                        Button("photo.studio") {
+                        // Le site s'ouvre connecté au même compte BCR, sans nouvelle saisie.
+                        Button {
+                            opening = true
                             Task {
-                                loading = true
-                                failed = false
-                                defer { loading = false }
-                                do { openURL(try await PhotoSite.studio(base)) } catch { failed = true }
+                                openURL(await PhotoSite.signedStudio(base))
+                                opening = false
                             }
-                        }.buttonStyle(BCRButtonStyle(.important)).disabled(loading)
-                        if loading { ProgressView() }
-                        if failed { Text("error.generic") }
+                        } label: {
+                            HStack {
+                                Text("photo.studio")
+                                if opening { ProgressView() }
+                            }
+                        }
+                        .buttonStyle(BCRButtonStyle(.important))
+                        .disabled(opening)
                     } else { Text("photo.offline") }
                     #endif
                 } else {

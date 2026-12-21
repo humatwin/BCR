@@ -848,10 +848,11 @@
 
 "photo.open" = "放大照片";
 "photo.more" = "查看更多照片";
-"photo.all" = "网站上的所有照片";
+"photo.all" = "浏览照片目录";
+"photo.all.invite" = "想留住比赛的精彩瞬间？前往 bcrapp.ca 浏览完整的 BCR Photos 目录，带走无水印的高清照片。";
 "photo.buy" = "购买";
 "photo.flow" = "选择赛事、添加照片并定价。选择照片中的球员，即可同时发布到他们的个人主页。";
-"photo.studio" = "打开网页工作室";
+"photo.studio" = "出售我的照片";
 "photo.signed" = "合同已接受";
 "photo.offline" = "照片服务尚未配置。";
 
