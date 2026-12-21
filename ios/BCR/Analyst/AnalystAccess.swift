@@ -166,6 +166,7 @@ final class AnalystWallet: ObservableObject {
 
     static func eraseReports(subject: UUID) throws {
         try AnalystArchive.erase(subject: subject)
+        AnalystTrack.erase(subject: subject)
         erased[subject] = UUID()
     }
 
@@ -236,6 +237,18 @@ final class AnalystWallet: ObservableObject {
         if remove { copy.reports.remove(at:i) } else { copy.reports[i] = report }
         try copy.save(api)
         archive = copy
+        if remove { AnalystTrack.remove(report: report.id, subject: api.subject) }
+    }
+
+    /// Trajectoire du volant gardée avec le rapport. Un échec d'écriture n'empêche pas la relecture.
+    func saveTrack(_ dots: [ShuttleDot], for report: UUID) {
+        guard let api else { return }
+        try? AnalystTrack.save(dots, report: report, subject: api.subject)
+    }
+
+    func track(for report: UUID) -> [ShuttleDot] {
+        guard let api else { return [] }
+        return AnalystTrack.load(report: report, subject: api.subject)
     }
 
     func buy(_ product: Product?) async {

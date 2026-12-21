@@ -11,6 +11,11 @@ struct AnalystReportView: View {
     @State private var player: AVPlayer?
     @State private var showTrail = true
     @State private var error = false
+    // Extrait de démonstration de l'exemple (versions de test uniquement).
+    @State private var demo: AnalystDemo.Clip?
+    private var offset: Double { demo == nil ? 0 : AnalystDemo.offset }
+    private var dots: [ShuttleDot] { demo?.dots ?? trajectory }
+    @State private var demoLength: Double?
     @Environment(\.dynamicTypeSize) private var size
 
     private var stats: Movement { opponent ? (report.opponent ?? report.mine) : report.mine }
@@ -44,18 +49,9 @@ struct AnalystReportView: View {
                             }
                         }
                         AnalystSummary(report: report, opponent: $opponent)
-                        if report.usedBoxes == true { Text("analyst.boxes").analystNote() }
-                        if stats.seconds / report.duration < 0.65 {
-                            Label("analyst.partial", systemImage: "exclamationmark.triangle")
-                                .foregroundStyle(Brand.accent)
-                        }
                         let guide = report.shuttle.map { review in
-                            MatchGuide(review:review,opponent:opponent,doubles:d,sample:sample,
-                                       playable:player != nil,play:{ play($0,reader) },mark:{ i, value in
-                                var copy = report
-                                copy.shuttle?.sequences[i].unforced = value
-                                if sample { report = copy } else { save(copy) }
-                            })
+                            MatchGuide(review:review,opponent:opponent,doubles:d,mine:report.mine,other:report.opponent,
+                                       playable:player != nil,play:{ play($0,reader) })
                         }
                         if let guide { guide }
                         DisclosureGroup("coach.more") {
@@ -84,7 +80,14 @@ struct AnalystReportView: View {
             }
         }
         .bcrPushedScreen("analyst.report")
-        .onAppear { if player == nil, let clip { player = AVPlayer(url: clip.url) } }
+        .onAppear {
+            if player == nil, let clip { player = AVPlayer(url: clip.url) }
+            if player == nil, sample, let clip = AnalystDemo.load() {
+                demo = clip
+                player = AVPlayer(url: clip.url)
+                Task { demoLength = try? await AVURLAsset(url: clip.url).load(.duration).seconds }
+            }
+        }
         .onDisappear { if !expanded { player?.pause() } }
         .onChange(of: phase) { _, value in if value != .active { player?.pause() } }
         .fullScreenCover(isPresented: $expanded) {
@@ -99,8 +102,8 @@ struct AnalystReportView: View {
     }
 
     private func replayScreen(_ player: AVPlayer, full: Bool) -> some View {
-        AnalystReplay(player: player, duration: report.duration, expanded: full,
-                      dots: showTrail ? trajectory : []) { expanded = !full }
+        AnalystReplay(player: player, duration: demoLength ?? report.duration, expanded: full,
+                      dots: showTrail ? dots : []) { expanded = !full }
     }
 
     private func stage(_ player: AVPlayer) -> some View {
@@ -110,7 +113,7 @@ struct AnalystReportView: View {
             HStack(spacing: Brand.Space.sm) {
                 AnalystMediaTools(player: player).id(expanded)
                 Spacer(minLength: 0)
-                if !trajectory.isEmpty {
+                if !dots.isEmpty {
                     Toggle(isOn: $showTrail) { Text("analyst.replay.trail").frame(maxWidth: .infinity, alignment: .trailing) }
                         .font(Brand.TypeStyle.label).tint(Brand.action)
                         .accessibilityLabel("analyst.shuttle.trail")
@@ -170,8 +173,6 @@ struct AnalystReportView: View {
         VStack(alignment:.leading,spacing:Brand.Space.md) {
             Text("analyst.pace").font(Brand.TypeStyle.section)
             row(d ? "analyst.recap.team" : "analyst.recap.distance",metres(stats.distance))
-            row("analyst.coverage",pct(stats.seconds / report.duration))
-            row("analyst.observed",number(stats.seconds)+" / "+number(report.duration)+" s")
             row("analyst.average",pace(stats.speed / (d ? 2 : 1)))
             if stats.peak > 0 { row("analyst.peak",pace(stats.peak)) }
             row("analyst.lateral",metres(stats.lateral))
@@ -223,7 +224,7 @@ struct AnalystReportView: View {
 
     private func play(_ t: Double, _ reader: ScrollViewProxy) {
         if !pinned { reader.scrollTo("video", anchor: .top) }
-        player?.seek(to:CMTime(seconds:max(0,t-1),preferredTimescale:600),toleranceBefore:.zero,toleranceAfter:.zero)
+        player?.seek(to:CMTime(seconds:max(0,t-offset-1),preferredTimescale:600),toleranceBefore:.zero,toleranceAfter:.zero)
         player?.play()
     }
 
@@ -265,7 +266,8 @@ struct AnalystReportView: View {
             row("analyst.longest",number(lengths.max() ?? 0)+" s")
             if !shots.isEmpty { row("analyst.shots",number(Double(shots.reduce(0,+))/Double(shots.count))) }
             row("analyst.inPlay",pct(total/report.duration))
-            ForEach(RallyTag.Ending.allCases.dropFirst(),id:\.self) { reason in
+            // Anciennes annotations manuelles : seuls les coups gagnants, erreurs provoquées et fautes restent affichés.
+            ForEach(RallyTag.Ending.allCases.dropFirst().filter { $0 != .unforced },id:\.self) { reason in
                 let count = entries.filter { $0.ending == reason && $0.won == (reason == .winner) }.count
                 row(LocalizedStringKey("analyst.outcome."+reason.rawValue),String(count))
             }

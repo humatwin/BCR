@@ -86,46 +86,31 @@ struct AnalystSummary: View {
                     .frame(maxWidth: large ? .infinity : 234)
                 }
             }
+            // Uniquement des valeurs mesurées : échanges, frappes et déplacements.
             let rally = report.shuttle.map { AnalystRallyHighlights($0, opponent: opponent) }
+            let strokes = report.shuttle.map { $0.sequences.reduce(0) { $0 + $1.strokes.count } } ?? 0
             VStack(alignment: .leading, spacing: Brand.Space.md) {
-                let line = large ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
-                line {
-                    Label(rally == nil ? LocalizedStringKey("analyst.estimate") : "analyst.shuttle.title",
-                          systemImage: "figure.badminton")
-                    if let rally {
-                        if !large { Spacer(minLength: 0) }
-                        Text("analyst.recap.rallies \(rally.rallies)")
-                    }
-                }
-                .font(Brand.TypeStyle.eyebrow).textCase(.uppercase).tracking(0.5)
+                Label(rally == nil ? LocalizedStringKey("analyst.estimate") : "analyst.shuttle.title",
+                      systemImage: "figure.badminton")
+                    .font(Brand.TypeStyle.eyebrow).textCase(.uppercase).tracking(0.5)
                 let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: Brand.Space.sm))
                                    : AnyLayout(HStackLayout(alignment: .top, spacing: Brand.Space.sm))
-                layout {
-                    if let rally { metric("analyst.recap.shots", String(rally.shots)) }
-                    if rally == nil {
-                        metric(report.doubles ? "analyst.recap.team" : "analyst.recap.distance",
-                           decimal(numbers.distance), unit: "m")
-                        metric("analyst.recap.average", decimal(numbers.mean), unit: "m/s")
-                    }
-                    if rally == nil, let peak = numbers.peak {
-                        metric("analyst.recap.peak", decimal(peak), unit: "m/s")
-                    }
-                }
-                Divider().overlay(Brand.white.opacity(0.32))
                 if let rally {
                     layout {
-                        metric("analyst.recap.winners", String(rally.winners), compact: true)
-                        metric("analyst.recap.faults", String(rally.faults), compact: true)
-                        metric("analyst.recap.score", rally.decided > 0 ? "\(rally.won)/\(rally.decided)" : "—", compact: true)
+                        metric("analyst.recap.ralliesCount", String(rally.rallies))
+                        metric("analyst.recap.shots", String(rally.shots))
+                        metric("analyst.recap.perRally",
+                               rally.rallies > 0 ? decimal(Double(strokes) / Double(rally.rallies)) : "0")
                     }
-                    if rally.rallies > rally.endings {
-                        Text("analyst.preview.ends \(rally.endings) \(rally.rallies)").font(Brand.TypeStyle.caption)
+                    Divider().overlay(Brand.white.opacity(0.32))
+                }
+                layout {
+                    metric(report.doubles ? "analyst.recap.team" : "analyst.recap.distance",
+                           String(Int(numbers.distance.rounded())), unit: "m", compact: rally != nil)
+                    metric("analyst.recap.average", decimal(numbers.mean), unit: "m/s", compact: rally != nil)
+                    if let peak = numbers.peak {
+                        metric("analyst.recap.peak", decimal(peak), unit: "m/s", compact: rally != nil)
                     }
-                    if rally.rallies > rally.decided {
-                        Text("analyst.recap.unknown \(rally.rallies - rally.decided)").font(Brand.TypeStyle.caption)
-                    }
-                } else {
-                    coverageInfo
                 }
             }
             .padding(Brand.Space.lg)
@@ -136,18 +121,6 @@ struct AnalystSummary: View {
             .foregroundStyle(Brand.white)
             if report.doubles { Text("analyst.team.info").analystNote() }
         }
-    }
-
-    private var coverageInfo: some View {
-        let coverage = numbers.coverage.formatted(.percent.precision(.fractionLength(0)))
-        let times = decimal(stats.seconds) + " / " + decimal(report.duration) + " s"
-        let footer = large ? AnyLayout(VStackLayout(alignment: .leading))
-                           : AnyLayout(HStackLayout(spacing: Brand.Space.xs))
-        return footer {
-            Label("analyst.recap.coverage \(coverage)", systemImage: "viewfinder")
-            if !large { Spacer(minLength: 0) }
-            Text(times).monospacedDigit()
-        }.font(Brand.TypeStyle.caption).accessibilityElement(children: .combine)
     }
 
     private func decimal(_ n: Double) -> String { n.formatted(.number.precision(.fractionLength(1))) }
@@ -167,97 +140,94 @@ struct AnalystSummary: View {
     }
 }
 
-struct MatchOverview {
-    enum Phase: String, CaseIterable {
-        case serve, receive, short, medium, long, net
+/// Profil de jeu d'un côté, construit uniquement à partir des frappes reconnues,
+/// de la longueur des échanges et des déplacements mesurés. Aucun résultat de point.
+struct MatchProfile {
+    /// Familles de coups usuelles au badminton.
+    enum Group: String, CaseIterable {
+        case attack, net, build, defence
+        var shots: [RallyTag.Shot] {
+            switch self {
+            case .attack: [.smash, .drive]
+            case .net: [.net, .block]
+            case .build: [.clear, .drop]
+            case .defence: [.lift]
+            }
+        }
+        var label: LocalizedStringKey { LocalizedStringKey("coach.group." + rawValue) }
+        var style: LocalizedStringKey { LocalizedStringKey("coach.style." + rawValue) }
+        var detail: LocalizedStringKey { LocalizedStringKey("coach.style." + rawValue + ".detail") }
+    }
+
+    enum Length: String, CaseIterable {
+        case short, medium, long
         var label: LocalizedStringKey { LocalizedStringKey("coach." + rawValue) }
-        var drill: LocalizedStringKey { LocalizedStringKey("coach.drill." + rawValue) }
+        init(_ strokes: Int) { self = strokes <= 3 ? .short : (strokes <= 8 ? .medium : .long) }
     }
 
-    struct Record {
-        var total = 0, decided = 0, won = 0
-        var rate: Double { Double(won) / Double(max(1,decided)) }
-        var result: String {
-            decided == 0 ? "—" : "\(won)/\(decided) · " + rate.formatted(.percent.precision(.fractionLength(0)))
-        }
-        mutating func add(_ win: Bool?) {
-            total += 1
-            if let win { decided += 1; if win { won += 1 } }
-        }
+    /// Conseils d'entraînement courants, du plus prioritaire au moins prioritaire.
+    enum Advice: String, CaseIterable {
+        case lowerLifts, attack, vary, net, rear, front, rotation, defence, start, finish, split
+        var title: LocalizedStringKey { LocalizedStringKey("coach.advice." + rawValue) }
+        var drill: LocalizedStringKey { LocalizedStringKey("coach.advice." + rawValue + ".drill") }
     }
 
-    var phases = [Phase:Record]()
-    var earlyServe = 0, earlyReceive = 0, losses = 0
-    var rear = 0, classifiedRear = 0, highRear = 0, rushed = 0, shots = 0, unknown = 0
+    /// En dessous, la répartition des coups ne sert pas à orienter les conseils.
+    static let minimumShots = 20
+
+    var rallies = 0, strokes = 0, shots = 0
+    var counts = [RallyTag.Shot: Int]()
+    var lengths = [Length: Int]()
     var longest: AutoRally?
-    var strokes = 0, rallies = 0, winners = 0, direct = 0, reviewed = 0
-    var errors = [Int]()
-    var average: Double { Double(strokes) / Double(max(1,rallies)) }
-    var ratio: String {
-        guard reviewed == errors.count, direct > 0 else { return "—" }
-        return (Double(winners)/Double(direct)).formatted(.number.precision(.fractionLength(2)))
-    }
-    func record(_ phase: Phase) -> Record { phases[phase] ?? Record() }
-    // Comparer des situations répétées, sans transformer un petit échantillon en diagnostic.
-    private var supported: [Phase] {
-        Phase.allCases.filter {
-            let r = record($0)
-            return r.decided >= 6 && r.decided * 3 >= r.total * 2
-        }
-    }
-    var best: Phase? {
-        guard supported.count >= 2,
-              let best = supported.max(by:{ record($0).rate < record($1).rate }),
-              supported.contains(where:{ record($0).rate < record(best).rate }) else { return nil }
-        return best
-    }
-    var strength: Phase? {
-        supported.filter { record($0).rate >= 0.55 }.max { record($0).rate < record($1).rate }
-    }
-    var focus: Phase? {
-        supported.filter { $0 != strength }.min { record($0).rate < record($1).rate }
+    var rear: Double?, front: Double?, parallel: Double?
+
+    /// Frappes reconnues hors service.
+    var classified: Int { Group.allCases.reduce(0) { $0 + count($1) } }
+    var average: Double { Double(strokes) / Double(max(1, rallies)) }
+    var reliable: Bool { classified >= Self.minimumShots }
+
+    func count(_ group: Group) -> Int { group.shots.reduce(0) { $0 + (counts[$1] ?? 0) } }
+    func share(_ group: Group) -> Double { Double(count(group)) / Double(max(1, classified)) }
+
+    var style: Group? {
+        guard reliable else { return nil }
+        return Group.allCases.max { share($0) < share($1) }
     }
 
-    init(_ review: ShuttleReview, opponent: Bool) {
-        for (index, rally) in review.sequences.enumerated() {
-            let hits = rally.strokes
-            guard let start = hits.first else { continue }
+    init(_ review: ShuttleReview, opponent: Bool, doubles: Bool, movement: Movement?) {
+        for rally in review.sequences where !rally.strokes.isEmpty {
             rallies += 1
-            strokes += hits.count
-            if hits.count > (longest?.strokes.count ?? 0) { longest = rally }
-            let win = rally.won.map { $0 != opponent }
-            let length: Phase = hits.count <= 3 ? .short : (hits.count <= 8 ? .medium : .long)
-            phases[length,default:Record()].add(win)
-            if win == false {
-                if start.shot == .serve { losses += 1 }
-                if rally.finish == .net || rally.finish == .out {
-                    errors.append(index)
-                    if let value = rally.unforced { reviewed += 1; if value { direct += 1 } }
-                }
-            } else if win == true && rally.finish == .winner { winners += 1 }
-            if start.shot == .serve {
-                let serving = start.mine != opponent
-                phases[serving ? .serve : .receive,default:Record()].add(win)
-                if hits.count <= 3 && win == false {
-                    if serving { earlyServe += 1 } else { earlyReceive += 1 }
-                }
-            }
-            var net = false
-            for (i,hit) in hits.enumerated() where hit.mine != opponent {
+            strokes += rally.strokes.count
+            lengths[Length(rally.strokes.count), default: 0] += 1
+            if rally.strokes.count > (longest?.strokes.count ?? 0) { longest = rally }
+            for hit in rally.strokes where hit.mine != opponent {
                 shots += 1
-                if hit.shot == .unknown { unknown += 1 }
-                if hit.shot == .net { net = true }
-                guard i > 0, hit.rearCourt == true, hit.shot != .serve,
-                      hits[i-1].mine != hit.mine else { continue }
-                let delay = hit.time - hits[i-1].time
-                guard delay > 0 else { continue }
-                rear += 1
-                if hit.shot != .unknown { classifiedRear += 1 }
-                if hit.shot == .clear || hit.shot == .lift { highRear += 1 }
-                if delay <= 0.8 { rushed += 1 }
+                if hit.shot != .unknown && hit.shot != .serve { counts[hit.shot, default: 0] += 1 }
             }
-            if net { phases[.net,default:Record()].add(win) }
         }
+        guard let movement, movement.seconds >= 30 else { return }
+        rear = movement.zones[6...8].reduce(0, +) / movement.seconds
+        front = movement.zones[0...2].reduce(0, +) / movement.seconds
+        if doubles { parallel = movement.parallel / movement.seconds }
+    }
+
+    /// Trois conseils au plus, toujours au moins deux.
+    var advice: [Advice] {
+        var list = [Advice]()
+        if reliable {
+            if share(.defence) >= 0.25 { list.append(.lowerLifts) }
+            if share(.attack) < 0.15 { list.append(.attack) }
+            if share(.build) >= 0.40 { list.append(.vary) }
+            if share(.net) < 0.15 { list.append(.net) }
+        }
+        if let rear, rear >= 0.40 { list.append(.rear) } else if let front, front >= 0.40 { list.append(.front) }
+        if let parallel { list.append(parallel >= 0.60 ? .rotation : (parallel <= 0.35 ? .defence : .split)) }
+        if rallies >= 5 {
+            if average <= 4 { list.append(.start) } else if average >= 10 { list.append(.finish) }
+        }
+        for extra in [Advice.split, .start] where list.count < 3 && !list.contains(extra) { list.append(extra) }
+        var seen = Set<Advice>()
+        return Array(list.filter { seen.insert($0).inserted }.prefix(3))
     }
 }
 
@@ -265,143 +235,129 @@ struct MatchGuide: View {
     let review: ShuttleReview
     let opponent: Bool
     let doubles: Bool
-    let sample: Bool
+    let mine: Movement?
+    let other: Movement?
     let playable: Bool
     let play: (Double) -> Void
-    let mark: (Int,Bool?) -> Void
     @Environment(\.dynamicTypeSize) private var type
 
+    private var side: MatchProfile {
+        MatchProfile(review, opponent: opponent, doubles: doubles, movement: opponent ? other : mine)
+    }
+    private func pct(_ x: Double) -> String { x.formatted(.percent.precision(.fractionLength(0))) }
+
     var body: some View {
-        let side = MatchOverview(review,opponent:opponent)
-        VStack(alignment:.leading,spacing:Brand.Space.md) {
+        let profile = side
+        VStack(alignment: .leading, spacing: Brand.Space.md) {
             Text("coach.title").font(Brand.TypeStyle.section).accessibilityAddTraits(.isHeader)
-            if let phase = side.strength {
-                insight("coach.strong", "star.fill", phase, side)
-            } else if let phase = side.best {
-                insight("coach.best", "chart.bar.fill", phase, side)
-            }
-            if let phase = side.focus {
-                insight("coach.focus", "scope", phase, side)
-            }
-            if side.strength == nil && side.focus == nil {
-                Text("coach.sparse").analystNote()
-            } else {
-                Text("coach.basis").analystNote()
-                Divider()
-                Label("coach.practice",systemImage:"figure.badminton").font(.headline)
-                if let phase = side.focus {
-                    Text(phase.drill)
-                    if phase == .short {
-                        Text("coach.split \(side.earlyServe) \(side.earlyReceive)").analystNote()
-                    }
+            if let style = profile.style {
+                VStack(alignment: .leading, spacing: 4) {
+                    Label("coach.style", systemImage: "figure.badminton")
+                        .font(.subheadline.bold()).foregroundStyle(Brand.accent)
+                    Text(style.style).font(.headline)
+                    Text(style.detail).font(.callout).fixedSize(horizontal: false, vertical: true)
+                }.accessibilityElement(children: .combine)
+                ForEach(MatchProfile.Group.allCases, id: \.self) { group in
+                    VStack(spacing: 6) {
+                        HStack {
+                            Text(group.label).font(.subheadline)
+                            Spacer()
+                            Text(pct(profile.share(group))).font(Brand.TypeStyle.figures)
+                        }
+                        ProgressView(value: profile.share(group)).tint(Brand.action).accessibilityHidden(true)
+                    }.accessibilityElement(children: .combine)
                 }
-                if let phase = side.strength { Text(phase.drill) }
+            }
+            if profile.rallies > 0 {
+                VStack(alignment: .leading, spacing: 4) {
+                    Label("coach.rhythm", systemImage: "metronome").font(.subheadline.bold()).foregroundStyle(Brand.accent)
+                    Text(LocalizedStringKey("coach.rhythm." + MatchProfile.Length(Int(profile.average.rounded())).rawValue))
+                        .font(.headline)
+                    Text("coach.average \(profile.average.formatted(.number.precision(.fractionLength(1))))").font(.callout)
+                }.accessibilityElement(children: .combine)
+            }
+            Divider()
+            Label("coach.practice", systemImage: "checklist").font(.headline)
+            ForEach(Array(profile.advice.enumerated()), id: \.element) { index, advice in
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(verbatim: "\(index + 1). ").bold() + Text(advice.title).bold()
+                    if let fact = fact(advice, profile) { Text(fact).font(.callout).foregroundStyle(Brand.accent) }
+                    Text(advice.drill).font(.callout).fixedSize(horizontal: false, vertical: true)
+                }.accessibilityElement(children: .combine)
             }
         }.analystCard()
     }
 
-    @ViewBuilder var statistics: some View {
-        let a = MatchOverview(review,opponent:false)
-        let b = MatchOverview(review,opponent:true)
-        let side = opponent ? b : a
-        DisclosureGroup("analyst.compare") {
-            VStack(alignment:.leading,spacing:Brand.Space.md) {
-                pair("analyst.recap.winners",String(a.winners),String(b.winners))
-                pair("coach.errors",String(a.errors.count),String(b.errors.count))
-                pair("coach.ue",ue(a),ue(b))
-                pair("coach.ratio",a.ratio,b.ratio)
-                Text("coach.ueHelp").analystNote()
-                Divider()
-                pair("coach.early",early(a),early(b))
-                pair("coach.earlyServe",String(a.earlyServe),String(b.earlyServe))
-                pair("coach.earlyReceive",String(a.earlyReceive),String(b.earlyReceive))
-                Text("coach.points").font(.headline)
-                ForEach(MatchOverview.Phase.allCases,id:\.self) { phase in
-                    pair(phase.label,a.record(phase).result,b.record(phase).result)
-                }
-                Text("coach.netHelp").analystNote()
-                if !doubles {
-                    pair("coach.rear",rear(a),rear(b))
-                    pair("coach.high",high(a),high(b))
-                    Text("coach.rearHelp").analystNote()
-                }
-                pair("analyst.shot.unknown",a.shots == 0 ? "—" : "\(a.unknown)/\(a.shots)",b.shots == 0 ? "—" : "\(b.unknown)/\(b.shots)")
-                Text("coach.unknown").analystNote()
-            }.padding(.top,Brand.Space.md)
-        }.analystCard()
-        DisclosureGroup("coach.length") {
-            VStack(alignment:.leading,spacing:Brand.Space.sm) {
-                Text("coach.average \(side.average.formatted(.number.precision(.fractionLength(1))))")
-                ForEach([MatchOverview.Phase.short,.medium,.long],id:\.self) { phase in
-                    let count = side.record(phase).total
-                    HStack { Text(phase.label); Spacer(); Text(verbatim:"\(count)/\(side.rallies)") }
-                    ProgressView(value:Double(count)/Double(max(1,side.rallies))).tint(Brand.action)
-                }
-                if let rally = side.longest {
-                    Button { play(rally.id) } label: {
-                        Label("coach.longest \(rally.strokes.count) \(rally.id.clockLabel)",systemImage:playable ? "play.circle" : "clock")
-                    }.disabled(!playable)
-                    Text(verbatim:"\(rally.id.clockLabel) – \(rally.end.clockLabel) · \((rally.end-rally.id).formatted(.number.precision(.fractionLength(1)))) s").analystNote()
-                }
-                Text("coach.detected").analystNote()
-            }.padding(.top,Brand.Space.md)
-        }.analystCard()
-        if !side.errors.isEmpty {
-            DisclosureGroup("coach.review \(side.reviewed) \(side.errors.count)") {
-                Text("coach.ueHelp").analystNote()
-                if sample { Text("coach.demo").analystNote() }
-                ForEach(side.errors,id:\.self) { i in
-                    let rally = review.sequences[i]
-                    Divider()
-                    Button { play(rally.id) } label: {
-                        Label(rally.id.clockLabel,systemImage:playable ? "play.circle" : "clock")
-                        Text(rally.finish == .net ? LocalizedStringKey("analyst.shuttle.finish.net") : "analyst.shuttle.finish.out")
-                    }.disabled(!playable)
-                    Picker("coach.kind",selection:Binding<Bool?>(get:{ rally.unforced },set:{ mark(i,$0) })) {
-                        Text("coach.unsure").tag(nil as Bool?)
-                        Text("coach.direct").tag(true as Bool?)
-                        Text("coach.forced").tag(false as Bool?)
-                    }.pickerStyle(.menu)
-                }
-            }.analystCard()
+    /// Le chiffre du match qui justifie le conseil, quand il existe.
+    private func fact(_ advice: MatchProfile.Advice, _ p: MatchProfile) -> LocalizedStringKey? {
+        switch advice {
+        case .lowerLifts: return key("coach.fact.lift \(pct(p.share(.defence)))")
+        case .attack: return key("coach.fact.attack \(pct(p.share(.attack)))")
+        case .vary: return key("coach.fact.build \(pct(p.share(.build)))")
+        case .net: return key("coach.fact.net \(pct(p.share(.net)))")
+        case .rear:
+            guard let value = p.rear else { return nil }
+            return key("coach.fact.rear \(pct(value))")
+        case .front:
+            guard let value = p.front else { return nil }
+            return key("coach.fact.front \(pct(value))")
+        case .rotation, .defence:
+            guard let value = p.parallel else { return nil }
+            return key("coach.fact.parallel \(pct(value))")
+        // Le rythme des échanges est déjà affiché juste au-dessus.
+        case .start, .finish, .split: return nil
         }
     }
+    private func key(_ value: LocalizedStringKey) -> LocalizedStringKey { value }
 
-    private func ue(_ s: MatchOverview) -> String {
-        s.errors.isEmpty || s.reviewed < s.errors.count ? "—" : String(s.direct)
+    @ViewBuilder var statistics: some View {
+        let a = MatchProfile(review, opponent: false, doubles: doubles, movement: mine)
+        let b = MatchProfile(review, opponent: true, doubles: doubles, movement: other)
+        let profile = opponent ? b : a
+        DisclosureGroup("analyst.compare") {
+            VStack(alignment: .leading, spacing: Brand.Space.md) {
+                pair("analyst.recap.shots", String(a.shots), String(b.shots))
+                ForEach([RallyTag.Shot.smash, .drive, .clear, .drop, .net, .block, .lift], id: \.self) { shot in
+                    pair(LocalizedStringKey("analyst.shot." + shot.rawValue),
+                         String(a.counts[shot] ?? 0), String(b.counts[shot] ?? 0))
+                }
+                ForEach(MatchProfile.Group.allCases, id: \.self) { group in
+                    pair(group.label, a.reliable ? pct(a.share(group)) : "—", b.reliable ? pct(b.share(group)) : "—")
+                }
+            }.padding(.top, Brand.Space.md)
+        }.analystCard()
+        DisclosureGroup("coach.length") {
+            VStack(alignment: .leading, spacing: Brand.Space.sm) {
+                Text("coach.average \(profile.average.formatted(.number.precision(.fractionLength(1))))")
+                ForEach(MatchProfile.Length.allCases, id: \.self) { length in
+                    let count = profile.lengths[length] ?? 0
+                    HStack { Text(length.label); Spacer(); Text(verbatim: "\(count)/\(profile.rallies)") }
+                    ProgressView(value: Double(count) / Double(max(1, profile.rallies))).tint(Brand.action)
+                }
+                if let rally = profile.longest {
+                    Button { play(rally.id) } label: {
+                        Label("coach.longest \(rally.strokes.count) \(rally.id.clockLabel)",
+                              systemImage: playable ? "play.circle" : "clock")
+                    }.disabled(!playable)
+                }
+            }.padding(.top, Brand.Space.md)
+        }.analystCard()
     }
-    private func early(_ s: MatchOverview) -> String {
-        s.losses == 0 || s.record(.serve).total+s.record(.receive).total == 0 ? "—" : "\(s.earlyServe+s.earlyReceive)/\(s.losses)"
-    }
-    private func high(_ s: MatchOverview) -> String {
-        guard s.classifiedRear > 0 else { return "—" }
-        return "\(s.highRear)/\(s.classifiedRear) · " + (Double(s.highRear)/Double(s.classifiedRear)).formatted(.percent.precision(.fractionLength(0)))
-    }
-    private func rear(_ s: MatchOverview) -> String {
-        guard s.rear > 0 else { return "—" }
-        return "\(s.rushed)/\(s.rear) · " + (Double(s.rushed)/Double(s.rear)).formatted(.percent.precision(.fractionLength(0)))
-    }
-    private func insight(_ title: LocalizedStringKey,_ icon: String,_ phase: MatchOverview.Phase,_ s: MatchOverview) -> some View {
-        VStack(alignment:.leading,spacing:4) {
-            Label(title,systemImage:icon).font(.subheadline.bold()).foregroundStyle(Brand.accent)
-            Text(phase.label).font(.headline)
-            Text(s.record(phase).result).font(Brand.TypeStyle.figures)
-        }.accessibilityElement(children:.combine)
-    }
-    private func pair(_ title: LocalizedStringKey,_ left: String,_ right: String) -> some View {
-        VStack(alignment:.leading,spacing:4) {
+
+    private func pair(_ title: LocalizedStringKey, _ left: String, _ right: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
             Text(title).font(.subheadline)
-            let layout = type.isAccessibilitySize ? AnyLayout(VStackLayout(alignment:.leading)) : AnyLayout(HStackLayout())
+            let layout = type.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
             layout {
                 column("analyst.mySide", left, !opponent)
                 column("analyst.otherSide", right, opponent)
             }
         }
     }
-    private func column(_ title: LocalizedStringKey,_ value: String,_ selected: Bool) -> some View {
-        VStack(alignment:.leading) {
+    private func column(_ title: LocalizedStringKey, _ value: String, _ selected: Bool) -> some View {
+        VStack(alignment: .leading) {
             Text(title).font(.caption)
             Text(value).monospacedDigit().bold()
-        }.frame(maxWidth:.infinity,alignment:.leading).foregroundStyle(selected ? Brand.accent : Brand.white)
+        }.frame(maxWidth: .infinity, alignment: .leading).foregroundStyle(selected ? Brand.accent : Brand.white)
     }
 }

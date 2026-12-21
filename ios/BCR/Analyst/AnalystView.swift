@@ -335,6 +335,8 @@ struct AnalystView: View {
 
     private func open(_ result: AnalystReport, sample: Bool = false) {
         demo = sample
+        // Un rapport rouvert retrouve la trajectoire du volant enregistrée avec lui.
+        if !sample && trajectory.isEmpty { trajectory = wallet.track(for: result.id) }
         report = result
         showReport = true
     }
@@ -400,11 +402,9 @@ struct AnalystView: View {
     private func partialReport(_ result: AnalystReport, review: ShuttleReview) -> some View {
         let counts = AnalystRallyHighlights(review, opponent:false)
         return VStack(alignment:.leading, spacing:Brand.Space.md) {
-            Label("analyst.preview.title", systemImage:"exclamationmark.triangle")
+            Label("analyst.preview.title", systemImage:"video.badge.checkmark")
                 .font(Brand.TypeStyle.section).foregroundStyle(Brand.accent)
             Text("analyst.preview.found \(counts.rallies)").font(.headline)
-            Text("analyst.preview.points \(counts.decided) \(counts.rallies)")
-            Text("analyst.preview.ends \(counts.endings) \(counts.rallies)")
             Text("analyst.preview.detail").analystNote()
             Button("analyst.preview.open") {
                 guard !busy, preview?.id == result.id else { return }
@@ -430,7 +430,11 @@ struct AnalystView: View {
         unlocking = true
         wallet.issue = nil
         defer { unlocking = false }
-        do { try await wallet.unlock(result); open(result) }
+        do {
+            try await wallet.unlock(result)
+            wallet.saveTrack(trajectory, for: result.id)
+            open(result)
+        }
         catch {
             clearClip()
             wallet.issue = error as? AnalystError ?? .unavailable

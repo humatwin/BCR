@@ -60,26 +60,21 @@ struct RallySummary: View {
 
     var body: some View {
         let sequences = review.sequences
-        let shots = sequences.flatMap(\.strokes).filter { $0.mine != opponent }
-        let coverage = Double(review.visible)/Double(max(1,review.sampled))
+        // Répartition calculée sur les frappes reconnues de ce côté.
+        let shots = sequences.flatMap(\.strokes).filter { $0.mine != opponent && $0.shot != .unknown }
         VStack(alignment:.leading,spacing:Brand.Space.md) {
             Text("analyst.shuttle.mix").font(Brand.TypeStyle.section)
-            ForEach(RallyTag.Shot.allCases,id:\.self) { shot in
+            ForEach(RallyTag.Shot.allCases.dropFirst(),id:\.self) { shot in
                 let count = shots.filter { $0.shot == shot }.count
                 if count > 0 {
                     VStack(spacing:6) {
                         metric(key(shot),String(count))
                         ProgressView(value:Double(count)/Double(max(shots.count,1)))
-                            .tint(shot == .unknown ? Brand.soft : Brand.action).accessibilityHidden(true)
+                            .tint(Brand.action).accessibilityHidden(true)
                     }
                 }
             }
-            if shots.contains(where:{ $0.shot == .unknown }) { Text("coach.unknown").analystNote() }
             if shots.isEmpty { Text("analyst.shuttle.none").analystNote() }
-            Divider()
-            metric("analyst.shuttle.visibility",coverage.formatted(.percent.precision(.fractionLength(0))))
-            Text("analyst.shuttle.explain").analystNote()
-            if doubles { Text("analyst.shuttle.doubles").analystNote() }
         }.analystCard()
         VStack(alignment:.leading,spacing:Brand.Space.md) {
             Text("analyst.shuttle.timeline").font(Brand.TypeStyle.section)
@@ -104,26 +99,11 @@ struct RallySummary: View {
                     if playable {
                         Button("analyst.shuttle.replay") { play(sequence.end-0.75) }
                             .buttonStyle(BCRButtonStyle(.secondary))
-                        if let serve = sequence.nextServe {
-                            Button("analyst.shuttle.replayServe") { play(serve.time) }
-                                .buttonStyle(BCRButtonStyle(.secondary))
-                        }
                     }
                 } label: {
                     VStack(alignment:.leading,spacing:5) {
-                        HStack {
-                            Text(sequence.id.clockLabel+" – "+sequence.end.clockLabel).monospacedDigit()
-                            if let won = sequence.won {
-                                Text(won != opponent ? LocalizedStringKey("analyst.won") : "analyst.lost")
-                                    .foregroundStyle(Brand.accent)
-                            }
-                        }.font(.subheadline.bold())
-                        Text(LocalizedStringKey("analyst.shuttle.finish."+sequence.finish.rawValue))
-                            .font(.callout)
-                        if let serve = sequence.nextServe {
-                            Text(serve.mine ? LocalizedStringKey("analyst.shuttle.nextMine") : "analyst.shuttle.nextOther")
-                                .analystNote()
-                        }
+                        Text(sequence.id.clockLabel+" – "+sequence.end.clockLabel).monospacedDigit()
+                            .font(.subheadline.bold())
                         Text("analyst.shuttle.count \(sequence.strokes.count)").analystNote()
                     }
                 }

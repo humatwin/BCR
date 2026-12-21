@@ -3,7 +3,9 @@
 ## Analyste IA · 21 décembre 2026
 
 - [x] Ajouter les exercices par côté, la comparaison, le contrôle manuel des fautes directes, le zoom du terrain et actualiser le match exemple.
-- [ ] Vérifier le déplacement des quatre coins à 1× et 2× sur iPhone physique et la relecture des fautes avec une vidéo personnelle.
+- [ ] Vérifier le déplacement des quatre coins à 1× et 2× sur iPhone physique.
+- [x] Rendre l’analyse du match vendable : vidéo suivie en haut, résumé mesuré, profil de jeu et recommandations, retrait des fautes directes et des textes d’incertitude.
+- [ ] Sur iPhone physique, analyser une vidéo personnelle, fermer puis rouvrir le rapport depuis l’historique et vérifier que la trajectoire réapparaît avec la vidéo.
 
 ## Analyste IA · contrôle indépendant et crédits · 20 décembre 2026
 
