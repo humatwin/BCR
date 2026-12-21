@@ -70,7 +70,7 @@ select pg_temp.check_ok(public.bcr_web_handoff_v1()->>'code'='rate_limited','lim
 reset role;
 
 -- Compte bloqué après la création du code : l'échange est refusé.
-delete from bcr_app.web_handoffs;
+delete from bcr_app.web_handoffs where user_id=pg_temp.u(1);
 set local role authenticated;
 select pg_temp.login(1);
 insert into pg_temp.codes select 3, public.bcr_web_handoff_v1()->>'code';
