@@ -1,0 +1,117 @@
+CONTRAT DES PHOTOGRAPHES BCR
+
+Version 1. En vigueur à la date de publication affichée par BCR.
+
+Ce contrat lie le photographe qui l’accepte (« je ») et Jean-Nicolas Normandin, de Saint-Tite (Québec), qui exploite BCR (« BCR »). BCR comprend l’app BCR et le site bcrapp.ca. Contact : bcrinfos@gmail.com.
+
+1. Qui peut signer. Je suis majeur dans ma province. Mon compte est personnel. Je signe pour moi ou pour l’entreprise que j’ai le droit de représenter.
+
+2. Mes droits d’auteur. Je garde tous mes droits d’auteur. Je dépose seulement des photos que j’ai prises ou que j’ai le droit de diffuser et de vendre. Je respecte les règles de prise de vues du club, du lieu et du tournoi.
+
+3. Les personnes photographiées. BCR ne vérifie pas les autorisations avant la publication : c’est ma responsabilité. Je m’engage à :
+
+• obtenir, lorsque la loi le requiert, le consentement des personnes photographiées ou de leurs représentants légaux, autant pour la diffusion que pour la vente;
+• obtenir, avant le dépôt, l’autorisation d’un parent ou tuteur pour toute personne identifiable de moins de 18 ans, et respecter le refus du jeune;
+• conserver ces autorisations et les montrer à BCR sur demande;
+• respecter le droit à l’image, la vie privée et la réputation de chacun;
+• attribuer chaque photo aux bons joueurs et corriger vite toute erreur.
+
+Accepter ce contrat ne remplace pas l’autorisation d’une personne photographiée. En cas de doute, je ne dépose pas la photo.
+
+4. Ce que BCR peut faire de mes photos. J’autorise BCR, sans exclusivité et sans frais, à héberger mes photos, à les reproduire, à en adapter le format, à y ajouter son logo et à les diffuser dans l’app et sur bcrapp.ca, y compris aux visiteurs sans compte. Les membres peuvent télécharger gratuitement la version avec logo. Les fournisseurs techniques de BCR peuvent traiter les photos pour ce service seulement.
+
+Cette autorisation dure tant que la photo est publiée. Elle ne permet pas à BCR d’utiliser mes photos dans une publicité hors de BCR ni pour entraîner une intelligence artificielle. Il faudrait alors mon accord séparé.
+
+5. La vente de mes photos. La vente est facultative. Si je mets une photo en vente :
+
+• je fixe son prix, entre 3 $ et 100 $ CA;
+• je vends en mon nom, par mon propre compte Stripe, à des membres ou à des visiteurs sans compte;
+• BCR retient sur chaque vente une commission de 11 % du prix, ou de 6 % si mon abonnement Photographe Pro est actif au moment de l’achat;
+• les frais de Stripe sont à ma charge, en plus de la commission;
+• je m’occupe de mes taxes et de mes déclarations de revenus.
+
+L’acheteur reçoit une copie numérique sans logo pour son usage personnel. Il peut l’imprimer et la partager sur ses réseaux sociaux personnels. Il ne peut pas la revendre ni l’utiliser à des fins commerciales. La vente ne lui transfère pas mes droits d’auteur.
+
+Photographe Pro coûte 9 $ CA par mois et se renouvelle chaque mois. Je peux l’annuler en tout temps; l’annulation prend effet à la fin du mois payé.
+
+BCR m’avise par courriel au moins 30 jours avant de changer ces tarifs. Un changement ne touche jamais une vente déjà faite.
+
+6. Remboursements et litiges. Je suis le vendeur. Je réponds aux demandes de remboursement et aux contestations de paiement, et j’en assume le coût. BCR garde sa commission sur une vente remboursée, sauf si elle a retiré la photo sans faute de ma part; elle me la rend alors.
+
+7. Retrait d’une photo. Je peux retirer une photo ou cesser de la vendre en tout temps. Une personne photographiée, ou son représentant, peut demander un retrait dans l’app ou à bcrinfos@gmail.com. BCR peut masquer une photo pendant l’examen, retirer un nom ou retirer la photo. Je collabore à l’examen.
+
+Une photo retirée n’est plus en vente et ne peut plus être téléchargée, même par une personne qui l’a payée. Si cette personne ne l’a pas encore téléchargée, je la rembourse.
+
+8. Contenu interdit et responsabilité. Je ne dépose aucun contenu illicite, diffamatoire, discriminatoire, dégradant ou intime, ni aucune photo prise dans un vestiaire ou un autre lieu privé.
+
+J’assume la responsabilité des photos que je dépose et des conséquences d’un manquement à ce contrat. Dans les limites permises par la loi, j’indemnise BCR pour le préjudice causé par un manquement qui m’est imputable. Rien dans ce contrat n’exclut une responsabilité que la loi interdit d’exclure.
+
+9. Suspension et fin. BCR peut retirer un contenu non conforme et suspendre mon accès si je ne respecte pas ce contrat. Elle m’en donne la raison, sauf si la loi l’interdit. Je peux mettre fin au contrat en tout temps en supprimant mon compte.
+
+Après la suppression du compte, mes photos jamais vendues sont effacées. Une photo déjà vendue n’est plus publique ni en vente, mais ses acheteurs peuvent encore la télécharger. BCR conserve les commandes payées et la preuve de mon acceptation pendant six ans après la fin de l’année concernée.
+
+10. Changements et loi applicable. BCR conserve mon compte, la version acceptée et la date de mon acceptation. Si BCR publie une nouvelle version, je dois l’accepter pour continuer à déposer des photos. Mes renseignements sont traités selon la politique de confidentialité : bcrapp.ca/confidentialite.
+
+Les lois applicables au Québec régissent ce contrat. La version française est présentée en premier et a priorité sur la traduction anglaise.
+
+En cochant la case, je confirme avoir lu, compris et accepté ce contrat.
+
+———
+
+BCR PHOTOGRAPHER AGREEMENT
+
+Version 1. Effective on the publication date shown by BCR.
+
+This agreement is between the photographer who accepts it (“I”) and Jean-Nicolas Normandin, of Saint-Tite (Quebec), who operates BCR (“BCR”). BCR includes the BCR app and the bcrapp.ca website. Contact: bcrinfos@gmail.com.
+
+1. Who can sign. I am of legal age in my province. My account is personal. I sign for myself or for a business I have the right to represent.
+
+2. My copyright. I keep all my copyright. I upload only photos that I took or that I have the right to share and sell. I follow the photography rules of the club, the venue and the tournament.
+
+3. People in my photos. BCR does not check permissions before publication: that is my responsibility. I agree to:
+
+• obtain, where the law requires it, the consent of the people photographed or their legal representatives, for both display and sale;
+• obtain, before uploading, the permission of a parent or guardian for any identifiable person under 18, and respect the young person’s refusal;
+• keep these permissions and show them to BCR on request;
+• respect everyone’s image rights, privacy and reputation;
+• tag the right players in each photo and quickly correct any mistake.
+
+Accepting this agreement does not replace the permission of a person photographed. If in doubt, I do not upload the photo.
+
+4. What BCR can do with my photos. I allow BCR, on a non-exclusive basis and free of charge, to host my photos, reproduce them, adapt their format, add its logo and display them in the app and on bcrapp.ca, including to visitors without an account. Members can download the version with the logo for free. BCR’s technical providers may process the photos for this service only.
+
+This permission lasts as long as the photo is published. It does not allow BCR to use my photos in advertising outside BCR or to train artificial intelligence. That would need my separate agreement.
+
+5. Selling my photos. Selling is optional. If I put a photo up for sale:
+
+• I set its price, between CA$3 and CA$100;
+• I sell in my own name, through my own Stripe account, to members or to visitors without an account;
+• BCR keeps a commission on each sale of 11% of the price, or 6% if my Photographe Pro subscription is active at the time of purchase;
+• Stripe’s fees are mine to pay, on top of the commission;
+• I handle my own taxes and income reporting.
+
+The buyer receives a digital copy without the logo for personal use. They may print it and share it on their personal social media. They may not resell it or use it commercially. The sale does not transfer my copyright.
+
+Photographe Pro costs CA$9 per month and renews every month. I can cancel at any time; cancellation takes effect at the end of the paid month.
+
+BCR notifies me by email at least 30 days before changing these rates. A change never affects a sale already made.
+
+6. Refunds and disputes. I am the seller. I answer refund requests and payment disputes, and I bear their cost. BCR keeps its commission on a refunded sale, unless it removed the photo through no fault of mine; it then returns the commission to me.
+
+7. Removing a photo. I can remove a photo or stop selling it at any time. A person photographed, or their representative, can request removal in the app or at bcrinfos@gmail.com. BCR may hide a photo during the review, remove a name or remove the photo. I cooperate with the review.
+
+A removed photo is no longer for sale and can no longer be downloaded, even by someone who paid for it. If that person has not yet downloaded it, I refund them.
+
+8. Prohibited content and liability. I do not upload any unlawful, defamatory, discriminatory, degrading or intimate content, or any photo taken in a changing room or other private place.
+
+I am responsible for the photos I upload and for the consequences of a breach of this agreement. Within the limits allowed by law, I indemnify BCR for harm caused by a breach attributable to me. Nothing in this agreement excludes a liability that the law does not allow to be excluded.
+
+9. Suspension and end. BCR may remove non-compliant content and suspend my access if I do not respect this agreement. It gives me the reason, unless the law prevents it. I can end the agreement at any time by deleting my account.
+
+After the account is deleted, my photos that were never sold are erased. A photo already sold is no longer public or for sale, but its buyers can still download it. BCR keeps paid orders and proof of my acceptance for six years after the end of the year concerned.
+
+10. Changes and governing law. BCR keeps my account, the accepted version and the date of my acceptance. If BCR publishes a new version, I must accept it to keep uploading photos. My information is handled under the privacy policy: bcrapp.ca/confidentialite.
+
+The laws applicable in Quebec govern this agreement. The French version is presented first and prevails over the English translation.
+
+By checking the box, I confirm that I have read, understood and accepted this agreement.
