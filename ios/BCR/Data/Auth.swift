@@ -108,6 +108,12 @@ struct AuthAPI: Sendable {
         _ = try await send("auth/v1/signup", body: ["email": email, "password": password])
     }
 
+    /// Renvoie le lien de confirmation. Une adresse déjà confirmée ou sans compte répond pareil
+    /// (aucune divulgation) et ne reçoit rien. Supabase impose un délai entre deux envois.
+    func resendConfirmation(email: String) async throws {
+        _ = try await send("auth/v1/resend", body: ["type": "signup", "email": email])
+    }
+
     func signIn(email: String, password: String) async throws -> AuthSession {
         let data = try await send("auth/v1/token", query: "grant_type=password",
                                   body: ["email": email, "password": password])

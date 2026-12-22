@@ -350,8 +350,11 @@
 "auth.signup.action" = "Create my account";
 "auth.signin.action" = "Sign in";
 "auth.check.title" = "Check your inbox";
-"auth.check.body %@" = "We sent a link to %@. Tap it to confirm your address, then come back here to sign in.";
+"auth.check.body %@" = "If %@ has no BCR account yet, a link is on its way. Tap it to confirm your address, then come back here to sign in.";
 "auth.check.note" = "Nothing after a few minutes? Check your spam folder.";
+"auth.check.existing" = "Already have an account with this address? Sign in: no new link will be sent.";
+"auth.check.resend" = "Resend the email";
+"auth.check.resent" = "Request sent. If a link arrives, use only the latest one.";
 "auth.check.done" = "I confirmed, sign me in";
 "auth.error.credentials" = "Incorrect email or password.";
 "auth.error.unconfirmed" = "First confirm your address with the link sent by email.";
