@@ -99,6 +99,7 @@ P0 remains open. Production project `lzqcugneykyvfzttbjdm` was verified read-onl
 - [x] 2026-12-18 · Favoris locaux pour tous, noms Élite en cristal bleu argenté, bilan en pourcentage, simplification de Plus et des tournois, compte et suppression des données locales dans Réglages.
 - [ ] Si souhaité, synchroniser les favoris des comptes via les fonctions de l’étape 15.
 - [x] 2026-12-21 · Mot de passe oublié branché dans l'app (`recover`, lien vers https://bcrapp.ca/recuperation).
+- [ ] Site : `/recuperation` n'accepte que `?code=` (PKCE) ; lui faire accepter les jetons du fragment (`#access_token=…&type=recovery`) et `#error_code=otp_expired`, sinon le lien demandé par l'app n'aboutit pas.
 - [ ] Vérifier le parcours complet sur iPhone (courriel, page du site, reconnexion). Le site et l'app doivent utiliser le même projet Supabase : un lien de production ne fonctionne pas tant que bcrapp.ca est relié au staging.
 - [ ] Retour dans l'app après la confirmation d'une inscription.
 - [ ] Demande d'examen et fiche amateur (`bcr_request_profile_v1`, `bcr_amateur_create_v1`) pour les joueurs sans numéro ou en conflit.
