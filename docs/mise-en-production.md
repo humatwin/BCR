@@ -36,7 +36,12 @@ Comparaison au staging après installation : colonnes (831), index (223), politi
 | `bcr-handoff` | `dev/frontend`, avec `allowedBase` de production et origines `https://bcrapp.ca`, `https://www.bcrapp.ca`, site ChatGPT | répond (code invalide : 400) |
 | `bcr-web` | `supabase/functions/bcr-web` (reprise du code du site déployé sur staging, adapté : production seulement, site principal `https://bcrapp.ca`, abonnement en mode live si la clé est live, service média lu dans le secret `BCR_MEDIA_SERVICE`, jamais celui du staging) | galerie 200 ; médias 503 `media_unavailable` tant que `BCR_MEDIA_SERVICE` est vide ; paiements 503 tant que Stripe n'est pas configuré |
 
-Webhooks Stripe de production (à créer par JN dans le tableau de bord Stripe, mode live) :
+Webhooks Stripe de production créés par Claude le 2026-12-22 sur le compte live `acct_1Uosr4RfzQxA7Xfw` (même adresse) :
+- `we_1UpRyVRfzQxA7Xfw9OzZ5Ho5`, « BCR Photos production : paiements des photographes (Connect) », API `2026-12-16.endive` ;
+- `ed_61Vypw0Aeps9HacdC16VyGoRS1A8iFBQnX9d6I2M4BLs`, « BCR Photos production - comptes photographes » (événements v2 thin).
+Leurs secrets `whsec_…` se révèlent dans Stripe › Workbench › Webhooks et sont posés par JN dans Supabase, jamais dans le chat.
+
+Détail des destinations :
 `https://lzqcugneykyvfzttbjdm.supabase.co/functions/v1/bcr-stripe/webhook`, une destination Connect (événements `checkout.session.*`, `charge.refunded`, `charge.dispute.created`) et une destination d'événements v2 (`v2.core.account.*`). Secrets : `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_WEBHOOK_SECRET_V2`.
 
 ## Reste à faire
