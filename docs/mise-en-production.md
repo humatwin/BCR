@@ -50,7 +50,7 @@ Compte live `acct_1Uosr4RfzQxA7Xfw`. Deux destinations créées par Claude et ac
 État avant la première vente :
 
 - **compte BCR activé** (relu le 2026-12-22) : paiements et virements permis, virements en mode manuel. le formulaire de Stripe sur le modèle d'affaires est envoyé, réponse attendue (échéance du 2027-01-05) ;
-- ~~secrets Stripe~~ : posés par JN le 2026-12-22 à 18 h 01 UTC. Le webhook sans signature répond 400 `signature`, l'achat d'invité 409 `not_for_sale`. Reste à voir au premier appel réel : clé acceptée par Stripe, signature des deux webhooks.
+- ~~secrets Stripe~~ : posés par JN le 2026-12-22 à 18 h 01 UTC. Le webhook sans signature répond 400 `signature`, l'achat d'invité 409 `not_for_sale`. Clé acceptée par Stripe : premier compte de photographe créé à 18 h 08 UTC. Reste à voir : signature des deux webhooks.
 
 JN pose les clés lui-même, elles ne passent jamais par le chat. Dans la liste des webhooks de Stripe, celui des paiements (6 événements) apparaît seulement par son adresse.
 

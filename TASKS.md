@@ -73,7 +73,7 @@
 - [x] BCR Photos — attribution photo par photo dans un lot (migration 51), logo rouge plus visible sur les photos, contrôle serveur « photographes seulement » (2026-12-21, staging). En attente de validation.
 - [ ] BCR Photos — site : grille d'attribution par photo avec `bcr_media_attribute_each_v1` ; retraiter les photos déjà publiées si le propriétaire veut le logo rouge partout.
 - [ ] BCR Photos — app : écrans « Vendre mes photos », prix, achat et téléchargement ; pages de retour Stripe ; inscription dans Safari, pas dans une vue web.
-- [ ] BCR Photos — taxes sur la commission et Pro (migration 56, [guide](docs/taxes-bcr.md)) : code prêt, désactivé et non installé. Reste : relecture de JN, contrat, champ province sur le site, activation.
+- [x] BCR Photos — taxes incluses dans les tarifs de BCR ([guide](docs/taxes-bcr.md)), décision de JN du 2026-12-22. Reste : mention « taxes incluses » sur le site.
 - [ ] BCR Photos — relire l'abonnement Pro avant un achat d'invité, pour garder 6 % après un renouvellement.
 - [ ] BCR Photos — avant ventes réelles : validation juridique de la clause 7 et des conditions d'achat, Radar for Platforms, passage en live avec l'accord du propriétaire.
 - [x] Suppression du compte (52) — en production le 2026-12-22 ([guide](docs/suppression-compte.md)).

@@ -289,9 +289,9 @@ Non vérifié : suites 11 à 13 (elles exigent un staging vide), appel HTTP avec
 
 Étape validée par le propriétaire le 2026-12-20 (PR 22).
 
-## Taxes sur les tarifs de BCR, préparées • 2026-12-22
+## Taxes incluses dans les tarifs de BCR • 2026-12-22
 
-Demande de JN. [Guide](docs/taxes-bcr.md). Migration 56 et fonctions Edge `bcr-stripe` et `bcr-web` : TPS, TVH et TVQ en plus de la commission et de Photographe Pro, désactivées par défaut, sans Stripe Tax. **Rien n'est installé, ni sur staging ni en production.** Tests : suites 47, 50, 52 et 56 sans échec sur une base locale reconstruite avec les migrations 01 à 55, retrait exact ; Edge 19/19 et 5/5. Non vérifié : staging, abonnement taxé réel. Aucun coût.
+Décision de JN. [Guide](docs/taxes-bcr.md). Aucun prix, code ni contrat changé. Le calcul des taxes en plus, préparé le même jour, a été retiré avant fusion et n'a jamais été installé. Aucun coût.
 
 Constat au même moment, en lecture seule : compte Stripe live activé (paiements et virements permis, virements manuels). le formulaire de Stripe sur le modèle d'affaires est envoyé, réponse attendue (échéance du 2027-01-05). Les trois secrets ont été posés par JN à 18 h 01 UTC : `bcr-stripe` et `bcr-web` ne répondent plus 503. Aucune vente réelle encore. Défaut connu : un achat d'invité ne relit pas l'abonnement Pro, donc un photographe renouvelé peut payer 11 % jusqu'à sa prochaine visite.
 

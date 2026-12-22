@@ -52,11 +52,6 @@ export async function plan(env: Env, http:typeof fetch, call:Call, user:string, 
     if(s.status!=='expired' && !['canceled','incomplete_expired'].includes(info.state))throw Error('pending')
   }
   if(action!=='start')return {...summary,active:false,manageable:false,state:'none'}
-  // Taux manuels de la province du photographe (migration 56) ; liste vide tant que les taxes sont désactivées.
-  const tax=await call('bcr_web_tax_v1',{p_user:user})
-  if(!tax.ok)return tax
-  const rates:string[]=tax.rates
-  if(!rates.every(id=>/^txr_[a-zA-Z0-9]+$/.test(id)))throw Error('tax')
   const back=env.publicUrl+'/photographe'
   const session=await stripe('checkout/sessions',{
     mode:'subscription',client_reference_id:user,'payment_method_types[0]':'card',
@@ -64,9 +59,8 @@ export async function plan(env: Env, http:typeof fetch, call:Call, user:string, 
     'line_items[0][price_data][currency]':'cad','line_items[0][price_data][recurring][interval]':'month',
     'line_items[0][price_data][product_data][name]':'BCR Photos · Photographe',
     'subscription_data[metadata][bcr_user]':user,'subscription_data[metadata][product]':'bcr_photo_monthly',
-    ...Object.fromEntries(rates.map((id,i)=>[`subscription_data[default_tax_rates][${i}]`,id])),
     success_url:back+'?abonnement=retour',cancel_url:back+'?abonnement=annule'
-  },['bcr-monthly',user,row.revision,...rates].join('-'))
+  },'bcr-monthly-'+user+'-'+row.revision)
   if(session.livemode!==live || !(live?/^cs_live_[a-zA-Z0-9]+$/:/^cs_test_[a-zA-Z0-9]+$/).test(session.id) || !session.url)throw Error('checkout')
   await save(session.id,null)
   return {...summary,url:session.url}

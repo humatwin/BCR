@@ -203,6 +203,6 @@ Autres règles du contrat : commission de 11 %, ou 6 % avec Photographe Pro (9 $
 
 JN veut les abonnements Analyste dans la 2.0. Achats par Apple seulement ; la vente web par Stripe du service local n'est pas reprise. La vérification des reçus tourne dans le service média existant et le registre dans Postgres, pour ne pas ajouter de serveur. Voir [le guide](docs/abonnements-analyste.md).
 
-## Taxes sur les tarifs de BCR • 2026-12-22
+## Taxes incluses dans les tarifs de BCR • 2026-12-22
 
-JN a choisi d'ajouter la TPS et la TVQ à ses tarifs plutôt que de les inclure. Calcul dans la base et taux Stripe manuels, gratuits : Stripe Tax coûterait 0,5 % et n'a pas été approuvé. Le taux suit la province déclarée du photographe. Sans province, une fois les taxes actives, la vente est refusée plutôt que faite sans taxe. Activation et contrat à approuver par JN ([guide](docs/taxes-bcr.md)).
+JN a demandé la solution la plus simple : la TPS, la TVH et la TVQ sont comprises dans la commission et dans Photographe Pro. BCR remet sa part à même ses revenus. Cela remplace son choix du même jour, les taxes en plus, qui demandait un nouveau contrat et un changement du site. Stripe Tax reste exclu ([guide](docs/taxes-bcr.md)).

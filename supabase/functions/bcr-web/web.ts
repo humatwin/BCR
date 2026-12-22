@@ -65,8 +65,7 @@ export function serveWeb(config:Env,http:typeof fetch,service:string){
       }
       if(!uuid(me.user_id))return fail('session_required',401)
       if(!me.sales_open && ['start','resume'].includes(action))return fail('sales_closed',403)
-      const result=await plan(env,http,rpc,me.user_id,action)
-      return Response.json(result,{status:result.ok?200:409})
+      return Response.json(await plan(env,http,rpc,me.user_id,action))
     }
     if(!connect.has(name))return fail('invalid_input',404)
     if(name==='bcr_photo_checkout_v1'){

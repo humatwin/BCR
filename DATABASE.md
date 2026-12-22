@@ -253,7 +253,3 @@ player_claims accepte linked et withdrawn sans preuve. approved et revoked exige
 ## Achats Analyste 55
 
 [Migration](db/backend/55_analyst_billing.sql), [retrait protégé](db/rollback/55_analyst_billing.down.sql), [tests](db/tests/55_analyst_billing.sql) et [guide](docs/abonnements-analyste.md). Installée le 2026-12-22 sur staging (`bcr_analyst_billing_v1`) et en production (`bcr_prod_54_achats_analyste`). `bcr_app.analyst_accounts.token` : identifiant aléatoire transmis à Apple. Tables privées sous RLS, sans droit client : `analyst_receipts` (reçus vérifiés), `analyst_reports` (débits), `analyst_settings` (interrupteur des ventes). RPC : `bcr_analyst_wallet_v1` (compte connecté), `bcr_analyst_record_v1` (clé serveur seulement).
-
-## Taxes sur les tarifs de BCR 56 (non installée)
-
-[Migration](db/backend/56_platform_taxes.sql), [retrait protégé](db/rollback/56_platform_taxes.down.sql), [tests](db/tests/56_platform_taxes.sql) et [guide](docs/taxes-bcr.md). `photo_sale_settings` : `tax_enabled` (faux), `gst_number`, `qst_number`. `photo_orders` : `fee_gst_cents`, `fee_qst_cents`. Tables privées sous RLS, sans droit client : `tax_rates` (taux par province), `photographer_tax` (province déclarée). RPC : `bcr_photo_tax_province_v1` (authenticated), `bcr_web_tax_v1` (service_role).
