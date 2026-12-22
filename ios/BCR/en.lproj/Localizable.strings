@@ -238,7 +238,7 @@
 "photographer.intro" = "BCR photographers publish match photos and tag players. This space opens with sign-in and the photo service.";
 "photographer.group.start" = "Getting started";
 "photographer.contract" = "Photographer agreement";
-"photographer.contract.detail" = "Read and accept the publishing agreement.";
+"photographer.contract.detail" = "Sign the publishing agreement first.";
 "photographer.credit" = "Credit name";
 "photographer.credit.detail" = "The name shown under your photos, optional.";
 "photographer.group.photos" = "My photos";
@@ -313,7 +313,7 @@
 "mode.follower.f2" = "Add your players to favourites.";
 "mode.follower.f3" = "Follow their results, rating and ranking.";
 "mode.photographer.f1" = "Sign the photographer agreement.";
-"mode.photographer.f2" = "Upload your tournament photos.";
+"mode.photographer.f2" = "Put your tournament photos online at bcrapp.ca.";
 "mode.photographer.f3" = "Tag players and publish on their profiles and yours.";
 "mode.follower.which" = "You are";
 "auth.create" = "Create my account";
@@ -384,7 +384,7 @@
 "me.photographer.title" = "Your photos";
 "me.athlete.body" = "Your profile is linked to your account. Find your rating, ranking and results.";
 "me.follower.body" = "Tap the star beside a name to see the player here and in Players.";
-"me.photographer.body" = "Only photographers can publish photos on player profiles.";
+"me.photographer.body" = "Put your tournament photos online at bcrapp.ca and publish them on players' profiles.";
 "me.guest.body" = "Open Settings to sign in and link your profile. You can already add players to your favourites.";
 "favorites.title" = "My favourites";
 "favorites.empty" = "Type at least two letters, then tap the star next to a player to see them here.";
@@ -821,7 +821,6 @@
 "photo.flow" = "Choose a tournament, add your photos and set your price. Select the players shown to also publish on their profiles.";
 "photo.studio" = "Sell my photos";
 "photo.signed" = "Contract accepted";
-"photo.offline" = "The photo service is not configured yet.";
 
 // Journal BCR mensuel (migrations 44 et 45)
 "journal.name" = "The BCR Journal";
@@ -975,7 +974,7 @@
 "settings.delete.action" = "Delete permanently";
 "settings.delete.failed" = "Your account could not be deleted";
 "settings.delete.detail" = "Your account, email, preferences and profile photo are permanently deleted, here and on the server. Your player profile and official results stay public. Paid photo orders and photographer contracts are kept, without your name. An Apple subscription must be cancelled separately in your Apple account settings.";
-"photo.web" = "You upload and manage your photos on bcrapp.ca, with this same BCR account.";
+"photo.web" = "Put your tournament photos online at bcrapp.ca, with this same BCR account.";
 "report.player" = "Report this profile";
 "report.photo" = "Report this photo";
 "report.contact" = "Contact BCR";

@@ -890,7 +890,7 @@ private struct WelcomeMenu<Content: View>: View {
 
 // MARK: Contrat photographe
 
-private struct ContractView: View {
+struct ContractView: View {
     let done: () -> Void
     @State private var contract: ContractText?
     @State private var unavailable = false
