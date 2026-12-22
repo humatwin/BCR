@@ -245,3 +245,7 @@ player_claims accepte linked et withdrawn sans preuve. approved et revoked exige
 ## Suppression du compte 52
 
 [Migration](db/backend/52_account_delete.sql), [retrait protégé](db/rollback/52_account_delete.down.sql), [tests](db/tests/52_account_delete.sql) et [guide](docs/suppression-compte.md). Installée sur staging le 2026-12-22 (`bcr_account_delete_v1`). `bcr_app.users` : `deleted_at` et `auth_id` (calculée, clé `restrict` vers `auth.users`, remplace celle de `user_id`). `bcr_app.media_files.archived_at` : original gardé pour les acheteurs. Tables privées sous RLS, sans droit client : `released_profiles` (fiches réservées à un examen), `cleanup_tasks` (fichiers et abonnements à arrêter), `cleanup_settings` (ligne unique). RPC `bcr_account_delete_v1()` (authenticated), `bcr_account_cleanup_claim_v1()` et `bcr_account_cleanup_done_v1(bigint[])` (service_role). Privées : `cleanup_file`, `order_kept`, `media_erase`, `cleanup_wake`. Remplacements exacts dans `bcr_claim_profile_v1`, `bcr_photo_download_v1`, `sale_visible` et `bcr_admin_metrics_v1`.
+
+## Jalons de rang provisoires 53
+
+[Migration](db/backend/53_rank_milestones_week.sql), [retrait](db/rollback/53_rank_milestones_week.down.sql), [tests](db/tests/53_rank_milestones_week.sql) et [règle](docs/divisions.md#jalons). `bcr_stats.settle_rank_milestones_v1()`, dernière étape de `refresh_v1()`, retire de `milestones_v1` les jalons de rang de la semaine en cours qui ne sont plus justifiés. Aucune table, RPC ni droit client modifié. Pas encore installée (2026-12-22).
