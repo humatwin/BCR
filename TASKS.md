@@ -27,7 +27,8 @@
 - [ ] Vérification intégrée sur deux sessions HTTP réelles autorisées, limites de lecture et recours en cas d'usurpation avant ouverture. Protéger les informations des mineurs.
 - [x] Étape 6/20 — [Dépôt et attribution des photos](docs/etape-06-photos.md). Migration 11 installée sur staging le 2026-12-15, suite 11 réussie. Validé par le propriétaire.
 - [x] Déclaration du photographe intégrée au [brouillon de contrat](docs/contrat-photographe-draft.md).
-- [ ] Validation juridique du contrat et de la déclaration, harmonisation des clauses 2, 3 et 6, traduction anglaise.
+- [x] Contrat harmonisé, traduit et publié en production le 2026-12-22 ([version 1](docs/contrat-photographe-v1.txt)), avec l'accord de JN.
+- [ ] Validation juridique du contrat publié : droit à l'image, mineurs, indemnisation, version anglaise, taxes. Une correction exige une nouvelle version et une nouvelle signature.
 - [x] Étape 7/20 — [Traitement et filigrane](docs/etape-07-traitement.md). Migrations 12 et 13 installées et testées en staging (logo BCR seul, vue invité). Validé par le propriétaire.
 - [ ] Avant ouverture — héberger le service média (fait le 2026-12-21 sur Cloud Run, téléchargement acheté vérifié, voir [guide](docs/hebergement-service-media.md) ; reste à brancher l'adresse dans l'app avec l'accord du propriétaire ; traitement automatique par pg_cron fait le 2026-12-21, migration 48), contrôler visuellement le logo sur une photo réelle et limiter les liens invités par adresse IP à la passerelle. Galerie publique par photographe : écartée pour l'instant.
 - [x] Étape 8/20 — [Matchs officiels](docs/etape-08-matchs.md). Migration 14 installée et testée en staging : simple, double, mixte, fiche de match publique, signalements. Validé par le propriétaire (commit 1892e7e).
