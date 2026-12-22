@@ -456,3 +456,13 @@ Demande de JN : abonnements Analyste dans la 2.0. [Guide](docs/abonnements-analy
 Tests : suite 55, 49 contrôles sur staging et en production, annulée ; sur staging après installation, retrait et réinstallation dans la même transaction. Service média 72/72 en local, dont 14 pour l'Analyste avec une chaîne de certificats d'essai (signature modifiée, mauvaise racine, autre app, Sandbox et production).
 
 Non vérifié : achat Sandbox réel signé par Apple, contrôle de révocation en ligne, notifications réelles, construction de l'image Docker. Aucun coût.
+
+## Matchs du premier import remis dans les statistiques • 2026-12-22
+
+Constat de JN : 0 % de victoires sur la fiche de Nathan Bédard, aucune cote de double pour Yanqing Wang. Cause : `bcr_stats.eligible_v1` n'accepte une rencontre `lot1-…` qu'avec une preuve dans `reviewed_rosters`, vide en production. Les 8 280 rencontres du premier import restaient hors des statistiques, et leur présence bloque l'intégration de la version tournamentsoftware des mêmes journées. Staging n'a pas de lot1 et ne montrait donc rien.
+
+Correction, sur accord de JN : [migration 56](db/backend/56_reviewed_history.sql), installée en production seulement (`bcr_prod_56_matchs_premier_import_confirmes`). 3 899 rencontres validées, chacune confirmée par une observation tournamentsoftware unique : tournoi, jour, tableau, numéros de membre dans l'ordre, manches et gagnant. Sauvegarde des cotes, classements, divisions et jalons d'avant dans le schéma privé `bcr_sauvegarde_20261222`.
+
+Tests : essai complet en production dans une transaction annulée (86 s), mêmes chiffres qu'après installation. Après `refresh_v1()` : 21 223 matchs retenus (17 324 avant), 603 joueurs classés (431), 235 joueurs ont une première cote de double, aucune cote perdue, 47 faux 0 % ramenés à 8 dans les 12 tournois, aucune notification envoyée. API publique : Nathan Bédard 10 victoires sur 26 en 2026, Yanqing Wang 1838 en double (21 matchs). Non vérifié : affichage dans l'app iPhone, qui lit ces mêmes RPC ; retrait de 56 non rejoué. Aucun coût.
+
+Reste de côté : 615 rencontres des 12 tournois reconnus sans correspondance exacte, et les tournois du premier import que la collecte n'a pas relus (aucune preuve disponible).
