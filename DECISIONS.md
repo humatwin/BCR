@@ -198,3 +198,7 @@ Un jalon de rang ne devient définitif qu'à la fin de la semaine. Les cotes son
 JN a approuvé le texte et choisi de le publier en production sans attendre l'avis d'un juriste. Cela remplace, pour cette version, la règle du 2026-12-15 qui exigeait cet avis avant toute inscription réelle ; l'avis reste à obtenir. Pour toute personne identifiable de moins de 18 ans, le photographe doit avoir l'autorisation d'un parent ou tuteur avant le dépôt. BCR ne la vérifie pas d'avance, mais peut en demander la preuve. Cela précise la décision du 2026-12-15 sur la publication directe.
 
 Autres règles du contrat : commission de 11 %, ou 6 % avec Photographe Pro (9 $ CA par mois), ce qui remplace les 10 % du 2026-12-21 ; préavis de 30 jours avant un changement de tarif ; commission gardée après un remboursement, sauf si BCR a retiré la photo sans faute du photographe ; remboursement par le photographe si une photo payée est retirée avant son téléchargement ; usage personnel pour l'acheteur, réseaux sociaux personnels compris. Le remboursement de la commission et le préavis se font à la main.
+
+## Achats Analyste dans l'app • 2026-12-22
+
+JN veut les abonnements Analyste dans la 2.0. Achats par Apple seulement ; la vente web par Stripe du service local n'est pas reprise. La vérification des reçus tourne dans le service média existant et le registre dans Postgres, pour ne pas ajouter de serveur. Voir [le guide](docs/abonnements-analyste.md).

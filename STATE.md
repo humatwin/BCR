@@ -448,3 +448,11 @@ Collecte hebdomadaire, sur accord de JN : migration [54](db/backend/54_national_
 [Version 1](docs/contrat-photographe-v1.txt) insérée dans `bcr_app.photographer_contracts` en production, version `1`, à 12:15 UTC. Texte lu au commit `0ad8fae`, SHA-256 `1568a365a47a379d7aeca2ff374a290f7074b62e9e33fd4ab0d04260f12d4b18`, identique en base. Français en premier, anglais ensuite. La table est en lecture seule : une correction passe par une nouvelle version. Non testé : signature avec un vrai compte dans l'app. Staging inchangé.
 
 La vente reste fermée en pratique : `bcr-stripe` répond 503 `configuration` en production tant que ses secrets Stripe ne sont pas valides.
+
+## Achats Analyste dans l'app iPhone • 2026-12-22
+
+Demande de JN : abonnements Analyste dans la 2.0. [Guide](docs/abonnements-analyste.md). Migration 55 installée sur staging (`bcr_analyst_billing_v1`) et, sur accord de JN, en production (`bcr_prod_54_achats_analyste` : numérotée 54 à l'installation) : jeton par compte, reçus Apple, débit unique par rapport. Routes `/analyst/v1/…` dans le service média, avec la bibliothèque officielle d'Apple. Essai abandonné en fonction Edge : `X509Certificate.verify` manque dans le moteur de Supabase.
+
+Tests : suite 55, 49 contrôles sur staging et en production, annulée ; sur staging après installation, retrait et réinstallation dans la même transaction. Service média 72/72 en local, dont 14 pour l'Analyste avec une chaîne de certificats d'essai (signature modifiée, mauvaise racine, autre app, Sandbox et production).
+
+Non vérifié : achat Sandbox réel signé par Apple, contrôle de révocation en ligne, notifications réelles, construction de l'image Docker. Aucun coût.
