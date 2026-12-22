@@ -33,7 +33,7 @@ Les fichiers suivent en une minute environ par `bcr-account-cleanup`, qui arrêt
 | Demande de retrait de photo en attente | L'administrateur doit encore la traiter. Le texte libre est effacé |
 | Décisions d'administrateur | Historique |
 
-Quand un de ces éléments en dépend, une ligne `bcr_app.users` reste avec `deleted_at` : un identifiant aléatoire, sans courriel, nom ni connexion. Sinon la ligne disparaît aussi. Stripe conserve ses propres registres. La durée de conservation des commandes et des contrats reste à valider avec un conseiller juridique et à écrire dans la politique de confidentialité.
+Quand un de ces éléments en dépend, une ligne `bcr_app.users` reste avec `deleted_at` : un identifiant aléatoire, sans courriel, nom ni connexion. Sinon la ligne disparaît aussi. Stripe conserve ses propres registres. Durée de conservation des commandes payées et des contrats de photographe : six ans, approuvée par JN le 2026-12-22. Aucune purge automatique n'existe encore à cette échéance (voir TASKS.md).
 
 Un compte suspendu ne peut pas se supprimer dans l'app : la personne doit écrire à BCR.
 
