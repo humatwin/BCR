@@ -45,7 +45,7 @@ Une installation sous l’identifiant App Store remplace la version publiée sur
 
 ### Revue Apple · 22 décembre 2026
 
-- Suppression du compte dans Réglages (`bcr_account_delete_v1`, fil backend dédié). Ne pas soumettre avant que la fonction soit en production. Rien n’est effacé sur l’iPhone tant que le serveur n’a pas confirmé.
+- Suppression du compte dans Réglages (`bcr_account_delete_v1`, en production depuis le 2026-12-22). Rien n’est effacé sur l’iPhone tant que le serveur n’a pas confirmé.
 - En production, l’app masque les lignes « Bientôt », la mention « Préproduction » et les tarifs de l’Analyste tant que `BCR_ANALYST_URL` et `BCR_PRIVACY_URL` ne sont pas réglés. En préproduction, rien ne change.
 - `BCR_PRIVACY_URL` ajoute le lien « Confidentialité » dans Réglages. Il est exigé avant la soumission.
 

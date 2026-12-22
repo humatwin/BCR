@@ -108,7 +108,7 @@ Copie iPhone sur dev/frontend. La fiche associée s’ouvre par le logo, le menu
 
 ## App Store · préparation de la revue · 2026-12-22
 
-Suppression du compte dans Réglages (contrat `bcr_account_delete_v1`, partie serveur en cours dans un fil backend). En production : lignes « Bientôt », mention « Préproduction » et tarifs Analyste indisponibles masqués, lien de confidentialité dans Réglages dès que `BCR_PRIVACY_URL` est réglé. Build 20261222. Pas encore compilé. Voir [ios/README.md](ios/README.md).
+Suppression du compte dans Réglages (`bcr_account_delete_v1`, en production depuis le 2026-12-22). En production : lignes « Bientôt », mention « Préproduction » et tarifs Analyste indisponibles masqués, lien de confidentialité dans Réglages dès que `BCR_PRIVACY_URL` est réglé. Build 20261222. Pas encore compilé. Voir [ios/README.md](ios/README.md).
 
 ## App Store · environnements staging / production · 2026-12-21
 
