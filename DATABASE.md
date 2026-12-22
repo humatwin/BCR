@@ -248,4 +248,4 @@ player_claims accepte linked et withdrawn sans preuve. approved et revoked exige
 
 ## Jalons de rang provisoires 53
 
-[Migration](db/backend/53_rank_milestones_week.sql), [retrait](db/rollback/53_rank_milestones_week.down.sql), [tests](db/tests/53_rank_milestones_week.sql) et [règle](docs/divisions.md#jalons). `bcr_stats.settle_rank_milestones_v1()`, dernière étape de `refresh_v1()`, retire de `milestones_v1` les jalons de rang de la semaine en cours qui ne sont plus justifiés. Aucune table, RPC ni droit client modifié. Pas encore installée (2026-12-22).
+[Migration](db/backend/53_rank_milestones_week.sql), [retrait](db/rollback/53_rank_milestones_week.down.sql), [tests](db/tests/53_rank_milestones_week.sql) et [règle](docs/divisions.md#jalons). `bcr_stats.settle_rank_milestones_v1()`, dernière étape de `refresh_v1()`, retire de `milestones_v1` les jalons de rang de la semaine en cours qui ne sont plus justifiés. Aucune table, RPC ni droit client modifié. Installée le 2026-12-22 sur staging (`bcr_rank_milestones_week_v1`) et en production (`bcr_prod_53_jalons_de_rang`).
