@@ -150,13 +150,11 @@ struct TournamentsView: View {
 
     private func cards(_ events: [EventSummary]) -> some View {
         ForEach(events) { event in
-            HStack(spacing: Brand.Space.xs) {
-                NavigationLink(value: Route.event(event)) {
-                    TournamentCard(event: event, live: lives.isLive(event.id))
-                }
-                .buttonStyle(.plain)
-                FavoriteButton(event: event)
+            // L'étoile de favori est seulement dans la page du tournoi (demande du 2026-12-21).
+            NavigationLink(value: Route.event(event)) {
+                TournamentCard(event: event, live: lives.isLive(event.id))
             }
+            .buttonStyle(.plain)
         }
     }
 }

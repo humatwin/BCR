@@ -237,13 +237,18 @@ struct ProfileStoryCard: View {
             ratings
             if let season = card.season, let matches = season.matches, let wins = season.wins,
                let rate = GameScore.winRate(wins: wins, matches: matches) {
-                HStack(spacing: 16) {
+                HStack(alignment: .firstTextBaseline, spacing: 16) {
                     Text(verbatim: "\(rate) %")
                         .font(.system(size: 52, weight: .heavy).monospacedDigit())
+                    // « win rate » juste après le pourcentage (demande du 2026-12-20).
+                    Text("share.winrate")
+                        .font(.system(size: 40, weight: .heavy))
+                        .textCase(.uppercase)
                     Text("share.season")
                         .font(.system(size: 30, weight: .semibold))
                         .textCase(.uppercase)
                         .foregroundStyle(Color.white.opacity(0.75))
+                        .lineLimit(1).minimumScaleFactor(0.6)
                     Spacer(minLength: 0)
                 }
                 .padding(.top, 32)
@@ -295,11 +300,7 @@ struct ProfileStoryCard: View {
                         .multilineTextAlignment(.center)
                         .lineLimit(2).minimumScaleFactor(0.6)
                 }
-                if let of = card.headline?.of {
-                    Text(AppLanguage.string("share.rank.of \(of)"))
-                        .font(.system(size: 34, weight: .medium))
-                        .foregroundStyle(Color.white.opacity(0.8))
-                }
+                // Le nombre de joueurs classés n'est plus affiché (demande du 2026-12-20).
             }
             .frame(maxWidth: .infinity)
         } else if let best = card.ratings?.max(by: { $0.rating < $1.rating }) {
