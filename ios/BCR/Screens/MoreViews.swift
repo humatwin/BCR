@@ -47,7 +47,8 @@ struct AccountMenuView: View {
                             .frame(maxWidth: .infinity, minHeight: Brand.hitSize, alignment: .leading)
                     }
                     .buttonStyle(.plain)
-                    if account.isAthlete { upcoming }
+                    // Une fonction annoncée mais absente fait refuser l'app par Apple (règle 2.1).
+                    if BCRConfig.isStaging, account.isAthlete { upcoming }
                 }
             }
             .padding(Brand.Space.lg)
@@ -314,6 +315,8 @@ struct SettingsView: View {
     @State private var choosingAccountAction = false
     @ObservedObject private var account = AccountStore.shared
     @State private var confirmingErase = false
+    @State private var confirmingDeletion = false
+    @State private var deletionError: String?
     @State private var working = false
     @State private var failed = false
 
@@ -344,6 +347,20 @@ struct SettingsView: View {
             }
             .disabled(working)
 
+            if account.signedIn {
+                Section {
+                    Button(role: .destructive) { confirmingDeletion = true } label: {
+                        HStack {
+                            Label("settings.delete", systemImage: "person.crop.circle.badge.xmark")
+                            if working { Spacer(); ProgressView() }
+                        }
+                    }
+                } footer: {
+                    Text("settings.delete.detail")
+                }
+                .disabled(working)
+            }
+
             Section {
                 Picker(selection: $language) {
                     ForEach(AppLanguage.allCases, id: \.self) { option in
@@ -370,10 +387,15 @@ struct SettingsView: View {
             }
 
             Section {
-                LabeledContent {
-                    Text("settings.source.value")
-                } label: {
-                    Label("settings.source", systemImage: "server.rack")
+                if BCRConfig.isStaging {
+                    LabeledContent {
+                        Text("settings.source.value")
+                    } label: {
+                        Label("settings.source", systemImage: "server.rack")
+                    }
+                }
+                if let privacy = AnalystAPI.privacy {
+                    Link(destination: privacy) { Label("analyst.policy", systemImage: "hand.raised") }
                 }
                 LabeledContent {
                     Text(verbatim: version)
@@ -381,7 +403,7 @@ struct SettingsView: View {
                     Label("settings.version", systemImage: "info.circle")
                 }
             } footer: {
-                Text("settings.source.footer")
+                if BCRConfig.isStaging { Text("settings.source.footer") }
             }
         }
         .scrollContentBackground(.hidden)
@@ -391,6 +413,19 @@ struct SettingsView: View {
             Button("settings.erase", role: .destructive) { leave(erase: true) }
         } message: {
             Text(LocalizedStringKey(account.signedIn ? "settings.erase.account" : "settings.erase.guest"))
+        }
+        .alert("settings.delete.confirm", isPresented: $confirmingDeletion) {
+            Button("action.cancel", role: .cancel) {}
+            Button("settings.delete.action", role: .destructive) { deleteAccount() }
+        } message: {
+            Text("settings.delete.detail")
+        }
+        .alert("settings.delete.failed", isPresented: Binding(
+            get: { deletionError != nil }, set: { if !$0 { deletionError = nil } }
+        ), presenting: deletionError) { _ in
+            Button("OK", role: .cancel) {}
+        } message: { text in
+            Text(verbatim: text)
         }
         .alert("settings.account.error", isPresented: $failed) {
             Button("OK", role: .cancel) {}
@@ -404,6 +439,16 @@ struct SettingsView: View {
             defer { working = false }
             do { try await account.signOut(eraseLocalData: erase) }
             catch { failed = true }
+        }
+    }
+
+    private func deleteAccount() {
+        guard !working else { return }
+        working = true
+        Task {
+            defer { working = false }
+            do { try await account.deleteAccount() }
+            catch { deletionError = BCRError.from(error).text }
         }
     }
 

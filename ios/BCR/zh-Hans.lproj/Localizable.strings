@@ -1028,3 +1028,11 @@
 "about.empty.own" = "在“更多 → 设置 → 关于”中填写年龄、城市、球龄、偶像和打法风格。所有人都会在这里看到。";
 "about.visibility" = "所有人都能在你资料页的“进步”标签中看到。未满 18 岁（部分省份为 19 岁）的账户仅本人可见。";
 "about.invalid" = "请检查填写内容：偶像最多 80 个字符，城市和打法风格最多 120 个字符，且不能包含 < 或 >。";
+
+/* Suppression du compte (bcr_account_delete_v1) */
+"settings.delete" = "删除我的账号";
+"settings.delete.confirm" = "删除你的 BCR 账号？";
+"settings.delete.action" = "永久删除";
+"settings.delete.failed" = "无法删除账号";
+"settings.delete.detail" = "你的账号、电子邮箱、偏好设置和头像将从本机和服务器上永久删除。你的运动员资料和官方成绩仍然公开。Apple 订阅需在 Apple 账号设置中另行取消。";
+"photo.web" = "请使用同一个 BCR 账号在 bcrapp.ca 上传和管理照片。";

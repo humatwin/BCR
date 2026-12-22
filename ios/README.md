@@ -37,11 +37,17 @@ Dans un `.xcconfig`, `//` ouvre un commentaire : écrire les adresses `https:/$(
 
 ### Archiver pour l’App Store
 
-Utiliser le projet **BCR.xcodeproj** et le schéma **BCR**. Sa configuration Release conserve `com.badmintoncanada.bcr` pour la [fiche Apple existante](https://appstoreconnect.apple.com/apps/6758222166/distribution/info) et lit `BCR-Production.xcconfig` pour l’app et le widget : version 2.0, build `20261221`, à augmenter à chaque envoi. Le projet BCR-Staging reste en préproduction dans les deux configurations. Les produits Analyste conservent leurs identifiants. Pour les notifications d’achat, le service doit vérifier `BCR_BUNDLE_ID=com.badmintoncanada.bcr` et en production `BCR_APP_ID=6758222166`.
+Utiliser le projet **BCR.xcodeproj** et le schéma **BCR**. Sa configuration Release conserve `com.badmintoncanada.bcr` pour la [fiche Apple existante](https://appstoreconnect.apple.com/apps/6758222166/distribution/info) et lit `BCR-Production.xcconfig` pour l’app et le widget : version 2.0, build `20261222`, à augmenter à chaque envoi. Le projet BCR-Staging reste en préproduction dans les deux configurations. Les produits Analyste conservent leurs identifiants. Pour les notifications d’achat, le service doit vérifier `BCR_BUNDLE_ID=com.badmintoncanada.bcr` et en production `BCR_APP_ID=6758222166`.
 
 L’extrait vidéo de l’exemple Analyste n’entre jamais dans l’archive : dossier `BCR/Analyst/Demo` ignoré par Git, `EXCLUDED_SOURCE_FILE_NAMES` en Release et `AnalystDemo.load()` vide hors Debug. L’app déclare `ITSAppUsesNonExemptEncryption = NO` (HTTPS du système seulement) et un manifeste de confidentialité `BCR/PrivacyInfo.xcprivacy` (aucun pistage, UserDefaults pour ses propres réglages).
 
 Une installation sous l’identifiant App Store remplace la version publiée sur l’appareil. Avant diffusion, vérifier la signature, la mise à jour depuis la version publiée, les comptes et les données locales, le serveur de production et les achats Sandbox.
+
+### Revue Apple · 22 décembre 2026
+
+- Suppression du compte dans Réglages (`bcr_account_delete_v1`, fil backend dédié). Ne pas soumettre avant que la fonction soit en production. Rien n’est effacé sur l’iPhone tant que le serveur n’a pas confirmé.
+- En production, l’app masque les lignes « Bientôt », la mention « Préproduction » et les tarifs de l’Analyste tant que `BCR_ANALYST_URL` et `BCR_PRIVACY_URL` ne sont pas réglés. En préproduction, rien ne change.
+- `BCR_PRIVACY_URL` ajoute le lien « Confidentialité » dans Réglages. Il est exigé avant la soumission.
 
 ## Mes tournois · 20 décembre 2026
 

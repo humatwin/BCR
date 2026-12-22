@@ -5,7 +5,7 @@
 // Version commerciale et numéro de build, partagés par l'app et le widget.
 // Augmenter CURRENT_PROJECT_VERSION à chaque nouvel envoi à App Store Connect.
 MARKETING_VERSION = 2.0
-CURRENT_PROJECT_VERSION = 20261221
+CURRENT_PROJECT_VERSION = 20261222
 IPHONEOS_DEPLOYMENT_TARGET = 17.0
 
 // Backend : projet Supabase de production. La clé publiable est faite pour être embarquée.

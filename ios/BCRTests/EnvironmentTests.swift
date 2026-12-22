@@ -64,4 +64,13 @@ final class EnvironmentTests: XCTestCase {
         XCTAssertNil(Bundle.main.url(forResource: "AnalystDemo", withExtension: "mp4"))
         #endif
     }
+
+    /// En production, aucun tarif sans service de facturation ni page de confidentialité (règle Apple 2.1).
+    func testAnalystOffersNeedBillingAndPrivacyInProduction() {
+        let url = "https://example.org"
+        XCTAssertTrue(AnalystAPI.offersVisible(billing: "", privacy: "", environment: .staging))
+        XCTAssertFalse(AnalystAPI.offersVisible(billing: "", privacy: url, environment: .production))
+        XCTAssertFalse(AnalystAPI.offersVisible(billing: url, privacy: nil, environment: .production))
+        XCTAssertTrue(AnalystAPI.offersVisible(billing: url, privacy: url, environment: .production))
+    }
 }

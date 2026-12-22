@@ -68,6 +68,18 @@ struct AnalystAPI: Sendable {
         return url
     }
 
+    /// Les tarifs ne s'affichent que si l'achat est possible : service de facturation et page de
+    /// confidentialité réglés. Toujours visibles en préproduction, pour les essais.
+    static var offersVisible: Bool {
+        offersVisible(billing: Bundle.main.object(forInfoDictionaryKey: "BCRAnalystURL") as? String,
+                      privacy: Bundle.main.object(forInfoDictionaryKey: "BCRPrivacyURL") as? String,
+                      environment: BCRConfig.environment)
+    }
+
+    static func offersVisible(billing: String?, privacy: String?, environment: BCRConfig.Environment) -> Bool {
+        environment == .staging || (BCRConfig.httpsURL(billing) != nil && BCRConfig.httpsURL(privacy) != nil)
+    }
+
     static func current() async throws -> Self {
         guard let jwt = try await AuthVault.shared.accessToken() else { throw AnalystError.account }
         var host = Bundle.main.object(forInfoDictionaryKey: "BCRAnalystURL") as? String

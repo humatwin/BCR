@@ -286,6 +286,20 @@ final class AccountStore: ObservableObject {
         resetAccount()
     }
 
+    /// Supprime le compte sur le serveur (`bcr_account_delete_v1`), puis tout ce qui en reste sur
+    /// cet iPhone. Rien n'est effacé localement tant que le serveur n'a pas confirmé.
+    func deleteAccount() async throws {
+        struct Deleted: Decodable, Sendable { let ok: Bool }
+        let result: Deleted = try await BCRClient.shared.call("bcr_account_delete_v1")
+        guard result.ok else { throw BCRError.format }
+        do {
+            try await signOut(eraseLocalData: true)
+        } catch {
+            // Le compte n'existe plus : un fichier local récalcitrant ne doit pas garder la session.
+            try await signOut(eraseLocalData: false)
+        }
+    }
+
     /// Session refusée ou expirée : retour à l'accueil, sans message technique.
     func sessionEnded() {
         resetAccount()

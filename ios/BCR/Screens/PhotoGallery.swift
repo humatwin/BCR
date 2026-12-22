@@ -260,6 +260,9 @@ struct PhotographerView: View {
                         .buttonStyle(BCRButtonStyle(.important))
                         .disabled(opening)
                     } else { Text("photo.offline") }
+                    #else
+                    // Le dépôt se fait sur le site ; aucun lien d'achat dans la version App Store.
+                    Text("photo.web")
                     #endif
                 } else {
                     Text("photographer.contract.detail")

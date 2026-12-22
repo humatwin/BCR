@@ -588,10 +588,13 @@ struct MatchView: View {
         SideCard(players: sheet.sides.a, games: sheet.games ?? [], side: 0, won: sheet.winner == "A")
         SideCard(players: sheet.sides.b, games: sheet.games ?? [], side: 1, won: sheet.winner == "B")
         // Signalement d'erreur par le titulaire d'une fiche (`bcr_match_report_v1`) : exige un compte.
-        BCRSoonGroup(title: "match.mistake") {
-            BCRSoonRow(icon: "exclamationmark.bubble", title: "match.report", detail: "match.report.detail")
+        // Pas encore branché : annoncé en préproduction seulement (règle Apple 2.1).
+        if BCRConfig.isStaging {
+            BCRSoonGroup(title: "match.mistake") {
+                BCRSoonRow(icon: "exclamationmark.bubble", title: "match.report", detail: "match.report.detail")
+            }
+            .padding(.top, Brand.Space.sm)
         }
-        .padding(.top, Brand.Space.sm)
     }
 }
 
