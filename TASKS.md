@@ -4,7 +4,9 @@
 
 - [x] Sauvegarde dans la base, migrations 01 à 51 installées, fonctions Edge bcr-stripe, bcr-media, bcr-handoff, tâches planifiées.
 - [x] Fin de la reprise de l'historique, puis retrait de `bcr-reprise-historique`, `rapprocher_historique` et `refresh_v1`.
-- [ ] JN : service Cloud Run de production, Auth (Site URL, SMTP), secrets et webhooks Stripe live.
+- [x] Service Cloud Run `bcr-media-prod`, réveil du traitement des photos et adresse dans l'app (2026-12-22 UTC).
+- [ ] Essai complet avec une vraie photo en production (dépôt, aperçu, achat).
+- [ ] JN : Auth (Site URL, SMTP), secrets et webhooks Stripe live.
 - [ ] Fil du site : `bcr-web` en production. Fil de l'app : bascule sur la production et envoi à l'App Store.
 
 ## Parcours commercial BCR APP
