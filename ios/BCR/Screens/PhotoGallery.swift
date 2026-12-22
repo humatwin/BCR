@@ -208,7 +208,7 @@ private struct PhotoDetail: View {
             .padding(Brand.Space.lg)
             .navigationTitle("photos.title")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { Button("announcement.close") { dismiss() } }
+            .toolbar { Button("dismiss") { dismiss() } }
             #if DEBUG
             .task {
                 struct Offer: Decodable, Sendable {
