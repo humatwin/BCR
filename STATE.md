@@ -1,5 +1,9 @@
 # BCR handoff • 2026-12-20
 
+## App Store · iPad conservé · 22 décembre 2026
+
+La version 1.0 en ligne est universelle et Apple refuse une mise à jour qui retire l’iPad. L’app et le widget visent donc iPhone et iPad. Sur iPad, la mise en page de l’iPhone tient dans une colonne centrée sur fond noir. Pas encore compilé ni vérifié sur simulateur iPad.
+
 ## Tournois et fiche joueur · 21 décembre 2026
 
 L’étoile de favori n’est plus à côté des tournois dans la liste ; elle reste en haut à droite de la page d’un tournoi. Le filtre des favoris à côté de la recherche est conservé. « À propos » (PR 28, reprise ici) s’affiche seulement dans l’onglet Progression de la fiche et se modifie dans Réglages.

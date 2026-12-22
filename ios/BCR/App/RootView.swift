@@ -50,6 +50,7 @@ struct RootView: View {
                 tabs
             }
         }
+        .bcrPadColumn()
         .environment(\.locale, language.locale)
         .onChange(of: language) {
             if account.entry != nil { Task { await HomeAnnouncementsStore.shared.refreshIfStale() } }
@@ -350,6 +351,28 @@ private struct DebugPushedPlayer: View {
     }
 }
 #endif
+
+/// iPad : la mise en page de l'iPhone, dans une colonne centrée sur le fond noir. La classe compacte
+/// garde la barre du bas de BCR, sans la barre d'onglets du haut propre à iPadOS.
+private struct PadColumn: ViewModifier {
+    static let maxWidth: CGFloat = 720
+
+    func body(content: Content) -> some View {
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            content
+                .environment(\.horizontalSizeClass, .compact)
+                .frame(maxWidth: Self.maxWidth)
+                .frame(maxWidth: .infinity)
+                .background(Brand.night.ignoresSafeArea())
+        } else {
+            content
+        }
+    }
+}
+
+private extension View {
+    func bcrPadColumn() -> some View { modifier(PadColumn()) }
+}
 
 /// Hauteur de la barre du bas, remontée à la racine pour réserver la place dans chaque onglet.
 private struct TabBarHeightKey: PreferenceKey {
