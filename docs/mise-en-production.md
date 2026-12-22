@@ -38,8 +38,21 @@ Comparaison au staging après installation : colonnes (831), index (223), politi
 | `bcr-handoff` | `dev/frontend`, avec `allowedBase` de production et origines `https://bcrapp.ca`, `https://www.bcrapp.ca`, site ChatGPT | répond (code invalide : 400) |
 | `bcr-web` | `supabase/functions/bcr-web` (reprise du code du site déployé sur staging, adapté : production seulement, site principal `https://bcrapp.ca`, abonnement en mode live si la clé est live, service média lu dans le secret `BCR_MEDIA_SERVICE`, jamais celui du staging) | galerie 200 ; médias reliés à `bcr-media-prod` depuis le 2026-12-22 (`BCR_MEDIA_SERVICE` posé) ; paiements 503 tant que Stripe n'est pas configuré |
 
-Webhooks Stripe de production (à créer par JN dans le tableau de bord Stripe, mode live) :
-`https://lzqcugneykyvfzttbjdm.supabase.co/functions/v1/bcr-stripe/webhook`, une destination Connect (événements `checkout.session.*`, `charge.refunded`, `charge.dispute.created`) et une destination d'événements v2 (`v2.core.account.*`). Secrets : `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_WEBHOOK_SECRET_V2`.
+### Stripe de production (vérifié le 2026-12-22)
+
+Compte live `acct_1Uosr4RfzQxA7Xfw`. Deux destinations créées par Claude et actives, vers `https://lzqcugneykyvfzttbjdm.supabase.co/functions/v1/bcr-stripe/webhook` :
+
+| Destination | Événements (comptes connectés) | Secret Supabase |
+| --- | --- | --- |
+| `we_1UpRyVRfzQxA7Xfw9OzZ5Ho5`, « BCR Photos production : paiements des photographes (Connect) », API `2026-12-16.endive` | `checkout.session.completed`, `.async_payment_succeeded`, `.async_payment_failed`, `.expired`, `charge.refunded`, `charge.dispute.created` | `STRIPE_WEBHOOK_SECRET` |
+| `ed_61Vypw0Aeps9HacdC16VyGoRS1A8iFBQnX9d6I2M4BLs`, « BCR Photos production - comptes photographes », v2 thin | `v2.core.account[requirements].updated`, `v2.core.account[configuration.merchant].capability_status_updated` | `STRIPE_WEBHOOK_SECRET_V2` |
+
+Ce qui bloque encore la vente :
+
+- **compte BCR non activé** : `details_submitted` et `charges_enabled` sont à `false` (entreprise, représentant, compte bancaire et conditions de Stripe non fournis) ;
+- secrets `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` et `STRIPE_WEBHOOK_SECRET_V2` absents : `bcr-stripe` journalise `stripe_key_missing` et `webhook_secret_missing`.
+
+JN fait ces deux étapes lui-même. Les clés ne passent jamais par le chat. Contrôle ensuite : un `POST` sans signature sur l'adresse du webhook doit répondre 400 `signature`, et non plus 503 `configuration`.
 
 ## Reste à faire
 
@@ -50,7 +63,7 @@ Webhooks Stripe de production (à créer par JN dans le tableau de bord Stripe, 
    - variables : `BCR_SUPABASE_URL` = `https://lzqcugneykyvfzttbjdm.supabase.co`, `BCR_PUBLISHABLE_KEY` = `sb_publishable_5Em7s8uYnPwd5actc9zeOw_UTreCChA`, secret `BCR_STORAGE_SECRET` → `bcr-storage-secret-prod`.
    Avec l'adresse (non secrète) : secret Edge `BCR_MEDIA_SERVICE` (adresse + `/`), ligne `bcr_app.media_process_settings` et tâche `bcr-media-process` (`select bcr_app.media_process_wake();` chaque minute), `BCR_MEDIA_URL` de l'app.
 3. Supabase Auth de production : fait le 2026-12-22 (UTC). Site URL `https://bcrapp.ca`, redirection `https://bcrapp.ca/recuperation`, SMTP Resend (`smtp.resend.com:465`, expéditeur `no-reply@bcrapp.ca`, limite de 30 courriels par heure), envoi réel vérifié. DNS chez Spaceship : garder les lignes du site (deux A `@`, `_openai-site-verification`, `_cf-custom-hostname`) et celles de Resend (`resend._domainkey`, `rsend`, `send`, `_dmarc`). Modèles de courriels : les cinq de `backend/auth/templates` sont installés (validés par JN). Depuis le 2026-12-22, « recovery » contient un code (`{{ .Token }}`, 8 chiffres, valable 1 heure) à saisir dans l'app, sans lien : la page `/recuperation` du site devra demander ce code avant la bascule du site en production.
-4. Secrets Stripe et webhooks (ci-dessus).
+4. Stripe : activer le compte live, puis poser les trois secrets (ci-dessus). Les webhooks sont créés.
 5. ~~Site admin~~ : relié à la production le 2026-12-22 ([guide](site-admin.md)). App iPhone et site public : basculer sur l'adresse et la clé publiable de production.
 
 ## Service média de production (2026-12-22 UTC)
