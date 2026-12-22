@@ -692,7 +692,15 @@ private struct RecoverView: View {
 }
 
 private struct CheckEmailView: View {
+    /// Délai de Supabase entre deux courriels vers la même adresse.
+    private static let resendDelay = Duration.seconds(60)
+
     @EnvironmentObject private var flow: WelcomeFlow
+    /// Courriels renvoyés d'ici ; chaque envoi relance le délai.
+    @State private var resent = 0
+    @State private var canResend = false
+    @State private var working = false
+    @State private var error: String?
 
     var body: some View {
         WelcomeScreen(icon: "envelope.badge", title: "auth.check.title") {
@@ -701,11 +709,41 @@ private struct CheckEmailView: View {
                 .foregroundStyle(Brand.white.opacity(0.9))
                 .fixedSize(horizontal: false, vertical: true)
             WelcomeNote(icon: "clock", text: "auth.check.note")
+            WelcomeNote(icon: "person.crop.circle", text: "auth.check.existing")
+            if let error {
+                WelcomeError(text: error)
+            } else if resent > 0 {
+                WelcomeNote(icon: "checkmark.circle", text: "auth.check.resent")
+            }
         } actions: {
             Button { flow.path.append(.credentials(signUp: false)) } label: { Text("auth.check.done") }
                 .buttonStyle(BCRButtonStyle(.important))
+            Button(action: resend) { Text("auth.check.resend") }
+                .buttonStyle(BCRButtonStyle(.secondary))
+                .disabled(!canResend || working)
         }
         .navigationBarBackButtonHidden()
+        .task(id: resent) {
+            canResend = false
+            try? await Task.sleep(for: Self.resendDelay)
+            if !Task.isCancelled { canResend = true }
+        }
+    }
+
+    private func resend() {
+        working = true
+        error = nil
+        Task {
+            defer { working = false }
+            do {
+                try await AuthAPI.shared.resendConfirmation(email: EmailRule.trimmed(flow.email))
+                resent += 1
+            } catch let failure as AuthFailure {
+                error = failure.text
+            } catch {
+                self.error = BCRError.from(error).text
+            }
+        }
     }
 }
 

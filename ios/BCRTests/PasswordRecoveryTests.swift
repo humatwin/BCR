@@ -27,6 +27,26 @@ final class PasswordRecoveryTests: XCTestCase {
         XCTAssertEqual(try sent.fields(), ["email": "joueur@exemple.ca"])
     }
 
+    func testConfirmationIsResentToTheAddressOnly() async throws {
+        try await AuthAPI.shared.resendConfirmation(email: "joueur@exemple.ca")
+
+        let sent = try XCTUnwrap(RecoverStub.sent)
+        XCTAssertEqual(sent.request.httpMethod, "POST")
+        XCTAssertEqual(sent.request.url?.path, "/auth/v1/resend")
+        XCTAssertNil(sent.request.value(forHTTPHeaderField: "Authorization"))
+        XCTAssertEqual(try sent.fields(), ["type": "signup", "email": "joueur@exemple.ca"])
+    }
+
+    func testResendingTooSoonIsReadable() async {
+        RecoverStub.answer(429, #"{"error_code":"over_email_send_rate_limit"}"#)
+        do {
+            try await AuthAPI.shared.resendConfirmation(email: "joueur@exemple.ca")
+            XCTFail("Refus attendu")
+        } catch {
+            XCTAssertEqual(error as? AuthFailure, .rateLimited)
+        }
+    }
+
     func testCodeIsExchangedForASession() async throws {
         RecoverStub.answer(200, #"{"access_token":"jeton","refresh_token":"suite","expires_in":3600}"#)
         let session = try await AuthAPI.shared.verifyRecovery(email: "joueur@exemple.ca", code: "123456")
@@ -101,7 +121,7 @@ final class PasswordRecoveryTests: XCTestCase {
     }
 }
 
-/// Intercepte seulement les trois appels de la récupération : aucun courriel ne part pendant les tests.
+/// Intercepte seulement les appels de la récupération et du renvoi de confirmation : aucun courriel ne part pendant les tests.
 private final class RecoverStub: URLProtocol, @unchecked Sendable {
     struct Sent {
         let request: URLRequest
@@ -118,7 +138,7 @@ private final class RecoverStub: URLProtocol, @unchecked Sendable {
     static func answer(_ status: Int, _ body: String) { lock.withLock { response = (status, body) } }
 
     override class func canInit(with request: URLRequest) -> Bool {
-        ["/auth/v1/recover", "/auth/v1/verify", "/auth/v1/user"].contains(request.url?.path ?? "")
+        ["/auth/v1/recover", "/auth/v1/verify", "/auth/v1/user", "/auth/v1/resend"].contains(request.url?.path ?? "")
     }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
 
