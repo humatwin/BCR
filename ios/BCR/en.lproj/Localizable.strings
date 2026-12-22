@@ -977,3 +977,8 @@
 "settings.delete.failed" = "Your account could not be deleted";
 "settings.delete.detail" = "Your account, email, preferences and profile photo are permanently deleted, here and on the server. Your player profile and official results stay public. Paid photo orders and photographer contracts are kept, without your name. An Apple subscription must be cancelled separately in your Apple account settings.";
 "photo.web" = "You upload and manage your photos on bcrapp.ca, with this same BCR account.";
+"report.player" = "Report this profile";
+"report.photo" = "Report this photo";
+"report.contact" = "Contact BCR";
+"report.player.subject" = "Report a BCR profile";
+"report.photo.subject" = "Report a BCR photo";

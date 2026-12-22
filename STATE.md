@@ -2,7 +2,7 @@
 
 ## App Store · iPad conservé · 22 décembre 2026
 
-La version 1.0 en ligne est universelle et Apple refuse une mise à jour qui retire l’iPad. L’app et le widget visent donc iPhone et iPad. Sur iPad, la mise en page de l’iPhone tient dans une colonne centrée sur fond noir. Pas encore compilé ni vérifié sur simulateur iPad.
+La version 1.0 en ligne est universelle et Apple refuse une mise à jour qui retire l’iPad. L’app et le widget visent donc iPhone et iPad. Sur iPad, la mise en page de l’iPhone tient dans une colonne centrée sur fond noir. Pas encore compilé ni vérifié sur simulateur iPad. Un bouton « Signaler » sur les fiches et les photos ouvre un courriel à BCR (règle Apple 1.2).
 
 ## Tournois et fiche joueur · 21 décembre 2026
 

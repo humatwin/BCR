@@ -185,6 +185,14 @@ struct PlayerProfileView: View {
                                 .padding(.horizontal, Brand.Space.lg)
                                 .padding(.top, Brand.Space.lg)
                                 .padding(.bottom, Brand.Space.section)
+                            // Photo de profil, « À propos » et photos viennent d'utilisateurs (règle Apple 1.2).
+                            if account.ownProfile != store.playerID {
+                                BCRReportButton(subject: .player(store.playerID))
+                                    .font(Brand.TypeStyle.caption)
+                                    .foregroundStyle(Brand.soft)
+                                    .frame(maxWidth: .infinity, minHeight: Brand.hitSize)
+                                    .padding(.bottom, Brand.Space.lg)
+                            }
                         } header: {
                             ProfileTabBar(selected: $tab)
                                 .padding(.top, Brand.Space.lg)
