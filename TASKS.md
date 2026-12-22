@@ -36,6 +36,9 @@
 - [x] Étape 8/20 — [Matchs officiels](docs/etape-08-matchs.md). Migration 14 installée et testée en staging : simple, double, mixte, fiche de match publique, signalements. Validé par le propriétaire (commit 1892e7e).
 - [ ] Avant ouverture — lire les libellés réels après une collecte et classer les restes, limiter les lectures invitées par adresse IP.
 - [x] Étape 9/20 — [Fiabilité des résultats et anti-abus](docs/etape-09-fiabilite.md). Migration 15 installée et testée en staging : état des matchs et de la collecte, suivi des corrections, blocage des associations, alertes, suspension de compte, `rls_auto_enable` fermé. Validé par le propriétaire (commit 78891cb).
+- [x] Association d'une fiche — l'étiquette `[Q]` ne bloque plus (migration 57, staging et production, 2026-12-22, accord de JN).
+- [ ] Association d'une fiche — 6 fiches de production ont de vraies variantes de nom pour un même numéro : à trancher une par une.
+- [ ] Association d'une fiche — 1 291 fiches de production sans numéro, dont 574 ont un homonyme numéroté : à examiner, jamais fusionner sur le nom seul.
 - [ ] Avant ouverture — limite par adresse IP à la passerelle (Cloudflare), suivi des matchs disparus de la source, mesure sur une vraie journée de collecte.
 - [ ] Live amateur filmé par un abonné, pointage automatique simple par IA, section séparée sans cote : à placer dans les étapes vidéo et abonnement.
 - [x] Étape 10/20 — [Cote BCR Glicko-2 v2](docs/etape-10-cotes.md). Migration 16 installée et testée en staging : simple, double et mixte séparés, moyenne d'équipe, provisoire sous 15 matchs, tournois Canada, ABC et RSEQ seulement. Validé par le propriétaire (PR 1, commit 8edd90f).
