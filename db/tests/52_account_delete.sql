@@ -171,6 +171,7 @@ select pg_temp.check_ok((select array_agg(media_id order by media_id) from bcr_a
 
 -- File : avatar, originaux non vendus, aperçus, abonnement ; jamais un original vendu.
 create temporary table jobs as select kind,bucket,target from bcr_app.cleanup_tasks;
+grant select on jobs to service_role;
 select pg_temp.check_ok(exists(select from jobs where bucket='bcr-avatars' and target='BCR-test-52-a/avatar.jpg')
  and exists(select from jobs where kind='subscription' and target='cs_test_52plan')
  and exists(select from jobs where bucket='bcr-previews' and target=pg_temp.m(1)||'/watermarked'),'tâches attendues');
@@ -213,7 +214,6 @@ select pg_temp.check_ok(pg_temp.traces(pg_temp.u(2)::text)<@array['bcr_app.users
  'identifiant acheteur : '||pg_temp.traces(pg_temp.u(2)::text)::text);
 
 -- Dernier administrateur : refusé ; avec un second, accepté.
-create temporary table admins as select * from bcr_app.user_roles where role='admin' and user_id<>pg_temp.u(4);
 delete from bcr_app.user_roles where role='admin' and user_id<>pg_temp.u(4);
 set local role authenticated; select pg_temp.login(4);
 select pg_temp.check_ok(public.bcr_account_delete_v1()->>'code'='last_admin','dernier administrateur');
