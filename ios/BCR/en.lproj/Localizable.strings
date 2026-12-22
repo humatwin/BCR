@@ -730,13 +730,13 @@
 "analyst.renewal" = "Apple charges your account monthly. You can cancel in your App Store subscriptions at least 24 hours before renewal.";
 "analyst.terms" = "Terms of use";
 "analyst.policy" = "Privacy policy";
-"analyst.premium.unavailable" = "Pricing is currently unavailable.";
+"analyst.premium.unavailable" = "The App Store is not offering these purchases right now. Please try again later.";
 "analyst.coach" = "Coaches / Parents";
 "analyst.coach.info" = "For reviewing every match, at your own pace.";
 "analyst.balance %lld" = "%lld of 5 analyses left";
 "analyst.period" = "Your balance resets to 5 at each renewal.";
 "analyst.permonth %@" = "%@ per month";
-"analyst.unavailablePlan" = "Purchase unavailable";
+"analyst.unavailablePlan" = "Not yet available for purchase on the App Store";
 "analyst.paid.detail" = "Discover your playing style, shots, movement and tailored drills.";
 "rankings.explain" = "How my rating works";
 "me.menu" = "Menu";

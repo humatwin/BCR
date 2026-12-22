@@ -289,7 +289,10 @@ struct AnalystView: View {
                     }.font(.headline).frame(maxWidth: .infinity, minHeight: Brand.hitSize)
                         .foregroundStyle(Brand.night).background(Brand.white, in: RoundedRectangle(cornerRadius: Brand.controlRadius))
                 }.buttonStyle(.plain).disabled(busy)
-            } else if signedIn && wallet.access?.store == true && !busy {
+            } else if !signedIn {
+                Divider()
+                Button("me.signin") { account.showWelcome() }.buttonStyle(BCRButtonStyle(.secondary))
+            } else if wallet.access?.store == true && !busy {
                 Text("analyst.unavailablePlan").analystNote()
             }
         }.frame(maxWidth: .infinity, alignment: .leading)

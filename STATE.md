@@ -4,6 +4,8 @@
 
 `BCR_ANALYST_URL` est réglé en production : BCR Mensuel, Coachs / Parents et l’analyse à l’unité s’affichent et s’achètent dans l’app. Le serveur (`dev/backend`, migration 54 et routes `/analyst/`) vérifie chaque achat auprès d’Apple. Le prix affiché est celui de la boutique Apple de la personne. Le manifeste de confidentialité déclare l’historique d’achats. Achat Sandbox réel pas encore essayé.
 
+Un tarif n’est jamais inerte sans explication : un invité voit « Créer un compte ou me connecter » sur chaque offre, un compte connecté lit que l’App Store ne propose pas encore l’achat quand Apple ne fournit pas le produit. Build 20261224.
+
 ## Lien vers BCR Photos dans la version App Store · 22 décembre 2026
 
 La fiche joueur affiche « Voir les photos sur bcrapp.ca » en production aussi, même sans photo publiée (`BCR_PHOTO_URL`). Aucun texte d’achat en Release. Build 20261223.
