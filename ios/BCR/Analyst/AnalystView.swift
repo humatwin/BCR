@@ -101,11 +101,14 @@ struct AnalystView: View {
                         }.buttonStyle(.plain).disabled(busy)
                     }
                     if !signedIn {
-                        VStack(alignment: .leading, spacing: Brand.Space.md) {
-                            subscriptionOffers
-                            offer(AnalystWallet.single, title: "analyst.single", detail: "analyst.single.info")
+                        if AnalystAPI.offersVisible {
+                            VStack(alignment: .leading, spacing: Brand.Space.md) {
+                                subscriptionOffers
+                                offer(AnalystWallet.single, title: "analyst.single", detail: "analyst.single.info")
+                            }
                         }
-                    } else if let state = wallet.access, !state.unlimited { plans(state) }
+                    } else if let state = wallet.access, !state.unlimited,
+                              state.member || AnalystAPI.offersVisible { plans(state) }
                     if signedIn { history }
                     Label("analyst.privacy", systemImage: "lock.shield").analystNote()
                 }

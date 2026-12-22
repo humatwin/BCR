@@ -106,6 +106,10 @@ La migration des photos et la fonction Edge `bcr-media` v2 sont actives en prép
 
 Copie iPhone sur dev/frontend. La fiche associée s’ouvre par le logo, le menu ☰ donne accès à l’administration. Aide de la cote, cadrage, recherche des liens, photo des annonces et gestion des moments forts. Voir [les parcours](ios/README.md). 106 tests réussis sur iPhone 17 simulé. Dans le dossier voisin BCR-home-media, la migration de couverture et son retrait sont testés sur PostgreSQL en mémoire, et neuf tests d’import vidéo ont réussi avec les appels serveur simulés, dont la lecture locale de deux MP4 par ffprobe. Aucun déploiement ou changement de base distante. La publication des médias nécessite l’intégration du complément serveur et, pour les vidéos, le consentement à l’image.
 
+## App Store · préparation de la revue · 2026-12-22
+
+Suppression du compte dans Réglages (`bcr_account_delete_v1`, en production depuis le 2026-12-22). En production : lignes « Bientôt », mention « Préproduction » et tarifs Analyste indisponibles masqués, lien de confidentialité dans Réglages dès que `BCR_PRIVACY_URL` est réglé. Build 20261222. Pas encore compilé. Voir [ios/README.md](ios/README.md).
+
 ## App Store · environnements staging / production · 2026-12-21
 
 Plus aucune adresse ni clé Supabase dans le code Swift. Debug et BCR-Staging lisent `ios/BCR-Staging.xcconfig` (BCR-staging), la Release du projet BCR lit `ios/BCR-Production.xcconfig` (production `lzqcugneykyvfzttbjdm`, clé publiable fournie par le backend). Une phase de build bloque une archive sans clé, pointée vers le staging ou sans réglages de production. Aperçus photo signés par `bcr_media_url_v1` (service média, sinon `bcr-web`, déployée sur staging et en production), plus de route `/preview`. `BCR_MEDIA_URL` de production pointe vers le service Cloud Run `bcr-media-prod` (2026-12-21). Reste à remplir : `BCR_PRIVACY_URL`. Manifeste de confidentialité et déclaration de chiffrement ajoutés. Démo Analyste toujours exclue de Release. Tests à lancer sur Mac (aucun Xcode dans l’environnement de travail). Voir [ios/README.md](ios/README.md#environnements--21-décembre-2026).

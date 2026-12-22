@@ -969,3 +969,11 @@
 "coach.advice.finish.drill" = "Long rallies cost energy. Attack as soon as the shuttle comes high. Drill: on-court intervals, 10 reps of 30 seconds hard and 30 seconds rest.";
 "coach.advice.split" = "Work on your split step";
 "coach.advice.split.drill" = "A small hop as your opponent hits gets you moving faster. Drill: shadow with a split step on every imaginary shot, 5 sets of 45 seconds.";
+
+/* Suppression du compte (bcr_account_delete_v1) */
+"settings.delete" = "Delete my account";
+"settings.delete.confirm" = "Delete your BCR account?";
+"settings.delete.action" = "Delete permanently";
+"settings.delete.failed" = "Your account could not be deleted";
+"settings.delete.detail" = "Your account, email, preferences and profile photo are permanently deleted, here and on the server. Your player profile and official results stay public. Paid photo orders and photographer contracts are kept, without your name. An Apple subscription must be cancelled separately in your Apple account settings.";
+"photo.web" = "You upload and manage your photos on bcrapp.ca, with this same BCR account.";

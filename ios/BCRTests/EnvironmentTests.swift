@@ -64,4 +64,24 @@ final class EnvironmentTests: XCTestCase {
         XCTAssertNil(Bundle.main.url(forResource: "AnalystDemo", withExtension: "mp4"))
         #endif
     }
+
+    /// En production, aucun tarif sans service de facturation ni page de confidentialité (règle Apple 2.1).
+    func testAnalystOffersNeedBillingAndPrivacyInProduction() {
+        let url = "https://example.org"
+        XCTAssertTrue(AnalystAPI.offersVisible(billing: "", privacy: "", environment: .staging))
+        XCTAssertFalse(AnalystAPI.offersVisible(billing: "", privacy: url, environment: .production))
+        XCTAssertFalse(AnalystAPI.offersVisible(billing: url, privacy: nil, environment: .production))
+        XCTAssertTrue(AnalystAPI.offersVisible(billing: url, privacy: url, environment: .production))
+    }
+
+    /// Suppression du compte : `session_required` ne vaut confirmation qu'après une réponse perdue.
+    @MainActor
+    func testLostDeletionReplyIsConfirmedByMissingSession() {
+        let gone = BCRError.refused(code: "session_required", message: nil)
+        XCTAssertTrue(AccountStore.wasDeleted(gone, afterLostReply: true))
+        XCTAssertFalse(AccountStore.wasDeleted(gone, afterLostReply: false))
+        XCTAssertFalse(AccountStore.wasDeleted(BCRError.refused(code: "last_admin", message: nil), afterLostReply: true))
+        XCTAssertFalse(AccountStore.wasDeleted(BCRError.offline, afterLostReply: true))
+        XCTAssertFalse(AccountStore.wasDeleted(BCRError.http(503), afterLostReply: true))
+    }
 }
