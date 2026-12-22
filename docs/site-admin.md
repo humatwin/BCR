@@ -102,3 +102,9 @@ Logo : icône officielle de l'app (`admin-web/public/bcr-icon.png`, 256 px) à g
 - L'app BCR Staging ne reçoit plus les lives ni les annonces créés sur le site en ligne.
 - Constaté : le site répond sans Cloudflare Access (première barrière prévue). En l'activant, garder `/overlay` ouvert pour OBS.
 - Retour arrière : revenir au commit précédent de `admin-web/`.
+
+## Mot de passe oublié et fin d'inscription • 2026-12-22
+
+- « Mot de passe oublié » sur l'écran de connexion : code envoyé par courriel (modèle « recovery »), puis nouveau mot de passe (8 caractères au moins, comme l'app). Le site ne dit jamais si un compte existe. Le mot de passe seul n'ouvre rien : la 2FA reste exigée, et Supabase la demande aussi pour changer le mot de passe d'un compte déjà en 2FA.
+- Un compte connecté sans inscription BCR (créé par invitation, par exemple) voit « Terminer ton inscription » : `bcr_onboard_v1` sans aucun rôle.
+- Le rôle `admin` ne vient jamais du site : `bcr_app.assign_owner(uuid, courriel)` en base, qui exige un compte confirmé et déclaré majeur.
