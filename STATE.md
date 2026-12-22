@@ -443,6 +443,12 @@ Vérifié par l'API publique, sans compte : les cinq listes, la deuxième page e
 
 Collecte hebdomadaire, sur accord de JN : migration [54](db/backend/54_national_ranking_cron.sql) installée en production seulement (`bcr_prod_54_classement_national_hebdo`), tâche `bcr-national-weekly`, mercredi 10 h UTC (5 h à Montréal en hiver, 6 h en été). Non vérifié : première exécution planifiée, le 2026-12-23. Staging n'a pas cette tâche.
 
+## Contrat des photographes publié • 2026-12-22
+
+[Version 1](docs/contrat-photographe-v1.txt) insérée dans `bcr_app.photographer_contracts` en production, version `1`, à 12:15 UTC. Texte lu au commit `0ad8fae`, SHA-256 `1568a365a47a379d7aeca2ff374a290f7074b62e9e33fd4ab0d04260f12d4b18`, identique en base. Français en premier, anglais ensuite. La table est en lecture seule : une correction passe par une nouvelle version. Non testé : signature avec un vrai compte dans l'app. Staging inchangé.
+
+La vente reste fermée en pratique : `bcr-stripe` répond 503 `configuration` en production tant que ses secrets Stripe ne sont pas valides.
+
 ## Achats Analyste dans l'app iPhone • 2026-12-22
 
 Demande de JN : abonnements Analyste dans la 2.0. [Guide](docs/abonnements-analyste.md). Migration 55 installée sur staging (`bcr_analyst_billing_v1`) et, sur accord de JN, en production (`bcr_prod_54_achats_analyste` : numérotée 54 à l'installation) : jeton par compte, reçus Apple, débit unique par rapport. Routes `/analyst/v1/…` dans le service média, avec la bibliothèque officielle d'Apple. Essai abandonné en fonction Edge : `X509Certificate.verify` manque dans le moteur de Supabase.

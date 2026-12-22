@@ -1,5 +1,7 @@
 # BCR • Conditions des photographes / Photographer agreement
 
+**Remplacée le 2026-12-22 par la [version 1](contrat-photographe-v1.txt), texte exact approuvé par JN. Cette ébauche est gardée pour l'historique.**
+
 **ÉBAUCHE NON PUBLIÉE — UNPUBLISHED DRAFT**
 
 À préparer avant publication. Faire valider les deux textes, l'identité de l'exploitant, les règles de retrait, les politiques liées et la durée de conservation. Compléter chaque champ entre crochets. Publier en texte brut dans une seule version immuable, français en premier. Ne jamais précocher la case.
