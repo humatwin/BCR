@@ -204,6 +204,10 @@ private struct PhotoDetail: View {
                     }.buttonStyle(BCRButtonStyle(.important))
                 }
                 #endif
+                BCRReportButton(subject: .photo(id))
+                    .font(Brand.TypeStyle.caption)
+                    .foregroundStyle(Brand.soft)
+                    .frame(minHeight: Brand.hitSize)
             }
             .padding(Brand.Space.lg)
             .navigationTitle("photos.title")

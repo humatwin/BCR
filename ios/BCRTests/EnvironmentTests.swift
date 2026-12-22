@@ -74,6 +74,23 @@ final class EnvironmentTests: XCTestCase {
         XCTAssertTrue(AnalystAPI.offersVisible(billing: url, privacy: url, environment: .production))
     }
 
+    /// La version 1.0 en ligne marche sur iPad : Apple refuse une mise à jour qui le retire (QA1623).
+    func testAppKeepsSupportingPhoneAndPad() {
+        let families = Bundle.main.object(forInfoDictionaryKey: "UIDeviceFamily") as? [Int]
+        XCTAssertEqual(Set(families ?? []), [1, 2])
+    }
+
+    /// Signalement (règle Apple 1.2) : le courriel part à BCR avec la référence de l'élément.
+    func testReportMailKeepsTheReference() throws {
+        let url = try XCTUnwrap(BCRReport.mail(subject: "Signaler une fiche", reference: "BCR: 42"))
+        let parts = try XCTUnwrap(URLComponents(url: url, resolvingAgainstBaseURL: false))
+        XCTAssertEqual(parts.scheme, "mailto")
+        XCTAssertEqual(parts.path, BCRReport.email)
+        XCTAssertEqual(parts.queryItems?.first?.value, "Signaler une fiche")
+        XCTAssertEqual(parts.queryItems?.last?.value, "\n\nBCR: 42")
+        XCTAssertFalse(url.absoluteString.contains("+"))
+    }
+
     /// Suppression du compte : `session_required` ne vaut confirmation qu'après une réponse perdue.
     @MainActor
     func testLostDeletionReplyIsConfirmedByMissingSession() {
