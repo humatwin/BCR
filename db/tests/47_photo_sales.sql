@@ -156,7 +156,7 @@ select pg_temp.check_ok(public.bcr_photo_purchases_v1()->'items'='[]','historiqu
 select pg_temp.login(1);
 select pg_temp.check_ok(public.bcr_photo_download_v1(pg_temp.m(2))->>'ok'='true','auteur : sa photo non publiée');
 select pg_temp.check_ok(public.bcr_photo_download_v1(pg_temp.m(3))->>'code'='role_denied','suspendue refusée même à l''auteur');
-select pg_temp.check_ok(public.bcr_photo_sales_v1()->'totals'=jsonb_build_object('sales',1,'gross_cents',500,'bcr_fee_cents',50),'totaux vendeur');
+select pg_temp.check_ok(public.bcr_photo_sales_v1()->'totals'@>jsonb_build_object('sales',1,'gross_cents',500,'bcr_fee_cents',50),'totaux vendeur');
 select pg_temp.login(2);
 select pg_temp.check_ok(public.bcr_photo_sales_v1()->'items'='[]','ventes d''un autre invisibles');
 reset role;

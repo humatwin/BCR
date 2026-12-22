@@ -289,6 +289,12 @@ Non vérifié : suites 11 à 13 (elles exigent un staging vide), appel HTTP avec
 
 Étape validée par le propriétaire le 2026-12-20 (PR 22).
 
+## Taxes sur les tarifs de BCR, préparées • 2026-12-22
+
+Demande de JN. [Guide](docs/taxes-bcr.md). Migration 56 et fonctions Edge `bcr-stripe` et `bcr-web` : TPS, TVH et TVQ en plus de la commission et de Photographe Pro, désactivées par défaut, sans Stripe Tax. **Rien n'est installé, ni sur staging ni en production.** Tests : suites 47, 50, 52 et 56 sans échec sur une base locale reconstruite avec les migrations 01 à 55, retrait exact ; Edge 19/19 et 5/5. Non vérifié : staging, abonnement taxé réel. Aucun coût.
+
+Constat au même moment, en lecture seule : compte Stripe live activé (paiements et virements permis, virements manuels). Stripe demande un formulaire sur le modèle d'affaires avant le 2027-01-05. Les trois secrets manquent encore dans Supabase, donc aucun paiement ne fonctionne. Défaut connu : un achat d'invité ne relit pas l'abonnement Pro, donc un photographe renouvelé peut payer 11 % jusqu'à sa prochaine visite.
+
 ## Site web d'administration • 2026-12-20
 
 [Guide](docs/site-admin.md). Demande du propriétaire : contrôler l'app depuis un site web séparé et retirer l'administration de l'app iPhone (le compte reste administrateur en base et s'utilise comme athlète dans l'app ; le retrait des écrans se fait dans le fil iPhone). Hébergement choisi : Cloudflare Pages + Cloudflare Access, gratuits. Site `admin-web/` (React, TypeScript, Vite) : connexion, 2FA TOTP, tableau de bord, courtes vidéos (import, attribution, publication avec attestation des droits), annonces, fiches et usurpation, signalements, photos, comptes, réglages sportifs, santé de la collecte, journal des actions, section Journal BCR en attente de son backend.

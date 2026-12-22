@@ -49,7 +49,7 @@ Compte live `acct_1Uosr4RfzQxA7Xfw`. Deux destinations créées par Claude et ac
 
 Ce qui bloque encore la vente :
 
-- **compte BCR non activé** : `details_submitted` et `charges_enabled` sont à `false` (entreprise, représentant, compte bancaire et conditions de Stripe non fournis) ;
+- **compte BCR activé** (relu le 2026-12-22) : paiements et virements permis, virements en mode manuel. Stripe demande un formulaire sur le modèle d'affaires avant le 2027-01-05 ;
 - secrets `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` et `STRIPE_WEBHOOK_SECRET_V2` absents : `bcr-stripe` journalise `stripe_key_missing` et `webhook_secret_missing`.
 
 JN fait ces deux étapes lui-même. Les clés ne passent jamais par le chat. Contrôle ensuite : un `POST` sans signature sur l'adresse du webhook doit répondre 400 `signature`, et non plus 503 `configuration`.

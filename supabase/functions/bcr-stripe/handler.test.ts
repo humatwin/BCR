@@ -309,3 +309,20 @@ test('CORS : le site BCR (origine de BCR_PUBLIC_URL) seulement', async () => {
   assert.equal((await o('http://insecure.example')).status, 403)
   assert.equal((await o('https://bcrapp.ca')).status, 403)
 })
+
+test('taxes de la commission (migration 56) : ajoutées à la part de BCR, jamais au prix de l\'acheteur', async () => {
+  for (const [tax, fee] of [[undefined, '110'], [0, '110'], [17, '127']] as const) {
+    const o = { ok: true, order_id: order, account_id: 'acct_1TestPhoto00001', amount_cents: 1000, fee_cents: 110, fee_tax_cents: tax, currency: 'cad' }
+    const f = fixture({ bcr_photo_guest_checkout_v1: () => ({ ok: true, order_id: order }), bcr_photo_checkout_v1: () => ({ ok: true, order_id: order }),
+      bcr_photo_order_stripe_v1: () => o, bcr_photo_order_session_v1: () => ({ ok: true }) },
+      { 'POST /v1/checkout/sessions': () => ({ id: 'cs_test_taxes', url: 'https://checkout.stripe.com/c/x' }) })
+    for (const route of ['bcr_photo_checkout_v1', 'bcr_photo_guest_checkout_v1'])
+      assert.equal((await f.post(route, { p_media: media })).status, 200)
+    const sent = f.calls.filter(c => c.url.endsWith('/v1/checkout/sessions')).map(c => new URLSearchParams(c.body))
+    assert.equal(sent.length, 2)
+    for (const p of sent) {
+      assert.equal(p.get('payment_intent_data[application_fee_amount]'), fee)
+      assert.equal(p.get('line_items[0][price_data][unit_amount]'), '1000')
+    }
+  }
+})

@@ -1,6 +1,7 @@
 // BCR Photos : vente des photos sans filigrane avec Stripe Connect (migration 47).
 // Charges directes sur le compte Stripe du photographe : les frais Stripe, remboursements et litiges sont à sa charge
-// (Accounts v2, fees_collector = losses_collector = 'stripe'). BCR prélève sa commission par application_fee_amount.
+// (Accounts v2, fees_collector = losses_collector = 'stripe'). BCR prélève sa commission par application_fee_amount,
+// plus la TPS et la TVQ de cette commission quand elles sont actives (migration 56).
 // Les droits viennent des RPC appelées avec le JWT de l'utilisateur ; la clé serveur ne sert qu'aux RPC réservées.
 // Aucune donnée de carte ne passe par BCR : le paiement se fait sur la page Checkout hébergée par Stripe.
 
@@ -213,7 +214,7 @@ export function createHandler(env: Env, given: Deps) {
       client_reference_id: o.order_id,
       line_items: [{ quantity: 1, price_data: { currency: o.currency, unit_amount: o.amount_cents,
         product_data: { name: 'Photo BCR sans filigrane', description: 'Téléchargement numérique, usage personnel.' } } }],
-      payment_intent_data: { application_fee_amount: o.fee_cents, metadata: { bcr_order: o.order_id } },
+      payment_intent_data: { application_fee_amount: o.fee_cents + (o.fee_tax_cents ?? 0), metadata: { bcr_order: o.order_id } },
       metadata: { bcr_order: o.order_id },
       expires_at: Math.floor(deps.now() / 1000) + 30 * 60,
       success_url: `${back}?achat=ok&session_id={CHECKOUT_SESSION_ID}`,
@@ -242,7 +243,7 @@ export function createHandler(env: Env, given: Deps) {
       client_reference_id: o.order_id,
       line_items: [{ quantity: 1, price_data: { currency: o.currency, unit_amount: o.amount_cents,
         product_data: { name: 'Photo BCR sans filigrane', description: 'Téléchargement numérique, usage personnel.' } } }],
-      payment_intent_data: { application_fee_amount: o.fee_cents, metadata: { bcr_order: o.order_id } },
+      payment_intent_data: { application_fee_amount: o.fee_cents + (o.fee_tax_cents ?? 0), metadata: { bcr_order: o.order_id } },
       metadata: { bcr_order: o.order_id },
       expires_at: Math.floor(deps.now() / 1000) + 30 * 60,
       success_url: `${back}?achat=ok&cle=${key}`,
