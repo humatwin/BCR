@@ -20,7 +20,7 @@ Installateur `bcr_deploy.install(p_path, p_sha256, p_edits)` : lit le fichier au
 | `bcr_prod_01_05_statistiques` | 01 à 05 |
 | `bcr_prod_06_18_comptes_profils_photos_classements` | 06 à 18 ; compartiments `bcr-originals` et `bcr-previews` créés avant 08 |
 | `bcr_prod_historique_19_35_contenus` | `historique.sql`, puis 19 à 35 ; `bcr_sync.history_purge()` retirée (jamais de purge en production) ; 36 non installée (tâches du staging) |
-| `bcr_prod_37_48_tableaux_live_journal_vente` | 37 à 48 ; aucune tâche `bcr-staging-*` ; aucun réglage de réveil Cloud Run (48) tant que le service de production n'existe pas |
+| `bcr_prod_37_48_tableaux_live_journal_vente` | 37 à 48 ; aucune tâche `bcr-staging-*` ; réglage de réveil Cloud Run (48) ajouté le 2026-12-22, une fois le service de production en ligne |
 | `bcr_prod_50_51_invites_site_fluidite` | 50, 49, 51 ; commandes Checkout `cs_test_` ou `cs_live_` ; commission 11 % |
 | `bcr_prod_reprise_historique_lancement` | `history_start('2025-08-01')` et tâche temporaire `bcr-reprise-historique` (`history_step(40)` chaque minute) |
 | `bcr_prod_taches_planifiees` | `bcr-stats` (*/15), `bcr-journal` (*/5), `bcr-upcoming-14d` (10 h 50 UTC) |
@@ -34,7 +34,7 @@ Comparaison au staging après installation : colonnes (831), index (223), politi
 | `bcr-stripe` | `supabase/functions/bcr-stripe` (accepte staging et production ; clé `sk_live_` seulement en production) | 503 `configuration` tant que `STRIPE_SECRET_KEY` et les secrets de webhook ne sont pas posés |
 | `bcr-media` | `supabase/functions/bcr-media` | répond (moment fort inconnu : 404) |
 | `bcr-handoff` | `dev/frontend`, avec `allowedBase` de production et origines `https://bcrapp.ca`, `https://www.bcrapp.ca`, site ChatGPT | répond (code invalide : 400) |
-| `bcr-web` | `supabase/functions/bcr-web` (reprise du code du site déployé sur staging, adapté : production seulement, site principal `https://bcrapp.ca`, abonnement en mode live si la clé est live, service média lu dans le secret `BCR_MEDIA_SERVICE`, jamais celui du staging) | galerie 200 ; médias 503 `media_unavailable` tant que `BCR_MEDIA_SERVICE` est vide ; paiements 503 tant que Stripe n'est pas configuré |
+| `bcr-web` | `supabase/functions/bcr-web` (reprise du code du site déployé sur staging, adapté : production seulement, site principal `https://bcrapp.ca`, abonnement en mode live si la clé est live, service média lu dans le secret `BCR_MEDIA_SERVICE`, jamais celui du staging) | galerie 200 ; médias reliés à `bcr-media-prod` depuis le 2026-12-22 (`BCR_MEDIA_SERVICE` posé) ; paiements 503 tant que Stripe n'est pas configuré |
 
 Webhooks Stripe de production (à créer par JN dans le tableau de bord Stripe, mode live) :
 `https://lzqcugneykyvfzttbjdm.supabase.co/functions/v1/bcr-stripe/webhook`, une destination Connect (événements `checkout.session.*`, `charge.refunded`, `charge.dispute.created`) et une destination d'événements v2 (`v2.core.account.*`). Secrets : `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_WEBHOOK_SECRET_V2`.
@@ -42,7 +42,7 @@ Webhooks Stripe de production (à créer par JN dans le tableau de bord Stripe, 
 ## Reste à faire
 
 1. ~~Reprise de l'historique~~ : terminée le 2026-12-21 vers 21 h 45 UTC (201 journées, 99 tournois). Tâche `bcr-reprise-historique` retirée ; `rapprocher_historique('2025-08-01')` a porté les rencontres intégrées de 7 384 à 17 661 ; `refresh_v1()` : 17 324 matchs, 1 575 lignes de classement, 972 joueurs classés.
-2. Service Cloud Run de production, par JN, dans le même projet Google Cloud que le staging (même facturation, budget de 5 $ déjà en place). Mêmes étapes que [hebergement-service-media.md](hebergement-service-media.md), avec ces différences :
+2. ~~Service Cloud Run de production~~ : `bcr-media-prod` en ligne depuis le 2026-12-22 00 h 06 UTC (voir ci-dessous). Étapes suivies par JN, dans le même projet Google Cloud que le staging (même facturation, budget de 5 $ déjà en place). Mêmes étapes que [hebergement-service-media.md](hebergement-service-media.md), avec ces différences :
    - Secret Manager : nouveau secret `bcr-storage-secret-prod` = clé secrète Supabase **de production** (`sb_secret_…`, Supabase › projet de production › Project Settings › API Keys), et rôle « Accesseur de secrets » pour le compte de service ;
    - service `bcr-media-prod`, région `northamerica-northeast1`, même dépôt, branche `^dev/backend$`, `/backend/Dockerfile`, accès public, instances 0 à 2, 1 Gio ;
    - variables : `BCR_SUPABASE_URL` = `https://lzqcugneykyvfzttbjdm.supabase.co`, `BCR_PUBLISHABLE_KEY` = `sb_publishable_5Em7s8uYnPwd5actc9zeOw_UTreCChA`, secret `BCR_STORAGE_SECRET` → `bcr-storage-secret-prod`.
@@ -50,6 +50,17 @@ Webhooks Stripe de production (à créer par JN dans le tableau de bord Stripe, 
 3. Supabase Auth de production : Site URL `https://bcrapp.ca`, redirection `/recuperation`, SMTP.
 4. Secrets Stripe et webhooks (ci-dessus).
 5. App iPhone et site : basculer sur l'adresse et la clé publiable de production.
+
+## Service média de production (2026-12-22 UTC)
+
+Adresse : `https://bcr-media-prod-471983012835.northamerica-northeast1.run.app` (projet Google Cloud `project-c3b49f84-2c44-4f6c-9e8`, compte propriétaire du staging).
+
+- Premier déploiement en échec (« failed to start and listen on PORT=8080 ») : le service s'arrête au démarrage si `BCR_SUPABASE_URL`, `BCR_PUBLISHABLE_KEY` ou `BCR_STORAGE_SECRET` manque. Le port n'était pas en cause. Secret `bcr-storage-secret-prod` créé et réglages ajoutés par JN dans Cloud Shell.
+- Traitement des photos, avec l'accord de JN : ligne `bcr_app.media_process_settings` (adresse sans `/` final) et tâche `bcr-media-process` chaque minute. File vide : `idle`, aucun appel. Suspendre : `update bcr_app.media_process_settings set enabled=false;`.
+- App iPhone : `BCR_MEDIA_URL` de production, PR 50 fusionnée dans `dev/frontend`.
+- Site : secret Edge `BCR_MEDIA_SERVICE` = la même adresse **avec** le `/` final, saisi par JN.
+
+Vérifié : demande vide 400 `invalid_input` ; `bcr_media_process_v1` appelé depuis la base de production 200 `{"ok":true}` ; `bcr-web/bcr_media_url_v1` avec une photo inconnue 403 `role_denied` (refus venu de la base par le service, et non plus 503 `media_unavailable`). Non testé : parcours complet avec une vraie photo (aucune photo en production) et compilation de l'app.
 
 ## Retour arrière
 
