@@ -309,6 +309,11 @@
 "auth.password.again" = "确认密码";
 "auth.password.rule" = "至少 8 个字符。";
 "auth.forgot" = "忘记密码";
+"auth.recover.lead" = "输入你的账号邮箱。你将收到一个用于设置新密码的链接。";
+"auth.recover.action" = "发送链接";
+"auth.recover.sent %@" = "如果 %@ 已注册 BCR 账号，链接即将送达。打开链接并在 bcrapp.ca 上设置新密码，然后返回此处登录。";
+"auth.recover.back" = "前往登录";
+"auth.recover.again" = "重新发送或更改邮箱";
 "auth.signup.action" = "创建账号";
 "auth.signin.action" = "登录";
 "auth.check.title" = "查看收件箱";

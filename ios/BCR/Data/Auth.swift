@@ -63,9 +63,23 @@ enum PasswordRule {
     }
 }
 
+/// Contrôle léger de l'adresse avant l'envoi. Le serveur décide ensuite.
+enum EmailRule {
+    static func trimmed(_ email: String) -> String { email.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    static func isPlausible(_ email: String) -> Bool {
+        let value = trimmed(email)
+        return value.contains("@") && value.count >= 5
+    }
+}
+
 /// Appels REST à Supabase Auth.
 struct AuthAPI: Sendable {
     static let shared = AuthAPI()
+
+    /// Page du site qui reçoit le lien du courriel et fait choisir le nouveau mot de passe.
+    /// Elle doit figurer dans les redirections autorisées de Supabase Auth.
+    static let recoveryPage = "https://bcrapp.ca/recuperation"
 
     private struct TokenResponse: Decodable {
         let accessToken: String
@@ -95,6 +109,18 @@ struct AuthAPI: Sendable {
         let data = try await send("auth/v1/token", query: "grant_type=refresh_token",
                                   body: ["refresh_token": refreshToken])
         return try session(from: data)
+    }
+
+    /// Envoie le lien pour choisir un nouveau mot de passe. Une adresse sans compte répond
+    /// pareil (aucune divulgation) : l'écran ne doit jamais affirmer que le compte existe.
+    func recover(email: String) async throws {
+        _ = try await send("auth/v1/recover", query: Self.redirectQuery(Self.recoveryPage), body: ["email": email])
+    }
+
+    /// Paramètre `redirect_to`, avec l'adresse entièrement encodée.
+    static func redirectQuery(_ page: String) -> String {
+        let plain = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
+        return "redirect_to=" + (page.addingPercentEncoding(withAllowedCharacters: plain) ?? "")
     }
 
     /// Ferme la session sur cet appareil. Sans réseau, la session locale est quand même effacée.

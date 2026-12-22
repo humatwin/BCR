@@ -98,7 +98,9 @@ P0 remains open. Production project `lzqcugneykyvfzttbjdm` was verified read-onl
 - [x] Accueil de connexion avec quatre modes, inscription avec contrôle d'âge, connexion réelle sur le staging, onboarding, association de fiche et contrat photographe (2026-12-16). En attente d'essai avec un vrai courriel. Voir STATE.md.
 - [x] 2026-12-18 · Favoris locaux pour tous, noms Élite en cristal bleu argenté, bilan en pourcentage, simplification de Plus et des tournois, compte et suppression des données locales dans Réglages.
 - [ ] Si souhaité, synchroniser les favoris des comptes via les fonctions de l’étape 15.
-- [ ] Mot de passe oublié et retour dans l'app après confirmation : configurer l'adresse de retour du staging (tableau de bord Supabase), puis brancher `recover`.
+- [x] 2026-12-21 · Mot de passe oublié branché dans l'app (`recover`, lien vers https://bcrapp.ca/recuperation).
+- [ ] Vérifier le parcours complet sur iPhone (courriel, page du site, reconnexion). Le site et l'app doivent utiliser le même projet Supabase : un lien de production ne fonctionne pas tant que bcrapp.ca est relié au staging.
+- [ ] Retour dans l'app après la confirmation d'une inscription.
 - [ ] Demande d'examen et fiche amateur (`bcr_request_profile_v1`, `bcr_amateur_create_v1`) pour les joueurs sans numéro ou en conflit.
 - [ ] Affichage des photos publiées quand le service média sera hébergé (`bcr_media_url_v1`, vignette et grande version).
 - [x] Chaque fonction du backend reliée à un élément visible, « Bientôt » sinon (2026-12-15). Voir ios/FONCTIONS.md. Classements de la cote BCR branchés sur l'étape 11.

@@ -10,6 +10,7 @@ enum WelcomeStep: Hashable {
     case eligibility(afterSignIn: Bool)
     case credentials(signUp: Bool)
     case checkEmail
+    case recover
     case claim
     case contract
 }
@@ -67,6 +68,7 @@ struct WelcomeView: View {
                 case .eligibility(let afterSignIn): EligibilityView(afterSignIn: afterSignIn)
                 case .credentials(let signUp): CredentialsView(signUp: signUp)
                 case .checkEmail: CheckEmailView()
+                case .recover: RecoverView()
                 case .claim: ClaimProfileView { AccountStore.shared.finish() }
                 case .contract: ContractView { AccountStore.shared.finish() }
                 }
@@ -78,7 +80,7 @@ struct WelcomeView: View {
         .onAppear(perform: debugStart)
     }
 
-    /// Captures de contrôle (Debug) : `-BCRWelcome athlete|follower|photographer|eligibility|signup|signin|email|claim|contract`.
+    /// Captures de contrôle (Debug) : `-BCRWelcome athlete|follower|photographer|eligibility|signup|signin|recover|email|claim|contract`.
     private func debugStart() {
         #if DEBUG
         guard flow.path.isEmpty, let step = UserDefaults.standard.string(forKey: "BCRWelcome") else { return }
@@ -91,6 +93,7 @@ struct WelcomeView: View {
             flow.eligibility = Eligibility(age: 25, province: "QC", understood: true)
             flow.path = [.mode(.athlete), .eligibility(afterSignIn: false), .credentials(signUp: true)]
         case "signin": flow.path = [.mode(.athlete), .credentials(signUp: false)]
+        case "recover": flow.path = [.mode(.athlete), .credentials(signUp: false), .recover]
         case "email": flow.email = "joueur@exemple.ca"; flow.path = [.mode(.athlete), .checkEmail]
         case "claim": flow.path = [.claim]
         case "contract": flow.mode = .photographer; flow.path = [.contract]
@@ -494,13 +497,16 @@ private struct CredentialsView: View {
                 }
             }
             if !signUp {
-                HStack(spacing: Brand.Space.sm) {
+                Button { flow.path.append(.recover) } label: {
                     Text("auth.forgot")
                         .font(Brand.TypeStyle.caption)
-                        .foregroundStyle(Brand.soft)
-                    BCRSoonBadge()
+                        .underline()
+                        .foregroundStyle(Brand.white)
+                        .frame(minHeight: Brand.hitSize)
+                        .contentShape(Rectangle())
                 }
-                .accessibilityElement(children: .combine)
+                .buttonStyle(.plain)
+                .disabled(working)
             }
             if let error { WelcomeError(text: error) }
         } actions: {
@@ -512,10 +518,10 @@ private struct CredentialsView: View {
         }
     }
 
-    private var trimmedEmail: String { flow.email.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var trimmedEmail: String { EmailRule.trimmed(flow.email) }
 
     private var canSubmit: Bool {
-        guard trimmedEmail.contains("@"), trimmedEmail.count >= 5 else { return false }
+        guard EmailRule.isPlausible(flow.email) else { return false }
         if signUp { return PasswordRule.isValid(password) && password == confirmation }
         return !password.isEmpty
     }
@@ -536,6 +542,64 @@ private struct CredentialsView: View {
                                                                      mode: flow.mode, follower: flow.follower)
                     flow.go(to: next)
                 }
+            } catch let failure as AuthFailure {
+                error = failure.text
+            } catch {
+                self.error = BCRError.from(error).text
+            }
+        }
+    }
+}
+
+/// Mot de passe oublié : envoie un lien par courriel. Le nouveau mot de passe se choisit sur
+/// bcrapp.ca, puis on revient se connecter ici.
+private struct RecoverView: View {
+    @EnvironmentObject private var flow: WelcomeFlow
+    /// Adresse du dernier envoi réussi ; `nil` tant que rien n'est parti.
+    @State private var sentTo: String?
+    @State private var working = false
+    @State private var error: String?
+
+    var body: some View {
+        if let sentTo {
+            WelcomeScreen(icon: "envelope.badge", title: "auth.check.title") {
+                Text("auth.recover.sent \(sentTo)")
+                    .font(Brand.TypeStyle.body)
+                    .foregroundStyle(Brand.white.opacity(0.9))
+                    .fixedSize(horizontal: false, vertical: true)
+                WelcomeNote(icon: "clock", text: "auth.check.note")
+            } actions: {
+                Button { flow.path.removeLast() } label: { Text("auth.recover.back") }
+                    .buttonStyle(BCRButtonStyle(.important))
+                Button { self.sentTo = nil } label: { Text("auth.recover.again") }
+                    .buttonStyle(BCRButtonStyle(.secondary))
+            }
+        } else {
+            WelcomeScreen(icon: "key", title: "auth.forgot", lead: "auth.recover.lead") {
+                VStack(alignment: .leading, spacing: Brand.Space.sm) {
+                    WelcomeLabel("auth.email")
+                    WelcomeTextField(hint: "auth.email.hint", text: $flow.email)
+                        .keyboardType(.emailAddress)
+                        .textContentType(.username)
+                }
+                if let error { WelcomeError(text: error) }
+            } actions: {
+                Button(action: submit) { WelcomeButtonLabel(title: "auth.recover.action", working: working) }
+                    .buttonStyle(BCRButtonStyle(.important))
+                    .disabled(!EmailRule.isPlausible(flow.email) || working)
+            }
+        }
+    }
+
+    private func submit() {
+        working = true
+        error = nil
+        let email = EmailRule.trimmed(flow.email)
+        Task {
+            defer { working = false }
+            do {
+                try await AuthAPI.shared.recover(email: email)
+                sentTo = email
             } catch let failure as AuthFailure {
                 error = failure.text
             } catch {

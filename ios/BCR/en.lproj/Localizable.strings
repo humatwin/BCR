@@ -341,6 +341,11 @@
 "auth.password.again" = "Confirm the password";
 "auth.password.rule" = "8 characters or more.";
 "auth.forgot" = "Forgot password";
+"auth.recover.lead" = "Enter your account address. You will receive a link to choose a new password.";
+"auth.recover.action" = "Send the link";
+"auth.recover.sent %@" = "If a BCR account exists for %@, a link is on its way. Open it to choose your new password on bcrapp.ca, then come back here to sign in.";
+"auth.recover.back" = "Sign in";
+"auth.recover.again" = "Resend or change address";
 "auth.signup.action" = "Create my account";
 "auth.signin.action" = "Sign in";
 "auth.check.title" = "Check your inbox";

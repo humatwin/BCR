@@ -341,6 +341,11 @@
 "auth.password.again" = "Confirme le mot de passe";
 "auth.password.rule" = "8 caractères ou plus.";
 "auth.forgot" = "Mot de passe oublié";
+"auth.recover.lead" = "Entre l'adresse de ton compte. Tu recevras un lien pour choisir un nouveau mot de passe.";
+"auth.recover.action" = "Envoyer le lien";
+"auth.recover.sent %@" = "Si un compte BCR existe pour %@, un lien vient de partir. Ouvre-le pour choisir ton nouveau mot de passe sur bcrapp.ca, puis reviens ici te connecter.";
+"auth.recover.back" = "Me connecter";
+"auth.recover.again" = "Renvoyer ou changer d'adresse";
 "auth.signup.action" = "Créer mon compte";
 "auth.signin.action" = "Me connecter";
 "auth.check.title" = "Vérifie ta boîte courriel";
