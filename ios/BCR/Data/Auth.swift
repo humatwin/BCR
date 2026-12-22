@@ -29,6 +29,8 @@ enum AuthFailure: Error, Sendable, Equatable {
     case invalidCredentials
     case emailNotConfirmed
     case weakPassword
+    case samePassword
+    case invalidCode
     case invalidEmail
     case rateLimited
     case signupClosed
@@ -41,6 +43,8 @@ enum AuthFailure: Error, Sendable, Equatable {
         case .invalidCredentials: AppLanguage.string("auth.error.credentials")
         case .emailNotConfirmed: AppLanguage.string("auth.error.unconfirmed")
         case .weakPassword: AppLanguage.string("auth.error.weak")
+        case .samePassword: AppLanguage.string("error.generic")
+        case .invalidCode: AppLanguage.string("auth.error.code")
         case .invalidEmail: AppLanguage.string("auth.error.email")
         case .rateLimited: AppLanguage.string("auth.error.rate")
         case .signupClosed: AppLanguage.string("auth.error.closed")
@@ -73,13 +77,18 @@ enum EmailRule {
     }
 }
 
+/// Code reçu par courriel : 6 à 10 chiffres selon le réglage de Supabase Auth.
+enum RecoveryCode {
+    static func cleaned(_ text: String) -> String {
+        String(text.filter { $0.isASCII && $0.isNumber }.prefix(10))
+    }
+
+    static func isComplete(_ code: String) -> Bool { code == cleaned(code) && code.count >= 6 }
+}
+
 /// Appels REST à Supabase Auth.
 struct AuthAPI: Sendable {
     static let shared = AuthAPI()
-
-    /// Page du site qui reçoit le lien du courriel et fait choisir le nouveau mot de passe.
-    /// Elle doit figurer dans les redirections autorisées de Supabase Auth.
-    static let recoveryPage = "https://bcrapp.ca/recuperation"
 
     private struct TokenResponse: Decodable {
         let accessToken: String
@@ -111,16 +120,24 @@ struct AuthAPI: Sendable {
         return try session(from: data)
     }
 
-    /// Envoie le lien pour choisir un nouveau mot de passe. Une adresse sans compte répond
-    /// pareil (aucune divulgation) : l'écran ne doit jamais affirmer que le compte existe.
+    /// Mot de passe oublié : Supabase envoie un code à usage unique. Une adresse sans compte
+    /// répond pareil (aucune divulgation) : l'écran ne doit jamais affirmer que le compte existe.
     func recover(email: String) async throws {
-        _ = try await send("auth/v1/recover", query: Self.redirectQuery(Self.recoveryPage), body: ["email": email])
+        _ = try await send("auth/v1/recover", body: ["email": email])
     }
 
-    /// Paramètre `redirect_to`, avec l'adresse entièrement encodée.
-    static func redirectQuery(_ page: String) -> String {
-        let plain = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
-        return "redirect_to=" + (page.addingPercentEncoding(withAllowedCharacters: plain) ?? "")
+    /// Échange le code reçu par courriel contre une session, qui sert à changer le mot de passe.
+    func verifyRecovery(email: String, code: String) async throws -> AuthSession {
+        let data = try await send("auth/v1/verify", body: ["type": "recovery", "email": email, "token": code])
+        return try session(from: data)
+    }
+
+    /// Change le mot de passe du compte de cette session. Reprendre le mot de passe actuel
+    /// n'est pas une erreur : la personne l'a simplement retrouvé.
+    func changePassword(_ password: String, accessToken: String) async throws {
+        do {
+            _ = try await send("auth/v1/user", method: "PUT", body: ["password": password], bearer: accessToken)
+        } catch AuthFailure.samePassword {}
     }
 
     /// Ferme la session sur cet appareil. Sans réseau, la session locale est quand même effacée.
@@ -138,14 +155,14 @@ struct AuthAPI: Sendable {
                            expiresAt: Date().addingTimeInterval(token.expiresIn))
     }
 
-    private func send(_ path: String, query: String? = nil, body: [String: String],
+    private func send(_ path: String, method: String = "POST", query: String? = nil, body: [String: String],
                       bearer: String? = nil) async throws -> Data {
         var components = URLComponents(url: BCRConfig.baseURL.appendingPathComponent(path),
                                        resolvingAgainstBaseURL: false)
         components?.percentEncodedQuery = query
         guard let url = components?.url else { throw AuthFailure.unavailable }
         var request = URLRequest(url: url)
-        request.httpMethod = "POST"
+        request.httpMethod = method
         request.timeoutInterval = 15
         request.cachePolicy = .reloadIgnoringLocalCacheData
         request.setValue(BCRConfig.publishableKey, forHTTPHeaderField: "apikey")
@@ -179,6 +196,8 @@ struct AuthAPI: Sendable {
         case "invalid_credentials", "invalid_grant": return .invalidCredentials
         case "email_not_confirmed": return .emailNotConfirmed
         case "weak_password": return .weakPassword
+        case "same_password": return .samePassword
+        case "otp_expired": return .invalidCode
         case "email_address_invalid", "validation_failed": return .invalidEmail
         case "over_email_send_rate_limit", "over_request_rate_limit": return .rateLimited
         case "signup_disabled", "email_provider_disabled": return .signupClosed

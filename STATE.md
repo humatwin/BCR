@@ -2,7 +2,7 @@
 
 ## Mot de passe oublié dans l'app iPhone · 21 décembre 2026
 
-Sur l'écran de connexion, « Mot de passe oublié » ouvre un écran qui envoie le lien (`POST /auth/v1/recover`, retour `https://bcrapp.ca/recuperation`). Le nouveau mot de passe se choisit sur le site, puis on se reconnecte dans l'app. Le message est le même que l'adresse ait un compte ou non. Le site et l'app doivent utiliser le même projet Supabase. Aucun changement du serveur.
+Sur l'écran de connexion, « Mot de passe oublié » envoie un code par courriel (`/auth/v1/recover`). La personne l'entre dans l'app avec son nouveau mot de passe (`/auth/v1/verify`, puis `PUT /auth/v1/user`) et se retrouve connectée. Rien ne passe par bcrapp.ca. Le message est le même que l'adresse ait un compte ou non. Le modèle « recovery » de Supabase doit afficher `{{ .Token }}`, et sans lien : un antivirus de messagerie qui ouvre le lien consomme aussi le code.
 
 ## BCR Photos · « Vendre mes photos » sans reconnexion · 21 décembre 2026
 

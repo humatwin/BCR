@@ -1,7 +1,8 @@
 import XCTest
 @testable import BCR
 
-/// Mot de passe oublié : appel `/auth/v1/recover`, sans réseau (réponses simulées).
+/// Mot de passe oublié : envoi du code, vérification et nouveau mot de passe, sans réseau
+/// (réponses simulées).
 final class PasswordRecoveryTests: XCTestCase {
     override func setUp() {
         super.setUp()
@@ -14,19 +15,67 @@ final class PasswordRecoveryTests: XCTestCase {
         super.tearDown()
     }
 
-    func testRecoverSendsTheAddressAndTheReturnPage() async throws {
-        RecoverStub.answer(200, "{}")
+    func testRecoverSendsOnlyTheAddress() async throws {
         try await AuthAPI.shared.recover(email: "joueur@exemple.ca")
 
         let sent = try XCTUnwrap(RecoverStub.sent)
-        let url = try XCTUnwrap(sent.request.url)
         XCTAssertEqual(sent.request.httpMethod, "POST")
-        XCTAssertEqual(url.host, BCRConfig.baseURL.host)
-        XCTAssertEqual(url.path, "/auth/v1/recover")
-        XCTAssertEqual(url.query(percentEncoded: true), "redirect_to=https%3A%2F%2Fbcrapp.ca%2Frecuperation")
+        XCTAssertEqual(sent.request.url?.host, BCRConfig.baseURL.host)
+        XCTAssertEqual(sent.request.url?.path, "/auth/v1/recover")
         XCTAssertEqual(sent.request.value(forHTTPHeaderField: "apikey"), BCRConfig.publishableKey)
         XCTAssertNil(sent.request.value(forHTTPHeaderField: "Authorization"))
-        XCTAssertEqual(try JSONDecoder().decode([String: String].self, from: sent.body), ["email": "joueur@exemple.ca"])
+        XCTAssertEqual(try sent.fields(), ["email": "joueur@exemple.ca"])
+    }
+
+    func testCodeIsExchangedForASession() async throws {
+        RecoverStub.answer(200, #"{"access_token":"jeton","refresh_token":"suite","expires_in":3600}"#)
+        let session = try await AuthAPI.shared.verifyRecovery(email: "joueur@exemple.ca", code: "123456")
+
+        XCTAssertEqual(session.accessToken, "jeton")
+        let sent = try XCTUnwrap(RecoverStub.sent)
+        XCTAssertEqual(sent.request.httpMethod, "POST")
+        XCTAssertEqual(sent.request.url?.path, "/auth/v1/verify")
+        XCTAssertEqual(try sent.fields(), ["type": "recovery", "email": "joueur@exemple.ca", "token": "123456"])
+    }
+
+    func testWrongOrExpiredCodeIsRefused() async {
+        RecoverStub.answer(403, #"{"error_code":"otp_expired"}"#)
+        do {
+            _ = try await AuthAPI.shared.verifyRecovery(email: "joueur@exemple.ca", code: "000000")
+            XCTFail("Refus attendu")
+        } catch {
+            XCTAssertEqual(error as? AuthFailure, .invalidCode)
+        }
+    }
+
+    func testNewPasswordIsSentWithTheRecoverySession() async throws {
+        try await AuthAPI.shared.changePassword("nouveau-secret", accessToken: "jeton")
+
+        let sent = try XCTUnwrap(RecoverStub.sent)
+        XCTAssertEqual(sent.request.httpMethod, "PUT")
+        XCTAssertEqual(sent.request.url?.path, "/auth/v1/user")
+        XCTAssertEqual(sent.request.value(forHTTPHeaderField: "Authorization"), "Bearer jeton")
+        XCTAssertEqual(try sent.fields(), ["password": "nouveau-secret"])
+    }
+
+    func testKeepingTheSamePasswordIsAcceptedButAWeakOneIsNot() async throws {
+        RecoverStub.answer(422, #"{"error_code":"same_password"}"#)
+        try await AuthAPI.shared.changePassword("ancien-secret", accessToken: "jeton")
+
+        RecoverStub.answer(422, #"{"error_code":"weak_password"}"#)
+        do {
+            try await AuthAPI.shared.changePassword("12345678", accessToken: "jeton")
+            XCTFail("Refus attendu")
+        } catch {
+            XCTAssertEqual(error as? AuthFailure, .weakPassword)
+        }
+    }
+
+    func testCodeKeepsOnlyDigits() {
+        XCTAssertEqual(RecoveryCode.cleaned(" 123 456\n"), "123456")
+        XCTAssertTrue(RecoveryCode.isComplete("123456"))
+        XCTAssertTrue(RecoveryCode.isComplete("12345678"))
+        for bad in ["", "12345", "12345a", "12345678901"] { XCTAssertFalse(RecoveryCode.isComplete(bad), bad) }
     }
 
     func testRefusalsBecomeReadableFailures() async {
@@ -52,9 +101,13 @@ final class PasswordRecoveryTests: XCTestCase {
     }
 }
 
-/// Intercepte seulement `/auth/v1/recover` : aucun courriel ne part pendant les tests.
+/// Intercepte seulement les trois appels de la récupération : aucun courriel ne part pendant les tests.
 private final class RecoverStub: URLProtocol, @unchecked Sendable {
-    struct Sent { let request: URLRequest; let body: Data }
+    struct Sent {
+        let request: URLRequest
+        let body: Data
+        func fields() throws -> [String: String] { try JSONDecoder().decode([String: String].self, from: body) }
+    }
 
     private static let lock = NSLock()
     nonisolated(unsafe) private static var response = (status: 200, body: "{}")
@@ -64,7 +117,9 @@ private final class RecoverStub: URLProtocol, @unchecked Sendable {
     static func reset() { lock.withLock { last = nil; response = (200, "{}") } }
     static func answer(_ status: Int, _ body: String) { lock.withLock { response = (status, body) } }
 
-    override class func canInit(with request: URLRequest) -> Bool { request.url?.path == "/auth/v1/recover" }
+    override class func canInit(with request: URLRequest) -> Bool {
+        ["/auth/v1/recover", "/auth/v1/verify", "/auth/v1/user"].contains(request.url?.path ?? "")
+    }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
 
     override func startLoading() {

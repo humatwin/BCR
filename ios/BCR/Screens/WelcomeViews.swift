@@ -551,55 +551,122 @@ private struct CredentialsView: View {
     }
 }
 
-/// Mot de passe oublié : envoie un lien par courriel. Le nouveau mot de passe se choisit sur
-/// bcrapp.ca, puis on revient se connecter ici.
+/// Mot de passe oublié : un code arrive par courriel, puis on choisit ici le nouveau mot de
+/// passe et on est connecté. Rien ne passe par le site.
 private struct RecoverView: View {
     @EnvironmentObject private var flow: WelcomeFlow
-    /// Adresse du dernier envoi réussi ; `nil` tant que rien n'est parti.
+    /// Adresse du dernier envoi ; `nil` tant que rien n'est parti.
     @State private var sentTo: String?
+    @State private var code = ""
+    @State private var password = ""
+    @State private var confirmation = ""
+    /// Le code ne sert qu'une fois : la session obtenue est gardée si l'étape suivante échoue.
+    @State private var recovered: AuthSession?
     @State private var working = false
     @State private var error: String?
 
     var body: some View {
-        if let sentTo {
-            WelcomeScreen(icon: "envelope.badge", title: "auth.check.title") {
-                Text("auth.recover.sent \(sentTo)")
-                    .font(Brand.TypeStyle.body)
-                    .foregroundStyle(Brand.white.opacity(0.9))
-                    .fixedSize(horizontal: false, vertical: true)
-                WelcomeNote(icon: "clock", text: "auth.check.note")
-            } actions: {
-                Button { flow.path.removeLast() } label: { Text("auth.recover.back") }
-                    .buttonStyle(BCRButtonStyle(.important))
-                Button { self.sentTo = nil } label: { Text("auth.recover.again") }
-                    .buttonStyle(BCRButtonStyle(.secondary))
+        if let sentTo { newPassword(for: sentTo) } else { askEmail }
+    }
+
+    private var askEmail: some View {
+        WelcomeScreen(icon: "key", title: "auth.forgot", lead: "auth.recover.lead") {
+            VStack(alignment: .leading, spacing: Brand.Space.sm) {
+                WelcomeLabel("auth.email")
+                WelcomeTextField(hint: "auth.email.hint", text: $flow.email)
+                    .keyboardType(.emailAddress)
+                    .textContentType(.username)
             }
-        } else {
-            WelcomeScreen(icon: "key", title: "auth.forgot", lead: "auth.recover.lead") {
-                VStack(alignment: .leading, spacing: Brand.Space.sm) {
-                    WelcomeLabel("auth.email")
-                    WelcomeTextField(hint: "auth.email.hint", text: $flow.email)
-                        .keyboardType(.emailAddress)
-                        .textContentType(.username)
-                }
-                if let error { WelcomeError(text: error) }
-            } actions: {
-                Button(action: submit) { WelcomeButtonLabel(title: "auth.recover.action", working: working) }
-                    .buttonStyle(BCRButtonStyle(.important))
-                    .disabled(!EmailRule.isPlausible(flow.email) || working)
-            }
+            if let error { WelcomeError(text: error) }
+        } actions: {
+            Button(action: sendCode) { WelcomeButtonLabel(title: "auth.recover.action", working: working) }
+                .buttonStyle(BCRButtonStyle(.important))
+                .disabled(!EmailRule.isPlausible(flow.email) || working)
         }
     }
 
-    private func submit() {
+    private func newPassword(for email: String) -> some View {
+        WelcomeScreen(icon: "envelope.badge", title: "auth.check.title") {
+            Text("auth.recover.sent \(email)")
+                .font(Brand.TypeStyle.body)
+                .foregroundStyle(Brand.white.opacity(0.9))
+                .fixedSize(horizontal: false, vertical: true)
+            if recovered == nil {
+                VStack(alignment: .leading, spacing: Brand.Space.sm) {
+                    WelcomeLabel("auth.recover.code")
+                    WelcomeTextField(hint: "auth.recover.code.hint", text: $code)
+                        .keyboardType(.numberPad)
+                        .textContentType(.oneTimeCode)
+                }
+            }
+            VStack(alignment: .leading, spacing: Brand.Space.sm) {
+                WelcomeLabel("auth.recover.password")
+                WelcomeTextField(hint: "auth.password.new", text: $password, secure: true)
+                    .textContentType(.newPassword)
+                WelcomeTextField(hint: "auth.password.again", text: $confirmation, secure: true)
+                    .textContentType(.newPassword)
+                Text("auth.password.rule")
+                    .font(Brand.TypeStyle.caption)
+                    .foregroundStyle(Brand.soft)
+            }
+            WelcomeNote(icon: "clock", text: "auth.check.note")
+            if let error { WelcomeError(text: error) }
+        } actions: {
+            Button { change(for: email) } label: { WelcomeButtonLabel(title: "auth.recover.change", working: working) }
+                .buttonStyle(BCRButtonStyle(.important))
+                .disabled(!canChange || working)
+            Button(action: restart) { Text("auth.recover.again") }
+                .buttonStyle(BCRButtonStyle(.secondary))
+                .disabled(working)
+        }
+        .onChange(of: code) { _, value in
+            let digits = RecoveryCode.cleaned(value)
+            if digits != value { code = digits }
+        }
+    }
+
+    private var canChange: Bool {
+        (recovered != nil || RecoveryCode.isComplete(code)) && PasswordRule.isValid(password) && password == confirmation
+    }
+
+    private func restart() {
+        sentTo = nil
+        code = ""
+        recovered = nil
+        error = nil
+    }
+
+    private func sendCode() {
+        let email = EmailRule.trimmed(flow.email)
+        run {
+            try await AuthAPI.shared.recover(email: email)
+            sentTo = email
+        }
+    }
+
+    private func change(for email: String) {
+        run {
+            let session: AuthSession
+            if let recovered {
+                session = recovered
+            } else {
+                session = try await AuthAPI.shared.verifyRecovery(email: email, code: code)
+                recovered = session
+            }
+            try await AuthAPI.shared.changePassword(password, accessToken: session.accessToken)
+            let next = try await AccountStore.shared.signIn(email: email, password: password,
+                                                             mode: flow.mode, follower: flow.follower)
+            flow.go(to: next)
+        }
+    }
+
+    private func run(_ work: @escaping @MainActor () async throws -> Void) {
         working = true
         error = nil
-        let email = EmailRule.trimmed(flow.email)
         Task {
             defer { working = false }
             do {
-                try await AuthAPI.shared.recover(email: email)
-                sentTo = email
+                try await work()
             } catch let failure as AuthFailure {
                 error = failure.text
             } catch {
