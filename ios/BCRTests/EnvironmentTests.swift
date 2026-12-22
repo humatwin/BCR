@@ -74,6 +74,12 @@ final class EnvironmentTests: XCTestCase {
         XCTAssertTrue(AnalystAPI.offersVisible(billing: url, privacy: url, environment: .production))
     }
 
+    /// La version 1.0 en ligne marche sur iPad : Apple refuse une mise à jour qui le retire (QA1623).
+    func testAppKeepsSupportingPhoneAndPad() {
+        let families = Bundle.main.object(forInfoDictionaryKey: "UIDeviceFamily") as? [Int]
+        XCTAssertEqual(Set(families ?? []), [1, 2])
+    }
+
     /// Suppression du compte : `session_required` ne vaut confirmation qu'après une réponse perdue.
     @MainActor
     func testLostDeletionReplyIsConfirmedByMissingSession() {

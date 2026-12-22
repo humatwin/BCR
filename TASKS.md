@@ -137,6 +137,7 @@ P0 remains open. Production project `lzqcugneykyvfzttbjdm` was verified read-onl
 - [x] 2026-12-21 · Réglages de build staging / production, build 20261221, manifeste de confidentialité.
 - [x] 2026-12-21 · Remplir `BCR_MEDIA_URL` de production (`bcr-media-prod`).
 - [ ] Revue Apple : page de confidentialité et page de support en ligne.
+- [ ] Compiler et vérifier l’app sur iPad, puis faire les captures iPad 13 pouces.
 - [ ] Valider la migration depuis la 1.0 sur appareil de test, la signature et les services de production avant diffusion.
 
 ## Fiche et médias · 2026-12-17
