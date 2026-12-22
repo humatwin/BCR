@@ -191,4 +191,4 @@ La suppression est immédiate et définitive, sans délai de grâce, pour répon
 
 ## Jalons de rang provisoires pendant la semaine • 2026-12-22
 
-Un jalon de rang ne devient définitif qu'à la fin de la semaine. Les cotes sont calculées par semaine et changent à chaque résultat reçu : garder chaque passage intermédiaire donnait plusieurs « N° 1 au Canada » pour la même liste. Effacer seulement les faux jalons aurait laissé le défaut revenir à la prochaine correction. Proposé à JN, à confirmer avec l'installation.
+Un jalon de rang ne devient définitif qu'à la fin de la semaine. Les cotes sont calculées par semaine et changent à chaque résultat reçu : garder chaque passage intermédiaire donnait plusieurs « N° 1 au Canada » pour la même liste. Effacer seulement les faux jalons aurait laissé le défaut revenir à la prochaine correction. Installation approuvée par JN le 2026-12-22.
