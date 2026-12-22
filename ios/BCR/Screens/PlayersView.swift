@@ -212,6 +212,11 @@ struct PlayerProfileView: View {
             await store.loadIfNeeded()
             if store.profile != nil { UsageTracker.shared.track(.profile, player: store.playerID) }
         }
+        .onReceive(NotificationCenter.default.publisher(for: AboutMeStore.saved)) { note in
+            // Questionnaire enregistré : la fiche relit ses champs.
+            guard note.object as? String == store.playerID else { return }
+            Task { await store.load() }
+        }
     }
 
     private func pool(_ profile: PlayerProfile) -> RatingPool {
@@ -255,18 +260,22 @@ struct PlayerProfileView: View {
         case .progress:
             if let profile = store.profile {
                 let pool = pool(profile)
-                ProgressionSection(pool: pool,
-                                   rating: profile.rating(for: pool),
-                                   points: store.ratingPoints(pool: pool.rawValue),
-                                   historyPhase: store.historyPhase,
-                                   historyComplete: store.historyComplete,
-                                   milestones: Milestone.collapsingRanks(store.milestones.filter { $0.pool == pool.rawValue }),
-                                   milestonesPhase: store.milestonesPhase)
-                    .task {
-                        async let history: Void = store.loadFullHistory()
-                        async let milestones: Void = store.loadMilestones()
-                        _ = await (history, milestones)
-                    }
+                VStack(alignment: .leading, spacing: Brand.Space.section) {
+                    ProgressionSection(pool: pool,
+                                       rating: profile.rating(for: pool),
+                                       points: store.ratingPoints(pool: pool.rawValue),
+                                       historyPhase: store.historyPhase,
+                                       historyComplete: store.historyComplete,
+                                       milestones: Milestone.collapsingRanks(store.milestones.filter { $0.pool == pool.rawValue }),
+                                       milestonesPhase: store.milestonesPhase)
+                    // « À propos » seulement dans cet onglet (demande du 2026-12-21).
+                    ProfileAboutSection(fields: profile.fields, own: account.ownProfile == store.playerID)
+                }
+                .task {
+                    async let history: Void = store.loadFullHistory()
+                    async let milestones: Void = store.loadMilestones()
+                    _ = await (history, milestones)
+                }
             }
         case .position:
             if let profile = store.profile {
@@ -381,7 +390,7 @@ private struct ProfileHeader: View {
                         .foregroundStyle(Brand.soft)
                 }
                 if let season, let rate = season.winRate {
-                    Text(verbatim: "\(rate) %")
+                    Text("player.winrate \(rate)")
                         .font(.subheadline.bold())
                         .foregroundStyle(Brand.white)
                         .padding(.top, 2)
@@ -1144,5 +1153,85 @@ private struct WeekEffectLine: View {
         .padding(.bottom, Brand.Space.xs)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("week.effect.a11y \(BCRFormat.pool(effect.pool.rawValue)) \(BCRFormat.rating(effect.before)) \(BCRFormat.rating(effect.after))"))
+    }
+}
+
+/// « À propos » d'une fiche (migration 41) : âge, ville, début au badminton, idole et style de jeu,
+/// déclarés par le titulaire. Lecture seule : on modifie dans Réglages. Sans réponse, rien n'est
+/// montré aux autres ; le titulaire voit où se présenter.
+struct ProfileAboutSection: View {
+    let fields: ProfileFields?
+    /// Vrai sur la fiche du compte connecté.
+    let own: Bool
+
+    struct Row: Identifiable, Equatable {
+        let id: String
+        let icon: String
+        let title: LocalizedStringKey
+        let value: String
+        static func == (l: Row, r: Row) -> Bool { l.id == r.id && l.value == r.value }
+    }
+
+    /// Lignes remplies, dans l'ordre du questionnaire.
+    static func rows(_ fields: ProfileFields?, now: Date = Date()) -> [Row] {
+        let about = AboutMe(fields, now: now)
+        var rows: [Row] = []
+        if let age = about.age, age > 0 {
+            rows.append(Row(id: "age", icon: "birthday.cake", title: "about.age",
+                            value: AppLanguage.string("about.age.value \(age)")))
+        }
+        let city = AboutMe.clean(about.city)
+        if !city.isEmpty { rows.append(Row(id: "city", icon: "mappin.and.ellipse", title: "about.city", value: city)) }
+        if let since = about.playingSince {
+            rows.append(Row(id: "since", icon: "calendar", title: "about.since", value: String(since)))
+        }
+        let idol = AboutMe.clean(about.idol)
+        if !idol.isEmpty { rows.append(Row(id: "idol", icon: "star", title: "about.idol", value: idol)) }
+        let style = AboutMe.clean(about.playStyle)
+        if !style.isEmpty { rows.append(Row(id: "style", icon: "figure.badminton", title: "about.style", value: style)) }
+        return rows
+    }
+
+    var body: some View {
+        let rows = Self.rows(fields)
+        if !rows.isEmpty || own {
+            VStack(alignment: .leading, spacing: Brand.Space.md) {
+                Text("about.section")
+                    .font(Brand.TypeStyle.section)
+                    .accessibilityAddTraits(.isHeader)
+                if rows.isEmpty {
+                    Text("about.empty.own")
+                        .font(.subheadline)
+                        .foregroundStyle(Brand.soft)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    VStack(spacing: 0) {
+                        ForEach(rows) { row in
+                            HStack(alignment: .firstTextBaseline, spacing: Brand.Space.md) {
+                                Image(systemName: row.icon)
+                                    .foregroundStyle(Brand.action)
+                                    .frame(width: 22)
+                                    .accessibilityHidden(true)
+                                Text(row.title)
+                                    .font(.subheadline)
+                                    .foregroundStyle(Brand.soft)
+                                Spacer(minLength: Brand.Space.md)
+                                Text(verbatim: row.value)
+                                    .font(.subheadline.weight(.semibold))
+                                    .multilineTextAlignment(.trailing)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            .padding(.vertical, Brand.Space.md)
+                            .accessibilityElement(children: .combine)
+                            if row != rows.last { Divider().overlay(Brand.hairline) }
+                        }
+                    }
+                    .padding(.horizontal, Brand.Space.lg)
+                    .background(Brand.raised, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                }
+            }
+            .foregroundStyle(Brand.white)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 }

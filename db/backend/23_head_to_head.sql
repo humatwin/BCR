@@ -1,4 +1,6 @@
--- Migration 23 : face-à-face (H2H) d'un joueur, ouvert aux invités comme les matchs.
+-- Migration 23 : face-à-face (H2H) d'un joueur en simple, ouvert aux invités comme les matchs.
+-- Simple seulement (décision du propriétaire, 2026-12-16) : un match à un joueur par côté (roster de 2).
+-- Le bilan de carrière renvoyé est aussi celui du simple, pour rester comparable à la cote de simple.
 -- Lecture seule, aucune table nouvelle. Les chiffres viennent de bcr_stats.seats_v1, déjà publics
 -- match par match (bcr_matches_v1, bcr_match_v1) : on ne publie rien de plus, seulement regroupé.
 -- Une fiche absente du répertoire public (suspendue ou masquée) n'apparaît jamais comme adversaire.
@@ -19,14 +21,14 @@ begin
     then return bcr_app.profile_error('unavailable'); end if;
   select refreshed_at into stamp from bcr_stats.snapshot_v1 where singleton;
   select jsonb_build_object('matches',count(*),'wins',count(*) filter(where won)) into career
-    from bcr_stats.seats_v1 where player=p_player;
+    from bcr_stats.seats_v1 where player=p_player and jsonb_array_length(roster)=2;
 
   if p_opponent is null then
     with faced as (
       select o.id,count(*) matches,count(*) filter(where s.won) wins,
         count(*) filter(where not s.won) losses,max(s.jour) last_day
       from bcr_stats.seats_v1 s cross join lateral unnest(s.opponents) o(id)
-      where s.player=p_player group by o.id
+      where s.player=p_player and jsonb_array_length(s.roster)=2 group by o.id
     ), shown as (
       select f.*,d.nom from faced f join bcr_app.directory d on d.id_bcr=f.id
     )
@@ -41,9 +43,9 @@ begin
   end if;
 
   select jsonb_build_object('matches',count(*),'wins',count(*) filter(where won)) into other
-    from bcr_stats.seats_v1 where player=p_opponent;
+    from bcr_stats.seats_v1 where player=p_opponent and jsonb_array_length(roster)=2;
   with met as (
-    select s.* from bcr_stats.seats_v1 s where s.player=p_player and p_opponent=any(s.opponents)
+    select s.* from bcr_stats.seats_v1 s where s.player=p_player and p_opponent=any(s.opponents) and jsonb_array_length(s.roster)=2
   )
   select jsonb_build_object('matches',count(*),'wins',count(*) filter(where won),
       'losses',count(*) filter(where not won),

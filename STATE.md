@@ -1,5 +1,9 @@
 # BCR handoff • 2026-12-20
 
+## Tournois et fiche joueur · 21 décembre 2026
+
+L’étoile de favori n’est plus à côté des tournois dans la liste ; elle reste en haut à droite de la page d’un tournoi. Le filtre des favoris à côté de la recherche est conservé. « À propos » (PR 28, reprise ici) s’affiche seulement dans l’onglet Progression de la fiche et se modifie dans Réglages.
+
 ## BCR Photos · « Vendre mes photos » sans reconnexion · 21 décembre 2026
 
 Dans l’espace photographe de l’app (versions de test), « Vendre mes photos » ouvre bcrapp.ca/photographe déjà connecté au même compte. L’app demande un code de 2 minutes à usage unique (`bcr_web_handoff_v1`, migration 50) et le place dans le fragment `#connexion=` : aucun serveur Web ne le reçoit, le site l’efface aussitôt et l’échange via la fonction Edge `bcr-handoff`, qui génère une connexion Supabase sans courriel. Aucun jeton de session dans le lien. Code expiré ou déjà utilisé : le site affiche la connexion habituelle. Sous Photos, la fiche des joueurs invite à parcourir le catalogue sur bcrapp.ca. Intègre le correctif iPhone de ChatGPT (`BCR-Photos-Web-iOS.patch`, aperçus signés) en visant bcrapp.ca. Migration 50 appliquée sur staging le 21 décembre (13/13 vérifications de `db/tests/50_web_handoff.sql`, transaction annulée) ; `bcr-handoff` déployée le même jour (version 1, verify_jwt désactivé, refus vérifiés : autre origine 403, code inconnu 400) ; le site (`src/handoff.js`) est à publier par JN. Suite iPhone 177/178 (échec antérieur `AppLanguageTests`, clés zh-Hans d’annonces et de moments forts).
@@ -63,6 +67,10 @@ Avant le choix du mode, l’app propose le français, l’anglais et le mandarin
 ## Analyste IA · 19 décembre 2026
 
 Dans Plus → Analyste IA, les invités voient l’invitation à créer un compte ou à se connecter pour profiter de la première analyse gratuite. L’exemple reste accessible. Le compte connecté conserve ses droits existants.
+
+## Fiche joueur « À propos » · 20 décembre 2026
+
+Migration 41 appliquée sur BCR-staging seulement : `valid_profile_patch` accepte `birth_year`, `playing_since` (entiers), `idol` (80 caractères) et `play_style` (120) ; `city` existait. 20 vérifications SQL réussies ([test](db/tests/41_profile_about.sql)), retrait dans [rollback](db/rollback/41_profile_about.down.sql). Dans l'app, le questionnaire suit l'association de la fiche (facultatif, « Plus tard ») et la section « À propos » s'affiche seulement dans l'onglet Progression, en lecture seule, et se modifie dans Plus → Réglages (demande du 21 décembre) ; les champs d'un compte mineur restent visibles du seul titulaire (règle de l'étape 5). Retirés : « N adversaires rencontrés » (H2H), « sur N joueurs classés » (image partagée), les boutons Guide de style et Statistiques d'utilisation. « de victoires » / « win rate » suit le pourcentage sur la fiche et l'image partagée. Aucun changement en production.
 
 ## Tournois · 18 décembre 2026
 
@@ -156,7 +164,7 @@ Demande du propriétaire.
 
 Demande du propriétaire (captures de référence à l'appui).
 
-- Fiche joueur : cinquième onglet « H2H », la liste de tous les adversaires rencontrés (simple, double et mixte), du plus fréquent au moins fréquent, avec le bilan « victoires – défaites ». Toucher un adversaire ouvre l'écran Face-à-face : les deux joueurs, leurs victoires l'un contre l'autre, leur cote BCR dans la discipline la plus jouée entre eux (les « points » de la référence), puis « Carrière » réduite au taux de victoire de chacun, et tous leurs matchs, du plus récent au plus ancien.
+- Fiche joueur : cinquième onglet « H2H », la liste de tous les adversaires rencontrés **en simple seulement** (décision du propriétaire, 2026-12-16), du plus fréquent au moins fréquent, avec le bilan « victoires – défaites ». Toucher un adversaire ouvre l'écran Face-à-face : les deux joueurs, leurs victoires l'un contre l'autre, leur cote BCR de simple (les « points » de la référence), puis « Carrière en simple » réduite au taux de victoire de chacun, et tous leurs matchs, du plus récent au plus ancien.
 - Partout où un score de match est affiché (matchs de la fiche, fiche de match, face-à-face), les chiffres des manches gagnées sont en rouge. Sur une ligne du point de vue d'un joueur (« 21-15 · 18-21 »), seuls ses points des manches qu'il a gagnées sont rouges. Sur la fiche de match, le côté gagnant perd son fond dégradé rouge (le rouge y serait illisible) au profit d'un liseré et d'une étiquette « Gagnant » rouges.
 - Backend : migration 23, `bcr_head_to_head_v1`, lecture seule ouverte aux invités comme les matchs eux-mêmes (rien de plus que ce que `bcr_matches_v1` et `bcr_match_v1` publient déjà, regroupé). Installée sur le staging le 2026-12-16, suite `db/tests/23_head_to_head.sql` réussie. Une fiche masquée n'apparaît jamais comme adversaire et reste « masquée » dans les matchs.
 

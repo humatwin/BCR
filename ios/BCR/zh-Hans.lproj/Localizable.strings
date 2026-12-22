@@ -230,8 +230,6 @@
 "photographer.publish.detail" = "发布的照片会显示在球员档案中。";
 "photographer.mine" = "管理我的照片";
 "photographer.mine.detail" = "查看处理状态或删除照片。";
-"settings.usage" = "使用统计";
-"settings.usage.footer" = "默认关闭。开启后，应用通过在此设备保存 90 天的随机标识符统计启动次数和浏览的页面。不会记录搜索内容或位置。关闭后即删除该标识符。";
 "reels.close" = "关闭集锦";
 "reels.next" = "向上滑动";
 "reels.open %lld" = "精彩片段 %lld 即将上线";
@@ -401,7 +399,6 @@
 "h2h.screen" = "交手记录";
 "h2h.empty.title" = "暂无对手";
 "h2h.empty.message" = "已核实的比赛发布后，对手将在这里显示。";
-"h2h.count %lld" = "交手过 %lld 名对手";
 "h2h.matches %lld" = "交手 %lld 场";
 "h2h.record.a11y %lld %lld" = "%1$lld 胜，%2$lld 负";
 "h2h.vs" = "对阵";
@@ -428,7 +425,6 @@
 "circuit.rseq_university" = "RSEQ 大学组";
 "circuit.canada" = "加拿大羽毛球协会";
 "share.tagline" = "加拿大羽毛球评分";
-"share.rank.of %lld" = "共 %lld 名上榜球员";
 "share.rating.best" = "最高 BCR 评分";
 "share.cta.title" = "在 App Store 下载 BCR";
 "share.cta.message" = "查看你在加拿大的排名。";
@@ -813,7 +809,7 @@
 "welcome.language.hint" = "你可以在设置中更改语言。";
 "events.favorites" = "收藏的赛事";
 "events.favorites.empty" = "暂无收藏的赛事";
-"events.favorites.hint" = "点击赛事旁的星标，即可在这里找到该赛事。";
+"events.favorites.hint" = "打开赛事，点击右上角的星标，即可在这里找到该赛事。";
 "timeline.openTournament" = "打开赛事详情";
 "profile.ranks" = "各项目段位";
 
@@ -1001,3 +997,25 @@
 "coach.advice.finish.drill" = "长回合消耗体能。来高球就进攻。练习：场上间歇训练，10 次 30 秒高强度加 30 秒休息。";
 "coach.advice.split" = "练习启动步";
 "coach.advice.split.drill" = "对手击球瞬间的小跳步能让你更快启动。练习：影子步法，每次假想击球都做启动步，5 组，每组 45 秒。";
+
+/* À propos de la fiche */
+"player.winrate %lld" = "胜率 %lld%%";
+"share.winrate" = "胜率";
+"about.title" = "介绍一下自己";
+"about.lead" = "回答几个问题，让其他球员认识你。全部选填，之后可在设置中修改。";
+"about.section" = "关于";
+"about.age" = "年龄";
+"about.age.value %lld" = "%lld 岁";
+"about.city" = "城市";
+"about.city.hint" = "例如：Sherbrooke";
+"about.since" = "开始打羽毛球的年份";
+"about.idol" = "偶像";
+"about.idol.hint" = "例如：Viktor Axelsen";
+"about.style" = "打法风格";
+"about.style.hint" = "例如：进攻型、重杀、网前";
+"about.none" = "不填写";
+"about.choose" = "选择";
+"about.save" = "保存";
+"about.empty.own" = "在“更多 → 设置 → 关于”中填写年龄、城市、球龄、偶像和打法风格。所有人都会在这里看到。";
+"about.visibility" = "所有人都能在你资料页的“进步”标签中看到。未满 18 岁（部分省份为 19 岁）的账户仅本人可见。";
+"about.invalid" = "请检查填写内容：偶像最多 80 个字符，城市和打法风格最多 120 个字符，且不能包含 < 或 >。";

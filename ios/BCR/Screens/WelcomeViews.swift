@@ -11,6 +11,8 @@ enum WelcomeStep: Hashable {
     case credentials(signUp: Bool)
     case checkEmail
     case claim
+    /// Questionnaire « À propos », juste après l'association de la fiche.
+    case aboutMe(player: String)
     case contract
 }
 
@@ -67,7 +69,19 @@ struct WelcomeView: View {
                 case .eligibility(let afterSignIn): EligibilityView(afterSignIn: afterSignIn)
                 case .credentials(let signUp): CredentialsView(signUp: signUp)
                 case .checkEmail: CheckEmailView()
-                case .claim: ClaimProfileView { AccountStore.shared.finish() }
+                case .claim:
+                    ClaimProfileView(done: { AccountStore.shared.finish() }, claimed: {
+                        // Fiche associée : l'athlète se présente avant d'entrer dans l'app.
+                        if let player = AccountStore.shared.ownProfile {
+                            flow.path.append(.aboutMe(player: player))
+                        } else {
+                            AccountStore.shared.finish()
+                        }
+                    })
+                case .aboutMe(let player):
+                    AboutMeView(playerID: player, suggestedAge: flow.eligibility.age) {
+                        AccountStore.shared.finish()
+                    }
                 case .contract: ContractView { AccountStore.shared.finish() }
                 }
             }
@@ -93,6 +107,7 @@ struct WelcomeView: View {
         case "signin": flow.path = [.mode(.athlete), .credentials(signUp: false)]
         case "email": flow.email = "joueur@exemple.ca"; flow.path = [.mode(.athlete), .checkEmail]
         case "claim": flow.path = [.claim]
+        case "about": flow.path = [.aboutMe(player: "BCR-demo")]
         case "contract": flow.mode = .photographer; flow.path = [.contract]
         default: break
         }
@@ -568,7 +583,10 @@ private struct CheckEmailView: View {
 /// Association de la fiche de compétition : nom complet et numéro de membre Badminton Canada.
 /// Sert à l'accueil et depuis Ma fiche.
 struct ClaimProfileView: View {
+    /// « Plus tard », ou fin du parcours si `claimed` n'est pas donné.
     let done: () -> Void
+    /// Fiche associée avec succès. Par défaut, comme `done`.
+    var claimed: (() -> Void)? = nil
     @State private var name = ""
     @State private var member = ""
     @State private var working = false
@@ -623,12 +641,118 @@ struct ClaimProfileView: View {
             defer { working = false }
             do {
                 try await AccountStore.shared.claim(name: fullName, member: code)
-                done()
+                (claimed ?? done)()
             } catch {
                 let failure = BCRError.from(error)
                 // Refus volontairement vague côté serveur : on explique quoi vérifier.
                 self.error = failure.code == "unavailable" ? AppLanguage.string("claim.error") : failure.text
             }
+        }
+    }
+}
+
+// MARK: À propos
+
+/// Questionnaire « À propos » de sa fiche : âge, ville, début au badminton, idole et style de jeu.
+/// Tout est facultatif ; les réponses s'affichent dans l'onglet Progression, pour tous (sauf compte mineur :
+/// seulement le titulaire, règle du serveur).
+struct AboutMeView: View {
+    let done: () -> Void
+    @StateObject private var store: AboutMeStore
+
+    init(playerID: String, suggestedAge: Int? = nil, done: @escaping () -> Void) {
+        self.done = done
+        _store = StateObject(wrappedValue: AboutMeStore(playerID: playerID, suggestedAge: suggestedAge))
+    }
+
+    var body: some View {
+        WelcomeScreen(icon: "person.crop.circle.badge.questionmark", title: "about.title", lead: "about.lead") {
+            switch store.phase {
+            case .idle, .loading:
+                ProgressView().tint(Brand.white).frame(maxWidth: .infinity).padding(.top, Brand.Space.xl)
+            case .failed(let message):
+                BCRErrorState(message: message) { Task { await store.load() } }
+            case .loaded:
+                form
+            }
+        } actions: {
+            Button {
+                Task { if await store.save() { done() } }
+            } label: {
+                WelcomeButtonLabel(title: "about.save", working: store.saving)
+            }
+            .buttonStyle(BCRButtonStyle(.important))
+            .disabled(store.phase != .loaded || !store.hasChanges || !store.draft.isValid || store.saving)
+            Button(action: done) { Text("claim.later") }
+                .buttonStyle(BCRButtonStyle(.secondary))
+        }
+        .task { await store.loadIfNeeded() }
+    }
+
+    @ViewBuilder
+    private var form: some View {
+        VStack(alignment: .leading, spacing: Brand.Space.sm) {
+            WelcomeLabel("about.age")
+            WelcomeMenu(value: store.draft.age.map { AppLanguage.string("about.age.value \($0)") }) {
+                Picker(selection: $store.draft.age) {
+                    Text("about.none").tag(Int?.none)
+                    ForEach(Array(AboutMe.ages.reversed()), id: \.self) { age in
+                        Text("about.age.value \(age)").tag(Optional(age))
+                    }
+                } label: { Text("about.age") }
+            }
+        }
+        VStack(alignment: .leading, spacing: Brand.Space.sm) {
+            WelcomeLabel("about.city")
+            WelcomeTextField(hint: "about.city.hint", text: $store.draft.city)
+                .textContentType(.addressCity)
+                .textInputAutocapitalization(.words)
+        }
+        VStack(alignment: .leading, spacing: Brand.Space.sm) {
+            WelcomeLabel("about.since")
+            WelcomeMenu(value: store.draft.playingSince.map { String($0) }) {
+                Picker(selection: $store.draft.playingSince) {
+                    Text("about.none").tag(Int?.none)
+                    ForEach(AboutMe.startYears(), id: \.self) { year in
+                        Text(verbatim: String(year)).tag(Optional(year))
+                    }
+                } label: { Text("about.since") }
+            }
+        }
+        VStack(alignment: .leading, spacing: Brand.Space.sm) {
+            WelcomeLabel("about.idol")
+            WelcomeTextField(hint: "about.idol.hint", text: $store.draft.idol)
+                .textInputAutocapitalization(.words)
+        }
+        VStack(alignment: .leading, spacing: Brand.Space.sm) {
+            WelcomeLabel("about.style")
+            WelcomeTextField(hint: "about.style.hint", text: $store.draft.playStyle)
+                .textInputAutocapitalization(.sentences)
+        }
+        WelcomeNote(icon: "eye", text: "about.visibility")
+        if !store.draft.isValid { WelcomeError(text: AppLanguage.string("about.invalid")) }
+        if let failure = store.failure { WelcomeError(text: failure) }
+    }
+}
+
+/// Menu de choix au style des champs de l'accueil.
+private struct WelcomeMenu<Content: View>: View {
+    let value: String?
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        Menu {
+            content
+        } label: {
+            HStack {
+                Text(verbatim: value ?? AppLanguage.string("about.choose"))
+                    .foregroundStyle(value == nil ? Brand.soft : Brand.white)
+                Spacer()
+                Image(systemName: "chevron.up.chevron.down").foregroundStyle(Brand.soft)
+            }
+            .padding(.horizontal, Brand.Space.lg)
+            .frame(minHeight: 52)
+            .background(Brand.pill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
     }
 }

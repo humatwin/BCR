@@ -291,10 +291,10 @@ extension View {
             case .settings: SettingsView()
             case .analyst: AnalystView()
             case .alerts: AlertSettingsView()
-            case .styleGuide: StyleGuide().navigationTitle(Text("guide"))
             case .journal(let month): JournalEditionView(month: month)
             case .journalArchive: JournalArchiveView()
             case .journalPersonal(let month, let player): JournalPersonalView(month: month, player: player)
+            case .aboutMe(let player): AboutMeRouteView(playerID: player)
             }
         }
     }

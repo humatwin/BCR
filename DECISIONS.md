@@ -119,6 +119,10 @@ Le projet BCR en Debug et les deux configurations de BCR-Staging utilisent le m�
 - Les favoris locaux sont associés à l’identifiant du compte ou au mode invité. La déconnexion les conserve. L’effacement sur cet iPhone demande confirmation et ne supprime aucun compte sur le serveur.
 - L’effet cristal colore uniquement les lettres du nom et dépend du palier 6 actuel, toutes disciplines confondues. Elle repose sur l’identifiant BCR, indépendamment du rang et des homonymes.
 
+## Fiche « À propos » • 2026-12-20
+
+Demande du propriétaire : l'athlète déclare son âge, sa ville, depuis quand il joue, son idole et son style de jeu, visibles par tous dans l'onglet Progression de sa fiche seulement et modifiables dans Réglages (précisé le 2026-12-21). Cela remplace, pour la fiche seulement, la règle de l'étape 11 « aucun âge n'est demandé ni affiché » ; les classements n'utilisent toujours pas l'âge déclaré. L'âge est gardé par l'année de naissance pour ne pas vieillir ; l'affichage (année en cours moins l'année de naissance) peut dépasser d'un an avant l'anniversaire. Tout est facultatif. La règle de l'étape 5 est conservée : les renseignements d'un compte mineur ne sont visibles que du titulaire. Migration 41, aucune table ni coût.
+
 ## Photos de tournoi · 20 décembre 2026
 
 Le photographe fixe le prix. La vente est ouverte à tous sur le site, même sans compte BCR. Aucun joueur obligatoire pour la galerie. Chaque joueur coché apparaît dans le lot par identifiant BCR et la photo rejoint sa fiche. La plateforme reçoit 11 % ou 6 % avec un abonnement mensuel de 9 $ CA. Le compte Stripe du vendeur paie les frais de traitement des ventes. Choix d’implémentation de préproduction, prix par photo commun au lot et achat invité associé au navigateur. Les liens d’achat restent en Debug en attente de validation App Store.

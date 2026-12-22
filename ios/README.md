@@ -60,7 +60,7 @@ Une installation sous l’identifiant App Store remplace la version publiée sur
 
 - Avant le choix du mode, toucher Français, English ou 普通话（简体中文）. Le globe permet de corriger ce choix. Une session restaurée utilise la préférence de cet iPhone. Le sélecteur se trouve aussi dans Plus → Réglages. Les annonces et messages du serveur restent en français ou en anglais. Pour le mandarin, l’app demande la version anglaise et traduit les noms des divisions.
 - Dans Réglages → Compte, « Changer de compte ou de mode » réunit les deux actions. Changer de mode conserve la session, changer de compte déconnecte et rouvre le choix de langue.
-- Dans Tournois, toucher l’étoile à côté d’un tournoi ou sur sa fiche. L’étoile à côté de la recherche affiche uniquement les tournois enregistrés sur cet iPhone, même ceux qui ne sont plus dans la page du calendrier. La recherche y filtre les favoris par titre. Retoucher l’étoile du filtre pour retrouver le calendrier.
+- Dans Tournois, ouvrir un tournoi et toucher l’étoile en haut à droite de sa page. L’étoile à côté de la recherche affiche uniquement les tournois enregistrés sur cet iPhone, même ceux qui ne sont plus dans la page du calendrier. La recherche y filtre les favoris par titre. Retoucher l’étoile du filtre pour retrouver le calendrier.
 - Dans Fiche joueur → Matchs, toucher l’en-tête d’un tournoi pour ouvrir sa fiche. Sans UUID valide, le titre reste du texte. Dans Classement, vérifier les rangs en simple, double et mixte, les matchs qui manquent avant la première division ou l’absence de cote. Les positions chiffrées restent dans l’onglet principal Classements.
 
 ## Joueurs, favoris et réglages · 18 décembre 2026

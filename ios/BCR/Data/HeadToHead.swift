@@ -1,6 +1,7 @@
 import Foundation
 
 // Face-à-face (H2H) : `bcr_head_to_head_v1` (migration 23), ouvert aux invités comme les matchs.
+// Simple seulement (décision du propriétaire) : bilan, carrière et matchs ne comptent que le simple.
 
 /// Bilan de carrière d'un joueur : matchs validés et victoires.
 struct CareerRecord: Decodable, Sendable, Hashable {
