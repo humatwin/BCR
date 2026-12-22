@@ -73,4 +73,15 @@ final class EnvironmentTests: XCTestCase {
         XCTAssertFalse(AnalystAPI.offersVisible(billing: url, privacy: nil, environment: .production))
         XCTAssertTrue(AnalystAPI.offersVisible(billing: url, privacy: url, environment: .production))
     }
+
+    /// Suppression du compte : `session_required` ne vaut confirmation qu'après une réponse perdue.
+    @MainActor
+    func testLostDeletionReplyIsConfirmedByMissingSession() {
+        let gone = BCRError.refused(code: "session_required", message: nil)
+        XCTAssertTrue(AccountStore.wasDeleted(gone, afterLostReply: true))
+        XCTAssertFalse(AccountStore.wasDeleted(gone, afterLostReply: false))
+        XCTAssertFalse(AccountStore.wasDeleted(BCRError.refused(code: "last_admin", message: nil), afterLostReply: true))
+        XCTAssertFalse(AccountStore.wasDeleted(BCRError.offline, afterLostReply: true))
+        XCTAssertFalse(AccountStore.wasDeleted(BCRError.http(503), afterLostReply: true))
+    }
 }

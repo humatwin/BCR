@@ -311,6 +311,7 @@ struct MoreView: View {
 /// Réglages : compte, langue, alertes, source des données, version. Les boutons
 /// « Statistiques d'utilisation » et « Guide de style » sont retirés (demande du 2026-12-20).
 struct SettingsView: View {
+    @Environment(\.openURL) private var openURL
     @AppStorage(AppLanguage.key) private var language = AppLanguage.current
     @State private var choosingAccountAction = false
     @ObservedObject private var account = AccountStore.shared
@@ -416,6 +417,10 @@ struct SettingsView: View {
         }
         .alert("settings.delete.confirm", isPresented: $confirmingDeletion) {
             Button("action.cancel", role: .cancel) {}
+            // Le serveur ne peut pas arrêter un abonnement acheté chez Apple.
+            if AnalystAPI.offersVisible {
+                Button("analyst.manage") { openURL(URL(string: "https://apps.apple.com/account/subscriptions")!) }
+            }
             Button("settings.delete.action", role: .destructive) { deleteAccount() }
         } message: {
             Text("settings.delete.detail")

@@ -286,12 +286,29 @@ final class AccountStore: ObservableObject {
         resetAccount()
     }
 
+    /// La réponse d'une suppression s'est perdue (réseau) : le compte est peut-être déjà supprimé.
+    private var deletionReplyLost = false
+
+    /// Après une réponse perdue, `session_required` veut dire que le compte n'existe plus.
+    /// Au premier essai, le même code signale seulement une session expirée.
+    static func wasDeleted(_ error: Error, afterLostReply: Bool) -> Bool {
+        afterLostReply && BCRError.from(error).code == "session_required"
+    }
+
     /// Supprime le compte sur le serveur (`bcr_account_delete_v1`), puis tout ce qui en reste sur
     /// cet iPhone. Rien n'est effacé localement tant que le serveur n'a pas confirmé.
     func deleteAccount() async throws {
         struct Deleted: Decodable, Sendable { let ok: Bool }
-        let result: Deleted = try await BCRClient.shared.call("bcr_account_delete_v1")
-        guard result.ok else { throw BCRError.format }
+        do {
+            let result: Deleted = try await BCRClient.shared.call("bcr_account_delete_v1")
+            guard result.ok else { throw BCRError.format }
+        } catch {
+            guard Self.wasDeleted(error, afterLostReply: deletionReplyLost) else {
+                deletionReplyLost = BCRError.from(error) == .offline
+                throw error
+            }
+        }
+        deletionReplyLost = false
         do {
             try await signOut(eraseLocalData: true)
         } catch {
