@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { supabase } from '../lib/supabase';
 import { errorText } from '../components/ui';
+import { Onboard } from './Onboard';
+import { Recover } from './Recover';
 import { decideGate, type GateState } from './state';
 
 interface AdminSession {
@@ -21,10 +23,13 @@ async function readGate(): Promise<{ state: GateState; email: string }> {
     supabase.rpc('bcr_admin_session_v1'),
   ]);
   const r = (me.data ?? {}) as { ok?: boolean; admin?: boolean; active?: boolean };
+  const valid = !me.error && r.ok === true;
+  const profile = valid && r.admin !== true ? await supabase.rpc('bcr_me_v1') : null;
   const state = decideGate({
     hasSession: true,
-    sessionValid: !me.error && r.ok === true,
+    sessionValid: valid,
     admin: r.admin === true,
+    onboarding: (profile?.data as { state?: string } | null)?.state === 'onboarding',
     active: r.active === true,
     currentLevel: aal.data?.currentLevel ?? null,
     nextLevel: aal.data?.nextLevel ?? null,
@@ -72,6 +77,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
   if (gate.state === 'loading') return <Shell><p className="muted">Vérification de la session…</p></Shell>;
   if (gate.state === 'signed_out') return <Shell><SignIn onDone={refresh} /></Shell>;
+  if (gate.state === 'onboarding') return <Shell><Onboard onDone={refresh} onCancel={signOut} /></Shell>;
   if (gate.state === 'not_admin' || gate.state === 'suspended')
     return (
       <Shell>
@@ -103,6 +109,7 @@ function Shell({ children }: { children: ReactNode }) {
 function SignIn({ onDone }: { onDone: () => void }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [recovering, setRecovering] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   async function submit(e: FormEvent) {
@@ -114,6 +121,7 @@ function SignIn({ onDone }: { onDone: () => void }) {
     if (err) setError('Courriel ou mot de passe incorrect, ou courriel non confirmé.');
     else onDone();
   }
+  if (recovering) return <Recover email={email} onDone={onDone} onCancel={() => setRecovering(false)} />;
   return (
     <form onSubmit={submit} className="stack">
       <h2>Connexion</h2>
@@ -121,6 +129,7 @@ function SignIn({ onDone }: { onDone: () => void }) {
       <label>Mot de passe<input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></label>
       {error && <div className="notice error" role="alert">{error}</div>}
       <button className="primary" disabled={busy}>{busy ? 'Connexion…' : 'Me connecter'}</button>
+      <button type="button" onClick={() => setRecovering(true)}>Mot de passe oublié</button>
       <p className="muted small">Même compte que dans l’app. Un code à usage unique (2FA) est ensuite demandé.</p>
     </form>
   );

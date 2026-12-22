@@ -418,3 +418,7 @@ Demande du propriétaire : app prête pour l'App Store (règle Apple 5.1.1(v)). 
 Tests : suite 52, 59 contrôles sur staging, annulée, aucun échec, avant et après installation. Retrait rejoué dans une transaction annulée : fonctions, contraintes, index, colonnes et tâches identiques à l'état d'origine. `bcr-account-cleanup` 8/8 (Node, Supabase et Stripe simulés). Essai HTTP réel sur staging : connexion, association, « À propos », photo de profil, suppression ; ensuite jeton, renouvellement et reconnexion refusés, photo effacée et caisse d'abonnement du bac à sable fermée en moins d'une minute. Données d'essai retirées. Suites 23, 24, 41, 46, 48, 51 et publication des photographes réussies après 52. Suites 47 et 50 : mêmes échecs avant et après 52 (elles attendent une commission de 10 %, staging est à 11 %).
 
 Non vérifié : arrêt réel d'un abonnement Stripe déjà payé (simulé seulement) ; suites 06 à 15 et 28, qui exigent un staging vide. Production inchangée, aucun coût.
+
+## Site admin relié à la production • 2026-12-22
+
+Accord de JN. Le site en ligne (`admin-web/`) utilise la production au lieu du staging : adresse et clé publiable, CSP, garde-fou limité aux deux projets de BCR, environnement affiché. Tests du site 56/56, build réussi. Aucune migration ni écriture en production, aucun coût. Reste : compte administrateur de JN en production (aucun n'existe), essai réel d'un live, Cloudflare Access ([guide](docs/site-admin.md)).
