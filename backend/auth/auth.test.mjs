@@ -138,12 +138,15 @@ test('les sept RPC reçoivent seulement leurs paramètres', async () => {
 })
 
 test('courriels bilingues et variables Supabase limitées au lien ou au code', async () => {
-  for (const name of ['confirmation','recovery','reauthentication']) {
+  for (const name of ['confirmation','recovery','reauthentication','invite','email_change']) {
     const html = await readFile(new URL('./templates/'+name+'.html', import.meta.url),'utf8')
     assert.match(html,/lang="fr"/)
     assert.match(html,/lang="en"/)
     const variable = name === 'reauthentication' ? '{{ .Token }}' : '{{ .ConfirmationURL }}'
-    assert.deepEqual(html.match(/{{[^}]+}}/g),[variable,variable])
+    const found = html.match(/{{[^}]+}}/g)
+    assert.deepEqual(found.filter(v=>v===variable),[variable,variable])
+    assert.deepEqual(found.filter(v=>v!==variable),
+      name === 'email_change' ? ['{{ .NewEmail }}','{{ .NewEmail }}'] : [])
     assert.doesNotMatch(html,/<script\b|https?:|\.Data/i)
   }
 })

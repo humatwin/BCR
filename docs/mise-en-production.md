@@ -47,7 +47,7 @@ Webhooks Stripe de production (à créer par JN dans le tableau de bord Stripe, 
    - service `bcr-media-prod`, région `northamerica-northeast1`, même dépôt, branche `^dev/backend$`, `/backend/Dockerfile`, accès public, instances 0 à 2, 1 Gio ;
    - variables : `BCR_SUPABASE_URL` = `https://lzqcugneykyvfzttbjdm.supabase.co`, `BCR_PUBLISHABLE_KEY` = `sb_publishable_5Em7s8uYnPwd5actc9zeOw_UTreCChA`, secret `BCR_STORAGE_SECRET` → `bcr-storage-secret-prod`.
    Avec l'adresse (non secrète) : secret Edge `BCR_MEDIA_SERVICE` (adresse + `/`), ligne `bcr_app.media_process_settings` et tâche `bcr-media-process` (`select bcr_app.media_process_wake();` chaque minute), `BCR_MEDIA_URL` de l'app.
-3. Supabase Auth de production : Site URL `https://bcrapp.ca`, redirection `/recuperation`, SMTP.
+3. Supabase Auth de production : fait le 2026-12-22 (UTC). Site URL `https://bcrapp.ca`, redirection `https://bcrapp.ca/recuperation`, SMTP Resend (`smtp.resend.com:465`, expéditeur `no-reply@bcrapp.ca`, limite de 30 courriels par heure), envoi réel vérifié. DNS chez Spaceship : garder les lignes du site (deux A `@`, `_openai-site-verification`, `_cf-custom-hostname`) et celles de Resend (`resend._domainkey`, `rsend`, `send`, `_dmarc`). Modèles de courriels : les cinq de `backend/auth/templates` sont installés (validés par JN).
 4. Secrets Stripe et webhooks (ci-dessus).
 5. App iPhone et site : basculer sur l'adresse et la clé publiable de production.
 
