@@ -136,7 +136,7 @@ P0 remains open. Production project `lzqcugneykyvfzttbjdm` was verified read-onl
 - [x] Configurer la version 2.0 et l’identifiant de la fiche existante en Debug et Release.
 - [x] 2026-12-21 · Réglages de build staging / production, build 20261221, manifeste de confidentialité.
 - [x] 2026-12-21 · Remplir `BCR_MEDIA_URL` de production (`bcr-media-prod`).
-- [ ] Revue Apple : `bcr_account_delete_v1` en production, page de confidentialité publiée et `BCR_PRIVACY_URL` rempli.
+- [ ] Revue Apple : page de confidentialité et page de support en ligne.
 - [ ] Valider la migration depuis la 1.0 sur appareil de test, la signature et les services de production avant diffusion.
 
 ## Fiche et médias · 2026-12-17
