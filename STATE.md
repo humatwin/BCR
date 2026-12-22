@@ -8,6 +8,8 @@
 
 La fiche joueur affiche « Voir les photos sur bcrapp.ca » en production aussi, même sans photo publiée (`BCR_PHOTO_URL`). Aucun texte d’achat en Release. Build 20261223.
 
+L’espace photographe explique que les photos se mettent en ligne sur bcrapp.ca et garde « Vendre mes photos » en production. Sans contrat signé, « Signer le contrat » ouvre le contrat. Le contrat est publié en production depuis le 22 décembre 2026.
+
 ## App Store · iPad conservé · 22 décembre 2026
 
 La version 1.0 en ligne est universelle et Apple refuse une mise à jour qui retire l’iPad. L’app et le widget visent donc iPhone et iPad. Sur iPad, la mise en page de l’iPhone tient dans une colonne centrée sur fond noir. Pas encore compilé ni vérifié sur simulateur iPad. Un bouton « Signaler » sur les fiches et les photos ouvre un courriel à BCR (règle Apple 1.2).

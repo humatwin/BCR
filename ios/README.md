@@ -32,7 +32,7 @@ Dans un `.xcconfig`, `//` ouvre un commentaire : écrire les adresses `https:/$(
 
 - Moments forts : `BCR_MEDIA_URL`, sinon la fonction Edge `bcr-media` en préproduction seulement. Vide en production, ils restent masqués.
 - Aperçus photo : toujours un lien signé de 60 s par `bcr_media_url_v1`, au service média (`BCR_MEDIA_URL`) s’il est réglé, sinon à la fonction Edge `bcr-web` du projet configuré (staging et production). Plus aucune route `/preview`. Seul un lien `bcr-previews` du même projet est affiché.
-- `BCR_PHOTO_URL` (site BCR Photos) sert au lien neutre « Voir les photos sur bcrapp.ca » de la fiche, présent dans toutes les versions. Les liens d’achat et de studio restent réservés au Debug. Si Apple refuse le lien (règle 3.1.1), vider ce réglage dans `BCR-Production.xcconfig` le retire.
+- `BCR_PHOTO_URL` (site BCR Photos) sert au lien neutre « Voir les photos sur bcrapp.ca » de la fiche, et au bouton « Vendre mes photos » de l’espace photographe, présents dans toutes les versions. Les liens d’achat restent réservés au Debug. Si Apple refuse ces liens (règle 3.1.1), vider ce réglage dans `BCR-Production.xcconfig` les retire.
 - `BCR_PRIVACY_URL` vide : l’Analyste n’offre aucun achat.
 
 ### Archiver pour l’App Store
@@ -156,4 +156,4 @@ Aucun appel réseau dans ce guide. Avant chaque intégration, vérifier les vers
 
 Dans Fiche joueur → Photos, l’app lit les identifiants publiés par pages de 50. Sans réglage, elle garde le compteur et l’état vide. Avec BCR_PHOTO_URL, origine HTTPS du site BCR Photos, la fiche montre les vignettes filigranées et ouvre la grande version. Ce réglage est distinct de BCR_MEDIA_URL, réservé aux vidéos.
 
-En Debug, tester « Toutes les photos du site » même sur une fiche vide et « Acheter » sur une image en vente. Le site permet l’achat invité. Ma fiche → Photographe ouvre le studio web par code temporaire si le contrat est accepté. Le studio associe Stripe, propose la publication par lot et gère l’abonnement. Ces liens sont exclus de Release en attendant la validation du parcours externe. La démo web du dossier voisin BCR-photo-service utilise des données fictives. La fiche iOS reste sur les données BCR.
+En Debug, tester « Toutes les photos du site » même sur une fiche vide et « Acheter » sur une image en vente. Le site permet l’achat invité. Ma fiche → Photographe ouvre le studio web par code temporaire si le contrat est accepté. Le studio associe Stripe, propose la publication par lot et gère l’abonnement. Seul « Acheter » est exclu de Release en attendant la validation du parcours externe. La démo web du dossier voisin BCR-photo-service utilise des données fictives. La fiche iOS reste sur les données BCR.

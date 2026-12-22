@@ -13,7 +13,7 @@ BCR_SUPABASE_URL = https:/$()/tfhofsevbgrdeypryuqk.supabase.co
 BCR_SUPABASE_KEY = sb_publishable_2V083zJ4EuhMT8MbEJpQCg_Sqj5Ap9M
 // Vide : moments forts par la fonction Edge bcr-media, aperçus photo par bcr-web.
 BCR_MEDIA_URL =
-// Site BCR Photos (lien neutre de la fiche ; achat et studio en Debug seulement).
+// Site BCR Photos (lien neutre de la fiche et studio ; achat en Debug seulement).
 BCR_PHOTO_URL = https:/$()/bcrapp.ca
 
 // L’équipe de signature est propre au Mac.

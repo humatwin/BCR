@@ -22,5 +22,5 @@ BCR_PRIVACY_URL = https:/$()/bcrapp.ca/confidentialite
 // Achats Analyste : routes /analyst/ du service média (dev/backend, docs/abonnements-analyste.md).
 // Vide : aucun achat, seul l'essai gratuit reste, par bcr_analyst_access_v1 sur Supabase.
 BCR_ANALYST_URL = https:/$()/bcr-media-prod-471983012835.northamerica-northeast1.run.app/analyst
-// Site BCR Photos : lien neutre sous les photos d’une fiche. Achat et studio restent en Debug.
+// Site BCR Photos : lien neutre sous les photos d’une fiche et studio du photographe. Achat en Debug seulement.
 BCR_PHOTO_URL = https:/$()/bcrapp.ca

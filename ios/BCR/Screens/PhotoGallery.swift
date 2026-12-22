@@ -8,8 +8,8 @@ enum PhotoSite {
         return url
     }
 
-    /// Site BCR Photos (`BCR_PHOTO_URL`), pour le lien neutre de la fiche (toutes versions)
-    /// et, en Debug seulement, les liens d'achat et de studio.
+    /// Site BCR Photos (`BCR_PHOTO_URL`), pour le lien neutre de la fiche et le studio
+    /// du photographe (toutes versions) et, en Debug seulement, les liens d'achat.
     static let base: URL? = origin(Bundle.main.object(forInfoDictionaryKey: "BCRPhotoURL") as? String ?? "")
 
     static func append(_ page: PlayerMediaPage, to previous: [UUID]) -> [UUID] {
@@ -61,7 +61,6 @@ enum PhotoSite {
         return signed
     }
 
-    #if DEBUG
     // Safari utilise sa propre session. Aucun jeton ni paiement ne transite par le lien.
     static func studio(_ base: URL) -> URL {
         base.appendingPathComponent("photographe")
@@ -83,10 +82,10 @@ enum PhotoSite {
         return studio(base, code: result.code)
     }
 
+    #if DEBUG
     static func sale(_ base: URL, id: UUID) -> URL {
         base.appendingPathComponent("photos").appendingPathComponent(id.uuidString.lowercased())
     }
-
     #endif
 }
 
@@ -229,20 +228,23 @@ private struct PhotoDetail: View {
     }
 }
 
+/// Espace photographe. Le dépôt, les prix et la vente se font sur bcrapp.ca (choix de JN du
+/// 2026-12-22) : le photographe n'achète rien dans l'app.
 struct PhotographerView: View {
     @Environment(\.openURL) private var openURL
     @ObservedObject private var account = AccountStore.shared
     @State private var opening = false
+    @State private var signing = false
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Brand.Space.lg) {
                 Label("photographer.group.photos", systemImage: "camera.aperture")
                     .font(Brand.TypeStyle.sectionDisplay)
+                Text("photo.web").font(.headline)
                 Text("photo.flow").foregroundStyle(Brand.soft)
                 if account.me?.contractAccepted == true {
                     Label("photo.signed", systemImage: "checkmark.circle.fill").foregroundStyle(Brand.gain)
-                    #if DEBUG
                     if let base = PhotoSite.base {
                         // Le site s'ouvre connecté au même compte BCR, sans nouvelle saisie.
                         Button {
@@ -259,18 +261,17 @@ struct PhotographerView: View {
                         }
                         .buttonStyle(BCRButtonStyle(.important))
                         .disabled(opening)
-                    } else { Text("photo.offline") }
-                    #else
-                    // Le dépôt se fait sur le site ; aucun lien d'achat dans la version App Store.
-                    Text("photo.web")
-                    #endif
+                    }
                 } else {
                     Text("photographer.contract.detail")
+                    Button("contract.sign") { signing = true }
+                        .buttonStyle(BCRButtonStyle(.important))
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(Brand.Space.lg)
         }
         .bcrPushedScreen("more.photographer")
+        .fullScreenCover(isPresented: $signing) { ContractView { signing = false } }
     }
 }

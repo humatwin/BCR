@@ -216,7 +216,7 @@
 "photographer.intro" = "BCR 摄影师可以发布比赛照片并标记球员。照片服务上线后，登录即可使用。";
 "photographer.group.start" = "开始使用";
 "photographer.contract" = "摄影师协议";
-"photographer.contract.detail" = "阅读并接受发布协议。";
+"photographer.contract.detail" = "请先签署发布协议。";
 "photographer.credit" = "署名";
 "photographer.credit.detail" = "显示在照片下方的名字，选填。";
 "photographer.group.photos" = "我的照片";
@@ -285,7 +285,7 @@
 "mode.follower.f2" = "收藏你关注的球员。";
 "mode.follower.f3" = "跟踪他们的赛果、评分和排名。";
 "mode.photographer.f1" = "签署摄影师协议。";
-"mode.photographer.f2" = "上传赛事照片。";
+"mode.photographer.f2" = "在 bcrapp.ca 上传你的赛事照片。";
 "mode.photographer.f3" = "标记球员并发布到双方的档案。";
 "mode.follower.which" = "你的身份";
 "auth.create" = "创建账号";
@@ -359,7 +359,7 @@
 "me.photographer.title" = "你的照片";
 "me.athlete.body" = "已关联你的账号。可在这里查看评分、排名和赛果。";
 "me.follower.body" = "点击姓名旁的星标，即可在这里和球员页面找到该球员。";
-"me.photographer.body" = "只有摄影师可以在球员档案中发布照片。";
+"me.photographer.body" = "在 bcrapp.ca 上传你的赛事照片，并发布到球员档案中。";
 "me.guest.body" = "打开设置，登录并关联你的档案。现在就可以收藏球员。";
 "favorites.title" = "我的收藏";
 "favorites.empty" = "输入至少两个字母，点击球员旁的星标即可在这里看到该球员。";
@@ -751,7 +751,6 @@
 "photo.flow" = "选择赛事、添加照片并定价。选择照片中的球员，即可同时发布到他们的个人主页。";
 "photo.studio" = "出售我的照片";
 "photo.signed" = "合同已接受";
-"photo.offline" = "照片服务尚未配置。";
 
 // Journal BCR mensuel (migrations 44 et 45)
 "journal.name" = "BCR 月刊";
@@ -927,7 +926,7 @@
 "settings.delete.action" = "永久删除";
 "settings.delete.failed" = "无法删除账号";
 "settings.delete.detail" = "你的账号、电子邮箱、偏好设置和头像将从本机和服务器上永久删除。你的运动员资料和官方成绩仍然公开。已付款的照片订单和摄影师合同会保留，但不含你的姓名。Apple 订阅需在 Apple 账号设置中另行取消。";
-"photo.web" = "请使用同一个 BCR 账号在 bcrapp.ca 上传和管理照片。";
+"photo.web" = "使用同一个 BCR 账号，在 bcrapp.ca 上传你的赛事照片。";
 "report.player" = "举报此主页";
 "report.photo" = "举报此照片";
 "report.contact" = "联系 BCR";
