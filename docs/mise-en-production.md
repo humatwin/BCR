@@ -47,12 +47,12 @@ Compte live `acct_1Uosr4RfzQxA7Xfw`. Deux destinations créées par Claude et ac
 | `we_1UpRyVRfzQxA7Xfw9OzZ5Ho5`, « BCR Photos production : paiements des photographes (Connect) », API `2026-12-16.endive` | `checkout.session.completed`, `.async_payment_succeeded`, `.async_payment_failed`, `.expired`, `charge.refunded`, `charge.dispute.created` | `STRIPE_WEBHOOK_SECRET` |
 | `ed_61Vypw0Aeps9HacdC16VyGoRS1A8iFBQnX9d6I2M4BLs`, « BCR Photos production - comptes photographes », v2 thin | `v2.core.account[requirements].updated`, `v2.core.account[configuration.merchant].capability_status_updated` | `STRIPE_WEBHOOK_SECRET_V2` |
 
-Ce qui bloque encore la vente :
+État avant la première vente :
 
 - **compte BCR activé** (relu le 2026-12-22) : paiements et virements permis, virements en mode manuel. le formulaire de Stripe sur le modèle d'affaires est envoyé, réponse attendue (échéance du 2027-01-05) ;
-- secrets `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` et `STRIPE_WEBHOOK_SECRET_V2` absents : `bcr-stripe` journalise `stripe_key_missing` et `webhook_secret_missing`.
+- ~~secrets Stripe~~ : posés par JN le 2026-12-22 à 18 h 01 UTC. Le webhook sans signature répond 400 `signature`, l'achat d'invité 409 `not_for_sale`. Reste à voir au premier appel réel : clé acceptée par Stripe, signature des deux webhooks.
 
-JN fait ces deux étapes lui-même. Les clés ne passent jamais par le chat. Contrôle ensuite : un `POST` sans signature sur l'adresse du webhook doit répondre 400 `signature`, et non plus 503 `configuration`.
+JN pose les clés lui-même, elles ne passent jamais par le chat. Dans la liste des webhooks de Stripe, celui des paiements (6 événements) apparaît seulement par son adresse.
 
 ## Reste à faire
 
