@@ -249,3 +249,7 @@ player_claims accepte linked et withdrawn sans preuve. approved et revoked exige
 ## Jalons de rang provisoires 53
 
 [Migration](db/backend/53_rank_milestones_week.sql), [retrait](db/rollback/53_rank_milestones_week.down.sql), [tests](db/tests/53_rank_milestones_week.sql) et [règle](docs/divisions.md#jalons). `bcr_stats.settle_rank_milestones_v1()`, dernière étape de `refresh_v1()`, retire de `milestones_v1` les jalons de rang de la semaine en cours qui ne sont plus justifiés. Aucune table, RPC ni droit client modifié. Installée le 2026-12-22 sur staging (`bcr_rank_milestones_week_v1`) et en production (`bcr_prod_53_jalons_de_rang`).
+
+## Achats Analyste 54
+
+[Migration](db/backend/54_analyst_billing.sql), [retrait protégé](db/rollback/54_analyst_billing.down.sql), [tests](db/tests/54_analyst_billing.sql) et [guide](docs/abonnements-analyste.md). Installée sur staging le 2026-12-22 (`bcr_analyst_billing_v1`). `bcr_app.analyst_accounts.token` : identifiant aléatoire transmis à Apple. Tables privées sous RLS, sans droit client : `analyst_receipts` (reçus vérifiés), `analyst_reports` (débits), `analyst_settings` (interrupteur des ventes). RPC : `bcr_analyst_wallet_v1` (compte connecté), `bcr_analyst_record_v1` (clé serveur seulement).
