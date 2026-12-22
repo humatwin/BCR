@@ -32,12 +32,12 @@ Dans un `.xcconfig`, `//` ouvre un commentaire : écrire les adresses `https:/$(
 
 - Moments forts : `BCR_MEDIA_URL`, sinon la fonction Edge `bcr-media` en préproduction seulement. Vide en production, ils restent masqués.
 - Aperçus photo : toujours un lien signé de 60 s par `bcr_media_url_v1`, au service média (`BCR_MEDIA_URL`) s’il est réglé, sinon à la fonction Edge `bcr-web` du projet configuré (staging et production). Plus aucune route `/preview`. Seul un lien `bcr-previews` du même projet est affiché.
-- `BCR_PHOTO_URL` (site BCR Photos) ne sert qu’aux liens d’achat et de studio, toujours réservés au Debug en attendant la validation App Store.
+- `BCR_PHOTO_URL` (site BCR Photos) sert au lien neutre « Voir les photos sur bcrapp.ca » de la fiche, présent dans toutes les versions. Les liens d’achat et de studio restent réservés au Debug. Si Apple refuse le lien (règle 3.1.1), vider ce réglage dans `BCR-Production.xcconfig` le retire.
 - `BCR_PRIVACY_URL` vide : l’Analyste n’offre aucun achat.
 
 ### Archiver pour l’App Store
 
-Utiliser le projet **BCR.xcodeproj** et le schéma **BCR**. Sa configuration Release conserve `com.badmintoncanada.bcr` pour la [fiche Apple existante](https://appstoreconnect.apple.com/apps/6758222166/distribution/info) et lit `BCR-Production.xcconfig` pour l’app et le widget : version 2.0, build `20261222`, à augmenter à chaque envoi. Le projet BCR-Staging reste en préproduction dans les deux configurations. Les produits Analyste conservent leurs identifiants. Pour les notifications d’achat, le service doit vérifier `BCR_BUNDLE_ID=com.badmintoncanada.bcr` et en production `BCR_APP_ID=6758222166`.
+Utiliser le projet **BCR.xcodeproj** et le schéma **BCR**. Sa configuration Release conserve `com.badmintoncanada.bcr` pour la [fiche Apple existante](https://appstoreconnect.apple.com/apps/6758222166/distribution/info) et lit `BCR-Production.xcconfig` pour l’app et le widget : version 2.0, build `20261223`, à augmenter à chaque envoi. Le projet BCR-Staging reste en préproduction dans les deux configurations. Les produits Analyste conservent leurs identifiants. Pour les notifications d’achat, le service doit vérifier `BCR_BUNDLE_ID=com.badmintoncanada.bcr` et en production `BCR_APP_ID=6758222166`.
 
 L’extrait vidéo de l’exemple Analyste n’entre jamais dans l’archive : dossier `BCR/Analyst/Demo` ignoré par Git, `EXCLUDED_SOURCE_FILE_NAMES` en Release et `AnalystDemo.load()` vide hors Debug. L’app déclare `ITSAppUsesNonExemptEncryption = NO` (HTTPS du système seulement) et un manifeste de confidentialité `BCR/PrivacyInfo.xcprivacy` (aucun pistage, UserDefaults pour ses propres réglages).
 

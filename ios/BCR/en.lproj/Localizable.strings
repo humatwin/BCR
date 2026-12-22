@@ -816,8 +816,7 @@
 
 "photo.open" = "Enlarge photo";
 "photo.more" = "Show more photos";
-"photo.all" = "Browse the photo catalogue";
-"photo.all.invite" = "Want a keepsake from your matches? Browse the full BCR Photos catalogue at bcrapp.ca and take home your best shots in high resolution, without a watermark.";
+"photo.all" = "See photos on bcrapp.ca";
 "photo.buy" = "Buy";
 "photo.flow" = "Choose a tournament, add your photos and set your price. Select the players shown to also publish on their profiles.";
 "photo.studio" = "Sell my photos";
