@@ -339,6 +339,14 @@
 "auth.password.again" = "Confirme le mot de passe";
 "auth.password.rule" = "8 caractères ou plus.";
 "auth.forgot" = "Mot de passe oublié";
+"auth.recover.lead" = "Entre l'adresse de ton compte. Tu recevras un code pour choisir un nouveau mot de passe.";
+"auth.recover.action" = "Envoyer le code";
+"auth.recover.sent %@" = "Si un compte BCR existe pour %@, un code vient de partir. Entre-le ici avec ton nouveau mot de passe.";
+"auth.recover.code" = "Code reçu";
+"auth.recover.code.hint" = "Chiffres du courriel";
+"auth.recover.password" = "Nouveau mot de passe";
+"auth.recover.change" = "Changer et me connecter";
+"auth.recover.again" = "Renvoyer ou changer d'adresse";
 "auth.signup.action" = "Créer mon compte";
 "auth.signin.action" = "Me connecter";
 "auth.check.title" = "Vérifie ta boîte courriel";
@@ -348,6 +356,7 @@
 "auth.error.credentials" = "Courriel ou mot de passe incorrect.";
 "auth.error.unconfirmed" = "Confirme d'abord ton adresse avec le lien reçu par courriel.";
 "auth.error.weak" = "Ce mot de passe est trop faible. Choisis-en un plus long.";
+"auth.error.code" = "Code incorrect ou expiré. Vérifie-le ou demande un nouveau code.";
 "auth.error.email" = "Cette adresse courriel n'est pas valide.";
 "auth.error.rate" = "Trop d'essais. Réessaie dans quelques minutes.";
 "auth.error.closed" = "La création de compte est fermée pour le moment.";

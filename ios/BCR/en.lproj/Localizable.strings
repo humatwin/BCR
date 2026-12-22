@@ -339,6 +339,14 @@
 "auth.password.again" = "Confirm the password";
 "auth.password.rule" = "8 characters or more.";
 "auth.forgot" = "Forgot password";
+"auth.recover.lead" = "Enter your account address. You will receive a code to choose a new password.";
+"auth.recover.action" = "Send the code";
+"auth.recover.sent %@" = "If a BCR account exists for %@, a code is on its way. Enter it here with your new password.";
+"auth.recover.code" = "Code received";
+"auth.recover.code.hint" = "Digits from the email";
+"auth.recover.password" = "New password";
+"auth.recover.change" = "Change and sign in";
+"auth.recover.again" = "Resend or change address";
 "auth.signup.action" = "Create my account";
 "auth.signin.action" = "Sign in";
 "auth.check.title" = "Check your inbox";
@@ -348,6 +356,7 @@
 "auth.error.credentials" = "Incorrect email or password.";
 "auth.error.unconfirmed" = "First confirm your address with the link sent by email.";
 "auth.error.weak" = "This password is too weak. Choose a longer one.";
+"auth.error.code" = "Incorrect or expired code. Check it or request a new one.";
 "auth.error.email" = "This email address is not valid.";
 "auth.error.rate" = "Too many attempts. Try again in a few minutes.";
 "auth.error.closed" = "Account creation is closed for now.";

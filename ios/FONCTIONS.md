@@ -98,7 +98,7 @@ Mise à jour le 2026-12-16, d'après les droits d'exécution relevés sur le sta
 | `POST /auth/v1/signup` | Accueil : « Créer mon compte », après l'âge, la province et « J'ai compris » | Branchée (staging) |
 | `POST /auth/v1/token` (mot de passe, renouvellement) | Accueil : « Me connecter » ; renouvellement automatique | Branchée (staging) |
 | `POST /auth/v1/logout` | Réglages › Compte › Changer de compte ou Supprimer mes données | Branchée (staging) |
-| `POST /auth/v1/recover` | Connexion : « Mot de passe oublié » | Bientôt (adresse de retour à configurer) |
+| `POST /auth/v1/recover`, `POST /auth/v1/verify` (`recovery`), `PUT /auth/v1/user` | Connexion : « Mot de passe oublié », code par courriel puis nouveau mot de passe | Branchée. Le modèle de courriel « recovery » doit contenir `{{ .Token }}` |
 
 ## Médias de l’accueil sur BCR-staging · 2026-12-18
 
