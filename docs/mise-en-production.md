@@ -34,7 +34,7 @@ Comparaison au staging après installation : colonnes (831), index (223), politi
 | `bcr-stripe` | `supabase/functions/bcr-stripe` (accepte staging et production ; clé `sk_live_` seulement en production) | 503 `configuration` tant que `STRIPE_SECRET_KEY` et les secrets de webhook ne sont pas posés |
 | `bcr-media` | `supabase/functions/bcr-media` | répond (moment fort inconnu : 404) |
 | `bcr-handoff` | `dev/frontend`, avec `allowedBase` de production et origines `https://bcrapp.ca`, `https://www.bcrapp.ca`, site ChatGPT | répond (code invalide : 400) |
-| `bcr-web` | `supabase/functions/bcr-web` (reprise du code du site déployé sur staging, adapté : production seulement, site principal `https://bcrapp.ca`, abonnement en mode live si la clé est live, service média lu dans le secret `BCR_MEDIA_SERVICE`, jamais celui du staging) | galerie 200 ; médias 503 `media_unavailable` tant que `BCR_MEDIA_SERVICE` est vide ; paiements 503 tant que Stripe n'est pas configuré |
+| `bcr-web` | `supabase/functions/bcr-web` (reprise du code du site déployé sur staging, adapté : production seulement, site principal `https://bcrapp.ca`, abonnement en mode live si la clé est live, service média lu dans le secret `BCR_MEDIA_SERVICE`, jamais celui du staging) | galerie 200 ; médias reliés à `bcr-media-prod` depuis le 2026-12-22 (`BCR_MEDIA_SERVICE` posé) ; paiements 503 tant que Stripe n'est pas configuré |
 
 Webhooks Stripe de production (à créer par JN dans le tableau de bord Stripe, mode live) :
 `https://lzqcugneykyvfzttbjdm.supabase.co/functions/v1/bcr-stripe/webhook`, une destination Connect (événements `checkout.session.*`, `charge.refunded`, `charge.dispute.created`) et une destination d'événements v2 (`v2.core.account.*`). Secrets : `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_WEBHOOK_SECRET_V2`.
@@ -60,7 +60,7 @@ Adresse : `https://bcr-media-prod-471983012835.northamerica-northeast1.run.app` 
 - App iPhone : `BCR_MEDIA_URL` de production, PR 50 fusionnée dans `dev/frontend`.
 - Site : secret Edge `BCR_MEDIA_SERVICE` = la même adresse **avec** le `/` final, saisi par JN.
 
-Vérifié : demande vide 400 `invalid_input` ; `bcr_media_process_v1` appelé depuis la base de production 200 `{"ok":true}`. À vérifier : route média de `bcr-web`. Non testé : parcours complet avec une vraie photo (aucune photo en production) et compilation de l'app.
+Vérifié : demande vide 400 `invalid_input` ; `bcr_media_process_v1` appelé depuis la base de production 200 `{"ok":true}` ; `bcr-web/bcr_media_url_v1` avec une photo inconnue 403 `role_denied` (refus venu de la base par le service, et non plus 503 `media_unavailable`). Non testé : parcours complet avec une vraie photo (aucune photo en production) et compilation de l'app.
 
 ## Retour arrière
 
