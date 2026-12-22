@@ -4,7 +4,7 @@
 
 La fiche joueur affiche « Voir les photos sur bcrapp.ca » en production aussi, même sans photo publiée (`BCR_PHOTO_URL`). Aucun texte d’achat en Release. Build 20261223.
 
-L’espace photographe explique que les photos se mettent en ligne sur bcrapp.ca et garde « Vendre mes photos » en production. Sans contrat signé, « Signer le contrat » ouvre le contrat. En production, aucun contrat n’est publié au 22 décembre 2026 (`bcr_app.photographer_contracts` vide) : aucun photographe ne peut signer ni ouvrir le studio depuis l’app avant sa publication.
+L’espace photographe explique que les photos se mettent en ligne sur bcrapp.ca et garde « Vendre mes photos » en production. Sans contrat signé, « Signer le contrat » ouvre le contrat. Le contrat est publié en production depuis le 22 décembre 2026.
 
 ## App Store · iPad conservé · 22 décembre 2026
 
