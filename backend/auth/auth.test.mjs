@@ -142,7 +142,7 @@ test('courriels bilingues et variables Supabase limitées au lien ou au code', a
     const html = await readFile(new URL('./templates/'+name+'.html', import.meta.url),'utf8')
     assert.match(html,/lang="fr"/)
     assert.match(html,/lang="en"/)
-    const variable = name === 'reauthentication' ? '{{ .Token }}' : '{{ .ConfirmationURL }}'
+    const variable = ['reauthentication','recovery'].includes(name) ? '{{ .Token }}' : '{{ .ConfirmationURL }}'
     const found = html.match(/{{[^}]+}}/g)
     assert.deepEqual(found.filter(v=>v===variable),[variable,variable])
     assert.deepEqual(found.filter(v=>v!==variable),
