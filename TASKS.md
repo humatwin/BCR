@@ -6,6 +6,8 @@
 - [x] Fin de la reprise de l'historique, puis retrait de `bcr-reprise-historique`, `rapprocher_historique` et `refresh_v1`.
 - [x] Service Cloud Run `bcr-media-prod`, réveil du traitement des photos et adresse dans l'app (2026-12-22 UTC).
 - [x] Site admin relié à la production (2026-12-22, accord de JN) — [guide](docs/site-admin.md).
+- [x] Matchs du premier import confirmés par tournamentsoftware remis dans les statistiques (migration 56, 2026-12-22).
+- [ ] Examiner les 615 rencontres du premier import sans correspondance exacte (12 tournois reconnus).
 - [ ] JN : créer son compte en production ; puis lui donner le rôle `admin`, première connexion 2FA et essai d'un live non répertorié dans l'app App Store.
 - [ ] JN : activer Cloudflare Access sur le site admin, avec `/overlay` ouvert.
 - [ ] Essai complet avec une vraie photo en production (dépôt, aperçu, achat).
