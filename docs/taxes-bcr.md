@@ -36,7 +36,7 @@ Exemples au Québec : Pro 9,00 $ → 10,35 $ ; photo à 10 $, commission 1,10 $ 
 3. Site : champ province, mention « + taxes », détail des taxes dans « Mes ventes ».
 4. Installer la migration 56, **puis** déployer `bcr-web` et `bcr-stripe` : le nouveau code appelle `bcr_web_tax_v1`.
 5. Créer les taux manuels dans Stripe (exclusifs, un par taux et par taxe) et poser leurs identifiants dans `bcr_app.tax_rates`.
-6. Ajouter les numéros de taxes aux factures Stripe, puis dans `photo_sale_settings`, et passer `tax_enabled` à vrai.
+6. Numéros de taxes : enregistrés dans les réglages de facturation du compte Stripe live le 2026-12-22, à y choisir par défaut. Les poser aussi dans `photo_sale_settings`, et passer `tax_enabled` à vrai.
 7. Abonnements et sessions de paiement ouverts avant l'activation : ajouter les taux à la main ou les faire expirer.
 
 Reste manuel : rendre la commission après un retrait de photo doit aussi rendre ses taxes. BCR n'envoie pas encore de facture de commission ; le détail est seulement dans « Mes ventes ».
