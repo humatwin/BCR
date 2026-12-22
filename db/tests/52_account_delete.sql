@@ -234,7 +234,8 @@ select pg_temp.check_ok(bcr_app.cleanup_wake()='network_error','échec réseau a
 delete from bcr_app.cleanup_tasks;
 select pg_temp.check_ok(bcr_app.cleanup_wake()='idle','file vide');
 update bcr_app.photo_orders set status='expired',payment_intent=null,created_at=now()-interval '8 days' where media_id=pg_temp.m(3);
-select pg_temp.check_ok(bcr_app.cleanup_wake()='network_error' and not exists(select from bcr_app.media where media_id=pg_temp.m(3)),'archive sans vente effacée');
+select pg_temp.check_ok(bcr_app.cleanup_wake()='network_error','archive sans vente : réveil');
+select pg_temp.check_ok(not exists(select from bcr_app.media where media_id=pg_temp.m(3)),'archive sans vente effacée');
 
 select jsonb_build_object('suite','52','controles',(select count(*) from pg_temp.checks),
  'echecs',(select coalesce(jsonb_agg(label order by n),'[]') from pg_temp.failures)) resultat;
