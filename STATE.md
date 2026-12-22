@@ -411,3 +411,7 @@ Tests : suite 51 réussie sur staging, annulée (droits, une liste par photo, no
 
 Non vérifié : retrait de 51 sur staging ; logo rouge sur une vraie photo traitée par Cloud Run (après fusion). Remarque : tout compte adulte peut devenir photographe en signant le contrat ; c'est le contrat signé, pas le mode affiché, qui ouvre le dépôt.
 
+
+## Site admin relié à la production • 2026-12-22
+
+Accord de JN. Le site en ligne (`admin-web/`) utilise la production au lieu du staging : adresse et clé publiable, CSP, garde-fou limité aux deux projets de BCR, environnement affiché. Tests du site 56/56, build réussi. Aucune migration ni écriture en production, aucun coût. Reste : compte administrateur de JN en production (aucun n'existe), essai réel d'un live, Cloudflare Access ([guide](docs/site-admin.md)).

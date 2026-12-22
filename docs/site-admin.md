@@ -2,7 +2,7 @@
 
 Demande du propriétaire (2026-12-20) : contrôler l'app depuis un site web séparé (courtes vidéos, annonces et le reste de l'administration) et retirer l'administration de l'app iPhone. Le compte du propriétaire reste administrateur en base et s'utilise comme athlète dans l'app.
 
-Code : [`admin-web/`](../admin-web) (React 19, TypeScript, Vite, `@supabase/supabase-js`). Migrations [38](../db/backend/38_admin_mfa.sql) et [39](../db/backend/39_admin_console.sql), fonction Edge [`bcr-media`](../supabase/functions/bcr-media/index.ts) (CORS). Uniquement le staging `tfhofsevbgrdeypryuqk` : le site refuse de démarrer avec l'adresse de production.
+Code : [`admin-web/`](../admin-web) (React 19, TypeScript, Vite, `@supabase/supabase-js`). Migrations [38](../db/backend/38_admin_mfa.sql) et [39](../db/backend/39_admin_console.sql), fonction Edge [`bcr-media`](../supabase/functions/bcr-media/index.ts) (CORS). **Depuis le 2026-12-22 (accord de JN), le site en ligne travaille sur la production `lzqcugneykyvfzttbjdm`** : lives, annonces, Journal, vidéos et comptes concernent la version App Store de l'app. Le staging `tfhofsevbgrdeypryuqk` reste possible en local ; tout autre projet Supabase est refusé au démarrage. L'environnement est écrit sous le logo.
 
 ## Décisions du propriétaire • 2026-12-20
 
@@ -15,7 +15,7 @@ Code : [`admin-web/`](../admin-web) (React 19, TypeScript, Vite, `@supabase/supa
 2. **Connexion Supabase** (même compte que l'app) puis **code 2FA (TOTP)**, inscrit au premier passage avec une app d'authentification.
 3. **Le serveur exige la 2FA** (migration 38) : `bcr_app.usage_admin()`, la porte de toutes les fonctions d'administration, n'est vraie que pour une session `aal2`. Une session de l'app (mot de passe seul, `aal1`) agit comme un compte ordinaire : l'administration y est donc fermée côté serveur, pas seulement masquée. Un mot de passe volé ne suffit plus.
 
-Autres protections : session gardée dans l'onglet seulement (`sessionStorage`), déconnexion après 30 minutes d'inactivité, en-têtes stricts (`public/_headers` : CSP limitée au staging, `frame-ancestors 'none'`, `noindex`), clé publiable seulement (une clé `sb_secret_` est refusée au démarrage), noms de fonctions limités à `bcr_*_vN`.
+Autres protections : session gardée dans l'onglet seulement (`sessionStorage`), déconnexion après 30 minutes d'inactivité, en-têtes stricts (`public/_headers` : CSP limitée à la production, `frame-ancestors 'none'`, `noindex`), clé publiable seulement (une clé `sb_secret_` est refusée au démarrage), noms de fonctions limités à `bcr_*_vN`.
 
 ## Migration 38 • 2FA obligatoire pour l'administration
 
@@ -60,7 +60,7 @@ L’interface actuelle de Cloudflare crée un « Worker » avec fichiers statiqu
 
 1. Créer un compte Cloudflare (gratuit), puis **Workers & Pages › Créer › Pages › Connecter à Git** et choisir `humatwin/BCR`.
 2. Branche de production : `dev/backend`. Répertoire racine : `admin-web`. Commande : `npm run build`. Sortie : `dist`.
-3. Variables : `VITE_SUPABASE_URL=https://tfhofsevbgrdeypryuqk.supabase.co`, `VITE_SUPABASE_PUBLISHABLE_KEY=<clé publiable du staging>`, `NODE_VERSION=22`.
+3. Variables : l'adresse et la clé publiable viennent de `admin-web/.env.production` (production) ; seulement `NODE_VERSION=22` dans Cloudflare. Une variable `VITE_*` posée dans Cloudflare aurait priorité sur ce fichier.
 4. **Zero Trust › Access › Applications › Self-hosted** sur l'adresse `*.pages.dev` du projet, politique « Allow » limitée aux courriels des administrateurs (méthode : code à usage unique par courriel).
 5. Adresse actuelle du site : `https://bcr.makebettertrade.workers.dev` (Worker `bcr`), déjà permise dans le code. Une autre adresse s'ajoute à `BCR_ADMIN_ORIGINS` dans les secrets de la fonction Edge `bcr-media` (Supabase, staging).
 
@@ -91,4 +91,14 @@ Logo : icône officielle de l'app (`admin-web/public/bcr-icon.png`, 256 px) à g
 
 ## Configuration du build
 
-`admin-web/.env.production` (versionné) contient l'URL du staging et sa clé publiable, qui sont publiques et figurent de toute façon dans le JavaScript servi. Sans ce fichier, le build Cloudflare produisait une page vide. `.env.local` reste ignoré par git. Si la configuration est invalide, le site affiche un message au lieu d'une page vide.
+`admin-web/.env.production` (versionné) contient l'URL de la production et sa clé publiable, qui sont publiques et figurent de toute façon dans le JavaScript servi. Sans ce fichier, le build Cloudflare produisait une page vide. `.env.local` reste ignoré par git. Si la configuration est invalide, le site affiche un message au lieu d'une page vide.
+
+## Bascule sur la production • 2026-12-22
+
+- Autorisation de JN : « oui evidemment » à la question « est-ce que je relie le site admin à la production ? » (tout le site, pas seulement les lives).
+- Changé : `.env.production`, CSP de `public/_headers`, garde-fou de `config.ts` (production et staging de BCR seulement), nom de l'environnement affiché.
+- Vérifié en production avant la bascule : les 45 RPC du site existent et sont ouvertes à `authenticated` (les 3 autres appels sont des routes de `bcr-media`) ; `bcr_live_v1` répond `live: null` avec la clé publiable ; préflight CORS de `bcr-media` accepté depuis le site.
+- Compte administrateur : aucun en production au moment de la bascule, et les comptes du staging n'y existent pas. Le propriétaire crée son compte, puis le rôle `admin` lui est donné en base ; la 2FA s'inscrit à la première connexion.
+- L'app BCR Staging ne reçoit plus les lives ni les annonces créés sur le site en ligne.
+- Constaté : le site répond sans Cloudflare Access (première barrière prévue). En l'activant, garder `/overlay` ouvert pour OBS.
+- Retour arrière : revenir au commit précédent de `admin-web/`.

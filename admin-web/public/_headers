@@ -4,4 +4,4 @@
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   X-Robots-Tag: noindex, nofollow
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tfhofsevbgrdeypryuqk.supabase.co; media-src 'self' blob: https://tfhofsevbgrdeypryuqk.supabase.co; connect-src 'self' https://tfhofsevbgrdeypryuqk.supabase.co; frame-ancestors 'none'; base-uri 'none'; form-action 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://lzqcugneykyvfzttbjdm.supabase.co; media-src 'self' blob: https://lzqcugneykyvfzttbjdm.supabase.co; connect-src 'self' https://lzqcugneykyvfzttbjdm.supabase.co; frame-ancestors 'none'; base-uri 'none'; form-action 'self'
