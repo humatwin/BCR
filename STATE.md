@@ -434,3 +434,9 @@ Correction : migration 53, jalons provisoires pendant la semaine en cours ([règ
 Tests : suite 53 réussie sur un PostgreSQL 16 local avec les tables et fonctions réelles de 16, 17, 22 et 42 (les fonctions de jalons ont la même empreinte qu'en production ; calcul des cotes et des classements remplacé par des données fictives). La suite échoue bien quand la règle est neutralisée ; retrait puis réinstallation vérifiés. Staging : tous les contrôles de la suite 53 réussis dans la transaction de la migration, annulée, puis une actualisation complète `refresh_v1()` (88 s ; staging a déjà connu 95 s sans la correction, la nouvelle étape prend moins de 0,5 s).
 
 Installée sur staging, puis en production sur accord de JN (PR 63 fusionnée) : 257 jalons injustifiés retirés, aucun restant, 8 « N° 1 » justes. Non vérifié : première actualisation planifiée en production avec de nouveaux matchs. Aucun coût.
+
+## Classement Badminton Canada en production • 2026-12-22
+
+Accord de JN pour la première collecte en production. `bcr_sync.refresh_national()` lancée une fois : lot 51 publié, 2 005 entrées, édition 51-2026 (MS 571, WS 207, MD 498, WD 252, XD 477), mêmes volumes que sur staging. Avant : aucune lecture `bc`, code identique à staging à un commentaire près. 1 096 joueurs sur 1 238 numéros de membre distincts sont reliés à leur fiche BCR (numéro et nom).
+
+Vérifié par l'API publique, sans compte : les cinq listes, la deuxième page et le filtre Québec répondent 200 en 0,2 à 0,4 s. Non vérifié : affichage dans l'app iPhone, qui appelle cette même RPC. Aucune migration, aucun cron, aucun coût. Sans collecte hebdomadaire programmée, le classement reste à la semaine 51.
