@@ -60,7 +60,8 @@
 - [ ] Annonces — côté app : brancher le carrousel sur `bcr_home_announcements_v1` et un écran d'administration ; nommer un administrateur sur staging pour l'essai de bout en bout ; push facultatif à la publication sur accord.
 - [x] Changements faits hors dépôt (17–19 déc.) rendus officiels le 2026-12-20 — [Guide](docs/changements-hors-depot-2026-12.md). Migrations 31 à 36 et fonction Edge `bcr-media`, identiques à staging, contrôles d'intégrité et de staging réussis.
 - [ ] 31 à 35 — suites comportementales en transaction annulée sur staging ; rejouer les retraits.
-- [ ] Offre analyste — choisir le fournisseur d'IA et le paiement (accord du propriétaire, coût) ; stockage des rapports.
+- [x] 2026-12-22 — Achats Analyste (StoreKit) : migration 55 et routes `/analyst/` du service média, staging et production. L'analyse tourne sur l'iPhone, sans fournisseur d'IA. Voir [le guide](docs/abonnements-analyste.md).
+- [ ] Achats Analyste — régler les notifications App Store, essais Sandbox sur un vrai iPhone.
 - [ ] App — photo des annonces (`photo_id`, `bcr_announcement_photo_v1`), publication et édition des moments forts, offre analyste.
 - [x] Fusionner les PR ouvertes dont dépendent 31 et 36 : 30 (PR 23) et 26 (PR 16). Fait le 2026-12-20 : le SQL des migrations 23 (face-à-face), 24, 25, 26 et 41, resté sur la branche de l'app, est versé dans dev/backend.
 - [x] Étape 16/20 — [Outils des photographes](docs/etape-16-photographes.md). Migration 28 installée et testée en staging : séances de dépôt par tournoi, réservation de 20 photos par appel, attribution et publication en lot (50), recherche de rencontre par nom de joueur, demandes de retrait d'une photo par le titulaire avec file admin et notifications, masquage immédiat si le demandeur est mineur. Parents écartés jusqu'à l'étape 17 par le propriétaire. Validée par le propriétaire le 2026-12-20 (PR 22).

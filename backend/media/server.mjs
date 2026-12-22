@@ -3,6 +3,7 @@ import { Readable } from 'node:stream'
 import { pathToFileURL } from 'node:url'
 import { createMediaService } from './media.mjs'
 import { createVideoWorker } from './video.mjs'
+import { createAnalystService } from './analyst.mjs'
 import { createNotifyWorker } from './notify.mjs'
 import { measureHandler } from '../analytics/performance.mjs'
 
@@ -16,7 +17,7 @@ export function listenAddress(env = {}) {
   return { port, host }
 }
 
-export function createLocalServer(service, metrics = { env:{} }) {
+export function createLocalServer(service, metrics = { env:{} }, analyst = null) {
   // Désactivé par défaut, y compris pour les tests et les serveurs intégrés.
   const handle = measureHandler(request => service.handle(request), { ...metrics, feature:'media' })
   return createServer(async (req,res) => {
@@ -25,7 +26,8 @@ export function createLocalServer(service, metrics = { env:{} }) {
         method:req.method, headers:req.headers,
         body:req.method === 'POST' ? Readable.toWeb(req) : undefined, duplex:'half'
       })
-      const response = await handle(request)
+      // Achats Analyste (analyst.mjs). Toutes les autres routes restent au service média.
+      const response = await (analyst && req.url.startsWith('/analyst/') ? analyst(request) : handle(request))
       res.writeHead(response.status,Object.fromEntries(response.headers))
       res.end(Buffer.from(await response.arrayBuffer()))
     } catch {
@@ -67,6 +69,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href &
     if (result.failed > 0) process.exitCode = 1
   } else {
     const { port, host } = listenAddress(process.env)
-    createLocalServer(service,{ env:process.env }).listen(port,host)
+    createLocalServer(service,{ env:process.env },createAnalystService()).listen(port,host)
   }
 }

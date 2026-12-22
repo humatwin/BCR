@@ -442,3 +442,11 @@ Accord de JN pour la première collecte en production. `bcr_sync.refresh_nationa
 Vérifié par l'API publique, sans compte : les cinq listes, la deuxième page et le filtre Québec répondent 200 en 0,2 à 0,4 s. Non vérifié : affichage dans l'app iPhone, qui appelle cette même RPC. Aucun coût.
 
 Collecte hebdomadaire, sur accord de JN : migration [54](db/backend/54_national_ranking_cron.sql) installée en production seulement (`bcr_prod_54_classement_national_hebdo`), tâche `bcr-national-weekly`, mercredi 10 h UTC (5 h à Montréal en hiver, 6 h en été). Non vérifié : première exécution planifiée, le 2026-12-23. Staging n'a pas cette tâche.
+
+## Achats Analyste dans l'app iPhone • 2026-12-22
+
+Demande de JN : abonnements Analyste dans la 2.0. [Guide](docs/abonnements-analyste.md). Migration 55 installée sur staging (`bcr_analyst_billing_v1`) et, sur accord de JN, en production (`bcr_prod_54_achats_analyste` : numérotée 54 à l'installation) : jeton par compte, reçus Apple, débit unique par rapport. Routes `/analyst/v1/…` dans le service média, avec la bibliothèque officielle d'Apple. Essai abandonné en fonction Edge : `X509Certificate.verify` manque dans le moteur de Supabase.
+
+Tests : suite 55, 49 contrôles sur staging et en production, annulée ; sur staging après installation, retrait et réinstallation dans la même transaction. Service média 72/72 en local, dont 14 pour l'Analyste avec une chaîne de certificats d'essai (signature modifiée, mauvaise racine, autre app, Sandbox et production).
+
+Non vérifié : achat Sandbox réel signé par Apple, contrôle de révocation en ligne, notifications réelles, construction de l'image Docker. Aucun coût.
