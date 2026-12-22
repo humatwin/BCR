@@ -2,7 +2,7 @@
 
 Demande de JN : les abonnements Analyste font partie de la 2.0. Le service local `BCR-analyst-service` (Node et SQLite, jamais mis en ligne) est repris ici sans sa partie Stripe : aucun achat Analyste sur le web pour l'instant.
 
-[Migration 54](../db/backend/54_analyst_billing.sql) · [retrait protégé](../db/rollback/54_analyst_billing.down.sql) · [tests SQL](../db/tests/54_analyst_billing.sql) · [service](../backend/media/analyst.mjs) · [vérification Apple](../backend/media/apple.mjs) · [tests](../backend/media/analyst.test.mjs)
+[Migration 55](../db/backend/55_analyst_billing.sql) · [retrait protégé](../db/rollback/55_analyst_billing.down.sql) · [tests SQL](../db/tests/55_analyst_billing.sql) · [service](../backend/media/analyst.mjs) · [vérification Apple](../backend/media/apple.mjs) · [tests](../backend/media/analyst.test.mjs)
 
 | Produit Apple | Prix | Droit |
 | --- | --- | --- |
@@ -49,7 +49,7 @@ La revue d'Apple et TestFlight achètent en Sandbox avec l'app de production. La
 
 ## Mise en production
 
-1. Installer 54 en production **avant** de fusionner dans `dev/backend`, car la fusion met le service en ligne sur les deux projets.
+1. Migration installée en production le 2026-12-22 (`bcr_prod_54_achats_analyste`), avant la fusion dans `dev/backend`, qui met le service en ligne sur les deux projets.
 2. Vérifier `/analyst/v1/access` sans session : 401.
 3. App Store Connect › BCR › Informations sur l'app › Notifications du serveur App Store, version 2, production **et** Sandbox : `https://bcr-media-prod-471983012835.northamerica-northeast1.run.app/analyst/v1/notifications`. Sans cette adresse, un remboursement n'est connu qu'à la prochaine ouverture de l'Analyste.
 4. Joindre les trois produits à la version 2.0. Le contrat « Apps payantes » doit être actif.

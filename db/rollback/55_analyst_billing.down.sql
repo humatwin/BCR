@@ -1,4 +1,4 @@
--- Retrait de 54 : refusé dès qu'un achat existe. L'essai gratuit (32) est conservé.
+-- Retrait de 55 : refusé dès qu'un achat existe. L'essai gratuit (32) est conservé.
 lock table bcr_app.analyst_receipts in access exclusive mode;
 do $$ begin
   if exists(select from bcr_app.analyst_receipts) then raise exception 'Achats Analyste présents. Retrait refusé.' using errcode='55000'; end if;

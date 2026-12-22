@@ -1,4 +1,4 @@
--- 54 • Achats Analyste dans l'app iPhone (StoreKit). Une transaction après 32 et 52.
+-- 55 • Achats Analyste dans l'app iPhone (StoreKit). Une transaction après 32 et 52.
 --  Reprend le registre SQLite du service local BCR-analyst-service, sans sa partie Stripe (achat web non ouvert).
 --  1. bcr_app.analyst_accounts reçoit un jeton aléatoire, transmis à Apple (appAccountToken) à la place du compte.
 --  2. Reçus vérifiés par le service média (route /analyst/), seul à pouvoir écrire. Une révocation signée prime sur un rejeu.
@@ -7,8 +7,8 @@
 do $$ begin
   if to_regprocedure('public.bcr_analyst_access_v1(uuid,uuid)') is null
     or to_regprocedure('public.bcr_account_delete_v1()') is null
-  then raise exception '54 exige 32 et 52' using errcode='55000'; end if;
-  if to_regclass('bcr_app.analyst_receipts') is not null then raise exception '54 est déjà installée' using errcode='55000'; end if;
+  then raise exception '55 exige 32 et 52' using errcode='55000'; end if;
+  if to_regclass('bcr_app.analyst_receipts') is not null then raise exception '55 est déjà installée' using errcode='55000'; end if;
 end $$;
 
 alter table bcr_app.analyst_accounts add column token uuid not null default gen_random_uuid(),

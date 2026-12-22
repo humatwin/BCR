@@ -1,4 +1,4 @@
-// Achats Analyste de l'app iPhone (migration 54), servis sous /analyst/ par le service média.
+// Achats Analyste de l'app iPhone (migration 55), servis sous /analyst/ par le service média.
 // Contrat dans docs/abonnements-analyste.md.
 // L'app appelle v1/access, v1/consume et v1/transaction avec le jeton du compte ; Apple appelle v1/notifications.
 // Un achat n'est inscrit qu'après vérification de la signature d'Apple. Aucun reçu ni jeton n'est journalisé.
