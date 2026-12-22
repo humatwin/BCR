@@ -238,7 +238,7 @@
 "photographer.intro" = "Les photographes BCR publient les photos des matchs et identifient les joueurs. Cet espace ouvrira avec la connexion et le service photo.";
 "photographer.group.start" = "Pour commencer";
 "photographer.contract" = "Contrat photographe";
-"photographer.contract.detail" = "Lire et accepter le contrat de diffusion.";
+"photographer.contract.detail" = "Signe d'abord le contrat de diffusion.";
 "photographer.credit" = "Nom de crédit";
 "photographer.credit.detail" = "Le nom affiché sous tes photos, facultatif.";
 "photographer.group.photos" = "Mes photos";
@@ -313,7 +313,7 @@
 "mode.follower.f2" = "Mettre tes joueurs en favoris.";
 "mode.follower.f3" = "Suivre leurs résultats, leur cote et leur classement.";
 "mode.photographer.f1" = "Signer le contrat photographe.";
-"mode.photographer.f2" = "Téléverser tes photos de tournoi.";
+"mode.photographer.f2" = "Mettre tes photos de tournoi en ligne sur bcrapp.ca.";
 "mode.photographer.f3" = "Identifier les joueurs et publier sur leurs fiches et la tienne.";
 "mode.follower.which" = "Tu es";
 "auth.create" = "Créer mon compte";
@@ -387,7 +387,7 @@
 "me.photographer.title" = "Tes photos";
 "me.athlete.body" = "Ta fiche est associée à ton compte. Retrouve ta cote, ton classement et tes résultats.";
 "me.follower.body" = "Touche l’étoile à côté d’un nom pour retrouver le joueur ici et dans Joueurs.";
-"me.photographer.body" = "Seuls les photographes peuvent publier des photos sur les fiches des joueurs.";
+"me.photographer.body" = "Mets tes photos de tournoi en ligne sur bcrapp.ca et publie-les sur les fiches des joueurs.";
 "me.guest.body" = "Ouvre Réglages pour te connecter et associer ta fiche. Tu peux déjà ajouter des joueurs à tes favoris.";
 "favorites.title" = "Mes favoris";
 "favorites.empty" = "Tape au moins deux lettres, puis touche l’étoile à côté d’un joueur pour le retrouver ici.";
@@ -824,7 +824,6 @@
 "photo.flow" = "Choisis un tournoi, ajoute tes photos et fixe ton prix. Sélectionne les joueurs visibles pour publier aussi sur leurs fiches.";
 "photo.studio" = "Vendre mes photos";
 "photo.signed" = "Contrat accepté";
-"photo.offline" = "Le service photo n’est pas encore configuré.";
 
 // Journal BCR mensuel (migrations 44 et 45)
 "journal.name" = "Le Journal BCR";
@@ -978,7 +977,7 @@
 "settings.delete.action" = "Supprimer définitivement";
 "settings.delete.failed" = "Le compte n’a pas pu être supprimé";
 "settings.delete.detail" = "Ton compte, ton courriel, tes préférences et ta photo de profil sont supprimés définitivement, ici et sur le serveur. Ta fiche sportive et tes résultats officiels restent publics. Les commandes de photos payées et les contrats de photographe sont gardés, sans ton nom. Un abonnement Apple s’annule à part, dans les réglages de ton compte Apple.";
-"photo.web" = "Le dépôt et la gestion de tes photos se font sur bcrapp.ca, avec ce même compte BCR.";
+"photo.web" = "Mets tes photos de tournoi en ligne sur bcrapp.ca, avec ce même compte BCR.";
 "report.player" = "Signaler cette fiche";
 "report.photo" = "Signaler cette photo";
 "report.contact" = "Écrire à BCR";
