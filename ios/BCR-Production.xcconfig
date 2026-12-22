@@ -19,7 +19,8 @@ BCR_MEDIA_URL = https:/$()/bcr-media-prod-471983012835.northamerica-northeast1.r
 // Page de confidentialité, liée dans Réglages. Doit être en ligne avant la soumission à Apple.
 // Les achats Analyste demandent aussi BCR_ANALYST_URL.
 BCR_PRIVACY_URL = https:/$()/bcrapp.ca/confidentialite
-// Vide : l'Analyste lit ses droits par bcr_analyst_access_v1 sur Supabase.
-BCR_ANALYST_URL =
+// Achats Analyste : routes /analyst/ du service média (dev/backend, docs/abonnements-analyste.md).
+// Vide : aucun achat, seul l'essai gratuit reste, par bcr_analyst_access_v1 sur Supabase.
+BCR_ANALYST_URL = https:/$()/bcr-media-prod-471983012835.northamerica-northeast1.run.app/analyst
 // Site BCR Photos : lien neutre sous les photos d’une fiche. Achat et studio restent en Debug.
 BCR_PHOTO_URL = https:/$()/bcrapp.ca
