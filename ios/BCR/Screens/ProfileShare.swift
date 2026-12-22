@@ -108,6 +108,10 @@ struct ProfileShareButton: View {
         .alert(Text("share.failed"), isPresented: $failed) {
             Button("OK", role: .cancel) {}
         }
+        #if DEBUG
+        // Captures App Store : `-BCRShare YES` prépare l'image dès l'ouverture de la fiche.
+        .task { if UserDefaults.standard.bool(forKey: "BCRShare"), shared == nil { await prepare() } }
+        #endif
     }
 
     @MainActor
@@ -120,6 +124,11 @@ struct ProfileShareButton: View {
             let renderer = ImageRenderer(content: ProfileStoryCard(card: card, photo: photo))
             renderer.scale = 1
             guard let image = renderer.uiImage else { failed = true; return }
+            #if DEBUG
+            if CaptureNames.isOn {
+                try? image.pngData()?.write(to: URL.documentsDirectory.appending(path: "story.png"))
+            }
+            #endif
             BCRHaptics.selection()
             shared = SharedImage(image: image, title: card.name)
         } catch {

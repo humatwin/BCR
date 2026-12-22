@@ -165,7 +165,7 @@ struct BCRClient: Sendable {
         }
         request.httpBody = try JSONEncoder().encode(params)
 
-        let data: Data
+        var data: Data
         let response: URLResponse
         do {
             (data, response) = try await URLSession.shared.data(for: request)
@@ -175,6 +175,9 @@ struct BCRClient: Sendable {
             throw BCRError.offline
         }
         guard let http = response as? HTTPURLResponse else { throw BCRError.format }
+        #if DEBUG
+        data = CaptureNames.rewrite(data, function: function)
+        #endif
 
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
@@ -191,3 +194,47 @@ struct BCRClient: Sendable {
         }
     }
 }
+
+#if DEBUG
+/// Captures App Store (règle Apple 2.3.9) : `-BCRCapture YES` remplace chaque nom de joueur par un
+/// nom fictif et retire les photos. Les rangs, cotes et résultats restent ceux du serveur.
+enum CaptureNames {
+    static let isOn = UserDefaults.standard.bool(forKey: "BCRCapture")
+    private static let fixed = [
+        "BCR-8249f3d0-ab9e-49aa-810b-cda140e8f4db": "Alex Tremblay",
+        "BCR-be74e2e4-fe5f-45f9-9d76-d2e2eef4ad84": "Sam Nguyen",
+    ]
+    private static let given = ["Maxime", "Dominique", "Morgan", "Jordan", "Taylor", "Robin", "Casey", "Sacha",
+                                "Andrea", "Jamie", "Riley", "Avery", "Quinn", "Eden", "Jules", "Noah", "Claude"]
+    private static let family = ["Chen", "Singh", "Martin", "Roy", "Patel", "Lavoie", "Campbell", "Kim", "Leblanc",
+                                 "Gagnon", "MacDonald", "Khan", "Bergeron", "Lee", "Moreau", "Wilson", "Fortin",
+                                 "Lam", "Reid", "Dubois"]
+
+    static func name(for id: String) -> String {
+        if let name = fixed[id] { return name }
+        let hash = id.utf8.reduce(UInt64(14_695_981_039_346_656_037)) { ($0 ^ UInt64($1)) &* 1_099_511_628_211 }
+        let slot = Int(hash % UInt64(given.count * family.count))
+        return given[slot % given.count] + " " + family[slot / given.count]
+    }
+
+    static func rewrite(_ data: Data, function: String) -> Data {
+        guard isOn else { return data }
+        if function == "bcr_avatars_v1" { return Data(#"{"ok":true,"items":[]}"#.utf8) }
+        guard let json = try? JSONSerialization.jsonObject(with: data, options: .fragmentsAllowed),
+              let changed = try? JSONSerialization.data(withJSONObject: walk(json), options: .fragmentsAllowed)
+        else { return data }
+        return changed
+    }
+
+    private static func walk(_ value: Any) -> Any {
+        if let list = value as? [Any] { return list.map(walk) }
+        guard var object = value as? [String: Any] else { return value }
+        for (key, item) in object { object[key] = walk(item) }
+        if let id = object["id_bcr"] as? String, object["name"] is String { object["name"] = name(for: id) }
+        for key in ["avatar", "cover", "club", "city", "instagram"] where object["id_bcr"] != nil && object[key] != nil {
+            object[key] = NSNull()
+        }
+        return object
+    }
+}
+#endif

@@ -338,7 +338,15 @@ private struct DebugPushedPlayer: View {
 
     init(playerID: String) {
         self.playerID = playerID
-        _path = State(initialValue: [.player(id: playerID)])
+        // `-BCROpponent <id_bcr>` ouvre le face-à-face, `-BCREvent <id>` la page d'un tournoi.
+        let defaults = UserDefaults.standard
+        if let opponent = defaults.string(forKey: "BCROpponent"), !opponent.isEmpty {
+            _path = State(initialValue: [.headToHead(player: playerID, opponent: opponent)])
+        } else if let event = defaults.string(forKey: "BCREvent"), !event.isEmpty {
+            _path = State(initialValue: [.eventLink(id: event)])
+        } else {
+            _path = State(initialValue: [.player(id: playerID)])
+        }
     }
 
     var body: some View {
