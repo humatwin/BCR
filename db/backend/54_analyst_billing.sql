@@ -1,7 +1,7 @@
 -- 54 • Achats Analyste dans l'app iPhone (StoreKit). Une transaction après 32 et 52.
 --  Reprend le registre SQLite du service local BCR-analyst-service, sans sa partie Stripe (achat web non ouvert).
 --  1. bcr_app.analyst_accounts reçoit un jeton aléatoire, transmis à Apple (appAccountToken) à la place du compte.
---  2. Reçus vérifiés par la fonction Edge bcr-analyst, seule à pouvoir écrire. Une révocation signée prime sur un rejeu.
+--  2. Reçus vérifiés par le service média (route /analyst/), seul à pouvoir écrire. Une révocation signée prime sur un rejeu.
 --  3. Un rapport n'est débité qu'une fois. Ordre : illimité, forfait, essai gratuit, unité.
 --  Tout est lié à analyst_accounts en cascade : bcr_account_delete_v1 (52) efface donc aussi ces lignes.
 do $$ begin
@@ -114,7 +114,7 @@ begin
   return bcr_app.analyst_state(account);
 end $$;
 
--- Réservée à la fonction Edge, après vérification de la signature d'Apple. Dates en millisecondes, comme chez Apple.
+-- Réservée au service média, après vérification de la signature d'Apple. Dates en millisecondes, comme chez Apple.
 -- p_tx : transactionId, productId, appAccountToken, purchaseDate, expiresDate, signedDate, revoked, environment.
 create function public.bcr_analyst_record_v1(p_tx jsonb) returns jsonb
 language plpgsql security definer set search_path=pg_catalog as $$

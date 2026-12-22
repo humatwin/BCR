@@ -434,3 +434,11 @@ Correction : migration 53, jalons provisoires pendant la semaine en cours ([règ
 Tests : suite 53 réussie sur un PostgreSQL 16 local avec les tables et fonctions réelles de 16, 17, 22 et 42 (les fonctions de jalons ont la même empreinte qu'en production ; calcul des cotes et des classements remplacé par des données fictives). La suite échoue bien quand la règle est neutralisée ; retrait puis réinstallation vérifiés. Staging : tous les contrôles de la suite 53 réussis dans la transaction de la migration, annulée, puis une actualisation complète `refresh_v1()` (88 s ; staging a déjà connu 95 s sans la correction, la nouvelle étape prend moins de 0,5 s).
 
 Installée sur staging, puis en production sur accord de JN (PR 63 fusionnée) : 257 jalons injustifiés retirés, aucun restant, 8 « N° 1 » justes. Non vérifié : première actualisation planifiée en production avec de nouveaux matchs. Aucun coût.
+
+## Achats Analyste dans l'app iPhone • 2026-12-22
+
+Demande de JN : abonnements Analyste dans la 2.0. [Guide](docs/abonnements-analyste.md). Migration 54 installée sur staging (`bcr_analyst_billing_v1`) : jeton par compte, reçus Apple, débit unique par rapport. Routes `/analyst/v1/…` dans le service média, avec la bibliothèque officielle d'Apple. Essai abandonné en fonction Edge : `X509Certificate.verify` manque dans le moteur de Supabase.
+
+Tests : suite 54, 49 contrôles sur staging, annulée, après installation, retrait et réinstallation dans la même transaction. Service média 72/72 en local, dont 14 pour l'Analyste avec une chaîne de certificats d'essai (signature modifiée, mauvaise racine, autre app, Sandbox et production).
+
+Non vérifié : achat Sandbox réel signé par Apple, contrôle de révocation en ligne, notifications réelles, construction de l'image Docker. Production inchangée. Aucun coût.

@@ -192,3 +192,7 @@ La suppression est immédiate et définitive, sans délai de grâce, pour répon
 ## Jalons de rang provisoires pendant la semaine • 2026-12-22
 
 Un jalon de rang ne devient définitif qu'à la fin de la semaine. Les cotes sont calculées par semaine et changent à chaque résultat reçu : garder chaque passage intermédiaire donnait plusieurs « N° 1 au Canada » pour la même liste. Effacer seulement les faux jalons aurait laissé le défaut revenir à la prochaine correction. Installation approuvée par JN le 2026-12-22.
+
+## Achats Analyste dans l'app • 2026-12-22
+
+JN veut les abonnements Analyste dans la 2.0. Achats par Apple seulement ; la vente web par Stripe du service local n'est pas reprise. La vérification des reçus tourne dans le service média existant et le registre dans Postgres, pour ne pas ajouter de serveur. Voir [le guide](docs/abonnements-analyste.md).
