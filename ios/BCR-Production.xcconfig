@@ -16,9 +16,9 @@ BCR_SUPABASE_KEY = sb_publishable_5Em7s8uYnPwd5actc9zeOw_UTreCChA
 // Service média de production (Cloud Run, Montréal) : moments forts et aperçus photo signés.
 // Vide : moments forts masqués ; les aperçus photo passent par la fonction bcr-web de production.
 BCR_MEDIA_URL = https:/$()/bcr-media-prod-471983012835.northamerica-northeast1.run.app
-// À REMPLIR avant d'ouvrir les achats Analyste : page HTTPS de confidentialité.
-// Vide : l'Analyste reste consultable mais n'offre aucun achat (AnalystAPI.privacy).
-BCR_PRIVACY_URL =
+// Page de confidentialité, liée dans Réglages. Doit être en ligne avant la soumission à Apple.
+// Les achats Analyste demandent aussi BCR_ANALYST_URL.
+BCR_PRIVACY_URL = https:/$()/bcrapp.ca/confidentialite
 // Vide : l'Analyste lit ses droits par bcr_analyst_access_v1 sur Supabase.
 BCR_ANALYST_URL =
 // Liens vers le site BCR Photos : Debug seulement, rien à régler en Release.
