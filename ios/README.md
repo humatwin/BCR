@@ -37,7 +37,7 @@ Dans un `.xcconfig`, `//` ouvre un commentaire : écrire les adresses `https:/$(
 
 ### Archiver pour l’App Store
 
-Utiliser le projet **BCR.xcodeproj** et le schéma **BCR**. Sa configuration Release conserve `com.badmintoncanada.bcr` pour la [fiche Apple existante](https://appstoreconnect.apple.com/apps/6758222166/distribution/info) et lit `BCR-Production.xcconfig` pour l’app et le widget : version 2.0, build `20261223`, à augmenter à chaque envoi. Le projet BCR-Staging reste en préproduction dans les deux configurations. Les produits Analyste conservent leurs identifiants. Pour les notifications d’achat, le service doit vérifier `BCR_BUNDLE_ID=com.badmintoncanada.bcr` et en production `BCR_APP_ID=6758222166`.
+Utiliser le projet **BCR.xcodeproj** et le schéma **BCR**. Sa configuration Release conserve `com.badmintoncanada.bcr` pour la [fiche Apple existante](https://appstoreconnect.apple.com/apps/6758222166/distribution/info) et lit `BCR-Production.xcconfig` pour l’app et le widget : version 2.0, build `20261223`, à augmenter à chaque envoi. Le projet BCR-Staging reste en préproduction dans les deux configurations. Les produits Analyste conservent leurs identifiants. Le serveur des achats vérifie cet identifiant et l’app Apple 6758222166 ; l’adresse des notifications App Store est dans `docs/abonnements-analyste.md` (branche `dev/backend`).
 
 L’extrait vidéo de l’exemple Analyste n’entre jamais dans l’archive : dossier `BCR/Analyst/Demo` ignoré par Git, `EXCLUDED_SOURCE_FILE_NAMES` en Release et `AnalystDemo.load()` vide hors Debug. L’app déclare `ITSAppUsesNonExemptEncryption = NO` (HTTPS du système seulement) et un manifeste de confidentialité `BCR/PrivacyInfo.xcprivacy` (aucun pistage, UserDefaults pour ses propres réglages).
 
@@ -48,7 +48,7 @@ Une installation sous l’identifiant App Store remplace la version publiée sur
 - Suppression du compte dans Réglages (`bcr_account_delete_v1`, en production depuis le 2026-12-22). Rien n’est effacé sur l’iPhone tant que le serveur n’a pas confirmé.
 - iPhone et iPad (`TARGETED_DEVICE_FAMILY = "1,2"`) : la version 1.0 en ligne est universelle, et Apple refuse une mise à jour qui retire l’iPad. Sur iPad, l’app garde la mise en page de l’iPhone dans une colonne centrée (`PadColumn`, RootView.swift). La fiche demande aussi des captures iPad 13 pouces.
 - Signalement d’une fiche ou d’une photo par courriel à bcrinfos@gmail.com (`ReportLink.swift`), exigé par la règle Apple 1.2 pour le contenu fourni par les utilisateurs. BCR doit y répondre et retirer le contenu fautif rapidement.
-- En production, l’app masque les lignes « Bientôt », la mention « Préproduction » et les tarifs de l’Analyste tant que `BCR_ANALYST_URL` et `BCR_PRIVACY_URL` ne sont pas réglés. En préproduction, rien ne change.
+- En production, l’app masque les lignes « Bientôt », la mention « Préproduction » et les tarifs de l’Analyste si `BCR_ANALYST_URL` ou `BCR_PRIVACY_URL` est vide. Les deux sont réglés depuis le 22 décembre 2026 : les trois achats Analyste font partie de la 2.0 et doivent être joints à la version dans App Store Connect. En préproduction, rien ne change.
 - `BCR_PRIVACY_URL` ajoute le lien « Confidentialité » dans Réglages. Il est exigé avant la soumission.
 
 ## Mes tournois · 20 décembre 2026

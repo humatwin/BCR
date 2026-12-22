@@ -165,9 +165,9 @@ final class AnalystWallet: ObservableObject {
     static let coach = "ca.bcrapp.coach.monthly"
     static let offers = [monthly, coach, single]
     static let prices = [monthly: 1099, coach: 2999, single: 999]
+    /// Le prix affiché et payé est celui d'Apple : la revue peut acheter depuis une autre boutique que le Canada.
     static func matchesCatalog(_ product: Product) -> Bool {
-        guard let price = Self.prices[product.id], product.priceFormatStyle.currencyCode == "CAD",
-              product.price == Decimal(price) / 100 else { return false }
+        guard offers.contains(product.id) else { return false }
         if product.id == Self.single { return product.type == .consumable }
         return product.type == .autoRenewable && product.subscription?.subscriptionPeriod.unit == .month &&
                product.subscription?.subscriptionPeriod.value == 1

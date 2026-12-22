@@ -270,8 +270,8 @@ struct AnalystView: View {
         return VStack(alignment: .leading, spacing: Brand.Space.lg) {
             Text(title).font(.title2.weight(.semibold))
             ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline) { rate(price, single: single) }
-                VStack(alignment: .leading) { rate(price, single: single) }
+                HStack(alignment: .firstTextBaseline) { rate(product, price, single: single) }
+                VStack(alignment: .leading) { rate(product, price, single: single) }
             }
             Text(detail).foregroundStyle(Brand.soft)
             ForEach(benefits.indices, id: \.self) { index in
@@ -297,10 +297,15 @@ struct AnalystView: View {
             .overlay(RoundedRectangle(cornerRadius: Brand.radius).strokeBorder(Brand.hairline))
     }
 
-    @ViewBuilder private func rate(_ price: Decimal, single: Bool) -> some View {
-        Text(price, format: .currency(code: "CAD").presentation(.narrow))
-            .font(.largeTitle.weight(.semibold)).fixedSize(horizontal: true, vertical: false)
-        Text(single ? LocalizedStringKey("plan.cad") : "plan.cad.month").foregroundStyle(Brand.soft)
+    /// Prix d'Apple dès qu'il est connu, tarif canadien sinon. Hors Canada, displayPrice porte déjà sa devise.
+    @ViewBuilder private func rate(_ product: Product?, _ price: Decimal, single: Bool) -> some View {
+        Group {
+            if let product, product.priceFormatStyle.currencyCode != "CAD" { Text(product.displayPrice) }
+            else { Text(product?.price ?? price, format: .currency(code: "CAD").presentation(.narrow)) }
+        }.font(.largeTitle.weight(.semibold)).fixedSize(horizontal: true, vertical: false)
+        if product == nil || product?.priceFormatStyle.currencyCode == "CAD" {
+            Text(single ? LocalizedStringKey("plan.cad") : "plan.cad.month").foregroundStyle(Brand.soft)
+        }
     }
 
     @ViewBuilder private func legalLinks(_ privacy: URL) -> some View {
