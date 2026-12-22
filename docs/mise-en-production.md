@@ -49,7 +49,7 @@ Webhooks Stripe de production (à créer par JN dans le tableau de bord Stripe, 
    Avec l'adresse (non secrète) : secret Edge `BCR_MEDIA_SERVICE` (adresse + `/`), ligne `bcr_app.media_process_settings` et tâche `bcr-media-process` (`select bcr_app.media_process_wake();` chaque minute), `BCR_MEDIA_URL` de l'app.
 3. Supabase Auth de production : fait le 2026-12-22 (UTC). Site URL `https://bcrapp.ca`, redirection `https://bcrapp.ca/recuperation`, SMTP Resend (`smtp.resend.com:465`, expéditeur `no-reply@bcrapp.ca`, limite de 30 courriels par heure), envoi réel vérifié. DNS chez Spaceship : garder les lignes du site (deux A `@`, `_openai-site-verification`, `_cf-custom-hostname`) et celles de Resend (`resend._domainkey`, `rsend`, `send`, `_dmarc`). Modèles de courriels : les cinq de `backend/auth/templates` sont installés (validés par JN). Depuis le 2026-12-22, « recovery » contient un code (`{{ .Token }}`, 8 chiffres, valable 1 heure) à saisir dans l'app, sans lien : la page `/recuperation` du site devra demander ce code avant la bascule du site en production.
 4. Secrets Stripe et webhooks (ci-dessus).
-5. App iPhone et site : basculer sur l'adresse et la clé publiable de production.
+5. ~~Site admin~~ : relié à la production le 2026-12-22 ([guide](site-admin.md)). App iPhone et site public : basculer sur l'adresse et la clé publiable de production.
 
 ## Service média de production (2026-12-22 UTC)
 

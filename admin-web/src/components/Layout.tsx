@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { useAdmin } from '../auth/AuthGate';
+import { config } from '../lib/supabase';
 
 export const SECTIONS: [string, string][] = [
   ['/', 'Tableau de bord'],
@@ -22,7 +23,7 @@ export function Layout() {
     <div className="shell">
       <nav className="side" aria-label="Sections">
         <div className="brand"><span className="logo">BCR</span> Admin</div>
-        <div className="env">Staging</div>
+        <div className="env">{config.environment}</div>
         {SECTIONS.map(([to, label]) => (
           <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => (isActive ? 'nav active' : 'nav')}>
             {label}

@@ -1,6 +1,6 @@
 # BCR · Site d'administration
 
-Site web réservé aux administrateurs de BCR (staging seulement). Guide complet : [docs/site-admin.md](../docs/site-admin.md).
+Site web réservé aux administrateurs de BCR (production en ligne, staging en local). Guide complet : [docs/site-admin.md](../docs/site-admin.md).
 
 ```sh
 cp .env.example .env.local   # mettre la clé publiable du staging
