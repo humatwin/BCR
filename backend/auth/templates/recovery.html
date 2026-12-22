@@ -12,16 +12,14 @@
 <tr><td bgcolor="#C81517" style="padding:22px 28px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:30px;font-weight:900;letter-spacing:-0.5px;color:#ffffff;">BCR</td></tr>
 <tr><td style="padding:32px 28px 28px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.55;color:#3f3f46;">
 <h1 style="margin:0 0 14px;font-size:24px;line-height:1.25;color:#18181b;">Choisis un nouveau mot de passe</h1>
-<p style="margin:0 0 24px;">Tu as demandé à réinitialiser ton mot de passe BCR. Ouvre ce lien sur l’appareil et dans le navigateur où tu as fait la demande.</p>
-<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#C81517" style="border-radius:10px;">
-<a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:15px 28px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:17px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:10px;">Choisir un mot de passe</a>
-</td></tr></table>
-<p style="margin:24px 0 0;font-size:14px;color:#62626b;">Le lien est valable pour une durée limitée et ne fonctionne qu’une fois. Si tu n’as pas fait cette demande, ignore ce courriel : ton mot de passe reste le même.</p>
+<p style="margin:0 0 24px;">Entre ce code dans l’app BCR, avec ton nouveau mot de passe. Ne le partage jamais, même avec quelqu’un qui dit travailler pour BCR.</p>
+<p style="margin:0;padding:18px 0;background:#f4f4f5;border-radius:10px;text-align:center;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:32px;font-weight:700;letter-spacing:6px;color:#18181b;"><strong>{{ .Token }}</strong></p>
+<p style="margin:24px 0 0;font-size:14px;color:#62626b;">Le code est valable pour une durée limitée et ne fonctionne qu’une fois. Si tu n’as pas fait cette demande, ignore ce courriel : ton mot de passe reste le même.</p>
 </td></tr>
 <tr><td lang="en" style="padding:22px 28px 26px;border-top:1px solid #e4e4e7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;color:#62626b;">
 <h2 style="margin:0 0 6px;font-size:16px;color:#18181b;">Reset your password</h2>
-<p style="margin:0 0 12px;">You asked to reset your BCR password. Open this link on the device and in the browser where you requested it.</p>
-<p style="margin:0 0 12px;"><a href="{{ .ConfirmationURL }}" style="color:#C81517;font-weight:700;">Choose a new password</a></p>
+<p style="margin:0 0 12px;">You asked to reset your BCR password. Enter this code in the BCR app with your new password. Never share it.</p>
+<p style="margin:0 0 12px;font-size:16px;color:#18181b;"><strong>{{ .Token }}</strong></p>
 <p style="margin:0;">If you did not request this, ignore this email: your password stays the same.</p>
 </td></tr>
 </table>
