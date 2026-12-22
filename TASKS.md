@@ -71,7 +71,8 @@
 - [ ] BCR Photos — site : grille d'attribution par photo avec `bcr_media_attribute_each_v1` ; retraiter les photos déjà publiées si le propriétaire veut le logo rouge partout.
 - [ ] BCR Photos — app : écrans « Vendre mes photos », prix, achat et téléchargement ; pages de retour Stripe ; inscription dans Safari, pas dans une vue web.
 - [ ] BCR Photos — avant ventes réelles : validation juridique de la clause 7 et des conditions d'achat, Radar for Platforms, passage en live avec l'accord du propriétaire.
-- [ ] Suppression du compte (52) — installer en production avec l'accord du propriétaire, puis prévenir le fil App Store ([guide](docs/suppression-compte.md)). Politique de confidentialité : durée de conservation des commandes et contrats.
+- [x] Suppression du compte (52) — en production le 2026-12-22 ([guide](docs/suppression-compte.md)).
+- [ ] Politique de confidentialité : durée de conservation des commandes et contrats.
 - [ ] Suites 47 et 50 — lire la commission dans les réglages au lieu d'attendre 10 %.
 - [ ] Étape 17 — Consentement, autorisations parentales (droit de retrait et de demande pour la fiche sous tutelle) et modération.
 - [ ] Étapes 18–20 — Abonnements, reprise des profils BCR existants, validation et documentation de lancement.

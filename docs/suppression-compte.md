@@ -45,7 +45,9 @@ Un compte suspendu ne peut pas se supprimer dans l'app : la personne doit écrir
 - Suspendre : `update bcr_app.cleanup_settings set enabled=false;`.
 - Toute future table qui contient un identifiant de compte doit être traitée dans `bcr_account_delete_v1`. La suite 52 parcourt toutes les tables `bcr_app`, `bcr_photo_web` et `auth` pour y chercher des restes, mais elle ne voit que les tables remplies par ses données fictives : y ajouter une ligne pour chaque nouvelle table.
 
-## Mise en production (accord de JN requis)
+## Mise en production
+
+Faite le 2026-12-22 (UTC) avec l'accord de JN, qui a choisi de garder les photos vendues pour leurs acheteurs. Migration `bcr_prod_52_suppression_compte`. Étapes suivies :
 
 1. Déployer `bcr-account-cleanup`, `verify_jwt` désactivé (aucun paramètre, aucun droit donné à l'appelant).
 2. Installer 52 avec deux remplacements : `https://tfhofsevbgrdeypryuqk.supabase.co` par `https://lzqcugneykyvfzttbjdm.supabase.co`, et `bcr-staging-account-cleanup` par `bcr-account-cleanup`.
