@@ -54,30 +54,33 @@ struct HomeView: View {
                         .buttonStyle(.plain)
                     }
 
-                    VStack(alignment: .leading, spacing: Brand.Space.md) {
-                        BCRSectionHeader(title: "home.reels", badge: hasReels ? nil : "soon")
-                        Text(hasReels ? "reels.next" : "home.reels.body")
-                            .font(Brand.TypeStyle.caption)
-                            .foregroundStyle(Brand.soft)
-                            .fixedSize(horizontal: false, vertical: true)
-                        ScrollView(.horizontal) {
-                            HStack(spacing: Brand.Space.md) {
-                                ForEach(reels, id: \.self) { reel in
-                                    Button {
-                                        viewerReels = reels
-                                        openedReel = reel
-                                    } label: {
-                                        if let item = reel.highlight { HighlightPoster(item: item) }
-                                        else { BCRReelPlaceholder(width: 132) }
+                    // Sans vidéo publiée, aucune carte vide en production (règle Apple 2.1).
+                    if hasReels || BCRConfig.isStaging {
+                        VStack(alignment: .leading, spacing: Brand.Space.md) {
+                            BCRSectionHeader(title: "home.reels", badge: hasReels ? nil : "soon")
+                            Text(hasReels ? "reels.next" : "home.reels.body")
+                                .font(Brand.TypeStyle.caption)
+                                .foregroundStyle(Brand.soft)
+                                .fixedSize(horizontal: false, vertical: true)
+                            ScrollView(.horizontal) {
+                                HStack(spacing: Brand.Space.md) {
+                                    ForEach(reels, id: \.self) { reel in
+                                        Button {
+                                            viewerReels = reels
+                                            openedReel = reel
+                                        } label: {
+                                            if let item = reel.highlight { HighlightPoster(item: item) }
+                                            else { BCRReelPlaceholder(width: 132) }
+                                        }
+                                        .buttonStyle(.plain)
+                                        .accessibilityLabel(reel.highlight.map { Text(verbatim: $0.title.text) } ?? Text("reels.open \(reel.id + 1)"))
                                     }
-                                    .buttonStyle(.plain)
-                                    .accessibilityLabel(reel.highlight.map { Text(verbatim: $0.title.text) } ?? Text("reels.open \(reel.id + 1)"))
                                 }
+                                .padding(.horizontal, Brand.Space.lg)
                             }
-                            .padding(.horizontal, Brand.Space.lg)
+                            .scrollIndicators(.hidden)
+                            .padding(.horizontal, -Brand.Space.lg)
                         }
-                        .scrollIndicators(.hidden)
-                        .padding(.horizontal, -Brand.Space.lg)
                     }
 
                     VStack(alignment: .leading, spacing: Brand.Space.md) {
