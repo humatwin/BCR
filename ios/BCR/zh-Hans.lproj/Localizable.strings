@@ -309,6 +309,14 @@
 "auth.password.again" = "确认密码";
 "auth.password.rule" = "至少 8 个字符。";
 "auth.forgot" = "忘记密码";
+"auth.recover.lead" = "输入你的账号邮箱。你将收到一个用于设置新密码的验证码。";
+"auth.recover.action" = "发送验证码";
+"auth.recover.sent %@" = "如果 %@ 已注册 BCR 账号，验证码即将送达。请在此输入验证码和新密码。";
+"auth.recover.code" = "验证码";
+"auth.recover.code.hint" = "邮件中的数字";
+"auth.recover.password" = "新密码";
+"auth.recover.change" = "更改密码并登录";
+"auth.recover.again" = "重新发送或更改邮箱";
 "auth.signup.action" = "创建账号";
 "auth.signin.action" = "登录";
 "auth.check.title" = "查看收件箱";
@@ -318,6 +326,7 @@
 "auth.error.credentials" = "邮箱或密码错误。";
 "auth.error.unconfirmed" = "请先点击邮件中的链接确认邮箱地址。";
 "auth.error.weak" = "密码强度不足，请设置更长的密码。";
+"auth.error.code" = "验证码错误或已过期。请检查或重新获取。";
 "auth.error.email" = "邮箱地址无效。";
 "auth.error.rate" = "尝试次数过多，请稍后重试。";
 "auth.error.closed" = "暂时无法注册账号。";
