@@ -253,3 +253,7 @@ player_claims accepte linked et withdrawn sans preuve. approved et revoked exige
 ## Achats Analyste 55
 
 [Migration](db/backend/55_analyst_billing.sql), [retrait protégé](db/rollback/55_analyst_billing.down.sql), [tests](db/tests/55_analyst_billing.sql) et [guide](docs/abonnements-analyste.md). Installée le 2026-12-22 sur staging (`bcr_analyst_billing_v1`) et en production (`bcr_prod_54_achats_analyste`). `bcr_app.analyst_accounts.token` : identifiant aléatoire transmis à Apple. Tables privées sous RLS, sans droit client : `analyst_receipts` (reçus vérifiés), `analyst_reports` (débits), `analyst_settings` (interrupteur des ventes). RPC : `bcr_analyst_wallet_v1` (compte connecté), `bcr_analyst_record_v1` (clé serveur seulement).
+
+## Étiquettes de statut et association 57
+
+[Migration](db/backend/57_claim_status_labels.sql), [retrait](db/rollback/57_claim_status_labels.down.sql) et [tests](db/tests/57_claim_status_labels.sql). `bcr_claim_profile_v1` retire les étiquettes finales entre crochets (`[Q]`, `[WC]`…) des noms en attente de rapprochement avant de les comparer, comme `rapprocher_historique()`. Signature, droits et autres contrôles inchangés. Installée le 2026-12-22 sur staging (`bcr_claim_status_labels_v1`) et en production (`bcr_prod_57_etiquettes_association`), empreinte `fa880763cdd6f46ad11584143a147a3b` dans les deux.

@@ -2,6 +2,8 @@
 
 **2026-12-21 : le backend complet est installé en production** (`lzqcugneykyvfzttbjdm`) avec l'accord de JN. Détails, sauvegarde et reste à faire : [docs/mise-en-production.md](docs/mise-en-production.md).
 
+**2026-12-22, migration 57** : `bcr_claim_profile_v1` ignore les étiquettes `[Q]`, `[WC]`… en fin de nom. Suite 57 réussie sur staging (10 contrôles, annulée), retrait et réinstallation vérifiés, puis installée en production avec l'accord de JN. Production, contrôle en lecture : 15 fiches débloquées, 6 vraies variantes de nom restent refusées ; aucun essai réel d'association par l'app.
+
 **Backend branch** `dev/backend`. Production is read-only. Staging uses disposable fixtures only. Never replay the historical import in production.
 
 ## Production check at 17:46 UTC
