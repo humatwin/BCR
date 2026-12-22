@@ -22,6 +22,7 @@ Installateur `bcr_deploy.install(p_path, p_sha256, p_edits)` : lit le fichier au
 | `bcr_prod_historique_19_35_contenus` | `historique.sql`, puis 19 à 35 ; `bcr_sync.history_purge()` retirée (jamais de purge en production) ; 36 non installée (tâches du staging) |
 | `bcr_prod_37_48_tableaux_live_journal_vente` | 37 à 48 ; aucune tâche `bcr-staging-*` ; réglage de réveil Cloud Run (48) ajouté le 2026-12-22, une fois le service de production en ligne |
 | `bcr_prod_50_51_invites_site_fluidite` | 50, 49, 51 ; commandes Checkout `cs_test_` ou `cs_live_` ; commission 11 % |
+| `bcr_prod_52_suppression_compte` | 52, le 2026-12-22 : adresse de production et tâche `bcr-account-cleanup` ([guide](suppression-compte.md)) |
 | `bcr_prod_reprise_historique_lancement` | `history_start('2025-08-01')` et tâche temporaire `bcr-reprise-historique` (`history_step(40)` chaque minute) |
 | `bcr_prod_taches_planifiees` | `bcr-stats` (*/15), `bcr-journal` (*/5), `bcr-upcoming-14d` (10 h 50 UTC) |
 
@@ -33,6 +34,7 @@ Comparaison au staging après installation : colonnes (831), index (223), politi
 | --- | --- | --- |
 | `bcr-stripe` | `supabase/functions/bcr-stripe` (accepte staging et production ; clé `sk_live_` seulement en production) | 503 `configuration` tant que `STRIPE_SECRET_KEY` et les secrets de webhook ne sont pas posés |
 | `bcr-media` | `supabase/functions/bcr-media` | répond (moment fort inconnu : 404) |
+| `bcr-account-cleanup` | `supabase/functions/bcr-account-cleanup` | en ligne depuis le 2026-12-22 ; sans clé Stripe, seuls les fichiers sont traités |
 | `bcr-handoff` | `dev/frontend`, avec `allowedBase` de production et origines `https://bcrapp.ca`, `https://www.bcrapp.ca`, site ChatGPT | répond (code invalide : 400) |
 | `bcr-web` | `supabase/functions/bcr-web` (reprise du code du site déployé sur staging, adapté : production seulement, site principal `https://bcrapp.ca`, abonnement en mode live si la clé est live, service média lu dans le secret `BCR_MEDIA_SERVICE`, jamais celui du staging) | galerie 200 ; médias reliés à `bcr-media-prod` depuis le 2026-12-22 (`BCR_MEDIA_SERVICE` posé) ; paiements 503 tant que Stripe n'est pas configuré |
 

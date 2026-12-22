@@ -417,7 +417,9 @@ Demande du propriétaire : app prête pour l'App Store (règle Apple 5.1.1(v)). 
 
 Tests : suite 52, 59 contrôles sur staging, annulée, aucun échec, avant et après installation. Retrait rejoué dans une transaction annulée : fonctions, contraintes, index, colonnes et tâches identiques à l'état d'origine. `bcr-account-cleanup` 8/8 (Node, Supabase et Stripe simulés). Essai HTTP réel sur staging : connexion, association, « À propos », photo de profil, suppression ; ensuite jeton, renouvellement et reconnexion refusés, photo effacée et caisse d'abonnement du bac à sable fermée en moins d'une minute. Données d'essai retirées. Suites 23, 24, 41, 46, 48, 51 et publication des photographes réussies après 52. Suites 47 et 50 : mêmes échecs avant et après 52 (elles attendent une commission de 10 %, staging est à 11 %).
 
-Non vérifié : arrêt réel d'un abonnement Stripe déjà payé (simulé seulement) ; suites 06 à 15 et 28, qui exigent un staging vide. Production inchangée, aucun coût.
+Non vérifié : arrêt réel d'un abonnement Stripe déjà payé (simulé seulement) ; suites 06 à 15 et 28, qui exigent un staging vide. Aucun coût.
+
+Production, 2026-12-22, avec l'accord de JN (« Installer, garder les photos vendues ») : PR 59 fusionnée, `bcr-account-cleanup` v1 déployée, migration `bcr_prod_52_suppression_compte` installée, tâche `bcr-account-cleanup` chaque minute. Avant l'installation, la suite 52 y a réussi 59/59 dans une transaction annulée. Après : compte fictif créé, inscrit puis supprimé par HTTP, reconnexion refusée, aucune trace.
 
 ## Site admin relié à la production • 2026-12-22
 
