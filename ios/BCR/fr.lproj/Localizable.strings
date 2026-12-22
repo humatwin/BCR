@@ -730,13 +730,13 @@
 "analyst.renewal" = "Apple facture ton compte chaque mois. Tu peux annuler dans tes abonnements App Store au moins 24 heures avant le renouvellement.";
 "analyst.terms" = "Conditions d’utilisation";
 "analyst.policy" = "Confidentialité";
-"analyst.premium.unavailable" = "Tarif indisponible pour le moment.";
+"analyst.premium.unavailable" = "L’App Store ne propose pas ces achats pour le moment. Réessaie plus tard.";
 "analyst.coach" = "Coachs / Parents";
 "analyst.coach.info" = "Pour analyser chaque rencontre, à ton rythme.";
 "analyst.balance %lld" = "Analyses restantes · %lld sur 5";
 "analyst.period" = "Le solde revient à 5 à chaque renouvellement.";
 "analyst.permonth %@" = "%@ par mois";
-"analyst.unavailablePlan" = "Achat indisponible";
+"analyst.unavailablePlan" = "Pas encore offert à l’achat dans l’App Store";
 "analyst.paid.detail" = "Découvre ton style de jeu, tes coups, tes déplacements et des exercices adaptés.";
 "rankings.explain" = "Comprendre ma cote";
 "me.menu" = "Menu";

@@ -683,13 +683,13 @@
 "analyst.renewal" = "Apple 每月向你的账号收取费用。你可以在续订前至少 24 小时通过 App Store 订阅设置取消。";
 "analyst.terms" = "使用条款";
 "analyst.policy" = "隐私政策";
-"analyst.premium.unavailable" = "暂时无法获取价格。";
+"analyst.premium.unavailable" = "App Store 目前未提供这些购买项目。请稍后重试。";
 "analyst.coach" = "教练与家长";
 "analyst.coach.info" = "按自己的节奏复盘每场比赛。";
 "analyst.balance %lld" = "共 5 次分析，剩余 %lld 次";
 "analyst.period" = "每次续订后可用次数重置为 5 次。";
 "analyst.permonth %@" = "每月 %@";
-"analyst.unavailablePlan" = "暂时无法购买";
+"analyst.unavailablePlan" = "App Store 尚未提供此购买项目";
 "analyst.paid.detail" = "了解你的打法、击球、步法以及针对性训练。";
 "rankings.explain" = "了解我的评分";
 "me.menu" = "菜单";
