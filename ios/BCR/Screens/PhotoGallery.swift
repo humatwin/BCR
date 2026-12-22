@@ -8,7 +8,8 @@ enum PhotoSite {
         return url
     }
 
-    /// Site BCR Photos (`BCR_PHOTO_URL`), pour les liens d'achat et de studio (Debug seulement).
+    /// Site BCR Photos (`BCR_PHOTO_URL`), pour le lien neutre de la fiche (toutes versions)
+    /// et, en Debug seulement, les liens d'achat et de studio.
     static let base: URL? = origin(Bundle.main.object(forInfoDictionaryKey: "BCRPhotoURL") as? String ?? "")
 
     static func append(_ page: PlayerMediaPage, to previous: [UUID]) -> [UUID] {
@@ -130,16 +131,11 @@ struct ProfilePhotos: View {
                     Button("photo.more") { Task { await store.loadPhotos(more: true) } }
                 }
             }
-            #if DEBUG
             if let base = PhotoSite.base {
-                // Invitation à parcourir le catalogue complet sur le site.
-                Text("photo.all.invite")
-                    .font(.subheadline)
-                    .fixedSize(horizontal: false, vertical: true)
+                // Présent aussi dans la version App Store : le libellé ne parle ni d'achat ni de prix (règle Apple 3.1.1).
                 Link(destination: base) { Label("photo.all", systemImage: "photo.on.rectangle") }
                     .buttonStyle(BCRButtonStyle(.secondary))
             }
-            #endif
         }
         .foregroundStyle(Brand.soft)
         .frame(maxWidth: .infinity)
