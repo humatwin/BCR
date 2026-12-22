@@ -977,3 +977,8 @@
 "settings.delete.failed" = "Le compte n’a pas pu être supprimé";
 "settings.delete.detail" = "Ton compte, ton courriel, tes préférences et ta photo de profil sont supprimés définitivement, ici et sur le serveur. Ta fiche sportive et tes résultats officiels restent publics. Les commandes de photos payées et les contrats de photographe sont gardés, sans ton nom. Un abonnement Apple s’annule à part, dans les réglages de ton compte Apple.";
 "photo.web" = "Le dépôt et la gestion de tes photos se font sur bcrapp.ca, avec ce même compte BCR.";
+"report.player" = "Signaler cette fiche";
+"report.photo" = "Signaler cette photo";
+"report.contact" = "Écrire à BCR";
+"report.player.subject" = "Signaler une fiche BCR";
+"report.photo.subject" = "Signaler une photo BCR";

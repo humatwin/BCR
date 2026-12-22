@@ -926,3 +926,8 @@
 "settings.delete.failed" = "无法删除账号";
 "settings.delete.detail" = "你的账号、电子邮箱、偏好设置和头像将从本机和服务器上永久删除。你的运动员资料和官方成绩仍然公开。已付款的照片订单和摄影师合同会保留，但不含你的姓名。Apple 订阅需在 Apple 账号设置中另行取消。";
 "photo.web" = "请使用同一个 BCR 账号在 bcrapp.ca 上传和管理照片。";
+"report.player" = "举报此主页";
+"report.photo" = "举报此照片";
+"report.contact" = "联系 BCR";
+"report.player.subject" = "举报 BCR 主页";
+"report.photo.subject" = "举报 BCR 照片";

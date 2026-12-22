@@ -398,6 +398,7 @@ struct SettingsView: View {
                 if let privacy = AnalystAPI.privacy {
                     Link(destination: privacy) { Label("analyst.policy", systemImage: "hand.raised") }
                 }
+                BCRReportButton(subject: .contact)
                 LabeledContent {
                     Text(verbatim: version)
                 } label: {
