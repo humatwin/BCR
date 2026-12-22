@@ -439,4 +439,6 @@ Installée sur staging, puis en production sur accord de JN (PR 63 fusionnée) :
 
 Accord de JN pour la première collecte en production. `bcr_sync.refresh_national()` lancée une fois : lot 51 publié, 2 005 entrées, édition 51-2026 (MS 571, WS 207, MD 498, WD 252, XD 477), mêmes volumes que sur staging. Avant : aucune lecture `bc`, code identique à staging à un commentaire près. 1 096 joueurs sur 1 238 numéros de membre distincts sont reliés à leur fiche BCR (numéro et nom).
 
-Vérifié par l'API publique, sans compte : les cinq listes, la deuxième page et le filtre Québec répondent 200 en 0,2 à 0,4 s. Non vérifié : affichage dans l'app iPhone, qui appelle cette même RPC. Aucune migration, aucun cron, aucun coût. Sans collecte hebdomadaire programmée, le classement reste à la semaine 51.
+Vérifié par l'API publique, sans compte : les cinq listes, la deuxième page et le filtre Québec répondent 200 en 0,2 à 0,4 s. Non vérifié : affichage dans l'app iPhone, qui appelle cette même RPC. Aucun coût.
+
+Collecte hebdomadaire, sur accord de JN : migration [54](db/backend/54_national_ranking_cron.sql) installée en production seulement (`bcr_prod_54_classement_national_hebdo`), tâche `bcr-national-weekly`, mercredi 10 h UTC (5 h à Montréal en hiver, 6 h en été). Non vérifié : première exécution planifiée, le 2026-12-23. Staging n'a pas cette tâche.
