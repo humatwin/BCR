@@ -424,3 +424,11 @@ Production, 2026-12-22, avec l'accord de JN (« Installer, garder les photos ven
 ## Site admin relié à la production • 2026-12-22
 
 Accord de JN. Le site en ligne (`admin-web/`) utilise la production au lieu du staging : adresse et clé publiable, CSP, garde-fou limité aux deux projets de BCR, environnement affiché. Tests du site 56/56, build réussi. Aucune migration ni écriture en production, aucun coût. Reste : compte administrateur de JN en production (aucun n'existe), essai réel d'un live, Cloudflare Access ([guide](docs/site-admin.md)).
+
+## Faux « N° 1 au Canada » • 2026-12-22
+
+Constat en production, en lecture seule : 15 jalons `number_1` pour la semaine du 2026-12-21, dont 7 pour des joueurs classés 2e à 6e dans cette même liste (toutes catégories d'âge). Top 10 : 67 sur 135 ne sont plus justifiés, top 50 : 123 sur 418, top 100 : 60 sur 599. Cause : `refresh_divisions_v1` (22) et `refresh_partner_milestones_v1` (42) ajoutent des jalons à chaque actualisation sans retirer ceux de la précédente ; la reprise de l'historique du 21 décembre (18 h 00 à 21 h 45 UTC) en a enregistré trois séries. Le classement lui-même est juste.
+
+Correction : migration 53, jalons provisoires pendant la semaine en cours ([règle](docs/divisions.md#jalons)). À installer avant le lundi 2026-12-28 (Montréal) : ensuite, la semaine du 21 est terminée et la migration ne la corrige plus.
+
+Tests : suite 53 réussie sur un PostgreSQL 16 local avec les tables et fonctions réelles de 16, 17, 22 et 42 (les fonctions de jalons ont la même empreinte qu'en production ; calcul des cotes et des classements remplacé par des données fictives). La suite échoue bien quand la règle est neutralisée ; retrait puis réinstallation vérifiés. Non vérifié : suite 53 sur staging (le connecteur Supabase demande une confirmation, restée sans réponse). Production et staging inchangés, aucun coût.

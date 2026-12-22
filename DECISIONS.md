@@ -188,3 +188,7 @@ Le photographe fixe le prix de chaque photo entre 3 $ et 100 $ CA (choix du prop
 ## Suppression du compte • 2026-12-22
 
 La suppression est immédiate et définitive, sans délai de grâce, pour répondre à la règle Apple 5.1.1(v). La règle de l'étape 2 s'applique : la fiche n'est pas libérée. On garde seulement « cette fiche a déjà été associée », sans empreinte du courriel, donc la même personne qui revient passe par un examen. Les fichiers et Stripe passent par une file, car une panne externe ne doit ni bloquer ni annuler la suppression. Choix du propriétaire (2026-12-22) : l'original d'une photo déjà vendue reste accessible à ses acheteurs, qui l'ont payée, mais n'est plus public ni en vente.
+
+## Jalons de rang provisoires pendant la semaine • 2026-12-22
+
+Un jalon de rang ne devient définitif qu'à la fin de la semaine. Les cotes sont calculées par semaine et changent à chaque résultat reçu : garder chaque passage intermédiaire donnait plusieurs « N° 1 au Canada » pour la même liste. Effacer seulement les faux jalons aurait laissé le défaut revenir à la prochaine correction. Proposé à JN, à confirmer avec l'installation.

@@ -42,7 +42,8 @@ Table `bcr_stats.milestones_v1` sous RLS, sans droit client. Clé primaire (joue
 | `top_100`, `top_50`, `top_10`, `number_1` | `rankings-v1` | Entrée dans ce seuil de la liste canadienne toutes catégories de la discipline (`MS`, `WS`, `MD`, `WD`, `XD`), ou première fois qu'on l'observe |
 
 - Les jalons tirés de la cote sont **recalculés** à chaque actualisation : un jalon qui n'est plus justifié est retiré, un jalon déplacé change de semaine. `recorded_at` est conservé pour un jalon inchangé (rejeu idempotent).
-- Les jalons de rang sont notés **à partir de l'installation** : l'historique des rangs n'est pas conservé, ils ne sont jamais inventés pour le passé ni retirés ensuite.
+- Les jalons de rang sont notés **à partir de l'installation** : l'historique des rangs n'est pas conservé, ils ne sont jamais inventés pour le passé.
+- Depuis la migration 53, un jalon de rang est **provisoire jusqu'à la fin de la semaine** (dimanche, Montréal) : à chaque actualisation, il est retiré si le joueur n'est plus sous le seuil, et `rank` suit son meilleur rang (seul ou en paire). Une semaine terminée n'est plus modifiée. Deux partenaires peuvent être n° 1 ensemble. Les rangs par âge ou par province ne donnent aucun jalon.
 - Les jalons d'une ancienne version de divisions restent tels quels si la version active change.
 - Pour l'étape 14 (notifications) : un nouveau jalon se repère par `recorded_at` après la dernière lecture.
 
