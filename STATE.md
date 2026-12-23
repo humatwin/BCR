@@ -1,5 +1,9 @@
 # BCR handoff • 2026-12-20
 
+## Rappel des courriels indésirables · 22 décembre 2026
+
+Après une inscription et dans « Mot de passe oublié », le rappel « Rien reçu ? Regarde dans tes courriels indésirables (pourriel). » est maintenant encadré et plus gros ; pour le mot de passe, il est placé au-dessus du champ du code. Français, anglais et chinois. Part avec la prochaine version App Store.
+
 ## Abonnements Analyste dans la 2.0 · 22 décembre 2026
 
 `BCR_ANALYST_URL` est réglé en production : BCR Mensuel, Coachs / Parents et l’analyse à l’unité s’affichent et s’achètent dans l’app. Le serveur (`dev/backend`, migration 54 et routes `/analyst/`) vérifie chaque achat auprès d’Apple. Le prix affiché est celui de la boutique Apple de la personne. Le manifeste de confidentialité déclare l’historique d’achats. Achat Sandbox réel pas encore essayé.

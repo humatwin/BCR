@@ -351,7 +351,7 @@
 "auth.signin.action" = "Me connecter";
 "auth.check.title" = "Vérifie ta boîte courriel";
 "auth.check.body %@" = "Si %@ n'a pas encore de compte BCR, un lien vient de partir. Touche-le pour confirmer ton adresse, puis reviens ici pour te connecter.";
-"auth.check.note" = "Rien reçu après quelques minutes ? Regarde dans les courriels indésirables.";
+"auth.check.note" = "Rien reçu ? Regarde dans tes courriels indésirables (pourriel).";
 "auth.check.existing" = "Déjà un compte avec cette adresse ? Connecte-toi : aucun nouveau lien ne sera envoyé.";
 "auth.check.resend" = "Renvoyer le courriel";
 "auth.check.resent" = "Demande envoyée. Si un lien arrive, utilise seulement le plus récent.";
