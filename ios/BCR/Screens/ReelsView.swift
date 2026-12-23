@@ -9,14 +9,32 @@ struct Reel: Identifiable, Hashable {
     static let placeholders = (0..<4).map { Reel(id: $0, highlight: nil) }
 }
 
+/// Affiche d'un moment fort, gardée sur l'iPhone.
+private struct HighlightImage: View {
+    let clip: String
+    @State private var image: UIImage?
+
+    var body: some View {
+        Color.clear
+            .overlay {
+                if let image { Image(uiImage: image).resizable().scaledToFill() }
+            }
+            .clipped()
+            .accessibilityHidden(true)
+            .task(id: clip) {
+                guard let file = try? await HighlightStore.shared.load(clip, .poster) else { return }
+                image = UIImage(contentsOfFile: file.path)
+            }
+    }
+}
+
 struct HighlightPoster: View {
     let item: PublishedHighlight
-    @State private var url: URL?
 
     var body: some View {
         ZStack {
             Brand.heroGradient
-            AsyncImage(url: url) { image in image.resizable().scaledToFill() } placeholder: { Color.clear }
+            HighlightImage(clip: item.id)
             LinearGradient(colors: [.clear, .black.opacity(0.85)], startPoint: .center, endPoint: .bottom)
             Image(systemName: "play.circle.fill").font(.largeTitle)
             VStack {
@@ -29,7 +47,6 @@ struct HighlightPoster: View {
         .foregroundStyle(Brand.white)
         .frame(width: 132, height: 235)
         .clipShape(RoundedRectangle(cornerRadius: Brand.radius))
-        .task(id: item.id) { url = try? await HighlightMedia.signedURL(item.id, poster: true) }
     }
 }
 
@@ -201,34 +218,77 @@ private struct ReelPage: View {
     }
 }
 
+/// Vidéo d'un moment fort : depuis l'iPhone si elle y est déjà, sinon en lecture directe pendant
+/// qu'une copie est gardée pour la prochaine fois. L'affiche reste visible jusqu'à la première image.
 private struct SignedHighlightVideo: View {
     let clip: String
     let active: Bool
     @State private var url: URL?
+    @State private var signedAt = Date.distantPast
     @State private var failed = false
     @State private var attempt = 0
+    @State private var started = false
+
+    private struct Load: Hashable {
+        let active: Bool
+        let attempt: Int
+    }
 
     var body: some View {
         ZStack {
             Brand.night
+            HighlightImage(clip: clip)
             if let url {
-                ReelVideo(url: url, active: active).id(url)
-            } else if failed {
+                ReelVideo(url: url, active: active, started: $started).id(url)
+            }
+            if failed {
                 VStack {
                     Text("highlights.unavailable")
                     Button("retry") { attempt += 1 }
                 }
-            } else { ProgressView() }
+                .padding(Brand.Space.lg)
+                .background(Brand.night.opacity(0.7), in: RoundedRectangle(cornerRadius: Brand.radius))
+            } else if active && !started {
+                ProgressView().tint(Brand.white)
+            }
         }
-        .task(id: active ? attempt : -1) {
-            url = nil
-            failed = false
-            guard active else { return }
-            do {
-                let signed = try await HighlightMedia.signedURL(clip)
-                if !Task.isCancelled { url = signed }
-            } catch { if !Task.isCancelled { failed = true } }
+        .task(id: Load(active: active, attempt: attempt)) { await prepare() }
+        .task(id: started) {
+            // La lecture a démarré : garder une copie sans ralentir le départ.
+            guard started, url?.isFileURL == false else { return }
+            _ = try? await HighlightStore.shared.load(clip, .clip)
         }
+    }
+
+    private func prepare() async {
+        failed = false
+        if let file = HighlightStore.shared.cached(clip, .clip) {
+            show(file)
+            return
+        }
+        guard active else {
+            // Vidéo voisine : la préparer en Wi-Fi, après avoir laissé démarrer celle à l'écran.
+            try? await Task.sleep(for: .seconds(1.5))
+            guard !Task.isCancelled,
+                  let file = try? await HighlightStore.shared.load(clip, .clip, wifiOnly: true),
+                  !Task.isCancelled else { return }
+            show(file)
+            return
+        }
+        // Un lien dure 60 secondes : le garder s'il est encore bon, sinon en demander un autre.
+        if url != nil, Date().timeIntervalSince(signedAt) < 45 { return }
+        do {
+            let signed = try await HighlightMedia.signedURL(clip)
+            guard !Task.isCancelled else { return }
+            signedAt = Date()
+            show(signed)
+        } catch { if !Task.isCancelled { failed = true } }
+    }
+
+    private func show(_ new: URL) {
+        guard url != new else { return }
+        started = false
+        url = new
     }
 }
 
@@ -237,6 +297,7 @@ private struct SignedHighlightVideo: View {
 private struct ReelVideo: View {
     let url: URL
     let active: Bool
+    @Binding var started: Bool
     @StateObject private var playback = ReelPlayback()
     @State private var paused = false
 
@@ -255,6 +316,7 @@ private struct ReelVideo: View {
                 }
             }
             .onAppear { playback.load(url) }
+            .onReceive(playback.$started) { if $0 { started = true } }
             .onChange(of: active) { update() }
             .onChange(of: paused) { update() }
             .task { update() }
@@ -271,11 +333,18 @@ private final class ReelPlayback: ObservableObject {
     let player = AVQueuePlayer()
     private var looper: AVPlayerLooper?
     private var loaded: URL?
+    private var status: NSKeyValueObservation?
+    /// Vrai dès que l'image avance pour la première fois.
+    @Published private(set) var started = false
 
     func load(_ url: URL) {
         guard loaded != url else { return }
         loaded = url
         player.isMuted = false
+        status = player.observe(\.timeControlStatus) { [weak self] player, _ in
+            guard player.timeControlStatus == .playing else { return }
+            Task { @MainActor in self?.started = true }
+        }
         looper = AVPlayerLooper(player: player, templateItem: AVPlayerItem(url: url))
     }
 }

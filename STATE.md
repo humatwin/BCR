@@ -1,5 +1,9 @@
 # BCR handoff • 2026-12-20
 
+## Moments forts gardés sur l’iPhone · 22 décembre 2026
+
+Une vidéo déjà vue et son affiche restent dans les caches de l’app (`HighlightStore`, 200 Mo au plus, 30 jours sans lecture) : elles s’ouvrent sans téléchargement, même après un redémarrage. L’affiche remplace l’écran noir pendant le départ. Dans le lecteur, la vidéo voisine se prépare en Wi-Fi seulement. Aucun préchargement depuis l’accueil, pour ne pas augmenter le trafic Supabase. Aucun changement du serveur. Demande une nouvelle version App Store.
+
 ## Abonnements Analyste dans la 2.0 · 22 décembre 2026
 
 `BCR_ANALYST_URL` est réglé en production : BCR Mensuel, Coachs / Parents et l’analyse à l’unité s’affichent et s’achètent dans l’app. Le serveur (`dev/backend`, migration 54 et routes `/analyst/`) vérifie chaque achat auprès d’Apple. Le prix affiché est celui de la boutique Apple de la personne. Le manifeste de confidentialité déclare l’historique d’achats. Achat Sandbox réel pas encore essayé.

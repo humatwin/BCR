@@ -1,5 +1,11 @@
 # Work queue
 
+## Moments forts plus rapides · 22 décembre 2026
+
+- [x] Garder vidéos et affiches sur l’iPhone, afficher l’affiche au départ, préparer la vidéo voisine en Wi-Fi.
+- [ ] Sur iPhone physique : ouvrir un moment fort, fermer l’app complètement, passer en mode avion et le rouvrir depuis une liste déjà affichée.
+- [ ] Augmenter le build et envoyer la prochaine version à l’App Store.
+
 ## BCR Photos · passage app → site · 21 décembre 2026
 
 - [x] « Vendre mes photos » ouvre le site connecté (code à usage unique, migration 50, fonction `bcr-handoff`) ; invitation au catalogue sous Photos.
