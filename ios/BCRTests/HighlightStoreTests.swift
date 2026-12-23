@@ -42,6 +42,7 @@ final class HighlightStoreTests: XCTestCase {
     func testSimultaneousRequestsShareOneDownload() async throws {
         let counter = Counter()
         let store = store(counter)
+        let clip = clip
         async let a = store.load(clip, .clip)
         async let b = store.load(clip, .clip)
         let (left, right) = try await (a, b)
