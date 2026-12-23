@@ -607,6 +607,7 @@ private struct RecoverView: View {
                 .foregroundStyle(Brand.white.opacity(0.9))
                 .fixedSize(horizontal: false, vertical: true)
             if recovered == nil {
+                WelcomeNote(icon: "tray.full.fill", text: "auth.check.note", important: true)
                 VStack(alignment: .leading, spacing: Brand.Space.sm) {
                     WelcomeLabel("auth.recover.code")
                     WelcomeTextField(hint: "auth.recover.code.hint", text: $code)
@@ -624,7 +625,6 @@ private struct RecoverView: View {
                     .font(Brand.TypeStyle.caption)
                     .foregroundStyle(Brand.soft)
             }
-            WelcomeNote(icon: "clock", text: "auth.check.note")
             if let error { WelcomeError(text: error) }
         } actions: {
             Button { change(for: email) } label: { WelcomeButtonLabel(title: "auth.recover.change", working: working) }
@@ -708,7 +708,7 @@ private struct CheckEmailView: View {
                 .font(Brand.TypeStyle.body)
                 .foregroundStyle(Brand.white.opacity(0.9))
                 .fixedSize(horizontal: false, vertical: true)
-            WelcomeNote(icon: "clock", text: "auth.check.note")
+            WelcomeNote(icon: "tray.full.fill", text: "auth.check.note", important: true)
             WelcomeNote(icon: "person.crop.circle", text: "auth.check.existing")
             if let error {
                 WelcomeError(text: error)
@@ -1094,18 +1094,25 @@ private struct WelcomeTextField: View {
 private struct WelcomeNote: View {
     let icon: String
     let text: LocalizedStringKey
+    /// Consigne à ne pas manquer : texte plus gros et contour.
+    var important = false
 
     var body: some View {
         HStack(alignment: .top, spacing: Brand.Space.md) {
             Image(systemName: icon).foregroundStyle(Brand.action).accessibilityHidden(true)
             Text(text)
-                .font(Brand.TypeStyle.caption)
-                .foregroundStyle(Brand.white.opacity(0.85))
+                .font(important ? Brand.TypeStyle.label : Brand.TypeStyle.caption)
+                .foregroundStyle(Brand.white.opacity(important ? 1 : 0.85))
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(Brand.Space.md)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Brand.raised, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay {
+            if important {
+                RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Brand.action, lineWidth: 1)
+            }
+        }
     }
 }
 
