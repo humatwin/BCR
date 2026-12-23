@@ -174,6 +174,9 @@ extension HomeView {
         guard !Task.isCancelled else { return }
         let visible = (page?.items ?? []).enumerated().map { Reel(id: $0.offset, highlight: $0.element) }
         reels = visible.isEmpty ? Reel.placeholders : visible
+        // Continue même si la personne change d'onglet.
+        let clips = visible.compactMap(\.highlight?.id)
+        Task(priority: .utility) { await HighlightStore.shared.prefetch(clips) }
     }
 
 

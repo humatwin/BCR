@@ -1,8 +1,12 @@
 # BCR handoff • 2026-12-20
 
+## Moments forts gardés sur l’iPhone · 22 décembre 2026
+
+Une vidéo déjà vue et son affiche restent dans les caches de l’app (`HighlightStore`, 200 Mo au plus, 30 jours sans lecture) : elles s’ouvrent sans téléchargement, même après un redémarrage. L’affiche remplace l’écran noir pendant le départ. Dans le lecteur, la vidéo voisine se prépare en Wi-Fi seulement. À l’ouverture de l’accueil, les quatre moments forts se téléchargent d’avance, en Wi-Fi seulement (demande de JN). Aucun changement du serveur. Part avec la 2.0.1 (build 20261225).
+
 ## Rappel des courriels indésirables · 22 décembre 2026
 
-Après une inscription et dans « Mot de passe oublié », le rappel « Rien reçu ? Regarde dans tes courriels indésirables (pourriel). » est maintenant encadré et plus gros ; pour le mot de passe, il est placé au-dessus du champ du code. Français, anglais et chinois. Part avec la prochaine version App Store.
+Après une inscription et dans « Mot de passe oublié », le rappel « Rien reçu ? Regarde dans tes courriels indésirables (pourriel). » est maintenant encadré et plus gros ; pour le mot de passe, il est placé au-dessus du champ du code. Français, anglais et chinois. Part avec la 2.0.1 (build 20261225).
 
 ## Abonnements Analyste dans la 2.0 · 22 décembre 2026
 

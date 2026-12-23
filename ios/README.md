@@ -30,6 +30,7 @@ Aucune adresse ni clé n’est écrite dans le code Swift. `BCRConfig` lit `BCRE
 
 Dans un `.xcconfig`, `//` ouvre un commentaire : écrire les adresses `https:/$()/hôte`. La phase « Vérifier les réglages BCR » de la cible BCR arrête la compilation si l’environnement, l’adresse Supabase ou la clé publiable manque, si la production pointe vers BCR-staging, ou si l’identifiant App Store est compilé en Release avec les réglages de préproduction. Elle avertit si `BCR_MEDIA_URL` ou `BCR_PRIVACY_URL` est vide en production.
 
+- Moments forts gardés sur l’iPhone : `HighlightStore` (Data) enregistre l’extrait et l’affiche par `clip_id` dans Caches/Highlights. Un extrait publié ne change jamais de contenu ; une nouvelle vidéo reçoit un nouvel identifiant.
 - Moments forts : `BCR_MEDIA_URL`, sinon la fonction Edge `bcr-media` en préproduction seulement. Vide en production, ils restent masqués.
 - Aperçus photo : toujours un lien signé de 60 s par `bcr_media_url_v1`, au service média (`BCR_MEDIA_URL`) s’il est réglé, sinon à la fonction Edge `bcr-web` du projet configuré (staging et production). Plus aucune route `/preview`. Seul un lien `bcr-previews` du même projet est affiché.
 - `BCR_PHOTO_URL` (site BCR Photos) sert au lien neutre « Voir les photos sur bcrapp.ca » de la fiche, et au bouton « Vendre mes photos » de l’espace photographe, présents dans toutes les versions. Les liens d’achat restent réservés au Debug. Si Apple refuse ces liens (règle 3.1.1), vider ce réglage dans `BCR-Production.xcconfig` les retire.
@@ -37,7 +38,7 @@ Dans un `.xcconfig`, `//` ouvre un commentaire : écrire les adresses `https:/$(
 
 ### Archiver pour l’App Store
 
-Utiliser le projet **BCR.xcodeproj** et le schéma **BCR**. Sa configuration Release conserve `com.badmintoncanada.bcr` pour la [fiche Apple existante](https://appstoreconnect.apple.com/apps/6758222166/distribution/info) et lit `BCR-Production.xcconfig` pour l’app et le widget : version 2.0, build `20261224`, à augmenter à chaque envoi. Le projet BCR-Staging reste en préproduction dans les deux configurations. Les produits Analyste conservent leurs identifiants. Le serveur des achats vérifie cet identifiant et l’app Apple 6758222166 ; l’adresse des notifications App Store est dans `docs/abonnements-analyste.md` (branche `dev/backend`).
+Utiliser le projet **BCR.xcodeproj** et le schéma **BCR**. Sa configuration Release conserve `com.badmintoncanada.bcr` pour la [fiche Apple existante](https://appstoreconnect.apple.com/apps/6758222166/distribution/info) et lit `BCR-Production.xcconfig` pour l’app et le widget : version 2.0.1, build `20261225`, à augmenter à chaque envoi. Le projet BCR-Staging reste en préproduction dans les deux configurations. Les produits Analyste conservent leurs identifiants. Le serveur des achats vérifie cet identifiant et l’app Apple 6758222166 ; l’adresse des notifications App Store est dans `docs/abonnements-analyste.md` (branche `dev/backend`).
 
 L’extrait vidéo de l’exemple Analyste n’entre jamais dans l’archive : dossier `BCR/Analyst/Demo` ignoré par Git, `EXCLUDED_SOURCE_FILE_NAMES` en Release et `AnalystDemo.load()` vide hors Debug. L’app déclare `ITSAppUsesNonExemptEncryption = NO` (HTTPS du système seulement) et un manifeste de confidentialité `BCR/PrivacyInfo.xcprivacy` (aucun pistage, UserDefaults pour ses propres réglages).
 

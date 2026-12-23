@@ -45,7 +45,8 @@ enum HighlightMedia {
         return result
     }
 
-    /// Les liens durent 60 secondes. Les demander seulement à l'ouverture de l'aperçu ou de la vidéo.
+    /// Les liens durent 60 secondes. Les demander seulement au moment de lire ou de garder
+    /// le fichier (`HighlightStore`).
     static func signedURL(_ clip: String, poster: Bool = false) async throws -> URL {
         guard let base else { throw BCRError.format }
         var request = URLRequest(url: base.appendingPathComponent("bcr_highlight_url_v1"))
