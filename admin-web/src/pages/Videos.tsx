@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { rpc, type EventItem, type MatchItem } from '../lib/api';
-import { clipUrl, importClip, posterFromVideo, removeClip } from '../lib/media';
+import { lightenVideo } from '../lib/lighten';
+import { checkVideoFile, clipUrl, importClip, posterFromVideo, removeClip } from '../lib/media';
 import { dateTime, day } from '../lib/format';
 import { EventPicker, MatchPicker } from '../components/pickers';
 import { Badge, Empty, Loading, Notice, Page, Pager, Tabs, errorText, useAction, useLoad } from '../components/ui';
@@ -36,6 +37,7 @@ export interface Highlight {
 }
 
 const LIMIT = 20;
+const megabytes = (bytes: number) => `${(bytes / 1048576).toFixed(1).replace('.', ',')} Mo`;
 
 export function Videos() {
   const [tab, setTab] = useState<HState>('approved');
@@ -48,7 +50,7 @@ export function Videos() {
   return (
     <Page
       title="Courtes vidéos"
-      intro="Moments forts affichés dans l'app (accueil, fiches, tournois). Extraits MP4 verticaux de 5 à 60 secondes, 32 Mo au plus."
+      intro="Moments forts affichés dans l'app (accueil, fiches, tournois). Extraits MP4 verticaux de 5 à 60 secondes, allégés automatiquement avant l'envoi."
       actions={<button className="primary" onClick={() => setCreating(true)}>Nouvelle vidéo</button>}
     >
       {creating && <NewClip onClose={() => setCreating(false)} onDone={() => { setCreating(false); setTab('approved'); void list.reload(); }} />}
@@ -189,11 +191,14 @@ function NewClip({ onClose, onDone }: { onClose: () => void; onDone: () => void 
     e.preventDefault();
     if (!event || !file) return;
     const ok = await run('create', async () => {
+      const problem = checkVideoFile(file);
+      if (problem) throw new Error(problem);
+      setStep('Allègement de la vidéo…');
+      const light = await lightenVideo(file, (p) => setStep(`Allègement de la vidéo… ${Math.round(p * 100)} %`));
       setStep('Préparation de l’affiche…');
-      const { jpeg, durationMs } = await posterFromVideo(file);
-      if (durationMs < 5000 || durationMs > 60000) throw new Error('L’extrait doit durer de 5 à 60 secondes.');
-      setStep('Envoi de la vidéo…');
-      const clip = await importClip(event.id, file, jpeg);
+      const { jpeg } = await posterFromVideo(light);
+      setStep(`Envoi de la vidéo (${megabytes(file.size)} → ${megabytes(light.size)})…`);
+      const clip = await importClip(event.id, light, jpeg);
       setStep('Enregistrement du moment…');
       await rpc('bcr_highlight_submit_v1', { p_clip: clip, p_kind: kind, p_caption: caption.trim() || null });
       if (match) {
@@ -213,7 +218,7 @@ function NewClip({ onClose, onDone }: { onClose: () => void; onDone: () => void 
       <label>Tournoi</label>
       <EventPicker value={event} onChange={(v) => { setEvent(v); setMatch(null); }} />
       {event && <><label>Match (facultatif, pour nommer les joueurs)</label><MatchPicker event={event.id} value={match} onChange={setMatch} /></>}
-      <label>Fichier vidéo (MP4, 5 à 60 s, 32 Mo au plus)<input type="file" accept="video/mp4,video/quicktime" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></label>
+      <label>Fichier vidéo (MP4 ou MOV, 5 à 60 s, allégé automatiquement)<input type="file" accept="video/mp4,video/quicktime" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></label>
       <div className="grid2">
         <label>Type<select value={kind} onChange={(e) => setKind(e.target.value)}>{KINDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
         <label>Légende (facultative)<input maxLength={280} value={caption} onChange={(e) => setCaption(e.target.value)} /></label>
