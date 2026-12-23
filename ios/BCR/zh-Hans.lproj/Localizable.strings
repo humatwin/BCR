@@ -323,7 +323,7 @@
 "auth.signin.action" = "登录";
 "auth.check.title" = "查看收件箱";
 "auth.check.body %@" = "如果 %@ 尚未注册 BCR 账号，确认链接即将送达。点击链接确认邮箱地址，然后返回此处登录。";
-"auth.check.note" = "几分钟后仍未收到邮件？请检查垃圾邮件文件夹。";
+"auth.check.note" = "没收到邮件？请检查垃圾邮件文件夹。";
 "auth.check.existing" = "该邮箱已有账号？请直接登录，系统不会发送新链接。";
 "auth.check.resend" = "重新发送邮件";
 "auth.check.resent" = "请求已发送。如收到链接，请只使用最新的一个。";
