@@ -2,7 +2,7 @@
 
 ## Moments forts plus rapides · 22 décembre 2026
 
-- [x] Garder vidéos et affiches sur l’iPhone, afficher l’affiche au départ, préparer la vidéo voisine en Wi-Fi.
+- [x] Garder vidéos et affiches sur l’iPhone, afficher l’affiche au départ, préparer en Wi-Fi les vidéos de l’accueil dès l’ouverture et la vidéo voisine dans le lecteur.
 - [ ] Sur iPhone physique : ouvrir un moment fort, fermer l’app complètement, passer en mode avion et le rouvrir depuis une liste déjà affichée.
 - [ ] Augmenter le build et envoyer la prochaine version à l’App Store.
 

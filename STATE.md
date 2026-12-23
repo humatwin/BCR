@@ -2,7 +2,7 @@
 
 ## Moments forts gardés sur l’iPhone · 22 décembre 2026
 
-Une vidéo déjà vue et son affiche restent dans les caches de l’app (`HighlightStore`, 200 Mo au plus, 30 jours sans lecture) : elles s’ouvrent sans téléchargement, même après un redémarrage. L’affiche remplace l’écran noir pendant le départ. Dans le lecteur, la vidéo voisine se prépare en Wi-Fi seulement. Aucun préchargement depuis l’accueil, pour ne pas augmenter le trafic Supabase. Aucun changement du serveur. Demande une nouvelle version App Store.
+Une vidéo déjà vue et son affiche restent dans les caches de l’app (`HighlightStore`, 200 Mo au plus, 30 jours sans lecture) : elles s’ouvrent sans téléchargement, même après un redémarrage. L’affiche remplace l’écran noir pendant le départ. Dans le lecteur, la vidéo voisine se prépare en Wi-Fi seulement. À l’ouverture de l’accueil, les quatre moments forts se téléchargent d’avance, en Wi-Fi seulement (demande de JN). Aucun changement du serveur. Demande une nouvelle version App Store.
 
 ## Abonnements Analyste dans la 2.0 · 22 décembre 2026
 

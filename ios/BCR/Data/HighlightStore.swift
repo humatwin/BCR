@@ -55,6 +55,12 @@ actor HighlightStore {
         return saved
     }
 
+    /// À l'ouverture de l'app : télécharge d'avance les vidéos de l'accueil, l'une après l'autre et
+    /// en Wi-Fi seulement. Une vidéo déjà gardée ne coûte aucun appel réseau.
+    func prefetch(_ clips: [String]) async {
+        for clip in clips { _ = try? await load(clip, .clip, wifiOnly: true) }
+    }
+
     /// L'identifiant vient du serveur : n'accepter qu'un UUID comme nom de fichier.
     nonisolated private func file(_ clip: String, _ part: Part) -> URL? {
         guard let id = UUID(uuidString: clip) else { return nil }

@@ -51,6 +51,32 @@ final class HighlightStoreTests: XCTestCase {
         XCTAssertEqual(downloads, 1)
     }
 
+    func testPrefetchKeepsEveryVideoAndSkipsThoseAlreadyThere() async throws {
+        let counter = Counter()
+        let store = store(counter)
+        _ = try await store.load(clip, .clip)
+        await store.prefetch([clip, other])
+        await store.prefetch([clip, other])
+        XCTAssertNotNil(store.cached(clip, .clip))
+        XCTAssertNotNil(store.cached(other, .clip))
+        let downloads = await counter.value
+        XCTAssertEqual(downloads, 2)
+    }
+
+    func testPrefetchStaysOnWiFiAndContinuesAfterAFailure() async {
+        let directory = directory!
+        let failing = clip
+        let store = HighlightStore(directory: directory) { clip, _, wifiOnly in
+            guard wifiOnly, clip != failing else { throw URLError(.notConnectedToInternet) }
+            let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            try Data(count: 10).write(to: file)
+            return file
+        }
+        await store.prefetch([clip, other])
+        XCTAssertNil(store.cached(clip, .clip))
+        XCTAssertNotNil(store.cached(other, .clip))
+    }
+
     func testFailureIsNotKept() async {
         let store = HighlightStore(directory: directory) { _, _, _ in throw URLError(.notConnectedToInternet) }
         do {
