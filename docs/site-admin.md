@@ -77,6 +77,14 @@ En local : `cd admin-web && cp .env.example .env.local` (clé publiable), `npm i
 - Import d'une vraie vidéo depuis le navigateur et préflight CORS réel (l'environnement de développement n'atteint pas `supabase.co`).
 - Aperçu des photos : le service média Node (`backend/media`) n'est pas hébergé ; la section Photos traite les demandes sans afficher l'image.
 
+## Allègement des courtes vidéos • 2026-12-22
+
+Avant l'envoi, le navigateur convertit la vidéo en MP4 H.264 (`src/lib/lighten.ts`, bibliothèque `mediabunny`, WebCodecs) : 1080 px sur le petit côté, 3 Mbit/s, 30 images par seconde, index au début du fichier. Rien ne passe par un serveur, aucun coût. L'original peut peser jusqu'à 500 Mo ; le fichier envoyé reste limité à 32 Mo. Une vidéo déjà légère est recopiée sans perte. Les données de l'original (appareil, lieu) ne sont pas recopiées.
+
+Si le navigateur ne sait pas convertir, un original de 12 Mo ou moins part tel quel ; au-delà, le site demande Chrome ou Safari à jour.
+
+Mesuré sur la capture d'écran publiée le 2026-12-22 (29,8 Mo, 9,7 Mbit/s, 1290 × 2796) dans Chromium avec la CSP du site : 9,3 Mo, même durée, son conservé. Safari non essayé.
+
 ## Live YouTube
 
 Section « Live YouTube » du site, [migration 40](../db/backend/40_live.sql). Un seul live programmé ou en cours à la fois.

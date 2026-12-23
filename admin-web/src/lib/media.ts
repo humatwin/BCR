@@ -1,6 +1,8 @@
 import { supabase, config } from './supabase';
+import { MAX_SOURCE } from './lighten';
 import { BcrError, messageFor } from './rpc';
 
+// Limite du service pour le fichier envoyé. L'original peut être plus lourd : il est allégé avant (lighten.ts).
 const MAX_VIDEO = 32 * 1024 * 1024;
 const UUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 
@@ -40,8 +42,8 @@ export function importBody(poster: Uint8Array, mp4: Uint8Array): Uint8Array {
 }
 
 export function checkVideoFile(file: File): string | null {
-  if (file.type && file.type !== 'video/mp4' && file.type !== 'video/quicktime') return 'Le fichier doit être une vidéo MP4.';
-  if (file.size > MAX_VIDEO) return 'La vidéo dépasse 32 Mo.';
+  if (file.type && file.type !== 'video/mp4' && file.type !== 'video/quicktime') return 'Le fichier doit être une vidéo MP4 ou MOV.';
+  if (file.size > MAX_SOURCE) return 'La vidéo dépasse 500 Mo.';
   if (file.size < 1024) return 'Fichier vide ou trop petit.';
   return null;
 }
@@ -50,6 +52,7 @@ export async function importClip(event: string, file: File, poster: Uint8Array):
   if (!UUID.test(event)) throw new BcrError('invalid_input', 'Choisis un tournoi.');
   const problem = checkVideoFile(file);
   if (problem) throw new BcrError('invalid_input', problem);
+  if (file.size > MAX_VIDEO) throw new BcrError('invalid_input', 'La vidéo dépasse encore 32 Mo après allègement.');
   const mp4 = new Uint8Array(await file.arrayBuffer());
   const body = importBody(poster, mp4);
   const r = await edge('bcr_admin_video_import_v1', body as unknown as BodyInit, {
