@@ -100,6 +100,7 @@ Mise à jour le 2026-12-16, d'après les droits d'exécution relevés sur le sta
 | `POST /auth/v1/logout` | Réglages › Compte › Changer de compte ou Supprimer mes données | Branchée (staging) |
 | `POST /auth/v1/recover`, `POST /auth/v1/verify` (`recovery`), `PUT /auth/v1/user` | Connexion : « Mot de passe oublié », code par courriel puis nouveau mot de passe | Branchée. Le modèle de courriel « recovery » doit contenir `{{ .Token }}` |
 | `POST /auth/v1/resend` (`signup`) | Inscription : « Renvoyer le courriel » de confirmation, après 60 secondes. Une adresse déjà confirmée ne reçoit rien et répond pareil | Branchée |
+| `POST /auth/v1/token` (`password`) | Inscription : au retour du courriel, connexion automatique avec le mot de passe gardé en mémoire (jamais écrit). Une seule tentative par retour, silencieuse si l'adresse n'est pas confirmée | À tester |
 
 ## Médias de l’accueil sur BCR-staging · 2026-12-18
 
