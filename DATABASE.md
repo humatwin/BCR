@@ -257,3 +257,7 @@ player_claims accepte linked et withdrawn sans preuve. approved et revoked exige
 ## Étiquettes de statut et association 57
 
 [Migration](db/backend/57_claim_status_labels.sql), [retrait](db/rollback/57_claim_status_labels.down.sql) et [tests](db/tests/57_claim_status_labels.sql). `bcr_claim_profile_v1` retire les étiquettes finales entre crochets (`[Q]`, `[WC]`…) des noms en attente de rapprochement avant de les comparer, comme `rapprocher_historique()`. Signature, droits et autres contrôles inchangés. Installée le 2026-12-22 sur staging (`bcr_claim_status_labels_v1`) et en production (`bcr_prod_57_etiquettes_association`), empreinte `fa880763cdd6f46ad11584143a147a3b` dans les deux.
+
+## Passage vers le site et photos de profil 58
+
+[Migration](db/backend/58_session_hardening.sql), [retrait](db/rollback/58_session_hardening.down.sql) et [tests](db/tests/58_session_hardening.sql). `bcr_web_handoff_v1` s'appuie sur `bcr_app.session_user_id()`, `bcr_web_handoff_redeem_v1` périme le code au lieu de le supprimer (purge après 10 minutes), `bcr_avatars_v1` vérifie le titulaire et la suspension. Signatures, droits et réponses inchangés. Installée le 2026-12-25 sur staging (`bcr_session_hardening_v1`) et en production (`bcr_prod_58_session_et_photos_de_profil`).

@@ -4,7 +4,19 @@
 
 **2026-12-22, migration 57** : `bcr_claim_profile_v1` ignore les étiquettes `[Q]`, `[WC]`… en fin de nom. Suite 57 réussie sur staging (10 contrôles, annulée), retrait et réinstallation vérifiés, puis installée en production avec l'accord de JN. Production, contrôle en lecture : 15 fiches débloquées, 6 vraies variantes de nom restent refusées ; aucun essai réel d'association par l'app.
 
+**2026-12-25, migration 58** (`bcr_session_hardening_v1`, staging) : le passage vers le site exige une session encore ouverte, sa limite de fréquence compte les codes déjà utilisés, et `bcr_avatars_v1` ne montre que la photo du titulaire actuel et actif. Suite 58 réussie sur staging (18 contrôles, annulée). Retrait : corps identiques à ceux de 24 et 50 (empreintes), non exécuté. Installée ensuite en production avec l'accord de JN (`bcr_prod_58_session_et_photos_de_profil`), empreintes égales au staging ; aucun essai avec un vrai compte dans l'app.
+
 **Backend branch** `dev/backend`. Production is read-only. Staging uses disposable fixtures only. Never replay the historical import in production.
+
+## Inscriptions bloquées • 2026-12-25
+
+Demande du propriétaire : trouver pourquoi des personnes téléchargent l'app sans réussir à s'inscrire. Production lue en agrégats : 59 comptes, 54 inscrits, 5 arrêtés en route, aucune erreur serveur dans les 24 h de journaux conservées.
+
+- 2 comptes d'une université (Microsoft 365) : adresse confirmée 15 et 16 s après la création, depuis un Windows sur une adresse IP de Microsoft (4.204.x), puis plus rien. L'antivirus a très probablement ouvert le lien avant la personne, qui tombait ensuite sur « Mot de passe oublié ? Ce lien a expiré ».
+- 1 adresse mal tapée (domaine « outook.com ») : courriel perdu, et l'écran de confirmation n'avait pas de retour.
+- 2 comptes confirmés sur iPhone, jamais revenus se connecter dans l'app.
+
+En production depuis le 2026-12-25, avec l'accord de JN : page `/confirmer` avec bouton (dépôt `BCR-site`), modèle `confirmation.html` et limite de 100 courriels par heure ([détails](docs/mise-en-production.md)). Préparé, pas encore dans l'App Store : app iPhone (PR 81) (faute de frappe signalée, retour possible, connexion automatique au retour du courriel, reprise après fermeture). Non vérifié : un vrai courriel de bout en bout, compilation de l'app sur Mac.
 
 ## Production check at 17:46 UTC
 

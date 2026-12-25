@@ -14,14 +14,14 @@
 <h1 style="margin:0 0 14px;font-size:24px;line-height:1.25;color:#18181b;">Confirme ton adresse courriel</h1>
 <p style="margin:0 0 24px;">Bienvenue dans BCR ! Pour activer ton compte, confirme que cette adresse est bien la tienne.</p>
 <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#C81517" style="border-radius:10px;">
-<a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:15px 28px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:17px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:10px;">Confirmer mon adresse</a>
+<a href="{{ .SiteURL }}/confirmer?jeton={{ .TokenHash }}" style="display:inline-block;padding:15px 28px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:17px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:10px;">Confirmer mon adresse</a>
 </td></tr></table>
 <p style="margin:24px 0 0;font-size:14px;color:#62626b;">Le lien est valable pour une durée limitée et ne fonctionne qu’une fois. Si tu n’as pas créé de compte BCR, ignore ce courriel.</p>
 </td></tr>
 <tr><td lang="en" style="padding:22px 28px 26px;border-top:1px solid #e4e4e7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;color:#62626b;">
 <h2 style="margin:0 0 6px;font-size:16px;color:#18181b;">Confirm your email</h2>
 <p style="margin:0 0 12px;">Welcome to BCR! To activate your account, confirm that this address is yours.</p>
-<p style="margin:0 0 12px;"><a href="{{ .ConfirmationURL }}" style="color:#C81517;font-weight:700;">Confirm my email</a></p>
+<p style="margin:0 0 12px;"><a href="{{ .SiteURL }}/confirmer?jeton={{ .TokenHash }}" style="color:#C81517;font-weight:700;">Confirm my email</a></p>
 <p style="margin:0;">If you did not create a BCR account, ignore this email.</p>
 </td></tr>
 </table>

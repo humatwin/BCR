@@ -142,11 +142,15 @@ test('courriels bilingues et variables Supabase limitées au lien ou au code', a
     const html = await readFile(new URL('./templates/'+name+'.html', import.meta.url),'utf8')
     assert.match(html,/lang="fr"/)
     assert.match(html,/lang="en"/)
-    const variable = ['reauthentication','recovery'].includes(name) ? '{{ .Token }}' : '{{ .ConfirmationURL }}'
+    const variable = ['reauthentication','recovery'].includes(name) ? '{{ .Token }}'
+      : name === 'confirmation' ? '{{ .TokenHash }}' : '{{ .ConfirmationURL }}'
     const found = html.match(/{{[^}]+}}/g)
     assert.deepEqual(found.filter(v=>v===variable),[variable,variable])
     assert.deepEqual(found.filter(v=>v!==variable),
-      name === 'email_change' ? ['{{ .NewEmail }}','{{ .NewEmail }}'] : [])
+      name === 'email_change' ? ['{{ .NewEmail }}','{{ .NewEmail }}']
+        : name === 'confirmation' ? ['{{ .SiteURL }}','{{ .SiteURL }}'] : [])
+    // Un lien direct serait usé par l'antivirus de la messagerie : la page du site demande un toucher.
+    if (name === 'confirmation') assert.equal(html.split('href="{{ .SiteURL }}/confirmer?jeton={{ .TokenHash }}"').length,3)
     assert.doesNotMatch(html,/<script\b|https?:|\.Data/i)
   }
 })

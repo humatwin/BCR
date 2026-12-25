@@ -26,6 +26,7 @@ Installateur `bcr_deploy.install(p_path, p_sha256, p_edits)` : lit le fichier au
 | `bcr_prod_reprise_historique_lancement` | `history_start('2025-08-01')` et tâche temporaire `bcr-reprise-historique` (`history_step(40)` chaque minute) |
 | `bcr_prod_taches_planifiees` | `bcr-stats` (*/15), `bcr-journal` (*/5), `bcr-upcoming-14d` (10 h 50 UTC) |
 | `bcr_prod_57_etiquettes_association` | 57, le 2026-12-22 : association d'une fiche malgré une étiquette `[Q]` (accord de JN) |
+| `bcr_prod_58_session_et_photos_de_profil` | 58, le 2026-12-25 : session vérifiée au passage vers le site, photo du titulaire actuel seulement (accord de JN) |
 
 Comparaison au staging après installation : colonnes (831), index (223), politiques (5), déclencheurs (28) et vues (17) identiques ; fonctions identiques hors commentaires et espaces, à l'exception des objets propres à la production.
 
@@ -64,6 +65,8 @@ JN fait ces deux étapes lui-même. Les clés ne passent jamais par le chat. Con
    - variables : `BCR_SUPABASE_URL` = `https://lzqcugneykyvfzttbjdm.supabase.co`, `BCR_PUBLISHABLE_KEY` = `sb_publishable_5Em7s8uYnPwd5actc9zeOw_UTreCChA`, secret `BCR_STORAGE_SECRET` → `bcr-storage-secret-prod`.
    Avec l'adresse (non secrète) : secret Edge `BCR_MEDIA_SERVICE` (adresse + `/`), ligne `bcr_app.media_process_settings` et tâche `bcr-media-process` (`select bcr_app.media_process_wake();` chaque minute), `BCR_MEDIA_URL` de l'app.
 3. Supabase Auth de production : fait le 2026-12-22 (UTC). Site URL `https://bcrapp.ca`, redirection `https://bcrapp.ca/recuperation`, SMTP Resend (`smtp.resend.com:465`, expéditeur `no-reply@bcrapp.ca`, limite de 30 courriels par heure), envoi réel vérifié. DNS chez Spaceship : garder les lignes du site (deux A `@`, `_openai-site-verification`, `_cf-custom-hostname`) et celles de Resend (`resend._domainkey`, `rsend`, `send`, `_dmarc`). Modèles de courriels : les cinq de `backend/auth/templates` sont installés (validés par JN). Depuis le 2026-12-22, « recovery » contient un code (`{{ .Token }}`, 8 chiffres, valable 1 heure) à saisir dans l'app, sans lien : la page `/recuperation` du site devra demander ce code avant la bascule du site en production.
+   - **Installé le 2026-12-25 (accord de JN)** : le modèle « Confirm signup » (`confirmation.html`, contenu enregistré identique au dépôt) mène maintenant à `https://bcrapp.ca/confirmer?jeton=…`, où un bouton confirme l'adresse. Il dépend de cette page du site (dépôt `BCR-site`), déjà publiée. Retour arrière : remettre `{{ .ConfirmationURL }}` dans les deux liens. L'adresse Site URL ne doit pas finir par `/`.
+   - Limites d'envoi : 100 courriels par heure dans Supabase depuis le 2026-12-25 (30 avant) et, si Resend est au forfait gratuit, 100 par jour. Au-delà, les inscriptions sont refusées.
 4. Stripe : activer le compte live, puis poser les trois secrets (ci-dessus). Les webhooks sont créés.
 5. ~~Site admin~~ : relié à la production le 2026-12-22 ([guide](site-admin.md)). App iPhone et site public : basculer sur l'adresse et la clé publiable de production.
 
