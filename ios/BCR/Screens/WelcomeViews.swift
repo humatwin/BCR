@@ -528,12 +528,14 @@ private struct CredentialsView: View {
                 if signUp {
                     WelcomeTextField(hint: "auth.password.again", text: $confirmation, secure: true)
                         .textContentType(.newPassword)
-                    Text("auth.password.rule")
-                        .font(Brand.TypeStyle.caption)
-                        .foregroundStyle(Brand.soft)
-                    // Sans ce message, le bouton restait grisé sans explication.
+                    // Sans ce message, le bouton restait grisé sans explication. Il remplace la règle : placé
+                    // dessous, il serait caché par le bouton quand le clavier est ouvert.
                     if confirmation.count >= password.count, !confirmation.isEmpty, confirmation != password {
                         WelcomeError(text: AppLanguage.string("auth.password.mismatch"))
+                    } else {
+                        Text("auth.password.rule")
+                            .font(Brand.TypeStyle.caption)
+                            .foregroundStyle(Brand.soft)
                     }
                 }
             }
@@ -568,6 +570,8 @@ private struct CredentialsView: View {
     }
 
     private func submit() {
+        // Le clavier ouvert cache les messages sous le bouton : sans le fermer, la personne ne voit rien et retouche.
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         let email = trimmedEmail
         if signUp, questioned != email, let suggestion = EmailRule.suggestion(for: email) {
             questioned = email
