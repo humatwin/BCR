@@ -248,13 +248,15 @@ final class AnalystShuttleTests: XCTestCase {
         XCTAssertEqual(linked.sequences.map(\.won),[false,true])
     }
 
-    private func preparedSingles(starts: [Double], hidden: Bool = false, moving: Bool = true) throws -> ShuttleAnalysis {
+    private func preparedSingles(starts: [Double], hidden: Bool = false, moving: Bool = true,
+                                 approximate: Bool = false) throws -> ShuttleAnalysis {
         let frames = (0...max(180,Int((starts.last ?? 0)*5)+20)).map { i -> PlayerFrame in
             let t = Double(i)/5
             let elapsed = t - (starts.last { $0 <= t } ?? -10)
             let returnTime = moving && (0.65...2.2).contains(elapsed)
             let receiver = FloorPoint(3.85,returnTime ? 8.45 : 9.5)
             let server = FloorPoint(3,moving && (1.15...2.2).contains(elapsed) ? 3.75 : 3.15)
+            if approximate { return PlayerFrame(time:t,feet:[receiver],approximate:[server]) }
             return PlayerFrame(time:t,feet:hidden && returnTime ? [receiver] : [receiver,server])
         }
         return try analysis(players:frames)
@@ -291,6 +293,15 @@ final class AnalystShuttleTests: XCTestCase {
         let two = try preparedSingles(starts:[3,50])
         let clips = try two.review(dots.filter { $0.time < 60 },sampled:dots.count)
         XCTAssertNil(clips.sequences.first?.nextServe)
+    }
+
+    func testApproximatePositionsNeverProveAService() throws {
+        let starts = [3.0,50,62]
+        let dots = starts.flatMap { Array(rally(at:$0).dropFirst(9).prefix(41)) }
+        // Un bas de silhouette ne suffit pas à reconnaître un serveur, donc aucun point attribué.
+        let engine = try preparedSingles(starts:starts,approximate:true)
+        let results = try engine.review(dots,sampled:dots.count).sequences
+        XCTAssertTrue(results.allSatisfy { $0.nextServe == nil && $0.won == nil })
     }
 
     func testRepeatedForegroundPositionsRequireFlightAndDistinguishReceiver() throws {

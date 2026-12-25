@@ -32,7 +32,8 @@ struct PlayerPicker {
         }
     }
 
-    mutating func pick(_ points: [FloorPoint], near: Bool, at time: Double) -> [FloorPoint] {
+    mutating func pick(_ points: [FloorPoint], near: Bool, at time: Double, required count: Int? = nil) -> [FloorPoint] {
+        let required = count ?? self.required
         var chosen = points
         if points.count > required {
             let known = last[near].flatMap { time-$0.time <= 1.5 ? $0.points : nil }
@@ -41,7 +42,7 @@ struct PlayerPicker {
                 (anchors.map { simd_distance($0,a) }.min() ?? 0) < (anchors.map { simd_distance($0,b) }.min() ?? 0)
             }.prefix(required))
         }
-        if chosen.count == required { last[near] = (chosen,time) }
+        if chosen.count == self.required { last[near] = (chosen,time) }
         return chosen
     }
 }
@@ -121,8 +122,8 @@ enum AnalystVideo {
             // Sans repère commun avec l'image de réglage, une position au sol serait fausse.
             guard t >= next, !detectorNet.lost else { continue }
             next = t + (duration > 900 ? 0.30 : 0.19)
-            let points: [FloorPoint] = try autoreleasepool {
-                guard let pixel = CMSampleBufferGetImageBuffer(buffer) else { return [] }
+            let found: PlayerFrame = try autoreleasepool {
+                guard let pixel = CMSampleBufferGetImageBuffer(buffer) else { return PlayerFrame(time:t,feet:[]) }
                 let image = CIImage(cvPixelBuffer: pixel).oriented(orientation)
                 let size = image.extent.size
                 if aspect == nil, size.height > 0 { aspect = Double(size.width/size.height) }
@@ -150,6 +151,8 @@ enum AnalystVideo {
                 func cut(_ region: CGRect) -> CIImage {
                     image.cropped(to: region).transformed(by: .init(translationX: -region.minX, y: -region.minY))
                 }
+                /// Joueurs dont une seule cheville est lisible : position moins précise, en secours.
+                var partial: [FloorPoint] = []
                 func locate(_ request: VNDetectHumanBodyPoseRequest, _ region: CGRect) throws -> [FloorPoint] {
                     let cropped = cut(region)
                     if detector == nil {
@@ -168,14 +171,16 @@ enum AnalystVideo {
                         }
                     }
                     return (request.results ?? []).compactMap { body in
-                        // Une cheville masquée par le filet ou par l'autre jambe ne fait pas perdre le joueur.
                         let feet = [VNHumanBodyPoseObservation.JointName.leftAnkle, .rightAnkle].compactMap {
                             try? body.recognizedPoint($0)
                         }.filter { $0.confidence >= 0.3 }
                         guard !feet.isEmpty else { return nil }
                         let x = feet.reduce(0) { $0 + $1.location.x } / Double(feet.count)
                         let y = feet.reduce(0) { $0 + $1.location.y } / Double(feet.count)
-                        return ground(region.minX + x * region.width, region.minY + y * region.height)
+                        guard let foot = ground(region.minX + x * region.width, region.minY + y * region.height) else { return nil }
+                        // Une cheville masquée par le filet ou par l'autre jambe ne fait pas perdre le joueur.
+                        if feet.count == 1 { partial.append(foot); return nil }
+                        return foot
                     }
                 }
                 /// Bas des silhouettes entières, pour un joueur dont la pose est illisible.
@@ -207,16 +212,25 @@ enum AnalystVideo {
                         let closer = try locate(farRequest, crop).filter { $0.y < 6.7 }
                         if closer.count >= farSide.count { farSide = closer }
                     }
-                    if farSide.count < required {
-                        farSide = PlayerPicker.complete(farSide,with:silhouettes(crop).filter { $0.y < 6.7 })
-                    }
-                    if nearSide.count < required {
-                        nearSide = PlayerPicker.complete(nearSide,with:silhouettes(court).filter { $0.y > 6.7 })
+                }
+                let feet = picker.pick(nearSide, near: true, at: t) + picker.pick(farSide, near: false, at: t)
+                // Positions de secours, gardées à part des chevilles bien lues.
+                var approximate: [FloorPoint] = []
+                if detector == nil {
+                    for near in [true,false] {
+                        let known = feet.filter { ($0.y > 6.7) == near }
+                        guard known.count < required else { continue }
+                        var side = PlayerPicker.complete(known,with:partial.filter { ($0.y > 6.7) == near })
+                        if side.count < required {
+                            side = PlayerPicker.complete(side,with:silhouettes(near ? court : crop).filter { ($0.y > 6.7) == near })
+                        }
+                        approximate += picker.pick(Array(side.dropFirst(known.count)),near:near,at:t,required:required-known.count)
                     }
                 }
-                return picker.pick(nearSide, near: true, at: t) + picker.pick(farSide, near: false, at: t)
+                return PlayerFrame(time:t,feet:feet,approximate:approximate)
             }
-            players.append(PlayerFrame(time:t,feet:points))
+            players.append(found)
+            let points = found.feet+found.approximate
             let near = setup.isNear(at: t)
             if near != lastNear { mine.reset(); other.reset(); lastNear = near }
             mine.observe(points.compactMap { CourtMap.half($0, near: near) }, at: t)

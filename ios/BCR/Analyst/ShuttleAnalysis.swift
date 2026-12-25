@@ -4,6 +4,9 @@ import simd
 struct PlayerFrame: Sendable {
     let time: Double
     let feet: [FloorPoint]
+    /// Une seule cheville ou bas de silhouette. Assez précis pour attribuer une frappe et
+    /// mesurer un déplacement, pas pour reconnaître la posture d'un service.
+    var approximate: [FloorPoint] = []
 }
 
 struct AutoStroke: Codable, Sendable, Identifiable {
@@ -427,7 +430,7 @@ struct ShuttleAnalysis {
         let l = playerIndex(at:time)
         return [l-1,l].filter { players.indices.contains($0) && abs(players[$0].time-time) <= 0.25 }
             .sorted { abs(players[$0].time-time) < abs(players[$1].time-time) }
-            .flatMap { players[$0].feet }
+            .flatMap { players[$0].feet+players[$0].approximate }
     }
 
     private struct ServiceStart {
