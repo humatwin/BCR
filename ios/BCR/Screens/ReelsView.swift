@@ -270,14 +270,6 @@ private struct SignedHighlightVideo: View {
     /// Attente assez longue pour mériter une roue. Avant, l'affiche suffit.
     @State private var slow = false
 
-    init(clip: String, active: Bool, current: String?) {
-        self.clip = clip
-        self.active = active
-        self.current = current
-        // Vidéo déjà sur l'iPhone : son lecteur existe dès la première image de l'écran.
-        _url = State(initialValue: HighlightStore.shared.local(clip, .clip))
-    }
-
     private struct Load: Hashable {
         let active: Bool
         let attempt: Int
@@ -320,6 +312,11 @@ private struct SignedHighlightVideo: View {
     private func prepare() async {
         failed = false
         if let file = HighlightStore.shared.cached(clip, .clip) {
+            if !active, url == nil {
+                // Créer un lecteur occupe l'écran un instant : laisser d'abord finir l'ouverture ou le glissement.
+                try? await Task.sleep(for: .seconds(0.4))
+                guard !Task.isCancelled else { return }
+            }
             show(file)
             return
         }
