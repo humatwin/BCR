@@ -1,5 +1,9 @@
 # BCR handoff • 2026-12-20
 
+## Analyste IA · mauvais cadrages · 25 décembre 2026
+
+L’Analyste compense une caméra qui tremble ou un trépied déplacé (`CameraMotion`), agrandit le terrain dans une vue large ou verticale et retrouve mieux le joueur éloigné. Un coin coupé par le cadre se place dans une marge autour de l’image. Sur 333 coups annotés, F1 des coups : 81 → 83 sur le plan d’origine, 25 → 82 en caméra tremblée, 76 → 83 en vue large ; une vidéo verticale, refusée avant, donne 82. Aucun nouveau modèle, aucune dépendance, aucun coût. Suite iOS complète réussie sur simulateur. À vérifier sur iPhone réel : durée d’analyse et déplacement des coins. Voir [le guide](ios/ANALYSTE.md). Travail sur une branche séparée, pas encore fusionné dans dev/frontend.
+
 ## Moments forts gardés sur l’iPhone · 22 décembre 2026
 
 Une vidéo déjà vue et son affiche restent dans les caches de l’app (`HighlightStore`, 200 Mo au plus, 30 jours sans lecture) : elles s’ouvrent sans téléchargement, même après un redémarrage. L’affiche remplace l’écran noir pendant le départ. Dans le lecteur, la vidéo voisine se prépare en Wi-Fi seulement. À l’ouverture de l’accueil, les quatre moments forts se téléchargent d’avance, en Wi-Fi seulement (demande de JN). Aucun changement du serveur. Part avec la 2.0.1 (build 20261225).

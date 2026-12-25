@@ -1,6 +1,7 @@
 import AVKit
 import PhotosUI
 import StoreKit
+import simd
 import SwiftUI
 
 /// Copie éphémère fournie par le sélecteur iOS. La vidéo d'origine reste dans Photos.
@@ -476,6 +477,10 @@ private struct CourtSetupView: View {
     @State private var time = 0.0
     @State private var still: UIImage?
     @State private var selectedTime = 0.0
+    /// Instant de l'image réellement affichée sous les coins.
+    @State private var shownTime = 0.0
+    /// Marge autour de l'image, pour un coin du terrain coupé par le cadrage.
+    private let margin = 0.15
 
     var body: some View {
         VStack(alignment:.leading,spacing:Brand.Space.md) {
@@ -546,6 +551,7 @@ private struct CourtSetupView: View {
         .task(id:selectedTime) {
             if let preview = try? await AnalystVideo.preview(clip.url,at:selectedTime), !Task.isCancelled {
                 still = UIImage(cgImage:preview.0)
+                shownTime = selectedTime
             }
         }
     }
@@ -553,11 +559,15 @@ private struct CourtSetupView: View {
     @State private var editingCourt = false
     @State private var zoom: CGFloat = 2
     private var courtImage: some View {
-            Image(uiImage: still ?? frame).resizable().scaledToFit()
+            let image = still ?? frame
+            return Brand.raised
+                .aspectRatio(image.size.width / max(1,image.size.height),contentMode:.fit)
                 .overlay {
                     GeometryReader { proxy in
-                        let w = proxy.size.width, h = proxy.size.height
-                        let dots = setup.corners.map { CGPoint(x:$0.x*w, y:$0.y*h) }
+                        let w = proxy.size.width/(1+2*margin), h = proxy.size.height/(1+2*margin)
+                        let dots = setup.corners.map { CGPoint(x:($0.x+margin)*w, y:($0.y+margin)*h) }
+                        Image(uiImage:image).resizable().frame(width:w,height:h)
+                            .position(x:proxy.size.width/2,y:proxy.size.height/2)
                         Path { path in path.addLines(dots); path.closeSubpath() }
                             .stroke(Brand.white,style:StrokeStyle(lineWidth:2,dash:[5,3]))
                         ForEach(0..<4, id:\.self) { i in
@@ -567,9 +577,7 @@ private struct CourtSetupView: View {
                                 .frame(width:44,height:44).contentShape(Rectangle())
                                 .position(dots[i])
                                 .highPriorityGesture(DragGesture(minimumDistance:0,coordinateSpace:.named("court")).onChanged { drag in
-                                    setup.corners[i] = FloorPoint(min(1,max(0,drag.location.x/w)),
-                                                                  min(1,max(0,drag.location.y/h)))
-                                    confirmed = false
+                                    place(i,FloorPoint(drag.location.x/w-margin,drag.location.y/h-margin))
                                 })
                                 .accessibilityLabel("analyst.corner \(i+1)")
                                 .accessibilityAction(named:Text("analyst.left")) { nudge(i,-0.005,0) }
@@ -583,8 +591,12 @@ private struct CourtSetupView: View {
     }
 
     private func nudge(_ i: Int, _ dx: Double, _ dy: Double) {
-        let old = setup.corners[i]
-        setup.corners[i] = FloorPoint(min(1,max(0,old.x+dx)),min(1,max(0,old.y+dy)))
+        place(i,setup.corners[i]+FloorPoint(dx,dy))
+    }
+
+    private func place(_ i: Int, _ point: FloorPoint) {
+        setup.corners[i] = simd_clamp(point,FloorPoint(repeating:-margin),FloorPoint(repeating:1+margin))
+        setup.reference = shownTime
         confirmed = false
     }
 }

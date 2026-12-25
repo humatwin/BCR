@@ -546,7 +546,7 @@
 "analyst.verification" = "Achat Apple non confirmé. Restaure tes achats pour réessayer.";
 "analyst.pending" = "Ton achat est en attente d’approbation.";
 "analyst.corners" = "Vérifie le terrain";
-"analyst.corners.info" = "Vérifie les quatre coins extérieurs du double, même en simple. Ajuste les points au besoin. L’analyse des coups et des points est automatique.";
+"analyst.corners.info" = "Vérifie les quatre coins extérieurs du double, même en simple. Ajuste les points au besoin. Si un coin est coupé, place son point dans la marge autour de l’image. L’analyse des coups et des points est automatique.";
 "analyst.corner %lld" = "Coin %lld";
 "analyst.left" = "Déplacer vers la gauche";
 "analyst.right" = "Déplacer vers la droite";

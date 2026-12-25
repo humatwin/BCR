@@ -2,6 +2,7 @@ import AVFoundation
 import Vision
 import CoreImage
 import CoreML
+import simd
 
 enum AnalystError: Error { case unreadable, shuttleLost, insufficient, unavailable, exhausted, account, pending, verification }
 
@@ -10,8 +11,38 @@ struct AnalystSetup: Sendable {
     var near = true
     var doubles = false
     var changes: [Double] = []
+    /// Instant de l'image sur laquelle les coins ont été placés.
+    var reference = 0.0
     func isNear(at time: Double) -> Bool {
         changes.filter { $0 <= time }.count.isMultiple(of: 2) ? near : !near
+    }
+}
+
+/// Garde le bon nombre de joueurs par côté. Un juge ou un voisin au bord du terrain
+/// ne doit pas interrompre le suivi : le point le plus proche de la dernière position l'emporte.
+struct PlayerPicker {
+    let required: Int
+    private var last: [Bool: (points: [FloorPoint], time: Double)] = [:]
+
+    init(required: Int) { self.required = required }
+
+    static func complete(_ points: [FloorPoint], with extra: [FloorPoint]) -> [FloorPoint] {
+        extra.reduce(into:points) { all, p in
+            if all.allSatisfy({ simd_distance($0,p) > 0.9 }) { all.append(p) }
+        }
+    }
+
+    mutating func pick(_ points: [FloorPoint], near: Bool, at time: Double) -> [FloorPoint] {
+        var chosen = points
+        if points.count > required {
+            let known = last[near].flatMap { time-$0.time <= 1.5 ? $0.points : nil }
+            let anchors = known ?? [FloorPoint(3.05,near ? 9.8 : 3.6)]
+            chosen = Array(points.sorted { a, b in
+                (anchors.map { simd_distance($0,a) }.min() ?? 0) < (anchors.map { simd_distance($0,b) }.min() ?? 0)
+            }.prefix(required))
+        }
+        if chosen.count == required { last[near] = (chosen,time) }
+        return chosen
     }
 }
 
@@ -23,8 +54,9 @@ enum AnalystVideo {
         let generator = AVAssetImageGenerator(asset: asset)
         generator.appliesPreferredTrackTransform = true
         generator.maximumSize = CGSize(width: 1440, height: 1440)
-        generator.requestedTimeToleranceBefore = CMTime(seconds: 0.5, preferredTimescale: 600)
-        generator.requestedTimeToleranceAfter = CMTime(seconds: 0.5, preferredTimescale: 600)
+        // Même tolérance que l'analyse : les coins et le recalage partent de la même image.
+        generator.requestedTimeToleranceBefore = CMTime(seconds: 0.1, preferredTimescale: 600)
+        generator.requestedTimeToleranceAfter = generator.requestedTimeToleranceBefore
         let image = try await generator.image(at: CMTime(seconds: second, preferredTimescale: 600)).image
         return (image, duration)
     }
@@ -41,8 +73,8 @@ enum AnalystVideo {
               let track = try await asset.loadTracks(withMediaType: .video).first else { throw AnalystError.unreadable }
         let transform = try await track.load(.preferredTransform)
         let orientation = orientation(transform)
-        let detectorNet = try ShuttleDetector()
-        try await detectorNet.background(asset,duration:duration)
+        let detectorNet = try ShuttleDetector(corners:setup.corners)
+        try await detectorNet.background(asset,duration:duration,reference:setup.reference)
         var players: [PlayerFrame] = []
         var aspect: Double?
         var nextShuttle = 0.0
@@ -63,6 +95,9 @@ enum AnalystVideo {
         #endif
         let request = VNDetectHumanBodyPoseRequest()
         let farRequest = VNDetectHumanBodyPoseRequest()
+        let bodies = VNDetectHumanRectanglesRequest()
+        bodies.upperBodyOnly = false
+        var picker = PlayerPicker(required:setup.doubles ? 2 : 1)
         // Un second cadrage isole le terrain éloigné pour les silhouettes plus petites.
         let net = map.inverse.inverse * SIMD3<Double>(0.5,0.5,1)
         let bottom = max(0, 1 - net.y / net.z - 0.025)
@@ -83,17 +118,40 @@ enum AnalystVideo {
                 }
                 nextShuttle = t + 1.0/32
             }
-            guard t >= next else { continue }
+            // Sans repère commun avec l'image de réglage, une position au sol serait fausse.
+            guard t >= next, !detectorNet.lost else { continue }
             next = t + (duration > 900 ? 0.30 : 0.19)
             let points: [FloorPoint] = try autoreleasepool {
                 guard let pixel = CMSampleBufferGetImageBuffer(buffer) else { return [] }
                 let image = CIImage(cvPixelBuffer: pixel).oriented(orientation)
                 let size = image.extent.size
                 if aspect == nil, size.height > 0 { aspect = Double(size.width/size.height) }
-                let crop = CGRect(x: minX * size.width, y: bottom * size.height,
-                                  width: (maxX-minX) * size.width, height: (top-bottom) * size.height).integral
+                /// Partie de l'image de réglage, normalisée depuis le haut gauche, retrouvée dans
+                /// l'image courante même si la caméra a bougé.
+                func area(_ part: CGRect) -> CGRect {
+                    let ends = [(part.minX,part.minY),(part.maxX,part.minY),(part.maxX,part.maxY),(part.minX,part.maxY)]
+                        .map { detectorNet.place(FloorPoint($0.0,$0.1)) }
+                    let xs = ends.map(\.x), ys = ends.map { 1-$0.y }
+                    let box = CGRect(x:xs.min() ?? 0,y:ys.min() ?? 0,width:(xs.max() ?? 1)-(xs.min() ?? 0),
+                                     height:(ys.max() ?? 1)-(ys.min() ?? 0))
+                        .intersection(CGRect(x:0,y:0,width:1,height:1))
+                    guard box.width > 0.05, box.height > 0.05 else { return image.extent }
+                    return CGRect(x:box.minX*size.width,y:box.minY*size.height,
+                                  width:box.width*size.width,height:box.height*size.height).integral
+                }
+                let crop = area(CGRect(x:minX,y:1-top,width:maxX-minX,height:top-bottom))
+                // Vue large ou verticale : agrandir le terrain pour les silhouettes aussi.
+                let whole = detectorNet.region == CGRect(x:0,y:0,width:1,height:1)
+                let court = whole ? image.extent : area(detectorNet.region)
+                /// Position au sol dans le repère de l'image de réglage, même si la caméra a bougé.
+                func ground(_ x: Double, _ y: Double) -> FloorPoint? {
+                    map.floor(detectorNet.settle(FloorPoint(x / size.width, 1 - y / size.height)))
+                }
+                func cut(_ region: CGRect) -> CIImage {
+                    image.cropped(to: region).transformed(by: .init(translationX: -region.minX, y: -region.minY))
+                }
                 func locate(_ request: VNDetectHumanBodyPoseRequest, _ region: CGRect) throws -> [FloorPoint] {
-                    let cropped = image.cropped(to: region).transformed(by: .init(translationX: -region.minX, y: -region.minY))
+                    let cropped = cut(region)
                     if detector == nil {
                         do { try VNImageRequestHandler(ciImage: cropped).perform([request]) }
                         catch { detector = try personDetector() }
@@ -106,40 +164,57 @@ enum AnalystVideo {
                                   label.confidence >= 0.45 else { return nil }
                             let box = detection.boundingBox
                             guard box.minY > 0.005, box.height > 0.07 else { return nil }
-                            return map.floor(FloorPoint((region.minX + box.midX * region.width) / size.width,
-                                                       1 - (region.minY + box.minY * region.height) / size.height))
+                            return ground(region.minX + box.midX * region.width, region.minY + box.minY * region.height)
                         }
                     }
                     return (request.results ?? []).compactMap { body in
-                        guard let left = try? body.recognizedPoint(.leftAnkle),
-                              let right = try? body.recognizedPoint(.rightAnkle),
-                              min(left.confidence, right.confidence) >= 0.3 else { return nil }
-                        let x = (left.location.x + right.location.x) / 2
-                        let y = (left.location.y + right.location.y) / 2
-                        return map.floor(FloorPoint((region.minX + x * region.width) / size.width,
-                                                   1 - (region.minY + y * region.height) / size.height))
+                        // Une cheville masquée par le filet ou par l'autre jambe ne fait pas perdre le joueur.
+                        let feet = [VNHumanBodyPoseObservation.JointName.leftAnkle, .rightAnkle].compactMap {
+                            try? body.recognizedPoint($0)
+                        }.filter { $0.confidence >= 0.3 }
+                        guard !feet.isEmpty else { return nil }
+                        let x = feet.reduce(0) { $0 + $1.location.x } / Double(feet.count)
+                        let y = feet.reduce(0) { $0 + $1.location.y } / Double(feet.count)
+                        return ground(region.minX + x * region.width, region.minY + y * region.height)
                     }
                 }
-                let all = try locate(request, image.extent)
+                /// Bas des silhouettes entières, pour un joueur dont la pose est illisible.
+                func silhouettes(_ region: CGRect) -> [FloorPoint] {
+                    guard detector == nil, (try? VNImageRequestHandler(ciImage: cut(region)).perform([bodies])) != nil else { return [] }
+                    return (bodies.results ?? []).compactMap { body in
+                        let box = body.boundingBox
+                        guard body.confidence >= 0.4, box.minY > 0.005 else { return nil }
+                        return ground(region.minX + box.midX * region.width, region.minY + box.minY * region.height)
+                    }
+                }
+                let required = setup.doubles ? 2 : 1
+                let all = try locate(request, court)
+                var nearSide = all.filter { $0.y > 6.7 }
+                var farSide = all.filter { $0.y < 6.7 }
                 if detector != nil {
                     // Réduire l'arrière-plan autour du joueur proche pour le réseau 300 × 300.
                     let h = min(1,bottom + 0.42)
                     let foreground = CGRect(x:minX * size.width,y:0,
                                             width:(maxX-minX) * size.width,height:h * size.height).integral
-                    let required = setup.doubles ? 2 : 1
-                    var nearSide = all.filter { $0.y > 6.7 }
-                    var farSide = all.filter { $0.y < 6.7 }
                     if nearSide.count < required {
                         nearSide = try locate(request,foreground).filter { $0.y > 6.7 }
                     }
                     if farSide.count < required {
                         farSide = try locate(farRequest,crop).filter { $0.y < 6.7 }
                     }
-                    return nearSide + farSide
+                } else {
+                    if farSide.count < required || setup.doubles {
+                        let closer = try locate(farRequest, crop).filter { $0.y < 6.7 }
+                        if closer.count >= farSide.count { farSide = closer }
+                    }
+                    if farSide.count < required {
+                        farSide = PlayerPicker.complete(farSide,with:silhouettes(crop).filter { $0.y < 6.7 })
+                    }
+                    if nearSide.count < required {
+                        nearSide = PlayerPicker.complete(nearSide,with:silhouettes(court).filter { $0.y > 6.7 })
+                    }
                 }
-                if all.contains(where: { $0.y < 6.7 }) && !setup.doubles { return all }
-                let far = try locate(farRequest, crop).filter { $0.y < 6.7 }
-                return far.isEmpty ? all : all.filter { $0.y > 6.7 } + far
+                return picker.pick(nearSide, near: true, at: t) + picker.pick(farSide, near: false, at: t)
             }
             players.append(PlayerFrame(time:t,feet:points))
             let near = setup.isNear(at: t)
@@ -159,7 +234,7 @@ enum AnalystVideo {
         let analyzer = ShuttleAnalysis(map:map,setup:setup,players:players,classifier:try StrokeClassifier.load(),aspect:aspect)
         let review = try analyzer.review(detectorNet.dots,sampled:detectorNet.sampled)
         guard review.usable else { throw AnalystError.shuttleLost }
-        await trajectory?(detectorNet.dots)
+        await trajectory?(detectorNet.screen)
         return AnalystReport(id: UUID(), date: Date(), duration: duration, doubles: setup.doubles,
                              mine: primary, opponent: opponent.reliable(duration) ? opponent : nil,
                              usedBoxes: detector != nil, shuttle:review)

@@ -546,7 +546,7 @@
 "analyst.verification" = "Apple purchase could not be confirmed. Restore purchases to retry.";
 "analyst.pending" = "Your purchase is waiting for approval.";
 "analyst.corners" = "Check the court";
-"analyst.corners.info" = "Check all four outer doubles corners, even in singles. Adjust the dots if needed. Shots and points are analyzed automatically.";
+"analyst.corners.info" = "Check all four outer doubles corners, even in singles. Adjust the dots if needed. If a corner is cut off, place its dot in the margin around the image. Shots and points are analyzed automatically.";
 "analyst.corner %lld" = "Corner %lld";
 "analyst.left" = "Move left";
 "analyst.right" = "Move right";

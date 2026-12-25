@@ -502,7 +502,7 @@
 "analyst.verification" = "无法确认 Apple 购买记录，请恢复购买后重试。";
 "analyst.pending" = "购买请求正在等待批准。";
 "analyst.corners" = "核对球场";
-"analyst.corners.info" = "即使是单打，也请核对双打场地的外侧四角。必要时调整标记点。击球和得分会自动分析。";
+"analyst.corners.info" = "即使是单打，也请核对双打场地的外侧四角。必要时调整标记点。如果某个角落在画面外，请把标记点放在图像四周的边距内。击球和得分会自动分析。";
 "analyst.corner %lld" = "角点 %lld";
 "analyst.left" = "向左移动";
 "analyst.right" = "向右移动";
