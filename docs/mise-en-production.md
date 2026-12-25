@@ -26,6 +26,7 @@ Installateur `bcr_deploy.install(p_path, p_sha256, p_edits)` : lit le fichier au
 | `bcr_prod_reprise_historique_lancement` | `history_start('2025-08-01')` et tâche temporaire `bcr-reprise-historique` (`history_step(40)` chaque minute) |
 | `bcr_prod_taches_planifiees` | `bcr-stats` (*/15), `bcr-journal` (*/5), `bcr-upcoming-14d` (10 h 50 UTC) |
 | `bcr_prod_57_etiquettes_association` | 57, le 2026-12-22 : association d'une fiche malgré une étiquette `[Q]` (accord de JN) |
+| `bcr_prod_58_session_et_photos_de_profil` | 58, le 2026-12-25 : session vérifiée au passage vers le site, photo du titulaire actuel seulement (accord de JN) |
 
 Comparaison au staging après installation : colonnes (831), index (223), politiques (5), déclencheurs (28) et vues (17) identiques ; fonctions identiques hors commentaires et espaces, à l'exception des objets propres à la production.
 

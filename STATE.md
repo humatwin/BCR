@@ -4,6 +4,8 @@
 
 **2026-12-22, migration 57** : `bcr_claim_profile_v1` ignore les étiquettes `[Q]`, `[WC]`… en fin de nom. Suite 57 réussie sur staging (10 contrôles, annulée), retrait et réinstallation vérifiés, puis installée en production avec l'accord de JN. Production, contrôle en lecture : 15 fiches débloquées, 6 vraies variantes de nom restent refusées ; aucun essai réel d'association par l'app.
 
+**2026-12-25, migration 58** (`bcr_session_hardening_v1`, staging) : le passage vers le site exige une session encore ouverte, sa limite de fréquence compte les codes déjà utilisés, et `bcr_avatars_v1` ne montre que la photo du titulaire actuel et actif. Suite 58 réussie sur staging (18 contrôles, annulée). Retrait : corps identiques à ceux de 24 et 50 (empreintes), non exécuté. Installée ensuite en production avec l'accord de JN (`bcr_prod_58_session_et_photos_de_profil`), empreintes égales au staging ; aucun essai avec un vrai compte dans l'app.
+
 **Backend branch** `dev/backend`. Production is read-only. Staging uses disposable fixtures only. Never replay the historical import in production.
 
 ## Production check at 17:46 UTC
