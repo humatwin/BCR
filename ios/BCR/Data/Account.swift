@@ -39,6 +39,17 @@ private struct PendingOnboarding: Codable {
     var mode: String
     var follower: String?
     var eligibility: Eligibility
+    /// Absents des inscriptions commencées avec une version antérieure de l'app.
+    var email: String?
+    var createdAt: Date?
+}
+
+/// Inscription qui attend la confirmation du courriel, pour rouvrir l'accueil à la bonne étape.
+struct PendingSignUp: Equatable, Sendable {
+    let email: String
+    let mode: AccountMode
+    let follower: FollowerRole
+    let eligibility: Eligibility
 }
 
 /// Étape suivante après une connexion.
@@ -166,7 +177,7 @@ final class AccountStore: ObservableObject {
         try await AuthAPI.shared.signUp(email: email, password: password)
         let pending = PendingOnboarding(mode: mode.rawValue,
                                         follower: mode == .follower ? follower.rawValue : nil,
-                                        eligibility: eligibility)
+                                        eligibility: eligibility, email: email, createdAt: Date())
         defaults.set(try? JSONEncoder().encode(pending), forKey: Key.pending)
     }
 
@@ -185,6 +196,8 @@ final class AccountStore: ObservableObject {
             guard let pending = pendingOnboarding else { return .eligibility }
             return try await onboard(pending.eligibility)
         }
+        // Compte déjà inscrit : aucune inscription n'attend plus sur cet appareil.
+        defaults.removeObject(forKey: Key.pending)
         return try await applyMode()
     }
 
@@ -326,6 +339,17 @@ final class AccountStore: ObservableObject {
 
     private var pendingOnboarding: PendingOnboarding? {
         defaults.data(forKey: Key.pending).flatMap { try? JSONDecoder().decode(PendingOnboarding.self, from: $0) }
+    }
+
+    /// Inscription récente dont l'adresse reste à confirmer. L'app a pu être fermée par iOS
+    /// pendant que la personne ouvrait son courriel.
+    func pendingSignUp(now: Date = Date()) -> PendingSignUp? {
+        guard !signedIn, let pending = pendingOnboarding, let email = pending.email,
+              let created = pending.createdAt, now.timeIntervalSince(created) < 86_400,
+              let mode = AccountMode(rawValue: pending.mode) else { return nil }
+        return PendingSignUp(email: email, mode: mode,
+                             follower: pending.follower.flatMap(FollowerRole.init(rawValue:)) ?? .parent,
+                             eligibility: pending.eligibility)
     }
 
     private func resetAccount() {

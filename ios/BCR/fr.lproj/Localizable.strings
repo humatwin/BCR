@@ -338,6 +338,8 @@
 "auth.password.hint" = "Ton mot de passe";
 "auth.password.again" = "Confirme le mot de passe";
 "auth.password.rule" = "8 caractères ou plus.";
+"auth.password.mismatch" = "Les deux mots de passe sont différents.";
+"auth.email.suggest %@" = "Vérifie ton adresse. Voulais-tu écrire %@ ? Corrige-la, ou touche encore le bouton si elle est exacte.";
 "auth.forgot" = "Mot de passe oublié";
 "auth.recover.lead" = "Entre l'adresse de ton compte. Tu recevras un code pour choisir un nouveau mot de passe.";
 "auth.recover.action" = "Envoyer le code";

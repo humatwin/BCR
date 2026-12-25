@@ -25,6 +25,19 @@ final class WelcomeFlow: ObservableObject {
     @Published var follower: FollowerRole = .parent
     @Published var eligibility = Eligibility()
     @Published var email = ""
+    /// Mot de passe de l'inscription en cours, en mémoire seulement : il ouvre la session dès que
+    /// l'adresse est confirmée. Jamais écrit sur l'appareil, effacé après la connexion.
+    var signUpPassword: String?
+
+    /// L'app a été fermée avant la confirmation du courriel : retour à « Vérifie ta boîte courriel ».
+    func resume(_ pending: PendingSignUp?) {
+        guard path.isEmpty, let pending else { return }
+        mode = pending.mode
+        follower = pending.follower
+        eligibility = pending.eligibility
+        email = pending.email
+        path = [.mode(pending.mode), .eligibility(afterSignIn: false), .credentials(signUp: true), .checkEmail]
+    }
 
     /// Après la connexion ou l'inscription BCR : étape propre au mode, ou entrée dans l'app.
     func go(to next: AccountNextStep) {
@@ -92,6 +105,13 @@ struct WelcomeView: View {
         .preferredColorScheme(.dark)
         .tint(Brand.action)
         .onAppear(perform: debugStart)
+        .task {
+            await account.start()
+            #if DEBUG
+            if UserDefaults.standard.string(forKey: "BCRWelcome") != nil { return }
+            #endif
+            flow.resume(account.pendingSignUp())
+        }
     }
 
     /// Captures de contrôle (Debug) : `-BCRWelcome athlete|follower|photographer|eligibility|signup|signin|recover|email|claim|contract`.
@@ -487,6 +507,8 @@ private struct CredentialsView: View {
     @State private var confirmation = ""
     @State private var working = false
     @State private var error: String?
+    /// Adresse douteuse déjà signalée : un deuxième toucher l'accepte telle quelle.
+    @State private var questioned: String?
 
     var body: some View {
         WelcomeScreen(icon: signUp ? "person.crop.circle.badge.plus" : "person.crop.circle",
@@ -506,9 +528,15 @@ private struct CredentialsView: View {
                 if signUp {
                     WelcomeTextField(hint: "auth.password.again", text: $confirmation, secure: true)
                         .textContentType(.newPassword)
-                    Text("auth.password.rule")
-                        .font(Brand.TypeStyle.caption)
-                        .foregroundStyle(Brand.soft)
+                    // Sans ce message, le bouton restait grisé sans explication. Il remplace la règle : placé
+                    // dessous, il serait caché par le bouton quand le clavier est ouvert.
+                    if confirmation.count >= password.count, !confirmation.isEmpty, confirmation != password {
+                        WelcomeError(text: AppLanguage.string("auth.password.mismatch"))
+                    } else {
+                        Text("auth.password.rule")
+                            .font(Brand.TypeStyle.caption)
+                            .foregroundStyle(Brand.soft)
+                    }
                 }
             }
             if !signUp {
@@ -542,15 +570,23 @@ private struct CredentialsView: View {
     }
 
     private func submit() {
+        // Le clavier ouvert cache les messages sous le bouton : sans le fermer, la personne ne voit rien et retouche.
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        let email = trimmedEmail
+        if signUp, questioned != email, let suggestion = EmailRule.suggestion(for: email) {
+            questioned = email
+            error = AppLanguage.string("auth.email.suggest \(suggestion)")
+            return
+        }
         working = true
         error = nil
-        let email = trimmedEmail
         Task {
             defer { working = false }
             do {
                 if signUp {
                     try await AccountStore.shared.signUp(email: email, password: password, mode: flow.mode,
                                                          follower: flow.follower, eligibility: flow.eligibility)
+                    flow.signUpPassword = password
                     flow.path.append(.checkEmail)
                 } else {
                     let next = try await AccountStore.shared.signIn(email: email, password: password,
@@ -696,6 +732,7 @@ private struct CheckEmailView: View {
     private static let resendDelay = Duration.seconds(60)
 
     @EnvironmentObject private var flow: WelcomeFlow
+    @Environment(\.scenePhase) private var phase
     /// Courriels renvoyés d'ici ; chaque envoi relance le délai.
     @State private var resent = 0
     @State private var canResend = false
@@ -716,17 +753,51 @@ private struct CheckEmailView: View {
                 WelcomeNote(icon: "checkmark.circle", text: "auth.check.resent")
             }
         } actions: {
-            Button { flow.path.append(.credentials(signUp: false)) } label: { Text("auth.check.done") }
+            Button { enter(asked: true) } label: { WelcomeButtonLabel(title: "auth.check.done", working: working) }
                 .buttonStyle(BCRButtonStyle(.important))
+                .disabled(working)
             Button(action: resend) { Text("auth.check.resend") }
                 .buttonStyle(BCRButtonStyle(.secondary))
                 .disabled(!canResend || working)
         }
-        .navigationBarBackButtonHidden()
+        // Retour possible vers le formulaire : une adresse mal tapée se corrige sans fermer l'app.
+        .onChange(of: phase) { _, new in
+            if new == .active { enter(asked: false) }
+        }
         .task(id: resent) {
             canResend = false
             try? await Task.sleep(for: Self.resendDelay)
             if !Task.isCancelled { canResend = true }
+        }
+    }
+
+    /// Au retour du courriel, ou au toucher du bouton : ouvre la session avec le mot de passe qui vient
+    /// d'être choisi. Au retour, un refus reste silencieux : l'adresse n'est peut-être pas encore confirmée.
+    private func enter(asked: Bool) {
+        // Cet écran reste dans la pile sous les étapes suivantes : il n'agit que s'il est affiché.
+        guard !working, flow.path.last == .checkEmail else { return }
+        guard let password = flow.signUpPassword else {
+            if asked { flow.path.append(.credentials(signUp: false)) }
+            return
+        }
+        working = true
+        error = nil
+        Task {
+            defer { working = false }
+            do {
+                let next = try await AccountStore.shared.signIn(email: EmailRule.trimmed(flow.email), password: password,
+                                                                 mode: flow.mode, follower: flow.follower)
+                flow.signUpPassword = nil
+                flow.go(to: next)
+            } catch AuthFailure.invalidCredentials {
+                // Adresse déjà inscrite avec un autre mot de passe : à la personne de l'entrer.
+                flow.signUpPassword = nil
+                if asked { flow.path.append(.credentials(signUp: false)) }
+            } catch let failure as AuthFailure {
+                if asked { error = failure.text }
+            } catch {
+                if asked { self.error = BCRError.from(error).text }
+            }
         }
     }
 
