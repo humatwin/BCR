@@ -9,6 +9,24 @@ struct Reel: Identifiable, Hashable {
     static let placeholders = (0..<4).map { Reel(id: $0, highlight: nil) }
 }
 
+/// Affiches déjà décodées, pour les montrer dès la première image de l'écran.
+@MainActor
+private enum HighlightImages {
+    private static let memory: NSCache<NSString, UIImage> = {
+        let cache = NSCache<NSString, UIImage>()
+        cache.countLimit = 24
+        return cache
+    }()
+
+    static func now(_ clip: String) -> UIImage? {
+        if let image = memory.object(forKey: clip as NSString) { return image }
+        guard let file = HighlightStore.shared.cached(clip, .poster),
+              let image = UIImage(contentsOfFile: file.path) else { return nil }
+        memory.setObject(image, forKey: clip as NSString)
+        return image
+    }
+}
+
 /// Affiche d'un moment fort, gardée sur l'iPhone.
 private struct HighlightImage: View {
     let clip: String
@@ -17,13 +35,13 @@ private struct HighlightImage: View {
     var body: some View {
         Color.clear
             .overlay {
-                if let image { Image(uiImage: image).resizable().scaledToFill() }
+                if let image = image ?? HighlightImages.now(clip) { Image(uiImage: image).resizable().scaledToFill() }
             }
             .clipped()
             .accessibilityHidden(true)
             .task(id: clip) {
-                guard let file = try? await HighlightStore.shared.load(clip, .poster) else { return }
-                image = UIImage(contentsOfFile: file.path)
+                guard (try? await HighlightStore.shared.load(clip, .poster)) != nil else { return }
+                image = HighlightImages.now(clip)
             }
     }
 }
@@ -66,9 +84,11 @@ struct ReelsViewer: View {
         ZStack(alignment: .top) {
             Brand.night.ignoresSafeArea()
             VerticalPager(count: reels.count, index: $index) { position, active in
-                ReelPage(reel: reels[position], position: position, count: reels.count, active: active)
+                ReelPage(reel: reels[position], position: position, count: reels.count, active: active,
+                         current: reels[index].highlight?.id)
             }
             .ignoresSafeArea()
+            .task(id: index) { await prepareNext() }
 
             HStack {
                 Text("home.reels")
@@ -91,6 +111,22 @@ struct ReelsViewer: View {
         .preferredColorScheme(.dark)
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
+    }
+
+    /// Garder deux vidéos d'avance, comme la personne fait défiler vers le haut.
+    private func prepareNext() async {
+        let next = reels.dropFirst(index + 1).prefix(2).compactMap(\.highlight?.id)
+        await HighlightTiming.letCurrentStart(reels[index].highlight?.id)
+        guard !Task.isCancelled else { return }
+        await HighlightStore.shared.prefetch(next, network: .saver)
+    }
+}
+
+private enum HighlightTiming {
+    /// Une vidéo encore en lecture directe garde le réseau pour elle au départ.
+    static func letCurrentStart(_ clip: String?) async {
+        guard let clip, !HighlightStore.shared.has(clip, .clip) else { return }
+        try? await Task.sleep(for: .seconds(1))
     }
 }
 
@@ -159,11 +195,13 @@ private struct ReelPage: View {
     let position: Int
     let count: Int
     let active: Bool
+    /// Vidéo à l'écran, qui passe avant ses voisines.
+    let current: String?
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
             if let item = reel.highlight {
-                SignedHighlightVideo(clip: item.id, active: active)
+                SignedHighlightVideo(clip: item.id, active: active, current: current)
             } else {
                 placeholder
             }
@@ -223,11 +261,14 @@ private struct ReelPage: View {
 private struct SignedHighlightVideo: View {
     let clip: String
     let active: Bool
+    let current: String?
     @State private var url: URL?
     @State private var signedAt = Date.distantPast
     @State private var failed = false
     @State private var attempt = 0
     @State private var started = false
+    /// Attente assez longue pour mériter une roue. Avant, l'affiche suffit.
+    @State private var slow = false
 
     private struct Load: Hashable {
         let active: Bool
@@ -239,7 +280,7 @@ private struct SignedHighlightVideo: View {
             Brand.night
             HighlightImage(clip: clip)
             if let url {
-                ReelVideo(url: url, active: active, started: $started).id(url)
+                ReelVideo(clip: clip, url: url, active: active, started: $started).id(url)
             }
             if failed {
                 VStack {
@@ -248,17 +289,25 @@ private struct SignedHighlightVideo: View {
                 }
                 .padding(Brand.Space.lg)
                 .background(Brand.night.opacity(0.7), in: RoundedRectangle(cornerRadius: Brand.radius))
-            } else if active && !started {
+            } else if waiting && slow {
                 ProgressView().tint(Brand.white)
             }
         }
         .task(id: Load(active: active, attempt: attempt)) { await prepare() }
+        .task(id: waiting) {
+            slow = false
+            guard waiting else { return }
+            try? await Task.sleep(for: .seconds(2))
+            if !Task.isCancelled { slow = true }
+        }
         .task(id: started) {
             // La lecture a démarré : garder une copie sans ralentir le départ.
             guard started, url?.isFileURL == false else { return }
             _ = try? await HighlightStore.shared.load(clip, .clip)
         }
     }
+
+    private var waiting: Bool { active && !started }
 
     private func prepare() async {
         failed = false
@@ -267,22 +316,29 @@ private struct SignedHighlightVideo: View {
             return
         }
         guard active else {
-            // Vidéo voisine : la préparer en Wi-Fi, après avoir laissé démarrer celle à l'écran.
-            try? await Task.sleep(for: .seconds(1.5))
+            // Vidéo voisine : la préparer, lecteur compris, après celle à l'écran.
+            await HighlightTiming.letCurrentStart(current)
             guard !Task.isCancelled,
-                  let file = try? await HighlightStore.shared.load(clip, .clip, wifiOnly: true),
+                  let file = try? await HighlightStore.shared.load(clip, .clip, network: .saver),
                   !Task.isCancelled else { return }
             show(file)
             return
         }
         // Un lien dure 60 secondes : le garder s'il est encore bon, sinon en demander un autre.
         if url != nil, Date().timeIntervalSince(signedAt) < 45 { return }
-        do {
-            let signed = try await HighlightMedia.signedURL(clip)
+        // Une coupure brève se répare seule avant d'afficher une erreur.
+        for pause in [0.5, 1.5, nil] as [Double?] {
+            if let signed = try? await HighlightMedia.signedURL(clip) {
+                guard !Task.isCancelled else { return }
+                signedAt = Date()
+                show(signed)
+                return
+            }
             guard !Task.isCancelled else { return }
-            signedAt = Date()
-            show(signed)
-        } catch { if !Task.isCancelled { failed = true } }
+            guard let pause else { break }
+            try? await Task.sleep(for: .seconds(pause))
+        }
+        if !Task.isCancelled { failed = true }
     }
 
     private func show(_ new: URL) {
@@ -298,8 +354,15 @@ private struct ReelVideo: View {
     let url: URL
     let active: Bool
     @Binding var started: Bool
-    @StateObject private var playback = ReelPlayback()
+    @StateObject private var playback: ReelPlayback
     @State private var paused = false
+
+    init(clip: String, url: URL, active: Bool, started: Binding<Bool>) {
+        self.url = url
+        self.active = active
+        _started = started
+        _playback = StateObject(wrappedValue: ReelPlayers.shared.take(clip) ?? ReelPlayback())
+    }
 
     var body: some View {
         PlayerLayerView(player: playback.player)
@@ -328,6 +391,34 @@ private struct ReelVideo: View {
     }
 }
 
+/// Lecteur préparé avant le toucher, pour le premier moment fort de l'accueil. Un seul à la fois,
+/// et rien sans fichier local : aucune donnée n'est téléchargée ici.
+@MainActor
+final class ReelPlayers {
+    static let shared = ReelPlayers()
+    private var ready: (clip: String, playback: ReelPlayback)?
+
+    private init() {
+        NotificationCenter.default.addObserver(
+            forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { ReelPlayers.shared.ready = nil }
+        }
+    }
+
+    func prepare(_ clip: String) {
+        guard ready?.clip != clip, let file = HighlightStore.shared.cached(clip, .clip) else { return }
+        let playback = ReelPlayback()
+        playback.load(file)
+        ready = (clip, playback)
+    }
+
+    fileprivate func take(_ clip: String) -> ReelPlayback? {
+        guard let ready, ready.clip == clip else { return nil }
+        self.ready = nil
+        return ready.playback
+    }
+}
+
 @MainActor
 private final class ReelPlayback: ObservableObject {
     let player = AVQueuePlayer()
@@ -341,6 +432,8 @@ private final class ReelPlayback: ObservableObject {
         guard loaded != url else { return }
         loaded = url
         player.isMuted = false
+        // Un fichier local n'a rien à attendre : démarrer aussitôt.
+        player.automaticallyWaitsToMinimizeStalling = !url.isFileURL
         status = player.observe(\.timeControlStatus) { [weak self] player, _ in
             guard player.timeControlStatus == .playing else { return }
             Task { @MainActor in self?.started = true }
