@@ -8,6 +8,16 @@
 
 **Backend branch** `dev/backend`. Production is read-only. Staging uses disposable fixtures only. Never replay the historical import in production.
 
+## Inscriptions bloquées • 2026-12-25
+
+Demande du propriétaire : trouver pourquoi des personnes téléchargent l'app sans réussir à s'inscrire. Production lue en agrégats : 59 comptes, 54 inscrits, 5 arrêtés en route, aucune erreur serveur dans les 24 h de journaux conservées.
+
+- 2 comptes d'une université (Microsoft 365) : adresse confirmée 15 et 16 s après la création, depuis un Windows sur une adresse IP de Microsoft (4.204.x), puis plus rien. L'antivirus a très probablement ouvert le lien avant la personne, qui tombait ensuite sur « Mot de passe oublié ? Ce lien a expiré ».
+- 1 adresse mal tapée (domaine « outook.com ») : courriel perdu, et l'écran de confirmation n'avait pas de retour.
+- 2 comptes confirmés sur iPhone, jamais revenus se connecter dans l'app.
+
+Corrections préparées, rien d'installé en production : page `/confirmer` avec bouton (dépôt `BCR-site`), modèle `confirmation.html` ([ordre d'installation](docs/mise-en-production.md)), app iPhone (faute de frappe signalée, retour possible, connexion automatique au retour du courriel, reprise après fermeture). Non vérifié : un vrai courriel de bout en bout, compilation de l'app sur Mac.
+
 ## Production check at 17:46 UTC
 
 Supabase BCR, project `lzqcugneykyvfzttbjdm`. Read-only counts change with ingestion.
