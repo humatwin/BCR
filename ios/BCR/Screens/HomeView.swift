@@ -176,7 +176,11 @@ extension HomeView {
         reels = visible.isEmpty ? Reel.placeholders : visible
         // Continue même si la personne change d'onglet.
         let clips = visible.compactMap(\.highlight?.id)
-        Task(priority: .utility) { await HighlightStore.shared.prefetch(clips) }
+        Task(priority: .utility) {
+            // La première est la plus souvent touchée : prête même hors Wi-Fi.
+            await HighlightStore.shared.prefetch(Array(clips.prefix(1)), network: .saver)
+            await HighlightStore.shared.prefetch(Array(clips.dropFirst()), network: .wifi)
+        }
     }
 
 

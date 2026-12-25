@@ -75,6 +75,36 @@ enum EmailRule {
         let value = trimmed(email)
         return value.contains("@") && value.count >= 5
     }
+
+    private static let common = ["gmail.com", "hotmail.com", "hotmail.ca", "hotmail.fr", "outlook.com", "outlook.fr",
+                                 "live.ca", "live.com", "icloud.com", "yahoo.com", "yahoo.ca", "yahoo.fr",
+                                 "videotron.ca"]
+    /// Vrais services à une lettre d'un domaine courant : jamais corrigés.
+    private static let genuine = ["mail.com", "ymail.com", "email.com"]
+
+    /// Adresse probable quand le domaine a une seule faute de frappe (« outook.com »). Le courriel de
+    /// confirmation partirait sinon vers une boîte qui n'existe pas. C'est une suggestion, jamais un refus.
+    static func suggestion(for email: String) -> String? {
+        let value = trimmed(email)
+        guard let at = value.lastIndex(of: "@") else { return nil }
+        let domain = value[value.index(after: at)...].lowercased()
+        guard !common.contains(domain), !genuine.contains(domain),
+              let match = common.first(where: { isOneTypo(domain, $0) }) else { return nil }
+        return String(value[...at]) + match
+    }
+
+    /// Une lettre ajoutée, oubliée, remplacée, ou deux lettres voisines inversées.
+    private static func isOneTypo(_ typed: String, _ expected: String) -> Bool {
+        let a = Array(typed), b = Array(expected)
+        guard abs(a.count - b.count) <= 1 else { return false }
+        var start = 0
+        while start < min(a.count, b.count), a[start] == b[start] { start += 1 }
+        var end = 0
+        while end < min(a.count, b.count) - start, a[a.count - 1 - end] == b[b.count - 1 - end] { end += 1 }
+        let left = Array(a[start..<(a.count - end)]), right = Array(b[start..<(b.count - end)])
+        if left.count <= 1, right.count <= 1 { return true }
+        return left.count == 2 && right.count == 2 && left[0] == right[1] && left[1] == right[0]
+    }
 }
 
 /// Code reçu par courriel : 6 à 10 chiffres selon le réglage de Supabase Auth.

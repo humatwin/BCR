@@ -310,6 +310,8 @@
 "auth.password.hint" = "你的密码";
 "auth.password.again" = "确认密码";
 "auth.password.rule" = "至少 8 个字符。";
+"auth.password.mismatch" = "两次输入的密码不一致。";
+"auth.email.suggest %@" = "请检查邮箱地址。您是否想输入 %@？请更正；如果地址无误，请再次点击按钮。";
 "auth.forgot" = "忘记密码";
 "auth.recover.lead" = "输入你的账号邮箱。你将收到一个用于设置新密码的验证码。";
 "auth.recover.action" = "发送验证码";

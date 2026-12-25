@@ -55,8 +55,8 @@ final class HighlightStoreTests: XCTestCase {
         let counter = Counter()
         let store = store(counter)
         _ = try await store.load(clip, .clip)
-        await store.prefetch([clip, other])
-        await store.prefetch([clip, other])
+        await store.prefetch([clip, other], network: .wifi)
+        await store.prefetch([clip, other], network: .wifi)
         XCTAssertNotNil(store.cached(clip, .clip))
         XCTAssertNotNil(store.cached(other, .clip))
         let downloads = await counter.value
@@ -66,15 +66,31 @@ final class HighlightStoreTests: XCTestCase {
     func testPrefetchStaysOnWiFiAndContinuesAfterAFailure() async {
         let directory = directory!
         let failing = clip
-        let store = HighlightStore(directory: directory) { clip, _, wifiOnly in
-            guard wifiOnly, clip != failing else { throw URLError(.notConnectedToInternet) }
+        let store = HighlightStore(directory: directory) { clip, _, network in
+            guard network == .wifi, clip != failing else { throw URLError(.notConnectedToInternet) }
             let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
             try Data(count: 10).write(to: file)
             return file
         }
-        await store.prefetch([clip, other])
+        await store.prefetch([clip, other], network: .wifi)
         XCTAssertNil(store.cached(clip, .clip))
         XCTAssertNotNil(store.cached(other, .clip))
+    }
+
+    func testVideoOnScreenRetriesWhenWiFiOnlyRequestFails() async throws {
+        let store = HighlightStore(directory: directory) { _, _, network in
+            try await Task.sleep(for: .milliseconds(100))
+            guard network == .any else { throw URLError(.notConnectedToInternet) }
+            let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            try Data(count: 10).write(to: file)
+            return file
+        }
+        let clip = clip
+        async let prefetch: Void = store.prefetch([clip], network: .wifi)
+        try await Task.sleep(for: .milliseconds(20))
+        _ = try await store.load(clip, .clip)
+        await prefetch
+        XCTAssertNotNil(store.local(clip, .clip))
     }
 
     func testFailureIsNotKept() async {
