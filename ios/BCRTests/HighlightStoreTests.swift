@@ -90,7 +90,7 @@ final class HighlightStoreTests: XCTestCase {
         try await Task.sleep(for: .milliseconds(20))
         _ = try await store.load(clip, .clip)
         await prefetch
-        XCTAssertTrue(store.has(clip, .clip))
+        XCTAssertNotNil(store.local(clip, .clip))
     }
 
     func testFailureIsNotKept() async {

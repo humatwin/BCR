@@ -2,7 +2,7 @@
 
 ## Moments forts gardés sur l’iPhone · 22 décembre 2026
 
-Une vidéo déjà vue et son affiche restent dans les caches de l’app (`HighlightStore`, 200 Mo au plus, 30 jours sans lecture) : elles s’ouvrent sans téléchargement, même après un redémarrage. L’affiche remplace l’écran noir pendant le départ. À l’ouverture de l’accueil, les quatre moments forts se téléchargent d’avance, en Wi-Fi seulement (demande de JN). Le premier se télécharge aussi hors Wi-Fi, et son lecteur est prêt avant le toucher ; dans le lecteur, les deux vidéos suivantes se préparent. Jamais en mode données réduites. L’affiche tient lieu d’attente : la roue n’apparaît qu’après 2 s, et une coupure brève est réessayée avant d’afficher une erreur. Aucun changement du serveur. Part avec la 2.0.1 (build 20261225).
+Une vidéo déjà vue et son affiche restent dans les caches de l’app (`HighlightStore`, 200 Mo au plus, 30 jours sans lecture) : elles s’ouvrent sans téléchargement, même après un redémarrage. L’affiche remplace l’écran noir pendant le départ. À l’ouverture de l’accueil, les quatre moments forts se téléchargent d’avance, en Wi-Fi seulement (demande de JN). Le premier se télécharge aussi hors Wi-Fi ; dans le lecteur, les deux vidéos suivantes se préparent. Jamais en mode données réduites. L’affiche tient lieu d’attente : la roue n’apparaît qu’après 2 s, et une coupure brève est réessayée avant d’afficher une erreur. Aucun changement du serveur. Part avec la 2.0.1 (build 20261225).
 
 ## Rappel des courriels indésirables · 22 décembre 2026
 

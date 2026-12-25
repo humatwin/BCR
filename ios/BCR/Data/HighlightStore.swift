@@ -31,7 +31,7 @@ actor HighlightStore {
 
     /// Fichier déjà sur l'iPhone, sans attente. La date de lecture sert au ménage.
     nonisolated func cached(_ clip: String, _ part: Part) -> URL? {
-        guard let file = file(clip, part), FileManager.default.fileExists(atPath: file.path) else { return nil }
+        guard let file = local(clip, part) else { return nil }
         try? FileManager.default.setAttributes([.modificationDate: Date()], ofItemAtPath: file.path)
         return file
     }
@@ -71,9 +71,10 @@ actor HighlightStore {
         }
     }
 
-    /// Présence du fichier, sans le compter comme une lecture.
-    nonisolated func has(_ clip: String, _ part: Part) -> Bool {
-        file(clip, part).map { FileManager.default.fileExists(atPath: $0.path) } ?? false
+    /// Fichier déjà sur l'iPhone, sans le compter comme une lecture.
+    nonisolated func local(_ clip: String, _ part: Part) -> URL? {
+        guard let file = file(clip, part), FileManager.default.fileExists(atPath: file.path) else { return nil }
+        return file
     }
 
     /// L'identifiant vient du serveur : n'accepter qu'un UUID comme nom de fichier.

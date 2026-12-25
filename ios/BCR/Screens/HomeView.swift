@@ -148,9 +148,7 @@ struct HomeView: View {
         .sheet(item: $webPage) { page in
             BCRWebView(url: page.url).ignoresSafeArea()
         }
-        .fullScreenCover(item: $openedReel, onDismiss: {
-            if let first = reels.first?.highlight?.id { ReelPlayers.shared.prepare(first) }
-        }) { reel in
+        .fullScreenCover(item: $openedReel) { reel in
             ReelsViewer(reels: viewerReels, start: reel.id)
         }
         #if DEBUG
@@ -179,9 +177,8 @@ extension HomeView {
         // Continue même si la personne change d'onglet.
         let clips = visible.compactMap(\.highlight?.id)
         Task(priority: .utility) {
-            // La première est la plus souvent touchée : prête même hors Wi-Fi, lecteur compris.
+            // La première est la plus souvent touchée : prête même hors Wi-Fi.
             await HighlightStore.shared.prefetch(Array(clips.prefix(1)), network: .saver)
-            if let first = clips.first { ReelPlayers.shared.prepare(first) }
             await HighlightStore.shared.prefetch(Array(clips.dropFirst()), network: .wifi)
         }
     }

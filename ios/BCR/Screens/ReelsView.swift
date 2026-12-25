@@ -125,7 +125,7 @@ struct ReelsViewer: View {
 private enum HighlightTiming {
     /// Une vidéo encore en lecture directe garde le réseau pour elle au départ.
     static func letCurrentStart(_ clip: String?) async {
-        guard let clip, !HighlightStore.shared.has(clip, .clip) else { return }
+        guard let clip, HighlightStore.shared.local(clip, .clip) == nil else { return }
         try? await Task.sleep(for: .seconds(1))
     }
 }
@@ -270,6 +270,14 @@ private struct SignedHighlightVideo: View {
     /// Attente assez longue pour mériter une roue. Avant, l'affiche suffit.
     @State private var slow = false
 
+    init(clip: String, active: Bool, current: String?) {
+        self.clip = clip
+        self.active = active
+        self.current = current
+        // Vidéo déjà sur l'iPhone : son lecteur existe dès la première image de l'écran.
+        _url = State(initialValue: HighlightStore.shared.local(clip, .clip))
+    }
+
     private struct Load: Hashable {
         let active: Bool
         let attempt: Int
@@ -280,7 +288,7 @@ private struct SignedHighlightVideo: View {
             Brand.night
             HighlightImage(clip: clip)
             if let url {
-                ReelVideo(clip: clip, url: url, active: active, started: $started).id(url)
+                ReelVideo(url: url, active: active, started: $started).id(url)
             }
             if failed {
                 VStack {
@@ -354,15 +362,8 @@ private struct ReelVideo: View {
     let url: URL
     let active: Bool
     @Binding var started: Bool
-    @StateObject private var playback: ReelPlayback
+    @StateObject private var playback = ReelPlayback()
     @State private var paused = false
-
-    init(clip: String, url: URL, active: Bool, started: Binding<Bool>) {
-        self.url = url
-        self.active = active
-        _started = started
-        _playback = StateObject(wrappedValue: ReelPlayers.shared.take(clip) ?? ReelPlayback())
-    }
 
     var body: some View {
         PlayerLayerView(player: playback.player)
@@ -388,34 +389,6 @@ private struct ReelVideo: View {
 
     private func update() {
         if active && !paused { playback.player.play() } else { playback.player.pause() }
-    }
-}
-
-/// Lecteur préparé avant le toucher, pour le premier moment fort de l'accueil. Un seul à la fois,
-/// et rien sans fichier local : aucune donnée n'est téléchargée ici.
-@MainActor
-final class ReelPlayers {
-    static let shared = ReelPlayers()
-    private var ready: (clip: String, playback: ReelPlayback)?
-
-    private init() {
-        NotificationCenter.default.addObserver(
-            forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main) { _ in
-            MainActor.assumeIsolated { ReelPlayers.shared.ready = nil }
-        }
-    }
-
-    func prepare(_ clip: String) {
-        guard ready?.clip != clip, let file = HighlightStore.shared.cached(clip, .clip) else { return }
-        let playback = ReelPlayback()
-        playback.load(file)
-        ready = (clip, playback)
-    }
-
-    fileprivate func take(_ clip: String) -> ReelPlayback? {
-        guard let ready, ready.clip == clip else { return nil }
-        self.ready = nil
-        return ready.playback
     }
 }
 
