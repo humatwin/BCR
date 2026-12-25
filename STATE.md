@@ -16,7 +16,7 @@ Demande du propriétaire : trouver pourquoi des personnes téléchargent l'app s
 - 1 adresse mal tapée (domaine « outook.com ») : courriel perdu, et l'écran de confirmation n'avait pas de retour.
 - 2 comptes confirmés sur iPhone, jamais revenus se connecter dans l'app.
 
-Corrections préparées, rien d'installé en production : page `/confirmer` avec bouton (dépôt `BCR-site`), modèle `confirmation.html` ([ordre d'installation](docs/mise-en-production.md)), app iPhone (faute de frappe signalée, retour possible, connexion automatique au retour du courriel, reprise après fermeture). Non vérifié : un vrai courriel de bout en bout, compilation de l'app sur Mac.
+En production depuis le 2026-12-25, avec l'accord de JN : page `/confirmer` avec bouton (dépôt `BCR-site`), modèle `confirmation.html` et limite de 100 courriels par heure ([détails](docs/mise-en-production.md)). Préparé, pas encore dans l'App Store : app iPhone (PR 81) (faute de frappe signalée, retour possible, connexion automatique au retour du courriel, reprise après fermeture). Non vérifié : un vrai courriel de bout en bout, compilation de l'app sur Mac.
 
 ## Production check at 17:46 UTC
 
