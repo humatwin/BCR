@@ -338,6 +338,8 @@
 "auth.password.hint" = "Your password";
 "auth.password.again" = "Confirm the password";
 "auth.password.rule" = "8 characters or more.";
+"auth.password.mismatch" = "The two passwords do not match.";
+"auth.email.suggest %@" = "Check your address. Did you mean %@? Correct it, or tap the button again if it is right.";
 "auth.forgot" = "Forgot password";
 "auth.recover.lead" = "Enter your account address. You will receive a code to choose a new password.";
 "auth.recover.action" = "Send the code";
