@@ -303,6 +303,12 @@ Non vérifié : suites 11 à 13 (elles exigent un staging vide), appel HTTP avec
 
 Étape validée par le propriétaire le 2026-12-20 (PR 22).
 
+## Taxes incluses dans les tarifs de BCR • 2026-12-22
+
+Décision de JN. [Guide](docs/taxes-bcr.md). Aucun prix, code ni contrat changé. Le calcul des taxes en plus, préparé le même jour, a été retiré avant fusion et n'a jamais été installé. Aucun coût.
+
+Constat au même moment, en lecture seule : compte Stripe live activé (paiements et virements permis, virements manuels). le formulaire de Stripe sur le modèle d'affaires est envoyé, réponse attendue (échéance du 2027-01-05). Les trois secrets ont été posés par JN à 18 h 01 UTC : `bcr-stripe` et `bcr-web` ne répondent plus 503. Aucune vente réelle encore. Défaut connu : un achat d'invité ne relit pas l'abonnement Pro, donc un photographe renouvelé peut payer 11 % jusqu'à sa prochaine visite.
+
 ## Site web d'administration • 2026-12-20
 
 [Guide](docs/site-admin.md). Demande du propriétaire : contrôler l'app depuis un site web séparé et retirer l'administration de l'app iPhone (le compte reste administrateur en base et s'utilise comme athlète dans l'app ; le retrait des écrans se fait dans le fil iPhone). Hébergement choisi : Cloudflare Pages + Cloudflare Access, gratuits. Site `admin-web/` (React, TypeScript, Vite) : connexion, 2FA TOTP, tableau de bord, courtes vidéos (import, attribution, publication avec attestation des droits), annonces, fiches et usurpation, signalements, photos, comptes, réglages sportifs, santé de la collecte, journal des actions, section Journal BCR en attente de son backend.
