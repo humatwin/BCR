@@ -14,6 +14,13 @@
 - [ ] Publier le site (`src/handoff.js`), puis tester sur iPhone : un clic, studio ouvert sans connexion ; second clic sur le même lien refusé.
 - [ ] Reporter `db/backend/50` et `supabase/functions/bcr-handoff` sur dev/backend.
 
+## Analyste IA · mauvais cadrages · 25 décembre 2026
+
+- [x] Compenser la caméra qui bouge, recadrer les vues larges et verticales, mieux suivre le joueur éloigné, accepter un coin hors cadre.
+- [ ] Sur iPhone physique, mesurer la durée d’analyse d’une vidéo tremblée et déplacer un coin dans la marge.
+- [ ] Mieux détecter les coups : environ un sur quatre manque, surtout du côté éloigné.
+- [ ] Filmer des matchs de club avec consentement, dans plusieurs gymnases, pour mesurer l’analyse complète en conditions réelles.
+
 ## Analyste IA · 21 décembre 2026
 
 - [x] Ajouter les exercices par côté, la comparaison, le contrôle manuel des fautes directes, le zoom du terrain et actualiser le match exemple.

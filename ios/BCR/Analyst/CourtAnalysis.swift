@@ -10,8 +10,11 @@ struct CourtMap: Sendable {
     static let initial = [FloorPoint(0.35,0.35), FloorPoint(0.65,0.35),
                           FloorPoint(0.8,0.9), FloorPoint(0.2,0.9)]
 
+    /// Un coin coupé par le bord de l'image se place dans la marge autour d'elle.
+    static let reach = -0.5...1.5
+
     init?(_ p: [FloorPoint]) {
-        guard p.count == 4, p.allSatisfy({ (0...1).contains($0.x) && (0...1).contains($0.y) }),
+        guard p.count == 4, p.allSatisfy({ Self.reach.contains($0.x) && Self.reach.contains($0.y) }),
               p[1].x - p[0].x > 0.06, p[2].x - p[3].x > 0.09,
               p[3].y - p[0].y > 0.1, p[2].y - p[1].y > 0.1 else { return nil }
         for i in p.indices {
