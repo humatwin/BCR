@@ -4,6 +4,8 @@
 # Ne se connecte jamais à Supabase.
 set -euo pipefail
 umask 077
+# Sans langue définie, PostgreSQL refuse de démarrer sur macOS.
+export LC_ALL=C
 
 HOME_DIR="${BCR_BACKUP_HOME:-$HOME/Library/Application Support/BCR-sauvegardes}"
 DEST="${BCR_BACKUP_DEST:-$HOME/BCR-sauvegardes}"
