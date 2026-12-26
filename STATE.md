@@ -333,3 +333,7 @@ Dans le rapport Analyste IA, la vidéo garde sa position en passant du mode int�
 ## Photos de tournoi · 20 décembre 2026
 
 Galerie SwiftUI paginée, aperçu agrandi et passage au site en Debug. Le dossier voisin BCR-photo-service contient le studio web, la galerie invitée, le paiement Connect et une démo locale. 134 tests iPhone et 13 tests du service réussis. Compilation iPhone Release sans signature réussie. Essais Chrome avec données fictives et Stripe simulé. Aucun déploiement. Préproduction vérifiée en lecture seule, contrat absent, dix photos par photographe. Voir le guide iPhone.
+
+## Photos d'annonces • 2026-12-26
+
+Première des quatre corrections de performance demandées par JN. Le carrousel de l'accueil retéléchargeait la photo (environ 160 Ko) à chaque tour. `AnnouncementPhotoStore` la garde en mémoire jusqu'à la fermeture de l'app ; une photo remplacée porte un nouvel identifiant, donc rien à invalider. 229 tests réussis sur simulateur iOS 26.2. Non vérifié : appels réseau réels sur un iPhone. Absent de la build 20261227 (2.0.1).
