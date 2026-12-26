@@ -2,7 +2,7 @@
 
 ## Noms Élite lus en un appel · 26 décembre 2026
 
-`EliteDirectory` demandait la fiche complète (`bcr_profile_v1`) de chaque joueur affiché pour savoir si son nom est en cristal. Les noms qui apparaissent ensemble partent maintenant dans un seul appel, `bcr_elite_players_v1`, par lots de 100. Même règle Élite, même revérification après 5 minutes, même réaction à une fiche devenue privée. **Ne pas livrer cette version avant l’installation de la migration 59 (`dev/backend`) en production** : sans elle, les noms Élite des listes restent en texte normal.
+`EliteDirectory` demandait la fiche complète (`bcr_profile_v1`) de chaque joueur affiché pour savoir si son nom est en cristal. Les noms qui apparaissent ensemble partent maintenant dans un seul appel, `bcr_elite_players_v1`, par lots de 100. Même règle Élite, même revérification après 5 minutes, même réaction à une fiche devenue privée. Migration 59 (`dev/backend`) installée en production le 26 décembre avec l’accord de JN : la version peut partir. 232 tests réussis sur simulateur ; pas encore essayé sur iPhone.
 
 ## Analyste IA · mauvais cadrages · 25 décembre 2026
 
