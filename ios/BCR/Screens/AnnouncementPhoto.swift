@@ -12,11 +12,7 @@ enum AnnouncementPhoto {
 final class AnnouncementPhotoStore {
     typealias Fetch = @MainActor (_ photoId: String) async throws -> Data
 
-    static let shared = AnnouncementPhotoStore { photoId in
-        let response: AnnouncementPhoto.Response = try await BCRClient.shared.call(
-            "bcr_announcement_photo_v1", ["p_photo": .string(photoId)])
-        return response.jpeg
-    }
+    static let shared = AnnouncementPhotoStore(fetch: download)
 
     private let memory = NSCache<NSString, UIImage>()
     private var running: [String: Task<UIImage?, Never>] = [:]
@@ -42,6 +38,12 @@ final class AnnouncementPhotoStore {
         }
         running[photoId] = task
         return await task.value
+    }
+
+    private static func download(_ photoId: String) async throws -> Data {
+        let response: AnnouncementPhoto.Response = try await BCRClient.shared.call(
+            "bcr_announcement_photo_v1", ["p_photo": .string(photoId)])
+        return response.jpeg
     }
 }
 
