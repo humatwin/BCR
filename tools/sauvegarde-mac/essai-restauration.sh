@@ -28,7 +28,9 @@ SQL=("$PG_BIN/psql" -X -q -h "$TMP" -U postgres -v ON_ERROR_STOP=1)
   -c "create role authenticated" -c "create role service_role"
 "${SQL[@]}" -d essai -c "drop schema public" -c "create schema extensions" \
   -c "create extension pgcrypto schema extensions" \
-  -c "create extension \"uuid-ossp\" schema extensions"
+  -c "create extension \"uuid-ossp\" schema extensions" \
+  -c "create extension pg_trgm schema extensions" \
+  -c "create extension unaccent schema extensions"
 
 # Les objets liés à des extensions propres à Supabase peuvent manquer ici.
 # Les données, elles, doivent toutes entrer.

@@ -489,4 +489,6 @@ Reste de côté : 615 rencontres des 12 tournois reconnus sans correspondance ex
 
 La production est au forfait gratuit, sans sauvegarde automatique. JN a choisi une copie sur son Mac « pour l'instant », pas le forfait Pro. Scripts dans [tools/sauvegarde-mac](tools/sauvegarde-mac/README.md) : `pg_dump` en lecture seule, mot de passe dans le trousseau, copie rejetée si elle est illisible ou incomplète, essai de restauration local.
 
-Tests sur PostgreSQL 16 local avec une base fictive : copie, second passage sans effet, rotation, restauration (comptes identiques), table manquante refusée. Non vérifié ici : trousseau, launchd et vraie production. Base inchangée, aucun coût.
+Tests sur PostgreSQL 16 local avec une base fictive : copie, second passage sans effet, rotation, restauration (comptes identiques), table manquante refusée. Base inchangée, aucun coût.
+
+Activée par JN le 2026-12-26 : première copie réelle à 10 h 35 (18,8 Mo). Essai de restauration local : 192 tables avec données sur 192, comptes identiques à la production (59 comptes, 38 fiches associées, 75 940 participations, 17 669 résultats, 24 715 cotes). Deux index `pg_trgm` manquaient dans l'essai ; il active maintenant cette extension. Non vérifié : première copie automatique du lendemain et restauration dans un projet Supabase.

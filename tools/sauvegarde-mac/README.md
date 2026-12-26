@@ -28,4 +28,4 @@ Copie immédiate : `sauvegarder.sh --force`. Arrêt : `launchctl bootout gui/$(i
 
 ## Restaurer
 
-`essai-restauration.sh` restaure la dernière copie dans un PostgreSQL local temporaire, sans toucher à Supabase. Une vraie restauration se fait d'abord dans un nouveau projet Supabase, jamais par-dessus la production sans l'accord de JN. `auth` et `storage` y existent déjà : n'y charger que les données. Cette procédure n'a pas encore été répétée sur un projet Supabase.
+`essai-restauration.sh` restaure la dernière copie dans un PostgreSQL local temporaire, sans toucher à Supabase. Une vraie restauration se fait d'abord dans un nouveau projet Supabase, jamais par-dessus la production sans l'accord de JN. Activer d'abord les extensions `pg_trgm`, `unaccent`, `http` et `pg_cron`. `auth` et `storage` y existent déjà : n'y charger que les données. Cette procédure n'a pas encore été répétée sur un projet Supabase.

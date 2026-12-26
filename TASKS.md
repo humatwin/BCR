@@ -7,7 +7,8 @@
 - [x] Service Cloud Run `bcr-media-prod`, réveil du traitement des photos et adresse dans l'app (2026-12-22 UTC).
 - [x] Site admin relié à la production (2026-12-22, accord de JN) — [guide](docs/site-admin.md).
 - [x] Matchs du premier import confirmés par tournamentsoftware remis dans les statistiques (migration 56, 2026-12-22).
-- [ ] Sauvegarde quotidienne de la production sur le Mac de JN (son choix du 2026-12-26, « pour l'instant ») — [guide](tools/sauvegarde-mac/README.md). Scripts testés sur PostgreSQL 16 local ; reste l'activation sur le Mac et le premier essai de restauration réel.
+- [x] Sauvegarde quotidienne de la production sur le Mac de JN (son choix du 2026-12-26, « pour l'instant ») — [guide](tools/sauvegarde-mac/README.md). Active depuis le 2026-12-26, première copie réelle restaurée en local.
+- [ ] Sauvegarde — copie hors du Mac (perte ou panne) et fichiers du stockage ; répéter une restauration dans un nouveau projet Supabase.
 - [ ] Examiner les 615 rencontres du premier import sans correspondance exacte (12 tournois reconnus).
 - [ ] JN : créer son compte en production ; puis lui donner le rôle `admin`, première connexion 2FA et essai d'un live non répertorié dans l'app App Store.
 - [ ] JN : activer Cloudflare Access sur le site admin, avec `/overlay` ouvert.
