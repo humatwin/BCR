@@ -10,7 +10,7 @@
 
 **2026-12-26, migration 60** (`bcr_event_titles_v1`) : la fiche d'un joueur lit en un appel les titres de ses tournois. Suite 60 réussie sur staging (annulée) : même titre que `bcr_app.event_title` pour les 874 tournois. 10 titres : 0,7 ms côté base, contre 106 ms pour 10 `bcr_event_status_v1` (médianes de 3 essais). Retrait vérifié dans une transaction annulée. Installée ensuite en production avec l'accord de JN (`bcr_prod_60_titres_tournois`) : même titre pour les 963 tournois.
 
-**2026-12-26, migration 62** (alertes de panne, demande de JN) : installée et testée sur staging (`bcr_monitoring_v1`), pas encore en production. État exact et limites : [docs/alertes-pannes.md](docs/alertes-pannes.md).
+**2026-12-26, migration 62** (alertes de panne, demande de JN) : installée sur staging (`bcr_monitoring_v1`) et en production avec l'accord de JN (`bcr_prod_62_alertes_de_panne`). Courriel d'essai envoyé depuis la production. État exact et limites : [docs/alertes-pannes.md](docs/alertes-pannes.md).
 
 **Backend branch** `dev/backend`. Production is read-only. Staging uses disposable fixtures only. Never replay the historical import in production.
 

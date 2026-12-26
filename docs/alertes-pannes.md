@@ -49,6 +49,6 @@ Sans secret, tout le reste fonctionne et la page Pannes dit ce qui manque. Pour 
 
 ## État au 2026-12-26
 
-Installée sur staging (`bcr_monitoring_v1`, fonction `bcr-monitor` version 1, tâche `bcr-staging-monitor`), sans secret ni adresse. Pas encore en production.
+Installée sur staging (`bcr_monitoring_v1`, tâche `bcr-staging-monitor`, sans secret ni adresse) et en production avec l'accord de JN (`bcr_prod_62_alertes_de_panne`, tâche `bcr-monitor`, deux secrets posés par JN). Fonction `bcr-monitor` version 1 dans les deux. Empreintes des fonctions SQL identiques. La ligne `insert into bcr_app.monitor_settings` porte en production les valeurs indiquées en commentaire.
 
-Vérifié : [suite 62](../db/tests/62_monitoring.sql) sur staging (annulée) ; retrait dans une transaction annulée, aucun objet restant ; un passage réel complet en 3,9 s sans fausse alerte ; 12 tests Node de la fonction Edge (réseau simulé) ; requête des journaux exécutée en lecture sur la production, où elle retrouve l'erreur réelle du 25 décembre ; page Pannes dans Chromium avec des réponses simulées. Non vérifié : jeton des journaux et vrai courriel.
+Vérifié : [suite 62](../db/tests/62_monitoring.sql) sur staging (annulée) ; retrait dans une transaction annulée, aucun objet restant ; sur staging, une tâche volontairement en échec détectée au passage suivant avec son message exact ; en production, aucune fausse alerte au premier passage, journaux lus avec le jeton, courriel d'essai accepté par Resend ; 12 tests Node ; page Pannes dans Chromium avec des réponses simulées.
