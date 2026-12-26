@@ -49,4 +49,6 @@ Sans secret, tout le reste fonctionne et la page Pannes dit ce qui manque. Pour 
 
 ## État au 2026-12-26
 
-Pas encore installée, ni sur staging ni en production. Vérifié : [suite 62](../db/tests/62_monitoring.sql) et migration sur un PostgreSQL 16 local avec des tables simulées ; 12 tests Node de la fonction Edge (réseau simulé) ; requête des journaux exécutée en lecture sur la production, où elle retrouve l'erreur réelle du 25 décembre ; page Pannes dans Chromium avec des réponses simulées. Non vérifié : retrait, fonction déployée, jeton des journaux et vrai courriel.
+Installée sur staging (`bcr_monitoring_v1`, fonction `bcr-monitor` version 1, tâche `bcr-staging-monitor`), sans secret ni adresse. Pas encore en production.
+
+Vérifié : [suite 62](../db/tests/62_monitoring.sql) sur staging (annulée) ; retrait dans une transaction annulée, aucun objet restant ; un passage réel complet en 3,9 s sans fausse alerte ; 12 tests Node de la fonction Edge (réseau simulé) ; requête des journaux exécutée en lecture sur la production, où elle retrouve l'erreur réelle du 25 décembre ; page Pannes dans Chromium avec des réponses simulées. Non vérifié : jeton des journaux et vrai courriel.
