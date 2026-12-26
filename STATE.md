@@ -484,3 +484,11 @@ Correction, sur accord de JN : [migration 56](db/backend/56_reviewed_history.sql
 Tests : essai complet en production dans une transaction annulée (86 s), mêmes chiffres qu'après installation. Après `refresh_v1()` : 21 223 matchs retenus (17 324 avant), 603 joueurs classés (431), 235 joueurs ont une première cote de double, aucune cote perdue, 47 faux 0 % ramenés à 8 dans les 12 tournois, aucune notification envoyée. API publique : Nathan Bédard 10 victoires sur 26 en 2026, Yanqing Wang 1838 en double (21 matchs). Non vérifié : affichage dans l'app iPhone, qui lit ces mêmes RPC ; retrait de 56 non rejoué. Aucun coût.
 
 Reste de côté : 615 rencontres des 12 tournois reconnus sans correspondance exacte, et les tournois du premier import que la collecte n'a pas relus (aucune preuve disponible).
+
+## Sauvegarde de la production sur le Mac • 2026-12-26
+
+La production est au forfait gratuit, sans sauvegarde automatique. JN a choisi une copie sur son Mac « pour l'instant », pas le forfait Pro. Scripts dans [tools/sauvegarde-mac](tools/sauvegarde-mac/README.md) : `pg_dump` en lecture seule, mot de passe dans le trousseau, copie rejetée si elle est illisible ou incomplète, essai de restauration local.
+
+Tests sur PostgreSQL 16 local avec une base fictive : copie, second passage sans effet, rotation, restauration (comptes identiques), table manquante refusée. Base inchangée, aucun coût.
+
+Activée par JN le 2026-12-26 : première copie réelle à 10 h 35 (18,8 Mo). Essai de restauration local : 192 tables avec données sur 192, comptes identiques à la production (59 comptes, 38 fiches associées, 75 940 participations, 17 669 résultats, 24 715 cotes). Deux index `pg_trgm` manquaient dans l'essai ; il active maintenant cette extension. Non vérifié : première copie automatique du lendemain et restauration dans un projet Supabase.
