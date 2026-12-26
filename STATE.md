@@ -1,5 +1,9 @@
 # BCR handoff • 2026-12-20
 
+## Partage avec lien, défi et demande de note · 26 décembre 2026
+
+Demande de JN, pour faire connaître l’app. Les images partagées portent un code QR vers l’App Store (`AppLink`). Le bouton de partage ouvre un aperçu (`StoryShare.swift`) : image seule pour Instagram, image avec texte et lien pour Messages, ou lien copié pour l’autocollant d’une story. Le face-à-face a son image (`HeadToHeadShare.swift`) : « Défie ce rival » quand la fiche du compte est l’une des deux, « Partager ce face-à-face » sinon. `ReviewPrompt` demande une note après un partage terminé ou quand le titulaire regarde sa fiche après une hausse de sa cote établie, à partir de trois jours d’utilisation, une fois par version et au plus tous les quatre mois ; Apple décide de l’affichage. « Voir les photos » ouvre `bcrapp.ca/?photos`, car l’accueil du site présente maintenant l’app (dépôt `bcr-site`). Aucun changement du serveur. Pas dans la 2.0.1 : à inclure dans la prochaine version.
+
 ## Titres de tournois lus en un appel · 26 décembre 2026
 
 La fiche d’un joueur appelait `bcr_event_status_v1` pour chaque tournoi de sa chronologie, seulement pour afficher son nom. Un seul appel, `bcr_event_titles_v1`, les lit maintenant ensemble (`EventTitles`). Migration 60 (`dev/backend`) installée en production le 26 décembre avec l’accord de JN : la version peut partir. 236 tests réussis sur simulateur ; pas encore essayé sur iPhone.

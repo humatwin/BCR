@@ -934,3 +934,18 @@
 "report.contact" = "联系 BCR";
 "report.player.subject" = "举报 BCR 主页";
 "report.photo.subject" = "举报 BCR 照片";
+
+/* 带链接的分享与挑战 */
+"share.message %@ %@" = "%1$@ 的 BCR 资料。来找到你的：%2$@";
+"share.image" = "分享图片";
+"share.link" = "连同链接发送";
+"share.copy" = "复制 App 链接";
+"share.copied" = "链接已复制";
+"share.copy.hint" = "在 Instagram 中，将链接粘贴到快拍的“链接”贴纸。";
+"share.cta.rivals" = "看看你的对手是谁。";
+"h2h.challenge" = "挑战这位对手";
+"h2h.share" = "分享这次交锋";
+"h2h.story.challenge" = "再战一场？";
+"h2h.story.wins" = "单打胜场";
+"h2h.share.challenge %@ %@" = "再战一场？单打战绩：%1$@。我们的所有比赛都在 BCR：%2$@";
+"h2h.share.neutral %@ %@" = "单打交锋：%1$@。他们的所有比赛都在 BCR：%2$@";

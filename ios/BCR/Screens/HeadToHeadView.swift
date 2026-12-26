@@ -125,6 +125,8 @@ struct HeadToHeadView: View {
         .padding(Brand.Space.lg)
         .background(Brand.raised, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
 
+        H2HShareButton(detail: detail, player: player, opponent: opponent)
+
         VStack(alignment: .leading, spacing: Brand.Space.md) {
             Text("h2h.career")
                 .font(Brand.TypeStyle.sectionDisplay)

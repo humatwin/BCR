@@ -48,6 +48,7 @@ final class MyRatingStore: ObservableObject {
             EliteDirectory.shared.record(loadedProfile)
             profile = loadedProfile
             position = loadedPosition
+            ReviewPrompt.shared.recordRatings(loadedProfile.ratings ?? [], player: id)
             loadedAt = Date()
         } catch {
             // Lecture d'agrément : en cas d'échec, les écrans s'affichent sans elle.

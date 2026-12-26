@@ -1,5 +1,11 @@
 # Work queue
 
+## Partage avec lien, défi et demande de note · 26 décembre 2026
+
+- [x] Code QR et lien de l’App Store sur les images partagées, « Défie ce rival » au face-à-face, demande de note au bon moment.
+- [ ] Sur iPhone physique : partager vers Instagram et Messages, viser le code QR d’une story avec un second téléphone.
+- [ ] Publier le nouvel accueil de bcrapp.ca, puis inclure ces changements dans la version qui suit la 2.0.1.
+
 ## Moments forts plus rapides · 22 décembre 2026
 
 - [x] Garder vidéos et affiches sur l’iPhone, afficher l’affiche au départ, préparer en Wi-Fi les vidéos de l’accueil dès l’ouverture et la vidéo voisine dans le lecteur.

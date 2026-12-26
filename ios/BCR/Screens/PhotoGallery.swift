@@ -12,6 +12,11 @@ enum PhotoSite {
     /// du photographe (toutes versions) et, en Debug seulement, les liens d'achat.
     static let base: URL? = origin(Bundle.main.object(forInfoDictionaryKey: "BCRPhotoURL") as? String ?? "")
 
+    /// Accueil de BCR Photos. `?photos` mène à la boutique, que le site l'ait à `/` ou à `/photos`.
+    static func catalogue(_ base: URL) -> URL {
+        base.appending(path: "/").appending(queryItems: [URLQueryItem(name: "photos", value: nil)])
+    }
+
     static func append(_ page: PlayerMediaPage, to previous: [UUID]) -> [UUID] {
         var seen = Set(previous)
         return previous + page.items.compactMap { item in
@@ -132,7 +137,7 @@ struct ProfilePhotos: View {
             }
             if let base = PhotoSite.base {
                 // Présent aussi dans la version App Store : le libellé ne parle ni d'achat ni de prix (règle Apple 3.1.1).
-                Link(destination: base) { Label("photo.all", systemImage: "photo.on.rectangle") }
+                Link(destination: PhotoSite.catalogue(base)) { Label("photo.all", systemImage: "photo.on.rectangle") }
                     .buttonStyle(BCRButtonStyle(.secondary))
             }
         }

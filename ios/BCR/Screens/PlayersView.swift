@@ -220,6 +220,13 @@ struct PlayerProfileView: View {
             await store.loadIfNeeded()
             if store.profile != nil { UsageTracker.shared.track(.profile, player: store.playerID) }
         }
+        .task {
+            // Cote en hausse : la demande de note attend que le titulaire ait regardé sa fiche.
+            guard account.ownProfile == store.playerID else { return }
+            try? await Task.sleep(for: .seconds(4))
+            guard !Task.isCancelled, store.profile != nil else { return }
+            ReviewPrompt.shared.askAfterRise()
+        }
         .onReceive(NotificationCenter.default.publisher(for: AboutMeStore.saved)) { note in
             // Questionnaire enregistré : la fiche relit ses champs.
             guard note.object as? String == store.playerID else { return }

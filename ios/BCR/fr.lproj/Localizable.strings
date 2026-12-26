@@ -985,3 +985,18 @@
 "report.contact" = "Écrire à BCR";
 "report.player.subject" = "Signaler une fiche BCR";
 "report.photo.subject" = "Signaler une photo BCR";
+
+/* Partage avec lien et défi */
+"share.message %@ %@" = "La fiche de %1$@ dans BCR. Trouve la tienne : %2$@";
+"share.image" = "Partager l'image";
+"share.link" = "Envoyer avec le lien";
+"share.copy" = "Copier le lien de l'app";
+"share.copied" = "Lien copié";
+"share.copy.hint" = "Sur Instagram, colle le lien dans l'autocollant « Lien » de ta story.";
+"share.cta.rivals" = "et découvre tes rivaux.";
+"h2h.challenge" = "Défie ce rival";
+"h2h.share" = "Partager ce face-à-face";
+"h2h.story.challenge" = "On remet ça ?";
+"h2h.story.wins" = "Victoires en simple";
+"h2h.share.challenge %@ %@" = "On remet ça ? En simple : %1$@. Tous nos matchs sont dans BCR : %2$@";
+"h2h.share.neutral %@ %@" = "Face-à-face en simple : %1$@. Tous leurs matchs sont dans BCR : %2$@";
