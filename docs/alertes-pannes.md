@@ -36,7 +36,7 @@ Si la fonction Edge ne répond pas, le réveil fait les contrôles en base et ou
    - `BCR_RESEND_KEY` : clé Resend limitée à l'envoi.
    - `BCR_LOGS_TOKEN` : jeton Supabase limité au projet, droit « Logs : Read only ». Il expire ; une panne « Les erreurs de l'app ne sont plus lues » le signale.
 3. En base : `update bcr_app.monitor_settings set mail_to='…', service_url='…', sources='…'`. L'adresse n'est pas écrite dans ce dépôt public.
-4. `select cron.schedule('bcr-monitor','*/5 * * * *','select bcr_app.monitor_wake();')` (`bcr-staging-monitor` sur staging).
+4. `select cron.schedule('bcr-monitor','2-59/5 * * * *','select bcr_app.monitor_wake();')` (`bcr-staging-monitor` sur staging). Le décalage de 2 minutes évite de s'ajouter aux tâches lourdes des minutes 0, 5, 10…
 5. Site admin › Pannes › « Envoyer un essai ».
 
 Sans secret, tout le reste fonctionne et la page Pannes dit ce qui manque. Pour tout arrêter : `update bcr_app.monitor_settings set enabled=false`.
@@ -52,3 +52,7 @@ Sans secret, tout le reste fonctionne et la page Pannes dit ce qui manque. Pour 
 Installée sur staging (`bcr_monitoring_v1`, tâche `bcr-staging-monitor`, sans secret ni adresse) et en production avec l'accord de JN (`bcr_prod_62_alertes_de_panne`, tâche `bcr-monitor`, deux secrets posés par JN). Fonction `bcr-monitor` version 1 dans les deux. Empreintes des fonctions SQL identiques. La ligne `insert into bcr_app.monitor_settings` porte en production les valeurs indiquées en commentaire.
 
 Vérifié : [suite 62](../db/tests/62_monitoring.sql) sur staging (annulée) ; retrait dans une transaction annulée, aucun objet restant ; sur staging, une tâche volontairement en échec détectée au passage suivant avec son message exact ; en production, aucune fausse alerte au premier passage, journaux lus avec le jeton, courriel d'essai accepté par Resend ; 12 tests Node ; page Pannes dans Chromium avec des réponses simulées.
+
+## Première panne détectée • 2026-12-26, 11 h 35
+
+La recherche de joueurs a dépassé deux fois les 3 secondes permises aux invités. La base était ralentie environ 25 secondes : `bcr_actif.rapprocher()` a duré 27 s au lieu de 3 s, en même temps que cinq autres tâches, dont la surveillance, et l'ouverture de l'app par une personne. Revenue seule au contrôle de 11 h 40. Hors de ce moment, la recherche prend de 50 à 450 ms. Fait : surveillance décalée de 2 minutes (production et staging). Reste : migration 61 (PR 90), qui évite le calcul complet quand rien n'a changé.
