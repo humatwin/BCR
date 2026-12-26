@@ -1,7 +1,7 @@
 -- 61 • Rapprochement des identités : ne rien refaire quand rien n'a changé. Requiert 49. Une transaction.
 -- Avant : toutes les 5 minutes, bcr_actif.rapprocher() réessayait tous les matchs en attente des 14 derniers jours
 -- (1 438 en production le 2026-12-26, 2,8 s en moyenne), presque toujours avec les mêmes données et le même refus.
--- Maintenant : une empreinte des données lues (environ 15 ms) est comparée à celle du dernier passage complet.
+-- Maintenant : une empreinte des données lues est comparée à celle du dernier passage complet.
 --   • Empreinte différente : passage complet, corps de 49 inchangé.
 --   • Empreinte égale : rien à refaire, réponse {"inchange":true}.
 --   • Filet de sécurité : passage complet au moins une fois par heure, pour une correction manuelle que l'empreinte
@@ -9,6 +9,10 @@
 -- L'empreinte est prise AVANT le passage : ce que le passage change lui-même (nouvelle fiche, match intégré)
 -- la rend différente, et le passage suivant réessaie les autres matchs, comme avant.
 -- Verrou, tâche planifiée, signature et droits inchangés. Retrait : db/rollback/61_identity_skip.down.sql.
+-- L'empreinte lit les matchs en attente dans cet index, sans relire toute la table (2 s quand elle n'est plus en mémoire vive).
+create index observations_a_rapprocher on bcr_actif.observations(tid,j,ref,version)
+  where etat='identités à rapprocher';
+
 create table bcr_actif.rapprochement_etat (
   singleton boolean primary key default true check (singleton),
   empreinte text not null,
@@ -23,9 +27,10 @@ create function bcr_actif.rapprocher_empreinte() returns text
 language sql stable set search_path=pg_catalog,bcr_actif as $$
   select concat_ws('/',
     current_date,(now() at time zone 'America/Toronto')::date,
-    -- Matchs : tout ajout, et la liste exacte de ceux en attente (le détail d'une version ne change pas).
-    (select concat_ws('|',count(*),count(*) filter(where etat='identités à rapprocher'),
-       sum(hashtextextended(concat_ws('|',tid,j,ref,version),0)) filter(where etat='identités à rapprocher')) from observations),
+    -- Liste exacte des matchs en attente (le détail d'une version ne change pas). Les autres observations ne
+    -- peuvent que retirer un match de la liste à traiter, jamais en rendre un traitable.
+    (select concat_ws('|',count(*),sum(hashtextextended(concat_ws('|',tid,j,ref,version),0)))
+       from observations where etat='identités à rapprocher'),
     -- Fiches et liste ABC courante : noms et numéros.
     (select concat_ws('|',count(*),sum(hashtextextended(concat_ws('|',id_bcr,nom,cle_interne),0))) from registre),
     (select concat_ws('|',count(*),sum(hashtextextended(concat_ws('|',member_no,full_name),0))) from bcr_sync.current_abc),

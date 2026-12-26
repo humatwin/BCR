@@ -12,3 +12,4 @@ begin
 end $$;
 drop function bcr_actif.rapprocher_empreinte();
 drop table bcr_actif.rapprochement_etat;
+drop index bcr_actif.observations_a_rapprocher;

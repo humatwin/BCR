@@ -56,8 +56,11 @@ begin
   perform pg_temp.passe(true,'nom d''une fiche'); perform pg_temp.passe(false,'repos fiche');
   update bcr_sync.abc set full_name=full_name||' B' where (batch,member_no)=(select batch,member_no from bcr_sync.current_abc order by member_no limit 1);
   if found then perform pg_temp.passe(true,'liste ABC'); perform pg_temp.passe(false,'repos ABC'); end if;
-  insert into bcr_actif.observations(tid,j,ref,version,detail,etat) values(ev,d,'test-61','v2','{}','statut spécial');
-  perform pg_temp.passe(true,'nouvelle version'); perform pg_temp.passe(false,'repos version');
+  insert into bcr_actif.observations(tid,j,ref,version,detail,etat) values(ev,d,'test-61b','v1','{"noms":["Seul Essai"],"membres":["610000003"]}','identités à rapprocher');
+  perform pg_temp.passe(true,'match non identifiable'); perform pg_temp.passe(false,'repos match');
+  -- Une autre version bloque ce match : rien à traiter, donc rien à relancer.
+  insert into bcr_actif.observations(tid,j,ref,version,detail,etat) values(ev,d,'test-61b','v2','{}','statut spécial');
+  perform pg_temp.passe(false,'version bloquante');
   raise notice 'passage sans nouveauté : % ms',round(ms,1);
   perform set_config('t.ms',round(ms,1)::text,true);
 end $$;
