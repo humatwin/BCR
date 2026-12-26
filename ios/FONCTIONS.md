@@ -18,7 +18,7 @@ Mise à jour le 2026-12-16, d'après les droits d'exécution relevés sur le sta
 | `bcr_find_events_v1` | Remplacée par v3 dans l'app | Plus utilisée |
 | `bcr_profile_card_v1` | Fiche joueur : bouton de partage en haut à droite, image story (étape 15) ; le classement en gros vient de `headline` (migration 29), la meilleure cote sans rang | Branchée |
 | `bcr_event_status_v1` | Journées et état de la collecte du tournoi. Le titre dans Fiche joueur → Matchs ouvre la fiche du tournoi par UUID. | Branchée |
-| `bcr_event_titles_v1` | Nom des tournois de la chronologie, Fiche joueur → Matchs, lus par lots de 100 (migration 60). À installer en production avant la version de l'app qui l'appelle | Branchée |
+| `bcr_event_titles_v1` | Nom des tournois de la chronologie, Fiche joueur → Matchs, lus par lots de 100 (migration 60, en production) | Branchée |
 | `bcr_event_day_v1` | Tournoi · Rencontres par tableau et par jour, finales des éditions passées | Branchée |
 | `bcr_match_v1` | Match : joueurs, manches, gagnant, correction en cours | Branchée |
 | `bcr_find_profiles_v1` | Joueurs : recherche (deux lettres minimum), les mieux cotés et les plus actifs d'abord, meilleure cote et tournois de l'année sur chaque ligne (migration 25) | Branchée |

@@ -2,7 +2,7 @@
 
 ## Titres de tournois lus en un appel · 26 décembre 2026
 
-La fiche d’un joueur appelait `bcr_event_status_v1` pour chaque tournoi de sa chronologie, seulement pour afficher son nom. Un seul appel, `bcr_event_titles_v1`, les lit maintenant ensemble (`EventTitles`). **Ne pas livrer cette version avant l’installation de la migration 60 (`dev/backend`) en production** : sans elle, les tournois d’une fiche s’affichent sans leur nom.
+La fiche d’un joueur appelait `bcr_event_status_v1` pour chaque tournoi de sa chronologie, seulement pour afficher son nom. Un seul appel, `bcr_event_titles_v1`, les lit maintenant ensemble (`EventTitles`). Migration 60 (`dev/backend`) installée en production le 26 décembre avec l’accord de JN : la version peut partir. 236 tests réussis sur simulateur ; pas encore essayé sur iPhone.
 
 ## Noms Élite lus en un appel · 26 décembre 2026
 
