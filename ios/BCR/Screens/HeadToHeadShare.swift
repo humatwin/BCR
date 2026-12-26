@@ -105,10 +105,9 @@ struct H2HStoryCard: View {
 
             Spacer(minLength: 24)
             Text(LocalizedStringKey(story.challenge ? "h2h.story.challenge" : "h2h.screen"))
-                .font(.system(size: 130, weight: .black).italic())
+                .font(.system(size: 104, weight: .black).italic())
                 .textCase(.uppercase)
-                .multilineTextAlignment(.center)
-                .lineLimit(2).minimumScaleFactor(0.4)
+                .lineLimit(1).minimumScaleFactor(0.4)
                 .shadow(color: .black.opacity(0.35), radius: 24, y: 12)
             Spacer(minLength: 24)
 
@@ -119,11 +118,14 @@ struct H2HStoryCard: View {
 
             Spacer(minLength: 24)
             VStack(spacing: 0) {
-                HStack(spacing: 48) {
-                    wins(story.left).frame(maxWidth: .infinity, alignment: .trailing)
-                    Text(verbatim: "–").font(.system(size: 160, weight: .black))
+                // Mêmes colonnes que les joueurs : chaque chiffre tombe sous sa photo.
+                HStack(spacing: 40) {
+                    wins(story.left).frame(maxWidth: .infinity)
+                    wins(story.right).frame(maxWidth: .infinity)
+                }
+                .overlay {
+                    Text(verbatim: "–").font(.system(size: 120, weight: .black))
                         .foregroundStyle(Color.white.opacity(0.6))
-                    wins(story.right).frame(maxWidth: .infinity, alignment: .leading)
                 }
                 Text("h2h.story.wins")
                     .font(.system(size: 40, weight: .heavy))
@@ -151,7 +153,7 @@ struct H2HStoryCard: View {
     private func player(_ side: H2HStory.Side) -> some View {
         let parts = BCRFormat.nameParts(side.name)
         return VStack(spacing: 6) {
-            StoryAvatar(photo: side.photo, size: 280)
+            StoryAvatar(photo: side.photo, size: 260)
                 .padding(.bottom, 24)
             if !parts.given.isEmpty {
                 Text(verbatim: parts.given.uppercased())
@@ -163,12 +165,14 @@ struct H2HStoryCard: View {
                 .multilineTextAlignment(.center)
                 .lineLimit(2).minimumScaleFactor(0.5)
         }
+        // Sans hauteur imposée, la pile réduirait les noms avant les espaces.
+        .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity)
     }
 
     private func wins(_ side: H2HStory.Side) -> some View {
         Text(verbatim: "\(side.wins)")
-            .font(.system(size: 280, weight: .black).italic().monospacedDigit())
+            .font(.system(size: 240, weight: .black).italic().monospacedDigit())
             .lineLimit(1).minimumScaleFactor(0.4)
             .shadow(color: .black.opacity(0.35), radius: 24, y: 12)
     }

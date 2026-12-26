@@ -57,7 +57,7 @@ final class GrowthTests: XCTestCase {
         let image = try render(H2HStoryCard(story: story), to: "bcr-growth-defi")
         XCTAssertEqual(try codes(in: image), [AppLink.store.absoluteString])
         let neutral = H2HStory(player: story.left, opponent: side("B", "Li Wu", wins: 0, rating: nil), own: nil)
-        _ = try render(H2HStoryCard(story: neutral), to: "bcr-growth-neutre")
+        XCTAssertEqual(try codes(in: render(H2HStoryCard(story: neutral), to: "bcr-growth-neutre")), [AppLink.store.absoluteString])
     }
 
     func testCatalogueLinkReachesThePhotos() throws {
