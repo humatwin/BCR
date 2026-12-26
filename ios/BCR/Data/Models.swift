@@ -176,9 +176,9 @@ struct SeasonRecord: Sendable, Hashable {
     var winRate: Int? { matches > 0 ? Int((Double(wins) / Double(matches) * 100).rounded()) : nil }
 }
 
-/// Seul le nom du tournoi est lu dans `bcr_event_status_v1`.
-struct EventTitleOnly: Decodable, Sendable {
-    let event: EventTitle
+/// Noms de plusieurs tournois (`bcr_event_titles_v1`). Un tournoi sans nom n'y figure pas.
+struct EventTitleList: Decodable, Sendable {
+    let items: [EventTitle]
 }
 
 struct TimelineRating: Decodable, Sendable {
