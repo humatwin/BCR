@@ -398,4 +398,4 @@ grant execute on function public.bcr_monitor_begin_v1(),public.bcr_monitor_repor
 grant execute on function public.bcr_admin_incidents_v1(integer),public.bcr_admin_incident_test_v1() to authenticated;
 
 -- Horaire, une fois la fonction Edge déployée. En production, la tâche s'appelle bcr-monitor :
---   select cron.schedule('bcr-staging-monitor','*/5 * * * *','select bcr_app.monitor_wake();');
+--   select cron.schedule('bcr-staging-monitor','2-59/5 * * * *','select bcr_app.monitor_wake();');

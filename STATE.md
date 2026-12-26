@@ -10,6 +10,8 @@
 
 **2026-12-26, migration 60** (`bcr_event_titles_v1`) : la fiche d'un joueur lit en un appel les titres de ses tournois. Suite 60 réussie sur staging (annulée) : même titre que `bcr_app.event_title` pour les 874 tournois. 10 titres : 0,7 ms côté base, contre 106 ms pour 10 `bcr_event_status_v1` (médianes de 3 essais). Retrait vérifié dans une transaction annulée. Installée ensuite en production avec l'accord de JN (`bcr_prod_60_titres_tournois`) : même titre pour les 963 tournois.
 
+**2026-12-26, migration 61** (`bcr_identity_skip_v1`) : `rapprocher()` ne réessaie plus les matchs en attente quand rien n'a changé. Avant, en production : 288 passages par jour, 13,5 minutes de calcul en 24 h, 1 438 matchs en attente. Suite 61 réussie sur staging (annulée), retrait compris : le passage évité n'aurait rien changé, et chaque donnée nouvelle relance un passage complet. Un premier essai relisait toute la table des matchs (1,8 s par passage évité dans la vraie tâche) ; l'index partiel `observations_a_rapprocher` corrige cela. Installée en production avec l'accord de JN (`bcr_prod_61_rapprochement_sans_nouveaute`) après le ralentissement de 11 h 35 ([récit](docs/alertes-pannes.md)).
+
 **2026-12-26, migration 62** (alertes de panne, demande de JN) : installée sur staging (`bcr_monitoring_v1`) et en production avec l'accord de JN (`bcr_prod_62_alertes_de_panne`). Courriel d'essai envoyé depuis la production. État exact et limites : [docs/alertes-pannes.md](docs/alertes-pannes.md).
 
 **Backend branch** `dev/backend`. Production is read-only. Staging uses disposable fixtures only. Never replay the historical import in production.
