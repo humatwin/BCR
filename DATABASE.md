@@ -269,3 +269,7 @@ player_claims accepte linked et withdrawn sans preuve. approved et revoked exige
 ## Titres de plusieurs tournois 60
 
 [Migration](db/backend/60_event_titles.sql), [retrait](db/rollback/60_event_titles.down.sql) et [tests](db/tests/60_event_titles.sql). `bcr_event_titles_v1(uuid[])`, ouverte aux invités, renvoie le titre le plus récent de 100 tournois au plus, en un appel au lieu d'un `bcr_event_status_v1` par tournoi. Un tournoi sans titre n'est pas renvoyé. Aucune table ni RPC existante modifiée. Installée le 2026-12-26 sur staging (`bcr_event_titles_v1`) et en production (`bcr_prod_60_titres_tournois`).
+
+## Pannes et alertes 62
+
+[Migration](db/backend/62_monitoring.sql), [retrait](db/rollback/62_monitoring.down.sql), [tests](db/tests/62_monitoring.sql) et [guide](docs/alertes-pannes.md). Pas encore installée. Tables privées sous RLS, sans droit client : `bcr_app.incidents`, `incident_mails` et `monitor_settings` (ligne unique). RPC `bcr_monitor_begin_v1`, `bcr_monitor_report_v1`, `bcr_monitor_mail_v1` (service_role, fonction Edge `bcr-monitor`), `bcr_admin_incidents_v1` et `bcr_admin_incident_test_v1` (administrateur en 2FA). Privées : `monitor_wake` (pg_cron, 5 minutes), `monitor_findings`, `incident_apply`, `finding`, `job_impact`, `cron_grace`, `monitor_time`. Aucune table ni RPC existante modifiée.

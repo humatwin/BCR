@@ -1,0 +1,52 @@
+# Alertes de panne • migration 62
+
+Demande de JN (2026-12-26) : voir les pannes dans le site admin et recevoir un courriel avec toutes les informations. Aucun coût ajouté.
+
+## Fonctionnement
+
+Toutes les 5 minutes, pg_cron appelle `bcr_app.monitor_wake()`, qui réveille la fonction Edge `bcr-monitor` :
+
+1. `bcr_monitor_begin_v1` : contrôles en base. Au plus un passage toutes les 4 minutes, donc un appel extérieur ne déclenche rien de plus.
+2. Essais des lectures publiques, comme un invité : classements, recherche, accueil, connexion, et `bcrapp.ca/confirmer` en production. Deux échecs de suite sont exigés.
+3. Lecture des journaux Supabase : erreurs 5xx vécues par de vrais utilisateurs et refus 429 de la connexion.
+4. `bcr_monitor_report_v1` enregistre et réserve les courriels, Resend les envoie, `bcr_monitor_mail_v1` note le résultat.
+
+Si la fonction Edge ne répond pas, le réveil fait les contrôles en base et ouvre la panne « Les fonctions serveur ne répondent pas ».
+
+| Contrôle en base | Seuil |
+| --- | --- |
+| Tâches `bcr-*` | dernière exécution en échec, échec depuis 15 min, ou retard sur l'horaire (`cron_grace`) |
+| Sources (`monitor_settings.sources`) | aucune lecture acceptée depuis le nombre d'heures réglé |
+| Statistiques | matchs reçus depuis plus d'une heure et pas encore comptés |
+| Suppressions de compte, photos | 5 essais échoués |
+| Taille de la base | 80 % de 500 Mo ; importante à 95 % |
+| Courriels du jour | 70 % de 100 ; importante à 90 %. C'est un minimum : un compte ne garde que son dernier envoi |
+
+## Vie d'une panne
+
+- Une panne qui dure garde une seule ligne et un seul courriel de début. Un retour dans les 30 minutes la rouvre.
+- Le courriel « réglée » part 30 minutes après la fin. Une erreur de l'app est fermée après une heure sans nouvelle erreur.
+- 20 courriels par 24 h au plus : ils partagent la limite Resend des inscriptions. Un envoi échoué est repris jusqu'à 8 fois.
+- Une erreur de l'app contient l'heure, la fonction, le code, la durée, la version de l'app, le message et l'endroit exact dans la base. Jamais l'adresse IP, la ville ni le compte.
+
+## Installation
+
+1. Migration 62, puis déploiement de `bcr-monitor` (`verify_jwt` désactivé).
+2. Secrets des fonctions Edge, posés par JN dans Supabase, jamais dans un message :
+   - `BCR_RESEND_KEY` : clé Resend limitée à l'envoi.
+   - `BCR_LOGS_TOKEN` : jeton Supabase limité au projet, droit « Logs : Read only ». Il expire ; une panne « Les erreurs de l'app ne sont plus lues » le signale.
+3. En base : `update bcr_app.monitor_settings set mail_to='…', service_url='…', sources='…'`. L'adresse n'est pas écrite dans ce dépôt public.
+4. `select cron.schedule('bcr-monitor','*/5 * * * *','select bcr_app.monitor_wake();')` (`bcr-staging-monitor` sur staging).
+5. Site admin › Pannes › « Envoyer un essai ».
+
+Sans secret, tout le reste fonctionne et la page Pannes dit ce qui manque. Pour tout arrêter : `update bcr_app.monitor_settings set enabled=false`.
+
+## Limites
+
+- Si tout Supabase est arrêté, rien ici ne peut envoyer de courriel : il faudrait une surveillance hébergée ailleurs.
+- Une erreur qui n'atteint pas le serveur (plantage de l'app, réseau du téléphone) n'est pas vue.
+- Les sauvegardes sur le Mac ne sont pas surveillées ici.
+
+## État au 2026-12-26
+
+Pas encore installée, ni sur staging ni en production. Vérifié : [suite 62](../db/tests/62_monitoring.sql) et migration sur un PostgreSQL 16 local avec des tables simulées ; 12 tests Node de la fonction Edge (réseau simulé) ; requête des journaux exécutée en lecture sur la production, où elle retrouve l'erreur réelle du 25 décembre ; page Pannes dans Chromium avec des réponses simulées. Non vérifié : retrait, fonction déployée, jeton des journaux et vrai courriel.

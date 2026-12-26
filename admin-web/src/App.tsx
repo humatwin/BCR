@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthGate } from './auth/AuthGate';
 import { Layout } from './components/Layout';
 import { Dashboard } from './pages/Dashboard';
+import { Incidents } from './pages/Incidents';
 import { Videos } from './pages/Videos';
 import { Live } from './pages/Live';
 import { Announcements } from './pages/Announcements';
@@ -21,6 +22,7 @@ export function App() {
         <Routes>
           <Route element={<Layout />}>
             <Route index element={<Dashboard />} />
+            <Route path="pannes" element={<Incidents />} />
             <Route path="videos" element={<Videos />} />
             <Route path="live" element={<Live />} />
             <Route path="annonces" element={<Announcements />} />
