@@ -6,13 +6,52 @@ enum AnnouncementPhoto {
     struct Response: Decodable, Sendable { let jpeg: Data }
 }
 
+/// Photos d'annonces gardées en mémoire : le carrousel recrée ses cartes à chaque tour et ne doit
+/// pas les retélécharger. Une photo remplacée reçoit un nouvel identifiant : rien à invalider.
+@MainActor
+final class AnnouncementPhotoStore {
+    typealias Fetch = @MainActor (_ photoId: String) async throws -> Data
+
+    static let shared = AnnouncementPhotoStore { photoId in
+        let response: AnnouncementPhoto.Response = try await BCRClient.shared.call(
+            "bcr_announcement_photo_v1", ["p_photo": .string(photoId)])
+        return response.jpeg
+    }
+
+    private let memory = NSCache<NSString, UIImage>()
+    private var running: [String: Task<UIImage?, Never>] = [:]
+    private let fetch: Fetch
+
+    init(fetch: @escaping Fetch) {
+        self.fetch = fetch
+        memory.countLimit = AnnouncementRules.homeLimit
+    }
+
+    func cached(_ photoId: String) -> UIImage? { memory.object(forKey: photoId as NSString) }
+
+    /// Les demandes simultanées partagent un téléchargement, qui se termine même si la carte défile.
+    /// Un échec n'est pas gardé : le prochain affichage réessaie.
+    func load(_ photoId: String) async -> UIImage? {
+        if let image = cached(photoId) { return image }
+        if let task = running[photoId] { return await task.value }
+        let task = Task { () -> UIImage? in
+            defer { running[photoId] = nil }
+            guard let data = try? await fetch(photoId), let image = UIImage(data: data) else { return nil }
+            memory.setObject(image, forKey: photoId as NSString)
+            return image
+        }
+        running[photoId] = task
+        return await task.value
+    }
+}
+
 struct AnnouncementBackdrop: View {
     let photoId: String?
     @State private var image: UIImage?
 
     var body: some View {
         GeometryReader { proxy in
-            if let image {
+            if let image = image ?? photoId.flatMap(AnnouncementPhotoStore.shared.cached) {
                 Image(uiImage: image).resizable().scaledToFill()
                     .frame(width: proxy.size.width, height: proxy.size.height)
                     .clipped()
@@ -28,12 +67,10 @@ struct AnnouncementBackdrop: View {
         .accessibilityHidden(true)
         .task(id: photoId) {
             image = nil
-            if let photoId {
-                let response: AnnouncementPhoto.Response? = try? await BCRClient.shared.call(
-                    "bcr_announcement_photo_v1", ["p_photo": .string(photoId)])
-                guard !Task.isCancelled, let response else { return }
-                image = UIImage(data: response.jpeg)
-            }
+            guard let photoId else { return }
+            let loaded = await AnnouncementPhotoStore.shared.load(photoId)
+            guard !Task.isCancelled else { return }
+            image = loaded
         }
     }
 }
