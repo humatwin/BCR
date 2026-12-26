@@ -15,7 +15,7 @@ final class PlayerPreferencesTests: XCTestCase {
     }
 
     func testEliteInOnePoolHighlightsOnlyThatIDUntilDemotion() throws {
-        let directory = EliteDirectory()
+        let directory = EliteDirectory { _ in [] }
         let first = directory.status(for: "BCR-A")
         directory.record(try profile("BCR-A", mixedTier: 6))
         directory.record(try profile("BCR-B", mixedTier: 5))
@@ -26,7 +26,7 @@ final class PlayerPreferencesTests: XCTestCase {
     }
 
     func testRankAloneCannotGrantOrRemoveElite() throws {
-        let directory = EliteDirectory()
+        let directory = EliteDirectory { _ in [] }
         let profile = try profile("BCR-A", mixedTier: 6)
         let row = RankingItem(rank: 1, previousRank: nil, movement: nil, idBcr: profile.idBcr,
                               name: profile.name, province: nil, rating: 2100, uncertainty: nil,
@@ -40,24 +40,83 @@ final class PlayerPreferencesTests: XCTestCase {
         XCTAssertFalse(directory.status(for: row.id).isElite)
     }
 
+    /// Attend une condition au plus 2 s.
+    private func wait(until condition: () -> Bool) async throws {
+        for _ in 0..<100 where !condition() { try await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertTrue(condition())
+    }
+
     func testVisibleNamesShareOneRequestAndIgnoreAnOlderResponse() async throws {
-        let elite = try profile("BCR-1", mixedTier: 6)
         let demoted = try profile("BCR-1", mixedTier: 5)
-        var requests = 0
-        var continuation: CheckedContinuation<PlayerProfile, Never>?
-        let directory = EliteDirectory { _ in
-            requests += 1
+        var requests: [[String]] = []
+        var continuation: CheckedContinuation<Set<String>, Never>?
+        let directory = EliteDirectory { ids in
+            requests.append(ids)
             return await withCheckedContinuation { continuation = $0 }
         }
-        let first = Task { await directory.watch(elite.idBcr) }
-        let second = Task { await directory.watch(elite.idBcr) }
-        defer { first.cancel(); second.cancel() }
-        for _ in 0..<100 where continuation == nil { try await Task.sleep(for: .milliseconds(20)) }
-        XCTAssertEqual(requests, 1)
+        let watchers = ["BCR-1", "BCR-1", "BCR-2"].map { id in Task { await directory.watch(id) } }
+        defer { watchers.forEach { $0.cancel() } }
+        try await wait { continuation != nil }
+        XCTAssertEqual(requests.map(Set.init), [["BCR-1", "BCR-2"]])
+        XCTAssertEqual(requests.first?.count, 2)
         directory.record(demoted)
-        continuation?.resume(returning: elite)
-        await Task.yield()
-        XCTAssertFalse(directory.status(for: elite.idBcr).isElite)
+        continuation?.resume(returning: ["BCR-1", "BCR-2"])
+        try await wait { directory.status(for: "BCR-2").isElite }
+        XCTAssertFalse(directory.status(for: "BCR-1").isElite)
+    }
+
+    func testAScreenOfNamesIsReadInBatchesOfAHundred() async throws {
+        let ids = (0..<130).map { "BCR-\($0)" }
+        var requests: [[String]] = []
+        let directory = EliteDirectory { batch in
+            requests.append(batch)
+            return Set(batch).intersection(["BCR-0", "BCR-129"])
+        }
+        let watchers = ids.map { id in Task { await directory.watch(id) } }
+        defer { watchers.forEach { $0.cancel() } }
+        try await wait { requests.joined().count >= ids.count }
+        try await wait { directory.status(for: "BCR-129").isElite }
+        XCTAssertLessThanOrEqual(requests.map(\.count).max() ?? 0, EliteDirectory.batchSize)
+        XCTAssertEqual(requests.joined().sorted(), ids.sorted())
+        XCTAssertEqual(ids.filter { directory.status(for: $0).isElite }, ["BCR-0", "BCR-129"])
+    }
+
+    func testAMissingPlayerLosesEliteButAFailureChangesNothing() async throws {
+        for fails in [true, false] {
+            var answered = false
+            let directory = EliteDirectory { _ in
+                defer { answered = true }
+                if fails { throw BCRError.offline }
+                return []
+            }
+            directory.record(try profile("BCR-A", mixedTier: 6))
+            // Une division inférieure dans une liste force une nouvelle vérification.
+            let row = RankingItem(rank: 1, previousRank: nil, movement: nil, idBcr: "BCR-A",
+                                  name: "Exemple", province: nil, rating: 1800, uncertainty: nil,
+                                  matches: nil, lastWeek: nil,
+                                  division: try profile("BCR-A", mixedTier: 6).ratings?.first?.division)
+            directory.record(rankings: [row])
+            XCTAssertTrue(directory.status(for: "BCR-A").isElite)
+            let watcher = Task { await directory.watch("BCR-A") }
+            defer { watcher.cancel() }
+            try await wait { answered }
+            try await Task.sleep(for: .milliseconds(50))
+            XCTAssertEqual(directory.status(for: "BCR-A").isElite, fails)
+        }
+    }
+
+    func testANameThatLeavesTheScreenIsNotRequested() async throws {
+        var requests = 0
+        let directory = EliteDirectory { _ in
+            requests += 1
+            return []
+        }
+        let watcher = Task { await directory.watch("BCR-A") }
+        try await Task.sleep(for: .milliseconds(50))
+        watcher.cancel()
+        await watcher.value
+        try await Task.sleep(for: .milliseconds(400))
+        XCTAssertEqual(requests, 0)
     }
 
     func testFavoritesSurviveRelaunchAndNeverCrossAccounts() throws {

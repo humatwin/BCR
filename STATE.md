@@ -1,5 +1,9 @@
 # BCR handoff • 2026-12-20
 
+## Noms Élite lus en un appel · 26 décembre 2026
+
+`EliteDirectory` demandait la fiche complète (`bcr_profile_v1`) de chaque joueur affiché pour savoir si son nom est en cristal. Les noms qui apparaissent ensemble partent maintenant dans un seul appel, `bcr_elite_players_v1`, par lots de 100. Même règle Élite, même revérification après 5 minutes, même réaction à une fiche devenue privée. Migration 59 (`dev/backend`) installée en production le 26 décembre avec l’accord de JN : la version peut partir. 232 tests réussis sur simulateur ; pas encore essayé sur iPhone.
+
 ## Analyste IA · mauvais cadrages · 25 décembre 2026
 
 L’Analyste compense une caméra qui tremble ou un trépied déplacé (`CameraMotion`), agrandit le terrain dans une vue large ou verticale et retrouve mieux le joueur éloigné. Un coin coupé par le cadre se place dans une marge autour de l’image. Sur 333 coups annotés, F1 des coups : 81 → 83 sur le plan d’origine, 25 → 82 en caméra tremblée, 76 → 83 en vue large ; une vidéo verticale, refusée avant, donne 82. Aucun nouveau modèle, aucune dépendance, aucun coût. Suite iOS complète réussie sur simulateur. À vérifier sur iPhone réel : durée d’analyse et déplacement des coins. Voir [le guide](ios/ANALYSTE.md). Fusionné dans dev/frontend le 25 décembre 2026, après l’envoi de la 2.0.1 (build 20261226) à Apple : à inclure dans la prochaine build. Demande de JN le 2026-12-25 : inclus dans la 2.0.1 (build 20261227), qui remplace la build 20261226 en revue chez Apple.

@@ -6,11 +6,17 @@ extension PlayerProfile {
     var isElite: Bool { ratings?.contains { $0.division?.tier == 6 } == true }
 }
 
+private struct ElitePlayers: Decodable, Sendable {
+    let items: [String]
+}
+
 /// La recherche, les matchs et le classement général ne portent pas toutes les divisions.
-/// Une seule vérification par identifiant visible, partagée par toutes les vues.
+/// Une seule vérification par identifiant visible, partagée par toutes les vues. Les noms qui
+/// apparaissent ensemble partent dans un seul appel de 100 fiches au plus (migration 59).
 @MainActor
 final class EliteDirectory {
-    static let shared = EliteDirectory()
+    static let shared = EliteDirectory(fetch: elitePlayers)
+    static let batchSize = 100
 
     @Observable
     final class Status {
@@ -22,13 +28,19 @@ final class EliteDirectory {
     private var observers: [String: Int] = [:]
     private var pending: [String] = []
     private var loading: Set<String> = []
-    private let fetch: @MainActor (String) async throws -> PlayerProfile
+    private var flush: Task<Void, Never>?
+    private let fetch: @MainActor ([String]) async throws -> Set<String>
     private let lifetime: TimeInterval = 300
 
-    init(fetch: @escaping @MainActor (String) async throws -> PlayerProfile = { id in
-        try await BCRClient.shared.call("bcr_profile_v1", ["p_player": .string(id)])
-    }) {
+    /// `fetch` reçoit des identifiants distincts et renvoie ceux qui sont Élite.
+    init(fetch: @escaping @MainActor ([String]) async throws -> Set<String>) {
         self.fetch = fetch
+    }
+
+    private static func elitePlayers(_ ids: [String]) async throws -> Set<String> {
+        let list: ElitePlayers = try await BCRClient.shared.call(
+            "bcr_elite_players_v1", ["p_players": .array(ids.map(JSONValue.string))])
+        return Set(list.items)
     }
 
     func status(for id: String) -> Status {
@@ -83,31 +95,34 @@ final class EliteDirectory {
         guard !id.isEmpty, !loading.contains(id), !pending.contains(id) else { return }
         if let date = entries[id]?.checked, Date().timeIntervalSince(date) < lifetime { return }
         pending.append(id)
-        startNext()
+        guard flush == nil else { return }
+        flush = Task {
+            // Court délai : les noms qui apparaissent ensemble sont lus ensemble.
+            try? await Task.sleep(for: .milliseconds(60))
+            await load()
+        }
     }
 
-    private func startNext() {
-        guard loading.count < 3, !pending.isEmpty else { return }
-        let id = pending.removeFirst()
-        loading.insert(id)
-        let entry = status(for: id)
-        let previous = entry.checked
-        Task {
-            defer {
-                loading.remove(id)
-                startNext()
-            }
-            do {
-                let profile = try await fetch(id)
-                guard entry.checked == previous, profile.idBcr == id else { return }
-                record(profile)
-            } catch {
-                // Une fiche devenue privée ne garde pas sa mise en évidence.
-                if entry.checked == previous, BCRError.from(error).code == "unavailable" {
-                    entry.isElite = false
+    /// Un appel à la fois : les noms demandés pendant une lecture forment le lot suivant.
+    private func load() async {
+        while !pending.isEmpty {
+            let batch = Array(pending.prefix(Self.batchSize))
+            pending.removeFirst(batch.count)
+            loading.formUnion(batch)
+            let previous = batch.map { status(for: $0).checked }
+            // Sans réponse, chaque nom garde son état ; une prochaine vérification réessaiera.
+            if let elite = try? await fetch(batch) {
+                for (id, checked) in zip(batch, previous) {
+                    let entry = status(for: id)
+                    // Une fiche lue entre-temps est plus récente que cette réponse.
+                    guard entry.checked == checked else { continue }
+                    // Une fiche devenue privée est absente : elle perd sa mise en évidence.
+                    entry.isElite = elite.contains(id)
                     entry.checked = Date()
                 }
             }
+            loading.subtract(batch)
         }
+        flush = nil
     }
 }

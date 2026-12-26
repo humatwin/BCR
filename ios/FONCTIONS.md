@@ -25,6 +25,7 @@ Mise à jour le 2026-12-16, d'après les droits d'exécution relevés sur le sta
 | `bcr_profile_timeline_v1` | Fiche joueur : chronologie des matchs et des cotes, paginée ; lue par lots de 50 pour le bilan de l'année, la courbe de l'onglet Progression et l'effet de chaque semaine de tournoi | Branchée |
 | `bcr_head_to_head_v1` | Fiche joueur, onglet H2H : adversaires rencontrés et bilan ; écran Face-à-face : victoires, taux de victoire en carrière, matchs l'un contre l'autre (migration 23) | Branchée |
 | `bcr_avatars_v1` | Photo de profil partout où un avatar s'affiche, lue par lots de 100 (migration 24) | Branchée |
+| `bcr_elite_players_v1` | Noms en cristal des joueurs Élite dans les classements, la recherche et les matchs, lus par lots de 100 (migration 59, en production) | Branchée |
 | `bcr_set_avatar_v1` | Ma fiche : toucher l'avatar, choisir, cadrer ou retirer sa photo de profil (après dépôt direct dans Storage) | Branchée |
 | `bcr_player_milestones_v1` | Fiche joueur, onglet Progression : jalons de la discipline choisie (migration 22) | Branchée |
 | `bcr_home_announcements_v1` | Accueil : carrousel « à la une », 10 annonces au plus dans la langue de l'app (`p_locale`), épinglées d'abord ; toucher une annonce ouvre son lien (page web dans le navigateur intégré, fiche joueur, tournoi). Liste vide ou sans réseau : les trois cartes BCR (migration 27) | Branchée |
