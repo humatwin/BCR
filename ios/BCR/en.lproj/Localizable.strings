@@ -985,3 +985,18 @@
 "report.contact" = "Contact BCR";
 "report.player.subject" = "Report a BCR profile";
 "report.photo.subject" = "Report a BCR photo";
+
+/* Sharing with link and challenge */
+"share.message %@ %@" = "%1$@ on BCR. Find your own profile: %2$@";
+"share.image" = "Share image";
+"share.link" = "Send with link";
+"share.copy" = "Copy app link";
+"share.copied" = "Link copied";
+"share.copy.hint" = "On Instagram, paste the link into your story's Link sticker.";
+"share.cta.rivals" = "and find your rivals.";
+"h2h.challenge" = "Challenge this rival";
+"h2h.share" = "Share this head-to-head";
+"h2h.story.challenge" = "Rematch?";
+"h2h.story.wins" = "Singles wins";
+"h2h.share.challenge %@ %@" = "Rematch? In singles: %1$@. All our matches are on BCR: %2$@";
+"h2h.share.neutral %@ %@" = "Singles head-to-head: %1$@. All their matches are on BCR: %2$@";

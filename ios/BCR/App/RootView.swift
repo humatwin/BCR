@@ -57,6 +57,7 @@ struct RootView: View {
         }
         .animation(.easeInOut(duration: 0.25), value: account.entry)
         .task(id: RefreshKey(entry: account.entry, profile: account.ownProfile, language: language)) {
+            ReviewPrompt.shared.recordOpening()
             await account.start()
             guard !Task.isCancelled else { return }
             openAlert()
@@ -67,6 +68,7 @@ struct RootView: View {
         .onChange(of: phase) { _, new in
             if new == .background { alerts.schedule() }
             if new == .active {
+                ReviewPrompt.shared.recordOpening()
                 Task {
                     await account.start()
                     if account.entry == .account { await account.refreshMe() }

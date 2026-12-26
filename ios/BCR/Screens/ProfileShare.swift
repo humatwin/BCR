@@ -1,10 +1,9 @@
-import LinkPresentation
 import SwiftUI
 import UIKit
 
 // Partage d'une fiche joueur : le bouton en haut à droite de la fiche (sur la ligne de la flèche de
-// retour) lit `bcr_profile_card_v1`, dessine une image au format story (1080 × 1920) et ouvre la
-// feuille de partage d'iOS, où l'on choisit Instagram, Messages, Enregistrer l'image, etc.
+// retour) lit `bcr_profile_card_v1`, dessine une image au format story (1080 × 1920) et ouvre
+// l'aperçu commun (`StoryShareSheet`) : image seule pour Instagram, ou avec le lien de l'App Store.
 // Aucun identifiant d'app Facebook n'est nécessaire : l'envoi direct vers Instagram Stories
 // (`instagram-stories://share`) pourra s'ajouter plus tard.
 
@@ -84,7 +83,7 @@ struct ProfileCard: Decodable, Sendable {
 struct ProfileShareButton: View {
     let playerID: String
     @State private var preparing = false
-    @State private var shared: SharedImage?
+    @State private var shared: StoryShare?
     @State private var failed = false
 
     var body: some View {
@@ -101,10 +100,7 @@ struct ProfileShareButton: View {
         }
         .disabled(preparing)
         .accessibilityLabel(Text("share.profile"))
-        .sheet(item: $shared) { item in
-            ActivitySheet(items: [StoryImageSource(image: item.image, title: item.title)])
-                .presentationDetents([.medium, .large])
-        }
+        .storyShareSheet($shared)
         .alert(Text("share.failed"), isPresented: $failed) {
             Button("OK", role: .cancel) {}
         }
@@ -121,7 +117,8 @@ struct ProfileShareButton: View {
             renderer.scale = 1
             guard let image = renderer.uiImage else { failed = true; return }
             BCRHaptics.selection()
-            shared = SharedImage(image: image, title: card.name)
+            shared = StoryShare(image: image, title: card.name,
+                                message: AppLanguage.string("share.message \(card.name) \(AppLink.store.absoluteString)"))
         } catch {
             failed = true
         }
@@ -142,48 +139,6 @@ extension ProfileShareButton {
               let (data, _) = try? await URLSession.shared.data(from: url) else { return nil }
         return UIImage(data: data)
     }
-}
-
-private struct SharedImage: Identifiable {
-    let id = UUID()
-    let image: UIImage
-    let title: String
-}
-
-/// Image à partager, avec son aperçu (vignette et nom) en tête de la feuille de partage.
-private final class StoryImageSource: NSObject, UIActivityItemSource {
-    let image: UIImage
-    let title: String
-
-    init(image: UIImage, title: String) {
-        self.image = image
-        self.title = title
-    }
-
-    func activityViewControllerPlaceholderItem(_ controller: UIActivityViewController) -> Any { image }
-
-    func activityViewController(_ controller: UIActivityViewController,
-                                itemForActivityType activityType: UIActivity.ActivityType?) -> Any? { image }
-
-    func activityViewControllerLinkMetadata(_ controller: UIActivityViewController) -> LPLinkMetadata? {
-        let metadata = LPLinkMetadata()
-        metadata.title = title
-        let provider = NSItemProvider(object: image)
-        metadata.imageProvider = provider
-        metadata.iconProvider = provider
-        return metadata
-    }
-}
-
-/// Feuille de partage d'iOS.
-private struct ActivitySheet: UIViewControllerRepresentable {
-    let items: [Any]
-
-    func makeUIViewController(context: Context) -> UIActivityViewController {
-        UIActivityViewController(activityItems: items, applicationActivities: nil)
-    }
-
-    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
 
 /// Image partagée, au format story 9:16 (1080 × 1920 points rendus à l'échelle 1). Le meilleur
@@ -208,7 +163,7 @@ struct ProfileStoryCard: View {
             .padding(.bottom, 56)
 
             HStack(spacing: 36) {
-                avatar
+                StoryAvatar(photo: photo, size: 220)
                 VStack(alignment: .leading, spacing: 4) {
                     if !parts.given.isEmpty {
                         Text(verbatim: parts.given.uppercased())
@@ -255,7 +210,7 @@ struct ProfileStoryCard: View {
             }
 
             Spacer(minLength: 40)
-            callToAction
+            StoryCallToAction(message: "share.cta.message")
         }
         .foregroundStyle(Color.white)
         .padding(.horizontal, 84)
@@ -264,23 +219,6 @@ struct ProfileStoryCard: View {
         .background(Brand.heroGradient)
         .environment(\.colorScheme, .dark)
         .environment(\.locale, AppLanguage.current.locale)
-    }
-
-    private var avatar: some View {
-        Group {
-            if let photo {
-                Image(uiImage: photo).resizable().aspectRatio(contentMode: .fill)
-            } else {
-                ZStack {
-                    Color.black.opacity(0.3)
-                    Image(systemName: "person.fill").resizable().aspectRatio(contentMode: .fit)
-                        .padding(48).foregroundStyle(Color.white.opacity(0.85))
-                }
-            }
-        }
-        .frame(width: 220, height: 220)
-        .clipShape(Circle())
-        .overlay(Circle().strokeBorder(Color.white, lineWidth: 8))
     }
 
     /// Le meilleur classement tel que le serveur le rédige (« #1 au Québec ») en très gros, sa
@@ -343,28 +281,5 @@ struct ProfileStoryCard: View {
                 .background(Color.black.opacity(0.28), in: RoundedRectangle(cornerRadius: 30, style: .continuous))
             }
         }
-    }
-
-    /// Appel à rejoindre BCR. Aucun badge officiel d'Apple : un texte et le symbole système suffisent
-    /// tant que l'app n'est pas publiée.
-    private var callToAction: some View {
-        HStack(spacing: 28) {
-            Image(systemName: "apple.logo")
-                .font(.system(size: 64, weight: .semibold))
-            VStack(alignment: .leading, spacing: 4) {
-                Text("share.cta.title")
-                    .font(.system(size: 44, weight: .black))
-                    .lineLimit(1).minimumScaleFactor(0.6)
-                Text("share.cta.message")
-                    .font(.system(size: 32, weight: .medium))
-                    .lineLimit(2).minimumScaleFactor(0.7)
-            }
-            Spacer(minLength: 0)
-        }
-        .foregroundStyle(Color.black)
-        .padding(.horizontal, 44)
-        .padding(.vertical, 36)
-        .frame(maxWidth: .infinity)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 40, style: .continuous))
     }
 }
