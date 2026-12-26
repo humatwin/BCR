@@ -168,7 +168,7 @@ final class ProfileStore: ObservableObject {
     /// Bilan de l'année en cours, calculé sur la chronologie publique (`bcr_player_stats_v1`
     /// exige une session : les invités n'y ont pas accès).
     @Published private(set) var season: SeasonRecord?
-    /// Nom des tournois de la chronologie, par UUID (`bcr_event_status_v1`).
+    /// Nom des tournois de la chronologie, par UUID (`bcr_event_titles_v1`).
     @Published private(set) var eventTitles: [String: String] = [:]
     /// Chronologie lue par lots de 50 pour le bilan de l'année et la courbe de la cote.
     @Published private(set) var history: [TimelineEntry] = []
@@ -311,25 +311,11 @@ final class ProfileStore: ObservableObject {
         historyComplete = historyOffset == nil
     }
 
-    /// Lit le nom des tournois encore inconnus de la chronologie chargée, en parallèle.
+    /// Lit le nom des tournois encore inconnus de la chronologie chargée, en un appel.
     func loadEventTitles() async {
-        var ids: [String] = []
-        for entry in timeline {
-            if case .match(let match) = entry, let id = match.tournament,
-               eventTitles[id] == nil, !ids.contains(id) { ids.append(id) }
-        }
-        guard !ids.isEmpty else { return }
-        let found = await withTaskGroup(of: (String, String?).self) { group in
-            for id in ids {
-                group.addTask {
-                    let status: EventTitleOnly? = try? await BCRClient.shared.call(
-                        "bcr_event_status_v1", ["p_event": .string(id)])
-                    return (id, status?.event.title)
-                }
-            }
-            var result: [String: String] = [:]
-            for await (id, title) in group { if let title { result[id] = title } }
-            return result
+        let ids = EventTitles.unknown(in: timeline, known: eventTitles)
+        let found = await EventTitles.load(ids) { batch in
+            try await BCRClient.shared.call("bcr_event_titles_v1", ["p_events": .array(batch.map(JSONValue.string))])
         }
         eventTitles.merge(found) { current, _ in current }
     }
