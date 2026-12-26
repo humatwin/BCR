@@ -8,6 +8,8 @@
 
 **2026-12-26, migration 59** (`bcr_elite_players_v1`) : l'app lit en un appel quels joueurs d'un écran sont Élite. Suite 59 réussie (annulée) : même réponse que la fiche pour les 625 joueurs classés du staging, dont 26 Élite. 50 noms : 1,8 ms côté base, contre 51 ms pour 50 `bcr_profile_v1` (médianes de 5 essais). Retrait vérifié dans une transaction annulée. Installée ensuite en production avec l'accord de JN (`bcr_prod_59_joueurs_elite`) : empreinte égale au staging, même réponse que la fiche pour les 603 joueurs classés, dont 22 Élite.
 
+**2026-12-26, migration 60** (`bcr_event_titles_v1`) : la fiche d'un joueur lit en un appel les titres de ses tournois. Suite 60 réussie sur staging (annulée) : même titre que `bcr_app.event_title` pour les 874 tournois. 10 titres : 0,7 ms côté base, contre 106 ms pour 10 `bcr_event_status_v1` (médianes de 3 essais). Retrait vérifié dans une transaction annulée. Installée ensuite en production avec l'accord de JN (`bcr_prod_60_titres_tournois`) : même titre pour les 963 tournois.
+
 **Backend branch** `dev/backend`. Production is read-only. Staging uses disposable fixtures only. Never replay the historical import in production.
 
 ## Inscriptions bloquées • 2026-12-25

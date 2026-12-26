@@ -265,3 +265,7 @@ player_claims accepte linked et withdrawn sans preuve. approved et revoked exige
 ## Joueurs Élite d'une liste 59
 
 [Migration](db/backend/59_elite_players.sql), [retrait](db/rollback/59_elite_players.down.sql) et [tests](db/tests/59_elite_players.sql). `bcr_elite_players_v1(text[])`, ouverte aux invités, renvoie parmi 100 fiches au plus celles qui sont Élite (palier 6 actuel) dans au moins une discipline, en un appel au lieu d'un `bcr_profile_v1` par nom affiché. Aucune table ni RPC existante modifiée. Installée le 2026-12-26 sur staging (`bcr_elite_players_v1`) et en production (`bcr_prod_59_joueurs_elite`).
+
+## Titres de plusieurs tournois 60
+
+[Migration](db/backend/60_event_titles.sql), [retrait](db/rollback/60_event_titles.down.sql) et [tests](db/tests/60_event_titles.sql). `bcr_event_titles_v1(uuid[])`, ouverte aux invités, renvoie le titre le plus récent de 100 tournois au plus, en un appel au lieu d'un `bcr_event_status_v1` par tournoi. Un tournoi sans titre n'est pas renvoyé. Aucune table ni RPC existante modifiée. Installée le 2026-12-26 sur staging (`bcr_event_titles_v1`) et en production (`bcr_prod_60_titres_tournois`).
