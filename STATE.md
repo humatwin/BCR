@@ -6,6 +6,8 @@
 
 **2026-12-25, migration 58** (`bcr_session_hardening_v1`, staging) : le passage vers le site exige une session encore ouverte, sa limite de fréquence compte les codes déjà utilisés, et `bcr_avatars_v1` ne montre que la photo du titulaire actuel et actif. Suite 58 réussie sur staging (18 contrôles, annulée). Retrait : corps identiques à ceux de 24 et 50 (empreintes), non exécuté. Installée ensuite en production avec l'accord de JN (`bcr_prod_58_session_et_photos_de_profil`), empreintes égales au staging ; aucun essai avec un vrai compte dans l'app.
 
+**2026-12-26, migration 59** (`bcr_elite_players_v1`) : l'app lit en un appel quels joueurs d'un écran sont Élite. Suite 59 réussie (annulée) : même réponse que la fiche pour les 625 joueurs classés du staging, dont 26 Élite. 50 noms : 1,8 ms côté base, contre 51 ms pour 50 `bcr_profile_v1` (médianes de 5 essais). Retrait vérifié dans une transaction annulée. Installée ensuite en production avec l'accord de JN (`bcr_prod_59_joueurs_elite`) : empreinte égale au staging, même réponse que la fiche pour les 603 joueurs classés, dont 22 Élite.
+
 **Backend branch** `dev/backend`. Production is read-only. Staging uses disposable fixtures only. Never replay the historical import in production.
 
 ## Inscriptions bloquées • 2026-12-25
