@@ -37,6 +37,10 @@ label.check input { width: auto; margin-top: .2rem; }
 .nav { color: var(--text); text-decoration: none; padding: .45rem .6rem; border-radius: 8px; }
 .nav:hover { background: var(--panel2); }
 .nav.active { background: rgba(224, 38, 47, .15); color: #ff6b72; font-weight: 600; }
+.count { float: right; background: var(--red); color: #fff; border-radius: 999px; padding: 0 .45rem; font-size: .75rem; font-weight: 700; line-height: 1.35rem; }
+.incident summary { cursor: pointer; line-height: 1.7; }
+.incident th { width: 32%; }
+.incident .detail { white-space: pre-wrap; word-break: break-word; }
 .who { margin-top: auto; display: flex; flex-direction: column; gap: .4rem; padding-top: 1rem; word-break: break-all; }
 .content { padding: 1.5rem 2rem; max-width: 1200px; width: 100%; }
 .page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }

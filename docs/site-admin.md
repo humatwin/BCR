@@ -43,6 +43,7 @@ Ajout du CORS pour le navigateur : origines permises `http://localhost:5173`, `h
 | Section | Fonctions |
 | --- | --- |
 | Tableau de bord | `bcr_admin_metrics_v1`, `bcr_admin_growth_v1`, `bcr_admin_retention_v1` |
+| Pannes | `bcr_admin_incidents_v1`, `bcr_admin_incident_test_v1` ([guide](alertes-pannes.md)) ; nombre de pannes en cours dans le menu |
 | Courtes vidéos | import `bcr-media/bcr_admin_video_import_v1` (affiche JPEG tirée de la vidéo dans le navigateur), `bcr_highlight_submit_v1`, `bcr_admin_highlight_edit_v1`, `bcr_admin_highlight_update_v1`, `bcr_admin_highlight_review_v1`, `bcr_admin_highlight_publish_v1` (attestation des droits), `bcr_admin_highlights_v1`, aperçu `bcr_video_url_v1`, suppression `bcr_admin_video_remove_v1`, choix du tournoi et du match `bcr_find_events_v1`, `bcr_event_matches_v2` |
 | Annonces | `bcr_admin_announcements_v1`, `_save_v1` (photo JPEG réduite à 300 Ko dans le navigateur), `_state_v1`, `_log_v1`, `bcr_announcement_photo_v1` |
 | Journal BCR | `bcr_admin_journal_v1`, `_generate_v1`, `_get_v1`, `_save_v1`, `_state_v1`, `_log_v1` ([guide](journal-bcr.md)) |
