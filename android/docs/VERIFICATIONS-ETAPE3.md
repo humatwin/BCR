@@ -6,13 +6,17 @@
 |---|---|
 | Tests unitaires | 54 réussis, 0 échec |
 | Tests sur Android 17 (API 37) | 16 réussis, 0 échec |
-| Tests sur Android 8 (API 26) | **Non exécutés.** Le Mac n’a pas la mémoire pour deux émulateurs. |
+| Tests sur Android 8 (API 26) | 16 réussis, 0 échec |
 | Lint | Aucune erreur. Avertissements : versions plus récentes disponibles, mot « exemple », `localeConfig` ignoré avant l’API 33, une suggestion de style. |
 | Staging, lecture réelle | Un invité lit `bcr_me_v1` depuis l’app. Aucune écriture. |
 
+## Essai avec un vrai compte sur staging
+
+Adresse fournie par le propriétaire. Inscription faite depuis l’app sur Android 8, courriel envoyé par le serveur, connexion refusée tant que l’adresse n’est pas confirmée. **Confirmation, connexion, récupération et suppression restent à essayer.**
+
 ## Ce qui est prouvé seulement avec un faux serveur
 
-Inscription, confirmation, connexion, récupération, changement de mode, contrat et suppression. Le faux serveur imite les réponses relevées dans les fonctions de staging. **Aucun compte réel n’a été créé et aucun courriel n’a été envoyé.**
+Confirmation, connexion, récupération, changement de mode, contrat et suppression. Le faux serveur imite les réponses relevées dans les fonctions de staging.
 
 ## Défauts trouvés et corrigés
 

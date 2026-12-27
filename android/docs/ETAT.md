@@ -1,6 +1,6 @@
 # BCR Android · Reprise du travail
 
-**Étapes 0 à 2 acceptées. Étape 3 réalisée sauf deux essais, à valider par le propriétaire. Arrêt avant l’étape 4.**
+**Étapes 0 à 2 acceptées. Étape 3 réalisée sauf la fin de l’essai avec un vrai compte, à valider par le propriétaire. Arrêt avant l’étape 4.**
 
 26 décembre 2026 · `/Users/jeen.nico/BCR-android` · branche locale `android`
 
@@ -33,7 +33,7 @@
 ### Étape 3 · Serveur et comptes
 
 - Accès typé à staging, session chiffrée, choix du mode, invité, inscription, confirmation, connexion, mot de passe oublié, contrat photographe, changement de mode ou de compte, effacement local et suppression du compte. Écran Réglages en français et en anglais.
-- 54 tests unitaires et 16 tests sur Android 17 réussis. [Détail, captures et limites](VERIFICATIONS-ETAPE3.md).
+- 54 tests unitaires et 16 tests sur appareil réussis, sur Android 8 et Android 17. [Détail, captures et limites](VERIFICATIONS-ETAPE3.md).
 - Aucune modification du serveur, de l’app iPhone, de `main` ou de la production.
 
 ## En cours
@@ -42,8 +42,7 @@ Aucun développement. L’étape 3 est soumise au propriétaire.
 
 ## Bloqué ou à confirmer
 
-- **Essai sur Android 8.** L’émulateur Android 17 ouvert par ChatGPT occupe la mémoire du Mac. Le fermer demande l’accord du propriétaire.
-- **Vrai compte de test.** Inscription, courriel, récupération et suppression n’ont été essayés que contre un faux serveur. Il faut une adresse de test autorisée.
+- **Vrai compte de test.** Créé sur staging avec l’adresse fournie par le propriétaire. Confirmation, récupération et suppression à terminer avec lui.
 - **L’étape 4 attend un accord explicite.**
 - La variante production est déclarée avec son propre identifiant, mais désactivée. Elle n’a jamais été compilée. Avant de l’activer, lui donner son nom d’app, car « BCR Staging » est commun aux deux variantes.
 - Les [dépendances de staging](BESOINS-SERVEUR.md) et le périmètre à confirmer (Journal, photographe, widgets, mentions Apple, direct généralisé) restent inchangés. Les achats et l’Analyste restent en V2.
