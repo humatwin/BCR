@@ -66,11 +66,11 @@ export function createHandler(env: Env, http: typeof fetch, wait = (ms: number) 
     const ms = Date.now() - start
     return { at, status, error, ms, bad: error !== '' || ms > SLOW }
   }
-  // Deux échecs de suite à 4 secondes d'écart : un hoquet isolé n'est pas une panne.
+  // Deux échecs de suite à 15 secondes d'écart : un ralentissement passager n'est pas une panne.
   async function probe(p: Probe): Promise<Finding | null> {
     const first = await once(p)
     if (!first.bad) return null
-    await wait(4000)
+    await wait(15000)
     const second = await once(p)
     if (!second.bad) return null
     const down = second.error !== '' || first.error !== ''
