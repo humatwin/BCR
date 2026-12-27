@@ -73,6 +73,9 @@ internal class PhoneAlerts(private val app: Context) : AlertDevice {
     private val manager = NotificationManagerCompat.from(app)
 
     override fun allowed() = manager.areNotificationsEnabled()
+    // Avant Android 13, rien ne se demande : les notifications sont permises d’avance.
+    override fun blocked() = !allowed() && (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || store(app).getBoolean("asked", false))
+    override fun answered() = store(app).edit().putBoolean("asked", true).apply()
     override fun cancel(topic: Topic) = manager.cancel(topic.ordinal + 1)
     override fun schedule(needed: Boolean) = AlertWorker.schedule(app, needed)
     override fun language() = if (spoken(app).resources.configuration.locales[0].english) "en" else "fr"
@@ -105,17 +108,20 @@ internal class PhoneAlerts(private val app: Context) : AlertDevice {
         private const val TopicKey = "bcr.topic"
         private const val ItemKey = "bcr.item"
 
+        /** Réglages de cet appareil, sans rien de personnel. */
+        private fun store(app: Context) = app.getSharedPreferences("bcr.phone", Context.MODE_PRIVATE)
+
         /** Hors d’un écran, avant Android 13, l’app ne connaît pas d’elle-même la langue choisie. */
         fun spoken(app: Context): Context {
             // Depuis Android 13, le téléphone l’applique lui-même à toute l’app.
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return app
-            val chosen = app.getSharedPreferences("bcr.language", Context.MODE_PRIVATE).getString("tag", null) ?: return app
+            val chosen = store(app).getString("tag", null) ?: return app
             return app.createConfigurationContext(Configuration(app.resources.configuration).apply { setLocale(Locale.forLanguageTag(chosen)) })
         }
 
         /** Vrai si la langue vient de changer. */
         fun remember(app: Context, tag: String): Boolean {
-            val store = app.getSharedPreferences("bcr.language", Context.MODE_PRIVATE)
+            val store = store(app)
             if (store.getString("tag", null) == tag) return false
             store.edit().putString("tag", tag).apply()
             return true

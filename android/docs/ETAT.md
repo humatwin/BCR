@@ -1,10 +1,10 @@
 # BCR Android · Reprise du travail
 
-**Étapes 0 à 7 réalisées. Le propriétaire a autorisé l’enchaînement des étapes suivantes, sans attendre son accord entre chacune.**
+**Étapes 0 à 8 réalisées. Le propriétaire a autorisé l’enchaînement des étapes suivantes, sans attendre son accord entre chacune.**
 
 27 décembre 2026 · `/Users/jeen.nico/BCR-android` · branche `android`
 
-[Plan](PLAN.md) · [Tableau des écrans](AUDIT.md) · [Vérifications de l’étape 0](VERIFICATIONS.md) · [Vérifications de l’étape 2](VERIFICATIONS-ETAPE2.md) · [Vérifications de l’étape 3](VERIFICATIONS-ETAPE3.md) · [Vérifications de l’étape 4](VERIFICATIONS-ETAPE4.md) · [Vérifications de l’étape 5](VERIFICATIONS-ETAPE5.md) · [Vérifications de l’étape 6](VERIFICATIONS-ETAPE6.md) · [Vérifications de l’étape 7](VERIFICATIONS-ETAPE7.md) · [Bibliothèques](DEPENDANCES.md) · [Textes FR/EN](TEXTES-FR-EN.md) · [Appels serveur](CONTRATS.md) · [Besoins serveur](BESOINS-SERVEUR.md) · [Décisions](DECISIONS.md)
+[Plan](PLAN.md) · [Tableau des écrans](AUDIT.md) · [Vérifications de l’étape 0](VERIFICATIONS.md) · [Vérifications de l’étape 2](VERIFICATIONS-ETAPE2.md) · [Vérifications de l’étape 3](VERIFICATIONS-ETAPE3.md) · [Vérifications de l’étape 4](VERIFICATIONS-ETAPE4.md) · [Vérifications de l’étape 5](VERIFICATIONS-ETAPE5.md) · [Vérifications de l’étape 6](VERIFICATIONS-ETAPE6.md) · [Vérifications de l’étape 7](VERIFICATIONS-ETAPE7.md) · [Vérifications de l’étape 8](VERIFICATIONS-ETAPE8.md) · [Bibliothèques](DEPENDANCES.md) · [Textes FR/EN](TEXTES-FR-EN.md) · [Appels serveur](CONTRATS.md) · [Besoins serveur](BESOINS-SERVEUR.md) · [Décisions](DECISIONS.md)
 
 ## Fait
 
@@ -63,12 +63,15 @@
 - 139 tests unitaires et 48 tests sur appareil réussis, sur Android 8 et Android 17. [Détail, captures et limites](VERIFICATIONS-ETAPE7.md).
 - Aucune modification du serveur, de l’app iPhone, de `main` ou de la production.
 
+### Étape 8 · Partage et alertes
+
+- Image d’une fiche à partager, alertes par thème avec silence la nuit, ouverture du bon écran et deux widgets. En français et en anglais. Pas de lien public, faute d’une adresse web pour les fiches.
+- 157 tests unitaires et 67 tests sur appareil réussis, sur Android 8 et Android 17. [Détail, captures et limites](VERIFICATIONS-ETAPE8.md).
+- Aucune modification du serveur, de l’app iPhone, de `main` ou de la production.
+
 ## En cours
 
-Étape 8, Partage et alertes. Le code est écrit : image 1080 × 1920 d’une fiche, alertes par thème (WorkManager 2.12.0, silence de 22 h à 8 h à Montréal), ouverture du bon écran et deux widgets.
-
-- Fait : 156 tests unitaires, et les 15 tests sur appareil des alertes, du partage, des widgets et des permissions sur Android 8.
-- Reste avant de déclarer l’étape terminée : série complète sur Android 8 et Android 17, lint, `VERIFICATIONS-ETAPE8.md`, captures fictives, `DECISIONS`, `DEPENDANCES`, `BESOINS-SERVEUR`. Aucun lien public : BCR n’a pas encore d’adresse web pour les fiches.
+Étape 9, Finition. Chaque écran relié au réseau est déjà rejoué avec une coupure puis une reprise lente (`NetworkFlowTest`). La variante `stagingRelease`, optimisée, sert aux mesures. Reste : tablette, paysage, grand texte et mesures.
 
 ## Bloqué ou à confirmer
 
@@ -77,7 +80,7 @@
 - **Moments forts réels.** Staging n’en publie aucun. La lecture est prouvée avec un faux serveur et une vidéo locale.
 - **Une demande par page** n’est pas atteinte pour les listes de joueurs, faute d’une [réponse serveur plus complète](BESOINS-SERVEUR.md).
 - La variante production est déclarée avec son propre identifiant, mais désactivée. Elle n’a jamais été compilée. Avant de l’activer, lui donner son nom d’app, car « BCR Staging » est commun aux deux variantes.
-- Les [dépendances de staging](BESOINS-SERVEUR.md) et le périmètre à confirmer (photographe, widgets, mentions Apple, direct généralisé) restent inchangés. Les achats et l’Analyste restent en V2.
+- Les [dépendances de staging](BESOINS-SERVEUR.md) et le périmètre à confirmer (photographe, mentions Apple, direct généralisé) restent inchangés. Les achats et l’Analyste restent en V2.
 
 ## Organisation locale
 
@@ -97,6 +100,6 @@ Pour l’étape 2, les mêmes rôles ont utilisé `/Users/jeen.nico/BCR-android-
 
 ## Prochaine étape autorisable
 
-**L’étape 8**, puis les suivantes dans l’ordre du [plan](PLAN.md). Staging uniquement. Une question qui demande le propriétaire est notée, puis réunie dans un bilan.
+**L’étape 9**, puis les suivantes dans l’ordre du [plan](PLAN.md). Staging uniquement. Une question qui demande le propriétaire est notée, puis réunie dans un bilan.
 
 Reprendre dans ce clone sans le recréer. Aucun changement iPhone, serveur, production ou `main`. L’envoi sur la branche `android` est autorisé à la fin de chaque étape. Aucune fusion dans `main`, aucun achat ni publication sans accord. Un seul assistant à la fois dans ce dossier.

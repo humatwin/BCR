@@ -140,8 +140,10 @@ internal fun HomeScreen(
         }
     }
     if (state.clips.isNotEmpty()) reel?.let { Reels(state.clips, it) { reel = null } }
-    LaunchedEffect(state.opening) {
-        state.opening?.let {
+    // Une vidéo demandée par une alerte passe avant l’édition qui s’ouvre d’elle-même.
+    val busy = asked != null || state.clip != null || reel != null
+    LaunchedEffect(state.opening, busy) {
+        if (!busy) state.opening?.let {
             model.opened()
             onEdition(it)
         }

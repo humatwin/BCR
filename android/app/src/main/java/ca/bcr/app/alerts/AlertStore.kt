@@ -45,6 +45,11 @@ import kotlinx.serialization.json.JsonPrimitive
 internal interface AlertDevice {
     /** Faux si la personne a coupé les notifications de BCR. */
     fun allowed(): Boolean
+
+    /** Refusé par la personne, et non simplement jamais demandé. */
+    fun blocked(): Boolean
+    /** La demande du téléphone vient de recevoir sa réponse. */
+    fun answered()
     fun post(notice: Notice)
     fun cancel(topic: Topic)
 
@@ -56,6 +61,8 @@ internal interface AlertDevice {
 
     object None : AlertDevice {
         override fun allowed() = false
+        override fun blocked() = false
+        override fun answered() = Unit
         override fun post(notice: Notice) = Unit
         override fun cancel(topic: Topic) = Unit
         override fun schedule(needed: Boolean) = Unit

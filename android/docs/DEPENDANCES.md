@@ -1,5 +1,13 @@
 # Bibliothèques
 
+## Ajout de l’étape 8
+
+| Choix | Usage |
+|---|---|
+| [WorkManager](https://developer.android.com/jetpack/androidx/releases/work) 2.12.0 (`androidx.work:work-runtime`) | Relevé périodique des alertes et des widgets, conservé après un redémarrage. Dernière version stable au 27 décembre 2026, sous Apache 2.0. |
+
+WorkManager entraîne Room, Startup et `concurrent-futures`. Il ajoute `RECEIVE_BOOT_COMPLETED` et `WAKE_LOCK`. Sa permission `FOREGROUND_SERVICE` est retirée du manifeste, car BCR n’exécute aucun travail au premier plan. Le partage et les notifications utilisent AndroidX Core, déjà présent. Les widgets utilisent les vues d’Android, sans bibliothèque.
+
 ## Ajout de l’étape 7
 
 | Choix | Usage |

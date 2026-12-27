@@ -26,6 +26,8 @@ android {
             dimension = "environment"
             applicationIdSuffix = if (probe) ".staging.controle" else ".staging"
             versionNameSuffix = "-staging"
+            // Certificat de débogage de cet ordinateur : la version optimisée de staging ne sert qu’aux essais.
+            signingConfig = signingConfigs.getByName("debug")
             // Clé publiable, faite pour être embarquée. Les droits sont vérifiés par le serveur.
             buildConfigField("String", "BCR_ENVIRONMENT", "\"staging\"")
             buildConfigField("String", "BCR_SUPABASE_URL", "\"https://tfhofsevbgrdeypryuqk.supabase.co\"")
@@ -39,6 +41,16 @@ android {
             buildConfigField("String", "BCR_SUPABASE_KEY", "\"\"")
         }
     }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+        }
+    }
+    // La langue se choisit dans l’app : les deux doivent toujours être installées.
+    bundle { language { enableSplit = false } }
 
     if (probe) {
         sourceSets.getByName("debug") {
@@ -68,8 +80,7 @@ android {
 // Aucun paramètre externe ne peut activer une autre variante à cette étape.
 androidComponents {
     beforeVariants { variant ->
-        variant.enable = variant.productFlavors.singleOrNull() == ("environment" to "staging") &&
-            variant.buildType == "debug"
+        variant.enable = variant.productFlavors.singleOrNull() == ("environment" to "staging")
     }
 }
 

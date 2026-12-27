@@ -2,6 +2,22 @@
 
 [État](ETAT.md) · [Plan](PLAN.md) · [Audit de référence](AUDIT.md)
 
+## 27 décembre 2026 · Étape 8 · Partage et alertes
+
+| Sujet | Décision | Justification et portée |
+|---|---|---|
+| Image d’une fiche | Dessinée sur le téléphone en 1080 × 1920, à taille fixe, à partir de `bcr_profile_card_v1` lue au toucher. | Même contenu que l’iPhone. Une fiche sans cote ni rang reste sobre, rien n’est inventé. L’image dit « Rejoins BCR » sans nommer de boutique, car l’app n’est pas publiée. |
+| Prêt de l’image | Accès en lecture seule, pour la seule app choisie. Chaque partage a son fichier, les anciens partent après une heure. | Une autre app peut encore lire l’image précédente. |
+| Lien public | Pas de lien. | BCR n’a pas d’adresse web confirmée pour une fiche. Voir [besoins serveur](BESOINS-SERVEUR.md). |
+| Alertes | Quatre thèmes, tous éteints au départ : places gagnées, nº 1 au Canada, vidéos, annonces et Journal. La permission d’Android n’est demandée qu’au premier choix. | L’app compare ce qu’elle lit à ce qu’elle a déjà vu. Aucun service d’envoi ni identifiant d’appareil. La fin d’essai de l’iPhone relève de la V2. |
+| Premier relevé | Muet. Couper puis réactiver un thème repart de zéro. | Une nouveauté ancienne n’est pas une nouveauté. |
+| Doublons | Un seul relevé à la fois. Le repère est gardé avant l’affichage. | Une app arrêtée entre les deux peut manquer une alerte, jamais la répéter. |
+| Nuit | Rien n’est lu ni envoyé de 22 h à 8 h, heure de Montréal. Le premier relevé du matin reprend ce qui manque. | Même règle que l’iPhone, changements d’heure compris. |
+| Fréquence | Toutes les trois heures environ, avec réseau et batterie suffisante, seulement si une alerte ou un widget en a besoin. Android choisit le moment. | Aucune promesse d’heure exacte. Un échec attend le passage suivant. |
+| Ouverture | Une alerte ouvre son écran sans rejouer la vidéo de lancement. Une vidéo demandée passe avant l’édition qui s’ouvre d’elle-même. | L’intention peut être imitée par une autre app : seules les formes connues passent, et elles n’ouvrent que des écrans publics ou le sien. |
+| Widgets | « Mon classement BCR » et « Mes points au Canada », repris de l’iPhone. Ils lisent le dernier résumé gardé, jamais le réseau. Le résumé ne contient ni le nom ni le numéro de membre. | Parité, dans l’accord du 26 décembre au soir. Le résumé part à la déconnexion. |
+| Texte des widgets | Suit la taille du téléphone jusqu’à 125 %. Trop bas, le widget retire la date et la troisième discipline. | Un widget ne défile pas. |
+
 ## 27 décembre 2026 · Étape 7 · Moments forts
 
 | Sujet | Décision | Justification et portée |

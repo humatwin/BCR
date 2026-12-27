@@ -265,6 +265,8 @@ internal class FakePhone : AlertDevice, WidgetDevice {
     @Volatile var widget = false
     @Volatile var drawn = 0
     override fun allowed() = permitted
+    override fun blocked() = !permitted
+    override fun answered() = Unit
     override fun post(notice: Notice) { posted += notice }
     override fun cancel(topic: Topic) = Unit
     override fun schedule(needed: Boolean) { scheduled = needed }

@@ -69,14 +69,20 @@ internal fun AlertsScreen(store: AlertStore, device: AlertDevice, own: Boolean, 
     val state by store.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var allowed by remember { mutableStateOf(device.allowed()) }
-    LifecycleResumeEffect(device) {
+    var blocked by remember { mutableStateOf(device.blocked()) }
+    val look = {
         allowed = device.allowed()
+        blocked = device.blocked()
+    }
+    LifecycleResumeEffect(device) {
+        look()
         onPauseOrDispose {}
     }
     // Le thème touché attend la réponse de la personne à la demande du téléphone.
     var asked by rememberSaveable { mutableStateOf<Topic?>(null) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        allowed = device.allowed()
+        device.answered()
+        look()
         asked?.let { topic -> if (allowed) store.set(topic, true, board) }
         asked = null
     }
@@ -93,7 +99,7 @@ internal fun AlertsScreen(store: AlertStore, device: AlertDevice, own: Boolean, 
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(BcrSpace.Lg),
             verticalArrangement = Arrangement.spacedBy(BcrSpace.Section),
         ) {
-            if (!allowed) {
+            if (blocked) {
                 Column(verticalArrangement = Arrangement.spacedBy(BcrSpace.Sm)) {
                     BcrCaption(stringResource(R.string.alerts_blocked))
                     BcrButton(

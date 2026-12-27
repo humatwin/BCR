@@ -44,7 +44,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-/** Vraies notifications, vrais travaux et vrais widgets du téléphone. Aucun appel réseau. */
+/**
+ * Vraies notifications, vrais travaux et vrais widgets du téléphone. Aucun appel réseau.
+ * Demande une app aux données effacées : déjà entrée, elle ouvrirait l’alerte avant que le test la lise.
+ */
 class PhoneAlertsTest {
     private val tools = InstrumentationRegistry.getInstrumentation()
     private val app = tools.targetContext.applicationContext as BcrApp

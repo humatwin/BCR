@@ -255,6 +255,18 @@ class AlertsTest {
         set(Topic.Leader, true)
     }
 
+    @Test fun twoChecksAtOnceReadOnce() {
+        guest()
+        set(Topic.Leader, true)
+        leader = 2
+        loop.time.addAndGet(AlertStore.Every)
+        val before = server.count("bcr_rankings_v1")
+        val checks = List(4) { CoroutineScope(Dispatchers.Default).launch { store.check(AlertStore.Every) } }
+        runBlocking { checks.forEach { it.join() } }
+        assertEquals(before + 1, server.count("bcr_rankings_v1"))
+        assertEquals(1, phone.posted.size)
+    }
+
     @Test fun quickTapsApplyInOrder() {
         guest()
         repeat(10) {

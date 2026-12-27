@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onFirst
@@ -15,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.core.content.IntentCompat
 import androidx.test.espresso.Espresso
 import ca.bcr.app.alerts.Target
@@ -48,7 +50,8 @@ class AlertFlowTest : FlowTest() {
 
     private fun player(n: Int, language: String = "fr") {
         tap(if (language == "fr") "Classements" else "Rankings")
-        waitName(FakeSport.name(n))
+        waitName(FakeSport.name(1))
+        rule.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasContentDescription(FakeSport.name(n), substring = true))
         rule.onAllNodes(hasContentDescription(FakeSport.name(n), substring = true)).onFirst().performClick()
         waitName(if (language == "fr") "Partager la fiche" else "Share profile")
     }
