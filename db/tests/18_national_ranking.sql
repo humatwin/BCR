@@ -94,6 +94,12 @@ begin
  return h;
 end $$;
 
+-- La seconde d'attente entre deux pages réelles n'a pas lieu d'être sur des pages d'essai.
+do $$ declare d text:=pg_get_functiondef('bcr_sync.refresh_national()'::regprocedure); begin
+ if position('pg_sleep(1)' in d)=0 then raise exception 'Pause entre deux pages absente'; end if;
+ execute replace(d,'pg_sleep(1)','pg_sleep(0)');
+end $$;
+
 -- 2. Lecture des lignes.
 select pg_temp.check_ok((select array_agg(x collate "C" order by x collate "C") from bcr_sync.national_rows(
    pg_temp.r(3,7,'{"Ana &#201;mond"}','{QC1}',12,4,'{Club 1,Club 2}')) r, unnest(array[r.rank::text,r.previous_rank::text,

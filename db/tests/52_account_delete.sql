@@ -237,6 +237,9 @@ update bcr_app.photo_orders set status='expired',payment_intent=null,created_at=
 select pg_temp.check_ok(bcr_app.cleanup_wake()='network_error','archive sans vente : réveil');
 select pg_temp.check_ok(not exists(select from bcr_app.media where media_id=pg_temp.m(3)),'archive sans vente effacée');
 
-select jsonb_build_object('suite','52','controles',(select count(*) from pg_temp.checks),
- 'echecs',(select coalesce(jsonb_agg(label order by n),'[]') from pg_temp.failures)) resultat;
+do $$ declare f text; begin
+  select string_agg(label,' | ' order by n) into f from pg_temp.failures;
+  if f is not null then raise exception 'Suite 52 ÉCHEC : %',f; end if;
+end $$;
+select 'OK' as resultat,(select count(*) from pg_temp.checks) controles;
 rollback;

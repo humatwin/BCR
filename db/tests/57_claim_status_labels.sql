@@ -55,6 +55,9 @@ select pg_temp.check_ok((select array_agg(reason order by failure_id) from bcr_a
   where user_id in (select pg_temp.u(i) from generate_series(1,6) i))=array['no_match','name_conflict','name_conflict','held'],'motifs enregistrés');
 select pg_temp.check_ok(has_function_privilege('authenticated','public.bcr_claim_profile_v1(text,text)','execute')
   and not has_function_privilege('anon','public.bcr_claim_profile_v1(text,text)','execute'),'droits inchangés');
-do $$ declare bad text; begin select string_agg(label,' ; ') into bad from pg_temp.failures;
- raise exception 'bcr_57 = % (% contrôles)',coalesce('ÉCHEC : '||bad,'OK'),(select count(*) from pg_temp.checks); end $$;
+do $$ declare f text; begin
+  select string_agg(label,' | ' order by n) into f from pg_temp.failures;
+  if f is not null then raise exception 'Suite 57 ÉCHEC : %',f; end if;
+end $$;
+select 'OK' as resultat,(select count(*) from pg_temp.checks) controles;
 rollback;

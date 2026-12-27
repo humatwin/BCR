@@ -18,14 +18,14 @@ function make(name, args) {
   return path
 }
 // Terrain gris 1280×720 avec une bande blanche à chaque bord, son à 440 Hz, métadonnées privées.
-const court = make('court.mp4', ['-f', 'lavfi', '-i', 'color=c=gray:s=1280x720:r=30:d=20',
-  '-f', 'lavfi', '-i', 'sine=frequency=440:duration=20',
+const court = make('court.mp4', ['-f', 'lavfi', '-i', 'color=c=gray:s=1280x720:r=30:d=4',
+  '-f', 'lavfi', '-i', 'sine=frequency=440:duration=4',
   '-vf', 'drawbox=x=0:y=0:w=40:h=720:color=white:t=fill,drawbox=x=1240:y=0:w=40:h=720:color=white:t=fill',
   '-metadata', 'title=Nom privé', '-metadata', 'location=+45.5017-073.5673/', '-metadata', 'comment=appareil 1234',
   '-c:v', 'libx264', '-preset', 'ultrafast', '-c:a', 'aac', '-shortest'])
-const phone = make('phone.mov', ['-f', 'lavfi', '-i', 'color=c=gray:s=720x1280:r=30:d=8', '-c:v', 'libx264', '-preset', 'ultrafast'])
-const tiny = make('tiny.mkv', ['-f', 'lavfi', '-i', 'color=c=gray:s=320x240:r=30:d=10', '-c:v', 'libx264', '-preset', 'ultrafast'])
-const sound = make('sound.m4a', ['-f', 'lavfi', '-i', 'sine=frequency=440:duration=10', '-c:a', 'aac'])
+const phone = make('phone.mov', ['-f', 'lavfi', '-i', 'color=c=gray:s=720x1280:r=30:d=2', '-c:v', 'libx264', '-preset', 'ultrafast'])
+const tiny = make('tiny.mkv', ['-f', 'lavfi', '-i', 'color=c=gray:s=320x240:r=30:d=2', '-c:v', 'libx264', '-preset', 'ultrafast'])
+const sound = make('sound.m4a', ['-f', 'lavfi', '-i', 'sine=frequency=440:duration=2', '-c:a', 'aac'])
 const text = join(dir, 'text.mp4')
 await writeFile(text, 'ceci n’est pas une vidéo')
 const limits = { maxClipBytes: 52428800, maxPosterBytes: 1048576 }
@@ -49,7 +49,7 @@ async function pixel(png, x, y) {
 test('extrait vertical : 1080×1920, durée exacte, son, terrain entier, logo, aucune métadonnée', async () => {
   const input = await probe(court)
   assert.equal(input.tags.title, 'Nom privé')
-  const { clip, poster, durationMs } = await renderClip(court, { startMs: 2000, endMs: 8000, declaredMs: 20000, ...limits })
+  const { clip, poster, durationMs } = await renderClip(court, { startMs: 1000, endMs: 3000, declaredMs: 4000, ...limits })
   const path = join(dir, 'out.mp4')
   await writeFile(path, clip)
   const out = await probe(path)
@@ -57,12 +57,12 @@ test('extrait vertical : 1080×1920, durée exacte, son, terrain entier, logo, a
   assert.equal(out.height, VIDEO.height)
   assert.equal(out.codec, 'h264')
   assert.ok(out.hasAudio, 'son conservé')
-  assert.ok(Math.abs(durationMs - 6000) <= 150, `durée ${durationMs}`)
+  assert.ok(Math.abs(durationMs - 2000) <= 150, `durée ${durationMs}`)
   for (const key of ['title', 'location', 'comment', 'encoder']) assert.equal(out.tags[key], undefined, key)
   // Lecture progressive : l'index (moov) précède les images (mdat).
   assert.ok(clip.indexOf('moov') < clip.indexOf('mdat'), 'faststart')
-  assert.ok(clip.length < 6 * 1024 * 1024, `poids ${clip.length}`)
-  const png = await frameAt(clip, 3)
+  assert.ok(clip.length < 2 * 1024 * 1024, `poids ${clip.length}`)
+  const png = await frameAt(clip, 1)
   // Terrain entier : les deux bandes blanches des bords restent visibles au centre de l'image.
   assert.ok(await pixel(png, 12, 960) > 200, 'bord gauche conservé')
   assert.ok(await pixel(png, 1067, 960) > 200, 'bord droit conservé')
@@ -79,7 +79,7 @@ test('extrait vertical : 1080×1920, durée exacte, son, terrain entier, logo, a
 })
 
 test('source déjà verticale (téléphone) : même format de sortie', async () => {
-  const { clip } = await renderClip(phone, { startMs: 0, endMs: 5000, declaredMs: 8000, ...limits })
+  const { clip } = await renderClip(phone, { startMs: 0, endMs: 1000, declaredMs: 2000, ...limits })
   const path = join(dir, 'phone-out.mp4')
   await writeFile(path, clip)
   const out = await probe(path)
@@ -91,13 +91,13 @@ test('refus définitifs : illisible, sans image, trop petite, durée ou plage in
     try { await renderClip(path, { ...limits, ...job }); return 'accepté' }
     catch (failure) { assert.ok(failure instanceof VideoRejection, failure.message); return failure.code }
   }
-  assert.equal(await code(text, { startMs: 0, endMs: 5000, declaredMs: 10000 }), 'source_unreadable')
-  assert.equal(await code(sound, { startMs: 0, endMs: 5000, declaredMs: 10000 }), 'source_unreadable')
-  assert.equal(await code(join(dir, 'absent.mp4'), { startMs: 0, endMs: 5000, declaredMs: 10000 }), 'source_unreadable')
-  assert.equal(await code(tiny, { startMs: 0, endMs: 5000, declaredMs: 10000 }), 'source_too_small')
-  assert.equal(await code(court, { startMs: 0, endMs: 5000, declaredMs: 30000 }), 'source_mismatch')
-  assert.equal(await code(court, { startMs: 16000, endMs: 25000, declaredMs: 20000 }), 'clip_out_of_range')
-  assert.equal(await code(court, { startMs: 0, endMs: 5000, declaredMs: 20000, maxClipBytes: 1000 }), 'output_too_large')
+  assert.equal(await code(text, { startMs: 0, endMs: 1000, declaredMs: 2000 }), 'source_unreadable')
+  assert.equal(await code(sound, { startMs: 0, endMs: 1000, declaredMs: 2000 }), 'source_unreadable')
+  assert.equal(await code(join(dir, 'absent.mp4'), { startMs: 0, endMs: 1000, declaredMs: 2000 }), 'source_unreadable')
+  assert.equal(await code(tiny, { startMs: 0, endMs: 1000, declaredMs: 2000 }), 'source_too_small')
+  assert.equal(await code(court, { startMs: 0, endMs: 1000, declaredMs: 14000 }), 'source_mismatch')
+  assert.equal(await code(court, { startMs: 3000, endMs: 9000, declaredMs: 4000 }), 'clip_out_of_range')
+  assert.equal(await code(court, { startMs: 0, endMs: 500, declaredMs: 4000, maxClipBytes: 1000 }), 'output_too_large')
 })
 
 // Faux client Supabase : journalise les appels, réponses choisies par le test.
@@ -118,8 +118,8 @@ function fakeAdmin(answers = {}) {
   return admin
 }
 const ids = { clip: '11111111-1111-4111-8111-111111111111', rec: '22222222-2222-4222-8222-222222222222' }
-const task = (extra = {}) => ({ id: ids.clip, recording: ids.rec, file: ids.rec + '.mp4', duration_ms: 20000,
-  start_ms: 2000, end_ms: 8000, attempt: 1, clip: ids.clip + '/clip.mp4', poster: ids.clip + '/poster.webp',
+const task = (extra = {}) => ({ id: ids.clip, recording: ids.rec, file: ids.rec + '.mp4', duration_ms: 4000,
+  start_ms: 1000, end_ms: 2000, attempt: 1, clip: ids.clip + '/clip.mp4', poster: ids.clip + '/poster.webp',
   max_clip_bytes: 52428800, max_poster_bytes: 1048576, ...extra })
 const claim = items => ({ bcr_video_claim_v1: { data: { ok: true, items } } })
 const names = admin => admin.calls.map(c => c[0] === 'rpc' ? c[1] + (c[2].p_code ? ':' + c[2].p_code : '') : c[0])

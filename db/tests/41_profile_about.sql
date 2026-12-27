@@ -26,5 +26,9 @@ select pg_temp.ok(not pg_temp.v('{"idol":12}'),'idole non texte');
 select pg_temp.ok(not has_function_privilege('anon','bcr_app.valid_profile_patch(jsonb)','execute'),'validateur fermé');
 select pg_temp.ok(not has_function_privilege('anon','public.bcr_update_profile_v1(text,jsonb,bigint)','execute'),'écriture fermée aux invités');
 select pg_temp.ok(public.bcr_update_profile_v1('x','{"idol":"Lin Dan"}',0)->>'code'='role_denied','sans session');
-select coalesce(string_agg(label,', '),'0 échec') as resultat, count(*) as echecs from pg_temp.failures;
+do $$ declare f text; begin
+  select string_agg(label,' | ' order by n) into f from pg_temp.failures;
+  if f is not null then raise exception 'Suite 41 ÉCHEC : %',f; end if;
+end $$;
+select 'OK' as resultat;
 rollback;

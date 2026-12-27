@@ -114,6 +114,9 @@ select pg_temp.ok(public.bcr_account_delete_v1()->>'ok'='true','compte supprimé
 select pg_temp.ok(not exists(select from bcr_app.analyst_receipts where user_id=pg_temp.u(2))
  and not exists(select from bcr_app.analyst_reports where user_id=pg_temp.u(2)),'achats effacés');
 select pg_temp.ok(public.bcr_analyst_record_v1(jsonb_build_object('transactionId','5411','appAccountToken',current_setting('bcr.token54')))->>'code'='unknown_account','notification tardive');
-do $$ declare bad text; begin select string_agg(label,' ; ') into bad from pg_temp.failures;
- raise exception 'bcr_55 = % (% contrôles)',coalesce('ÉCHEC : '||bad,'OK'),(select count(*) from pg_temp.checks); end $$;
+do $$ declare f text; begin
+  select string_agg(label,' | ' order by n) into f from pg_temp.failures;
+  if f is not null then raise exception 'Suite 55 ÉCHEC : %',f; end if;
+end $$;
+select 'OK' as resultat,(select count(*) from pg_temp.checks) controles;
 rollback;

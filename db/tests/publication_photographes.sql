@@ -64,6 +64,9 @@ select pg_temp.check_ok((select published_at is null and publish_requested_at is
   where media_id=current_setting('bcrpp.m')::uuid),'photo du témoin intacte');
 select pg_temp.check_ok(not exists(select from bcr_app.media where author_id in (pg_temp.u(1),pg_temp.u(2))),'aucune photo créée');
 
-select label as echec from failures order by n;
-select count(*) as echecs from failures;
+do $$ declare f text; begin
+  select string_agg(label,' | ' order by n) into f from pg_temp.failures;
+  if f is not null then raise exception 'Suite publication ÉCHEC : %',f; end if;
+end $$;
+select 'OK' as resultat;
 rollback;
