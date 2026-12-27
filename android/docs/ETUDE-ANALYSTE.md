@@ -74,6 +74,6 @@ Les modèles `full` et `heavy` ne trouvent pas plus de joueurs. Le léger suffit
 
 Les trois produits ne donnent que des analyses. **Sans Analyste sur Android, la boutique doit rester fermée**, même si le serveur est prêt.
 
-## Décision demandée
+## Décision
 
-Prêter ou non un téléphone Android pour mesurer la vitesse. La construction demande ensuite un accord séparé.
+**En pause** depuis le 27 décembre 2026, à la demande du propriétaire. À la reprise : mesurer la vitesse sur un vrai téléphone, prêté ou à distance avec Firebase Test Lab. La construction demande ensuite un accord séparé.

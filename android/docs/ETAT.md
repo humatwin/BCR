@@ -127,6 +127,6 @@ Pour l’étape 2, les mêmes rôles ont utilisé `/Users/jeen.nico/BCR-android-
 
 ## Prochaine étape autorisable
 
-**Aucune sans accord.** Mesurer la vitesse de l’[Analyste](ETUDE-ANALYSTE.md) sur un vrai téléphone, puis décider de le construire. La publication demande aussi un accord.
+**Aucune sans accord.** L’[Analyste](ETUDE-ANALYSTE.md) est en pause à la demande du propriétaire (27 décembre 2026), faute de téléphone Android. À la reprise, mesurer d’abord sa vitesse. Les achats restent fermés d’ici là. La publication demande aussi un accord.
 
 Reprendre dans ce clone sans le recréer. Aucun changement iPhone, serveur, production ou `main`. L’envoi sur la branche `android` est autorisé à la fin de chaque étape. Aucune fusion dans `main`, aucun achat ni publication sans accord. Un seul assistant à la fois dans ce dossier.
