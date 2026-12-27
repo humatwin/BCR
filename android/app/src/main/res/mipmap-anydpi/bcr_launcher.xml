@@ -1,8 +1,9 @@
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@android:color/white" />
+    <!-- Rouge de l’icône iPhone. -->
+    <background android:drawable="@color/bcr_launcher" />
     <foreground>
         <inset android:inset="25%">
-            <bitmap android:src="@drawable/bcr_mark" android:tint="#D9232E" />
+            <bitmap android:src="@drawable/bcr_mark" android:tint="@android:color/white" />
         </inset>
     </foreground>
     <monochrome>

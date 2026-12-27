@@ -1,0 +1,4 @@
+<resources>
+    <!-- Se distingue de BCR sur l’écran d’accueil. -->
+    <string name="app_name" translatable="false">BCR Staging</string>
+</resources>

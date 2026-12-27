@@ -15,6 +15,7 @@
         <item name="android:maxLines">1</item>
         <item name="android:textColor">@android:color/white</item>
     </style>
-    <string name="app_name" translatable="false">BCR Staging</string>
+    <color name="bcr_launcher">#C71518</color>
+    <string name="app_name" translatable="false">BCR</string>
     <string name="skip_opening">Passer la vidéo d’ouverture</string>
 </resources>

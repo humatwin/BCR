@@ -2,6 +2,18 @@
 
 [État](ETAT.md) · [Plan](PLAN.md) · [Audit de référence](AUDIT.md)
 
+## 27 décembre 2026 · Étape 11 · Préparation Google Play
+
+| Sujet | Décision | Justification et portée |
+|---|---|---|
+| Icône | Fond rouge et feuille blanche, comme sur l’iPhone. | L’icône provisoire était inversée. |
+| Nom | « BCR » par défaut, « BCR Staging » pour la version d’essai. | Les deux peuvent être installées ensemble sans se confondre. |
+| Confidentialité | Lien dans Réglages vers la page publique de BCR. | Google le demande dans l’app et dans la fiche. |
+| Langues | L’App Bundle garde le français et l’anglais ensemble. | On change de langue dans l’app sans téléchargement. |
+| Images de la fiche | Vraie app, joueurs fictifs, produites par `StoreShotsTest`. Aucun rang ni superlatif sur BCR. | Aucun nom réel sans choix du propriétaire. |
+| Public | 14 ans et plus pour un compte. Moins de 13 ans non visés. Proposition à valider. | Règle déjà en place à l’inscription. |
+| Version signée | Certificat de débogage de l’ordinateur, pour les essais seulement. La clé d’envoi sera créée par le propriétaire. | Aucun secret dans le dépôt ni créé à sa place. |
+
 ## 27 décembre 2026 · Étape 10 · Sécurité
 
 | Sujet | Décision | Justification et portée |

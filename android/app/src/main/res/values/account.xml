@@ -8,6 +8,7 @@
     <string name="account_settings_source">Données</string>
     <string name="account_settings_source_value">Préproduction</string>
     <string name="account_settings_source_footer">Version de développement reliée à la préproduction BCR.</string>
+    <string name="account_settings_privacy">Politique de confidentialité</string>
     <string name="account_settings_version">Version</string>
     <string name="account_province_ab">Alberta</string>
     <string name="account_province_bc">Colombie-Britannique</string>

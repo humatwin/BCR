@@ -1,10 +1,5 @@
 package ca.bcr.app.main
 
-import android.content.ActivityNotFoundException
-import android.content.Context
-import android.content.Intent
-import android.net.Uri
-import android.os.Bundle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -26,6 +21,7 @@ import ca.bcr.app.alerts.Target
 import ca.bcr.app.design.BcrBar
 import ca.bcr.app.design.LocalFaces
 import ca.bcr.app.design.LocalOpenPlayer
+import ca.bcr.app.design.openWeb
 import ca.bcr.app.events.EventScreen
 import ca.bcr.app.events.EventSummary
 import ca.bcr.app.events.EventViewModel
@@ -252,14 +248,4 @@ private fun Fiche(
         ),
     )
     photo?.let { PhotoViewer(it, services.photos) { photo = null } }
-}
-
-/** Page web d’une annonce, dans l’onglet intégré du navigateur s’il en offre un. L’adresse reste visible. */
-private fun openWeb(context: Context, address: String) {
-    val tab = Bundle().apply { putBinder("android.support.customtabs.extra.SESSION", null) }
-    try {
-        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(address)).putExtras(tab))
-    } catch (_: ActivityNotFoundException) {
-        // Aucun navigateur sur l’appareil : l’annonce reste lisible.
-    }
 }

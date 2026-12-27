@@ -1,10 +1,10 @@
 # BCR Android · Reprise du travail
 
-**Étapes 0 à 10 réalisées. Le propriétaire a autorisé l’enchaînement des étapes suivantes, sans attendre son accord entre chacune.**
+**Étapes 0 à 11 réalisées. Le propriétaire a autorisé l’enchaînement des étapes suivantes, sans attendre son accord entre chacune.**
 
 27 décembre 2026 · `/Users/jeen.nico/BCR-android` · branche `android`
 
-[Plan](PLAN.md) · [Tableau des écrans](AUDIT.md) · [Vérifications de l’étape 0](VERIFICATIONS.md) · [Vérifications de l’étape 2](VERIFICATIONS-ETAPE2.md) · [Vérifications de l’étape 3](VERIFICATIONS-ETAPE3.md) · [Vérifications de l’étape 4](VERIFICATIONS-ETAPE4.md) · [Vérifications de l’étape 5](VERIFICATIONS-ETAPE5.md) · [Vérifications de l’étape 6](VERIFICATIONS-ETAPE6.md) · [Vérifications de l’étape 7](VERIFICATIONS-ETAPE7.md) · [Vérifications de l’étape 8](VERIFICATIONS-ETAPE8.md) · [Vérifications de l’étape 9](VERIFICATIONS-ETAPE9.md) · [Vérifications de l’étape 10](VERIFICATIONS-ETAPE10.md) · [Bibliothèques](DEPENDANCES.md) · [Textes FR/EN](TEXTES-FR-EN.md) · [Appels serveur](CONTRATS.md) · [Besoins serveur](BESOINS-SERVEUR.md) · [Décisions](DECISIONS.md)
+[Plan](PLAN.md) · [Tableau des écrans](AUDIT.md) · [Vérifications de l’étape 0](VERIFICATIONS.md) · [Vérifications de l’étape 2](VERIFICATIONS-ETAPE2.md) · [Vérifications de l’étape 3](VERIFICATIONS-ETAPE3.md) · [Vérifications de l’étape 4](VERIFICATIONS-ETAPE4.md) · [Vérifications de l’étape 5](VERIFICATIONS-ETAPE5.md) · [Vérifications de l’étape 6](VERIFICATIONS-ETAPE6.md) · [Vérifications de l’étape 7](VERIFICATIONS-ETAPE7.md) · [Vérifications de l’étape 8](VERIFICATIONS-ETAPE8.md) · [Vérifications de l’étape 9](VERIFICATIONS-ETAPE9.md) · [Vérifications de l’étape 10](VERIFICATIONS-ETAPE10.md) · [Guide Google Play](play/GUIDE.md) · [Bibliothèques](DEPENDANCES.md) · [Textes FR/EN](TEXTES-FR-EN.md) · [Appels serveur](CONTRATS.md) · [Besoins serveur](BESOINS-SERVEUR.md) · [Décisions](DECISIONS.md)
 
 ## Fait
 
@@ -81,9 +81,15 @@
 - La revue a été faite par l’auteur du code. Un regard indépendant reste souhaitable. [Constats et limites](VERIFICATIONS-ETAPE10.md).
 - Aucune modification du serveur, de l’app iPhone, de `main` ou de la production.
 
+### Étape 11 · Préparation Google Play
+
+- Icône, bannières, captures, textes FR/EN, réponses sur les données et [guide](play/GUIDE.md) prêts à relire. App Bundle, installation et mise à jour essayés localement.
+- Rien n’a été envoyé à Google. Le guide liste ce que le propriétaire doit fournir.
+- Aucune modification du serveur, de l’app iPhone, de `main` ou de la production.
+
 ## En cours
 
-Étape 11, Préparation Google Play.
+Rien. Les étapes autorisées sont terminées.
 
 ## Bloqué ou à confirmer
 
@@ -91,7 +97,8 @@
 - **Vignettes de photos.** La grille montre des tuiles numérotées tant que le serveur signe [un seul lien à la fois](BESOINS-SERVEUR.md).
 - **Moments forts réels.** Staging n’en publie aucun. La lecture est prouvée avec un faux serveur et une vidéo locale.
 - **Une demande par page** n’est pas atteinte pour les listes de joueurs, faute d’une [réponse serveur plus complète](BESOINS-SERVEUR.md).
-- La variante production est déclarée avec son propre identifiant, mais désactivée. Elle n’a jamais été compilée. Avant de l’activer, lui donner son nom d’app, car « BCR Staging » est commun aux deux variantes.
+- La variante production est déclarée avec son propre identifiant, mais désactivée. Elle n’a jamais été compilée. Elle porte déjà le nom « BCR ». Il lui manque l’adresse et la clé publiable de production.
+- **Google Play.** Page web de suppression, politique de confidentialité à compléter, compte et clé d’envoi : voir le [guide](play/GUIDE.md).
 - Les [dépendances de staging](BESOINS-SERVEUR.md) et le périmètre à confirmer (photographe, mentions Apple, direct généralisé) restent inchangés. Les achats et l’Analyste restent en V2.
 
 ## Organisation locale
@@ -112,6 +119,6 @@ Pour l’étape 2, les mêmes rôles ont utilisé `/Users/jeen.nico/BCR-android-
 
 ## Prochaine étape autorisable
 
-**L’étape 11** du [plan](PLAN.md). Staging uniquement. Une question qui demande le propriétaire est notée, puis réunie dans un bilan.
+**Aucune sans accord.** L’étape 12 (abonnements avec Google Play, puis Analyste) demande l’accord particulier du propriétaire. La publication aussi.
 
 Reprendre dans ce clone sans le recréer. Aucun changement iPhone, serveur, production ou `main`. L’envoi sur la branche `android` est autorisé à la fin de chaque étape. Aucune fusion dans `main`, aucun achat ni publication sans accord. Un seul assistant à la fois dans ce dossier.

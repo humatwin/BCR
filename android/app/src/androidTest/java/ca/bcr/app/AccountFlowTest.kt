@@ -1,5 +1,6 @@
 package ca.bcr.app
 
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasScrollAction
@@ -22,6 +23,7 @@ class AccountFlowTest : FlowTest() {
         tap("INVITÉ")
         settings()
         shoot("reglages-invite-fr")
+        rule.onNodeWithText("Politique de confidentialité").performScrollTo().assertHasClickAction()
         rule.onNodeWithText("Supprimer mon compte").assertDoesNotExist()
         tap("Créer un compte ou me connecter")
         wait("Choisis ta langue")

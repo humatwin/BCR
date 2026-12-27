@@ -8,6 +8,7 @@
     <string name="account_settings_source">Data</string>
     <string name="account_settings_source_value">Pre-production</string>
     <string name="account_settings_source_footer">Development build connected to BCR staging.</string>
+    <string name="account_settings_privacy">Privacy policy</string>
     <string name="account_settings_version">Version</string>
     <string name="account_province_ab">Alberta</string>
     <string name="account_province_bc">British Columbia</string>

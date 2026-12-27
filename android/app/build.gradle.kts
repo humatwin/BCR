@@ -15,7 +15,8 @@ android {
         applicationId = "ca.bcr.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
+        // `-PbcrVersion=2` : essai local d’une mise à jour.
+        versionCode = providers.gradleProperty("bcrVersion").orNull?.toInt() ?: 1
         versionName = "0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

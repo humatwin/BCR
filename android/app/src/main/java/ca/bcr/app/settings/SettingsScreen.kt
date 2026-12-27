@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -41,6 +42,7 @@ import ca.bcr.app.design.BcrChoice
 import ca.bcr.app.design.BcrColors
 import ca.bcr.app.design.BcrPage
 import ca.bcr.app.design.BcrSpace
+import ca.bcr.app.design.openWeb
 import ca.bcr.app.design.rememberMail
 import ca.bcr.app.welcome.Group
 import ca.bcr.app.welcome.text
@@ -59,6 +61,7 @@ internal fun SettingsScreen(
     onBack: () -> Unit,
 ) {
     val mail = rememberMail()
+    val context = LocalContext.current
     BcrPage(stringResource(R.string.account_more_settings), onBack) {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(BcrSpace.Lg),
@@ -120,6 +123,8 @@ internal fun SettingsScreen(
                     Column {
                         Line(R.drawable.bcr_mail, stringResource(R.string.account_report_contact)) { mail("BCR", null) }
                         Divider()
+                        Line(R.drawable.bcr_hand, stringResource(R.string.account_settings_privacy)) { openWeb(context, Privacy) }
+                        Divider()
                         if (staging) {
                             Line(
                                 R.drawable.bcr_server, stringResource(R.string.account_settings_source),
@@ -139,6 +144,9 @@ internal fun SettingsScreen(
     }
     Dialogs(account, state, model)
 }
+
+/** Page publique en français et en anglais, commune à l’iPhone. Google Play exige ce lien dans l’app. */
+private const val Privacy = "https://bcrapp.ca/confidentialite"
 
 @Composable
 internal fun AccountState.label(): String = when {

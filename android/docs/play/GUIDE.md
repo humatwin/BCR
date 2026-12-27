@@ -1,0 +1,70 @@
+# Google Play · Guide de publication
+
+[État](../ETAT.md) · [Textes](TEXTES.md) · [Sécurité des données](SECURITE-DONNEES.md) · 27 décembre 2026
+
+**Rien n’a été envoyé à Google.** Publier, payer et ouvrir un compte demandent l’accord du propriétaire.
+
+## Règles vérifiées
+
+| Règle | BCR |
+|---|---|
+| [Cible Android 16 (API 36) ou plus](https://support.google.com/googleplay/android-developer/answer/11926878), depuis le 31 août 2026 | API 37 |
+| [Suppression du compte dans l’app et par une page web](https://support.google.com/googleplay/android-developer/answer/13327111) | App : fait. Web : à faire |
+| [Politique de confidentialité](https://support.google.com/googleplay/android-developer/answer/9859455) dans la fiche et dans l’app | Lien dans Réglages. Texte à compléter |
+| [Compte personnel créé après le 13 novembre 2023](https://support.google.com/googleplay/android-developer/answer/14151465) : test fermé avec 12 personnes pendant 14 jours de suite | À prévoir avant la publication |
+| Format App Bundle | Produit et vérifié localement |
+
+## Ce que le propriétaire doit faire ou décider
+
+1. **Page web de suppression.** Par exemple `bcrapp.ca/supprimer-compte`, avec le nom BCR, la marche à suivre et une façon de demander la suppression sans l’app. La page d’assistance actuelle ne parle que de l’app.
+2. **Politique de confidentialité.** Elle parle seulement de l’iPhone et d’Apple. Ajouter Android, YouTube pour les directs et les notifications locales.
+3. **Compte Google Play Console.** Inscription payante, identité vérifiée. Dire s’il existe déjà et de quel type il est.
+4. **Clé d’envoi.** À créer et garder par le propriétaire, hors du dépôt. Google garde la clé finale avec Play App Signing.
+5. **Identifiant.** `ca.bcr.app` devient définitif au premier envoi.
+6. **Production.** Fournir l’adresse et la clé publiable de production, puis autoriser la variante.
+7. **Compte d’essai** pour les évaluateurs de Google, avec une fiche associée.
+8. **Public visé.** Proposition : 13 à 15 ans, 16 et 17 ans, 18 ans et plus. L’app refuse un compte avant 14 ans. Les moins de 13 ans ne sont pas visés.
+9. **Mot de passe oublié**, à essayer pour vrai avant la sortie. Voir [besoins serveur](../BESOINS-SERVEUR.md).
+
+## Clé d’envoi
+
+À lancer soi-même. L’outil demande un mot de passe : le garder dans un gestionnaire de mots de passe, avec une copie du fichier ailleurs.
+
+```bash
+keytool -genkeypair -v -keystore ~/bcr-envoi.jks -alias bcr-envoi -keyalg RSA -keysize 4096 -validity 10000
+```
+
+## Ordre conseillé
+
+1. Terminer les points ci-dessus.
+2. Test interne avec quelques personnes, sur de vrais téléphones.
+3. Test fermé : 12 personnes inscrites pendant 14 jours de suite.
+4. Demande d’accès à la production, puis publication progressive.
+
+## Essais locaux
+
+Faits le 27 décembre 2026 sur l’émulateur Android 17, avec `stagingRelease` signée par le certificat de débogage.
+
+| Essai | Résultat |
+|---|---|
+| App Bundle | 8,6 Mo, français et anglais inclus. Contenu relu, non installé par Google Play |
+| Installation de la version 1 | Réussie, APK de 4,0 Mo |
+| Mise à jour vers la version 2 | Langue, mode invité et favori conservés |
+| Retour à la version 1 | Refusé par Android, comme prévu |
+
+```bash
+./gradlew :app:bundleStagingRelease
+./gradlew :app:assembleStagingRelease -PbcrVersion=2
+```
+
+Chaque envoi à Google doit avoir un `versionCode` plus grand que le précédent.
+
+## Images
+
+| Fichier | Usage | Format demandé |
+|---|---|---|
+| [icone-512.png](icone-512.png) | Icône de la fiche, celle de l’iPhone | 512 × 512, PNG |
+| [banniere-fr.png](banniere-fr.png), [banniere-en.png](banniere-en.png) | Image de présentation | 1 024 × 500, sans transparence |
+| [telephone-fr/](telephone-fr/), [telephone-en/](telephone-en/) | Captures | 1 080 × 1 920, 2 à 8 par langue |
+
+Captures produites par `StoreShotsTest`, sur un émulateur réglé à 1 080 × 1 920, avec `-e boutique oui`. Elles montrent la vraie app avec des **joueurs fictifs**. Google veut une image fidèle de l’app : les refaire avec de vraies données de production, choisies par le propriétaire, est préférable avant la publication.
