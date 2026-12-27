@@ -107,6 +107,8 @@ dependencies {
     implementation("androidx.media3:media3-ui-compose:1.10.2")
     implementation("androidx.work:work-runtime:2.12.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    // Amenée par Media3. Version relevée pour CVE-2026-102554.
+    constraints { implementation("com.google.guava:guava:33.7.2-android") }
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")

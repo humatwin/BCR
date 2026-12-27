@@ -2,6 +2,15 @@
 
 [État](ETAT.md) · [Plan](PLAN.md) · [Audit de référence](AUDIT.md)
 
+## 27 décembre 2026 · Étape 10 · Sécurité
+
+| Sujet | Décision | Justification et portée |
+|---|---|---|
+| Effacement | L’intention est écrite avant d’effacer, puis retirée à la fin. Le lancement suivant termine un effacement interrompu, pour le seul compte visé. | Une app arrêtée au mauvais moment ne doit rien laisser du compte quitté. |
+| Lecteur web | Témoins et stockage de YouTube effacés avec le reste. | Ils ne sont pas à BCR, mais ils viennent de BCR. |
+| Bibliothèques | Guava forcé à 33.7.2, malgré une faille sans effet dans BCR. | Correctif disponible, sans coût. |
+| Revue | Faite par l’auteur du code. | Le plan prévoyait un regard indépendant. Il reste à obtenir avant une publication. |
+
 ## 27 décembre 2026 · Étape 9 · Finition
 
 | Sujet | Décision | Justification et portée |

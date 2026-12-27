@@ -19,9 +19,9 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.DeserializationStrategy
-import kotlinx.serialization.SerializationStrategy
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationStrategy
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -102,6 +102,7 @@ internal class AccountStore(
 
     suspend fun start() = starting.withLock {
         if (current.value.loaded) return@withLock
+        resume()
         val user = vault.current()?.user
         val saved = read(Profile, Saved.serializer())?.takeIf { it.user == user }
         val entry = saved?.entry?.takeIf { (it == Entry.Account) == (user != null) }
@@ -289,9 +290,12 @@ internal class AccountStore(
 
     /** [erase] efface aussi ce que BCR garde sur l’appareil. Le compte en ligne reste intact. */
     suspend fun signOut(erase: Boolean) {
+        val user = current.value.user
+        if (erase) mark(user)
         // La session part en dernier : en cas d’échec, la personne voit l’erreur et peut recommencer.
-        if (erase) eraseLocal(current.value.user) else secrets(Pending, Profile)
+        if (erase) eraseLocal(user) else secrets(Pending, Profile)
         vault.clear()
+        if (erase) forget(Erasing)
         leave(null)
     }
 
@@ -309,10 +313,16 @@ internal class AccountStore(
             }
             throw failure
         }
+        mark(user)
         // Le compte n’existe plus : un fichier local récalcitrant ne doit pas garder la session ouverte.
         try { vault.clear() } catch (_: Failure.Storage) {}
         leave(Notice.Deleted)
-        try { eraseLocal(user) } catch (_: Failure.Storage) {}
+        try {
+            eraseLocal(user)
+            forget(Erasing)
+        } catch (_: Failure.Storage) {
+            // Le prochain lancement recommence.
+        }
     }
 
     @Serializable
@@ -331,8 +341,34 @@ internal class AccountStore(
         current.value = AccountState(loaded = true, notice = notice)
     }
 
+    /** Un effacement commencé se termine toujours, même si l’app s’arrête au milieu. */
+    private suspend fun mark(user: String?) {
+        try { write(Erasing, String.serializer(), user.orEmpty()) } catch (_: Failure.Storage) {}
+    }
+
+    private suspend fun resume() {
+        val old = read(Erasing, String.serializer()) ?: return
+        val user = old.ifEmpty { null }
+        try {
+            // Un autre compte a pu s’ouvrir depuis : seules les données de l’ancien partent.
+            if (vault.current()?.user == user) {
+                eraseLocal(user)
+                vault.clear()
+            } else {
+                purge(user)
+            }
+            forget(Erasing)
+        } catch (_: Failure.Storage) {
+            // Nouvel essai au prochain lancement.
+        }
+    }
+
     private suspend fun eraseLocal(user: String?) {
         secrets(Pending, Profile, Deletion)
+        purge(user)
+    }
+
+    private suspend fun purge(user: String?) {
         onErase(user)
         withContext(disk) { caches.forEach { root -> root.listFiles()?.forEach { it.deleteRecursively() } } }
     }
@@ -381,5 +417,6 @@ internal class AccountStore(
         const val Profile = "profile"
         const val Pending = "pending"
         const val Deletion = "deletion"
+        const val Erasing = "erasing"
     }
 }

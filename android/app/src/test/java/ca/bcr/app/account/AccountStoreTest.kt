@@ -213,6 +213,40 @@ class AccountStoreTest {
         assertTrue(secrets.values.isEmpty())
     }
 
+    /** L’app s’arrête ou le stockage échoue au milieu : le lancement suivant termine l’effacement. */
+    @Test fun anInterruptedErasureEndsAtTheNextStart() = runBlocking {
+        server.user(mail, pass, true, "athlete")
+        val store = started()
+        store.signIn()
+        store.finish()
+        val user = store.state.value.user!!
+        secrets.values["favorites.$user"] = "[]"
+        secrets.values["favorites.autre"] = "[]"
+        secrets.failDeletes = true
+        store.deleteAccount()
+        assertEquals(Notice.Deleted, store.state.value.notice)
+        assertTrue("favorites.$user" in secrets.values)
+        secrets.failDeletes = false
+        assertNull(started().state.value.user)
+        assertEquals(setOf("favorites.autre"), secrets.values.keys)
+    }
+
+    @Test fun anErasureNeverTouchesTheNextAccount() = runBlocking {
+        server.user(mail, pass, true, "athlete")
+        secrets.values["erasing"] = "\"ancien\""
+        secrets.values["favorites.ancien"] = "[]"
+        val store = started()
+        store.signIn()
+        store.finish()
+        val user = store.state.value.user
+        secrets.values["erasing"] = "\"ancien\""
+        secrets.values["favorites.ancien"] = "[]"
+        val again = started().state.value
+        assertEquals(user, again.user)
+        assertEquals(Entry.Account, again.entry)
+        assertFalse("erasing" in secrets.values || "favorites.ancien" in secrets.values)
+    }
+
     @Test fun aLostDeletionReplyStaysUnknownAndIsNeverRepeated() = runBlocking {
         server.user(mail, pass, true, "athlete")
         val store = started()

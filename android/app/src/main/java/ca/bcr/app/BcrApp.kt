@@ -1,6 +1,8 @@
 package ca.bcr.app
 
 import android.app.Application
+import android.webkit.CookieManager
+import android.webkit.WebStorage
 import ca.bcr.app.account.AccountStore
 import ca.bcr.app.alerts.AlertDevice
 import ca.bcr.app.alerts.AlertStore
@@ -51,8 +53,8 @@ internal class Services(
     private val scope: CoroutineScope,
     now: () -> Long = System::currentTimeMillis,
     val disk: CoroutineDispatcher = Dispatchers.IO,
-    /** Efface les images publiques gardées sur l’appareil. */
-    clearImages: () -> Unit = {},
+    /** Efface les images publiques et les données du lecteur web gardées sur l’appareil. */
+    clearMedia: () -> Unit = {},
     /** Lecteur des moments forts, créé à la première ouverture. */
     clips: (ClipLink) -> ClipStore? = { null },
     val device: AlertDevice = AlertDevice.None,
@@ -79,7 +81,7 @@ internal class Services(
             summary.save(null)
             withContext(disk) {
                 secrets.delete(HomeViewModel.Opened)
-                clearImages()
+                clearMedia()
                 this@Services.clips?.clear()
             }
         }
@@ -103,10 +105,15 @@ class BcrApp : Application(), SingletonImageLoader.Factory {
             KeystoreStore(File(noBackupFilesDir, "bcr"), "bcr.${environment.name}.v1"),
             listOf(cacheDir),
             CoroutineScope(SupervisorJob() + Dispatchers.Default),
-            clearImages = {
+            clearMedia = {
                 val images = SingletonImageLoader.get(this)
                 images.memoryCache?.clear()
                 images.diskCache?.clear()
+                // Le lecteur web n’est réveillé que s’il a déjà servi.
+                if (File(dataDir, "app_webview").exists()) {
+                    WebStorage.getInstance().deleteAllData()
+                    CookieManager.getInstance().removeAllCookies(null)
+                }
             },
             clips = { ClipStore(this, it, File(noBackupFilesDir, "clips")) },
             device = PhoneAlerts(this), widgets = PhoneWidgets(this),

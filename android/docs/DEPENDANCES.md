@@ -1,5 +1,13 @@
 # Bibliothèques
 
+## Correctif de l’étape 10
+
+| Choix | Usage |
+|---|---|
+| [Guava](https://github.com/google/guava) 33.7.2-android | Déjà amenée par Media3 en 33.3.1. Version relevée pour [CVE-2026-102554](https://osv.dev/vulnerability/GHSA-xxph-c9ww-hj94). Apache 2.0. À retirer quand Media3 demandera une version corrigée. |
+
+Le 27 décembre 2026, aucun des 189 composants de `stagingReleaseRuntimeClasspath` n’a d’alerte dans [OSV](https://osv.dev).
+
 ## Ajout de l’étape 8
 
 | Choix | Usage |
