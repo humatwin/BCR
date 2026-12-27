@@ -1,0 +1,7 @@
+<resources>
+    <string name="bcr_tab_home">Accueil</string>
+    <string name="bcr_tab_rankings">Classements</string>
+    <string name="bcr_tab_me">Ma fiche</string>
+    <string name="bcr_tab_tournaments">Tournois</string>
+    <string name="bcr_tab_more">Plus</string>
+</resources>

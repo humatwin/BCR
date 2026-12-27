@@ -2,6 +2,18 @@
 
 [État](ETAT.md) · [Plan](PLAN.md) · [Audit de référence](AUDIT.md)
 
+## 26 décembre 2026 · Étape 2
+
+**Autorisation reçue** · Le propriétaire a validé l’étape 1, demandé l’étape 2 et accepté le contrat du SDK Android. L’étape 3 attend son accord.
+
+| Sujet | Décision | Motif et contrôle |
+|---|---|---|
+| Titres | Titres condensés droits, au lieu de l’italique annoncé dans l’audit et le plan. | Le Swift demande l’italique, mais les [captures iPhone](captures/langue-fr.png) montrent des titres droits. Le rendu réel fait foi. À confirmer par le propriétaire. |
+| Vidéo et réglages | Lecteur intégré d’Android, sans Media3 ni DataStore. | Une seule vidéo locale muette. La langue est déjà conservée par le système ou AppCompat. |
+| Choix de langue | Français et anglais, avec une coche sur la langue active. Texte d’aide adapté. | Le mandarin est hors demande. L’écran Réglages n’existe pas encore, l’aide ne peut donc pas y renvoyer. |
+| Environnements | Identifiants distincts. Seule la variante staging de débogage se compile. | Aucune sortie possible vers la production à cette étape. |
+| Tests sur Android 17 | Espresso 3.7.0 fixé pour les tests seulement. | La version fournie par Compose appelait une méthode retirée d’Android 17 et faisait échouer les essais. |
+
 ## 26 décembre 2026 · Étape 1
 
 **Autorisation reçue** · Le propriétaire a validé l’étape 0 et demandé le plan documentaire uniquement. L’arrêt indiqué dans la section historique est levé pour cette seule étape. [Le plan](PLAN.md) reste soumis à validation. Aucun choix technique ci-dessous ne vaut accord de développement.

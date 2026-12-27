@@ -1,0 +1,13 @@
+<resources>
+    <style name="Theme.Bcr" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:colorAccent">#D9232E</item>
+    </style>
+    <style name="Theme.Bcr.Launch" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@android:color/black</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/launch_black</item>
+        <item name="postSplashScreenTheme">@style/Theme.Bcr</item>
+    </style>
+    <string name="app_name" translatable="false">BCR Staging</string>
+    <string name="skip_opening">Passer la vidéo d’ouverture</string>
+</resources>

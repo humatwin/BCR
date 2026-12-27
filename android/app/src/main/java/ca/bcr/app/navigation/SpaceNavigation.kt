@@ -1,0 +1,86 @@
+package ca.bcr.app.navigation
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSerializable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.rememberDecoratedNavEntries
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
+import kotlinx.serialization.KSerializer
+
+/**
+ * L'hôte fournit une famille de clés sérialisables, la barre et les écrans.
+ * Une racine reçoit une route nulle et aucune flèche. Les clés doivent se limiter aux
+ * identifiants nécessaires à la navigation, sans contenu privé ni jeton.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun <T : NavKey> SpaceNavigation(
+    routeSerializer: KSerializer<T>,
+    bar: @Composable (Space, (Space) -> Unit) -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable (space: Space, route: T?, push: (T) -> Unit, back: (() -> Unit)?) -> Unit,
+) {
+    var state by rememberSerializable(stateSerializer = SpaceStacks.serializer(routeSerializer)) {
+        mutableStateOf(SpaceStacks<T>())
+    }
+    val render by rememberUpdatedState(content)
+
+    // Chaque pile garde ses propres états Compose et ViewModels, même hors écran.
+    val entries = Space.entries.associateWith { space ->
+        key(space) {
+            rememberDecoratedNavEntries(
+                backStack = state.stack(space),
+                entryDecorators = listOf(
+                    rememberSaveableStateHolderNavEntryDecorator<Visit<T>>(),
+                    rememberViewModelStoreNavEntryDecorator<Visit<T>>(),
+                ),
+            ) { visit ->
+                NavEntry(visit, contentKey = visit.id) {
+                    val back: (() -> Unit)? = if (visit.route == null) null else {
+                        { state = state.back(visit) }
+                    }
+                    render(space, visit.route, { route -> state = state.push(visit, route) }, back)
+                }
+            }
+        }
+    }
+
+    // Depuis la racine d'un autre espace, le geste système retrouve l'Accueil tel que laissé.
+    // À la racine d'Accueil, NavDisplay laisse le système gérer la sortie.
+    val selected = state.selected
+    val current = state.current
+    val home = entries.getValue(Space.Home)
+    val visible = if (selected == Space.Home) home else home + entries.getValue(selected)
+    Box(modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
+        Column(Modifier.widthIn(max = 720.dp).fillMaxSize()) {
+            NavDisplay(
+                entries = visible,
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                onBack = { state = state.back(current) },
+            )
+            if (!WindowInsets.isImeVisible) {
+                bar(selected) { space -> state = state.select(space) }
+            }
+        }
+    }
+}

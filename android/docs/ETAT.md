@@ -1,10 +1,10 @@
 # BCR Android · Reprise du travail
 
-**Étape 0 validée. Étape 1 documentée. Arrêt avant l’étape 2, en attente de l’accord explicite du propriétaire.**
+**Étapes 0 et 1 validées. Étape 2 réalisée, à valider par le propriétaire. Arrêt avant l’étape 3.**
 
 26 décembre 2026 · `/Users/jeen.nico/BCR-android` · branche locale `android`
 
-[Plan proposé](PLAN.md) · [Tableau des écrans](AUDIT.md) · [Tests et captures](VERIFICATIONS.md) · [Textes FR/EN](TEXTES-FR-EN.md) · [Appels serveur](CONTRATS.md) · [Besoins serveur](BESOINS-SERVEUR.md) · [Décisions](DECISIONS.md)
+[Plan](PLAN.md) · [Tableau des écrans](AUDIT.md) · [Vérifications de l’étape 0](VERIFICATIONS.md) · [Vérifications de l’étape 2](VERIFICATIONS-ETAPE2.md) · [Bibliothèques](DEPENDANCES.md) · [Textes FR/EN](TEXTES-FR-EN.md) · [Appels serveur](CONTRATS.md) · [Besoins serveur](BESOINS-SERVEUR.md) · [Décisions](DECISIONS.md)
 
 ## Fait
 
@@ -23,15 +23,22 @@
 - Avis séparés des cinq premiers rôles. Relectures indépendantes des tests et de la sécurité. Précisions intégrées sur les cinq piles, la chronologie sans relecture, les annonces non traduites, les accès au match, les mesures comparables, la récupération, l’effacement et les signatures expirées.
 - Contrôles documentaires et Git uniquement. Aucun essai applicatif, accès staging, appel de production ou modification de service à l’étape 1. Les résultats de tests ci-dessus restent ceux de l’étape 0.
 
+### Étape 2 · Fondations
+
+- Commencée avec ChatGPT, arrêtée le 26 décembre à 22 h 09 par sa limite d’utilisation, puis terminée avec Claude dans le même dossier et sur la même branche.
+- Projet Kotlin et Compose sous `android/`, thème BCR, vidéo d’ouverture locale, choix du français ou de l’anglais, barre à cinq onglets et cinq piles de navigation. Outils installés dans `android/.local`, hors de Git, avec l’accord du propriétaire sur le contrat du SDK.
+- L’app n’affiche que l’ouverture et le choix de langue. La barre et les piles ne sont exercées que dans les tests, faute d’écrans réels. L’app n’a aucun accès Internet.
+- 12 tests unitaires et 8 tests d’interface réussis, ces derniers sur Android 8 et Android 17. [Détail, captures et limites](VERIFICATIONS-ETAPE2.md).
+
 ## En cours
 
-Aucun développement. Le plan est soumis au propriétaire. Les choix techniques sont des propositions.
+Aucun développement. L’étape 2 est soumise au propriétaire.
 
 ## Bloqué ou à confirmer
 
-- Aucun blocage pour présenter le plan. **L’étape 2 attend un nouvel accord explicite.** Android Studio et le SDK n’avaient pas été trouvés aux emplacements usuels lors de l’audit. Vérifier l’outillage avant la première compilation. Aucune installation à l’étape 1.
-- Les [dépendances de staging](BESOINS-SERVEUR.md) concernent les courriels et la suppression (3), les réponses groupées et signatures (4 à 7), le site Photos isolé (5), le palmarès et la source du direct (6) et les liens publics (8). La présence d’une RPC au catalogue ne valide aucun parcours complet.
-- Périmètre à confirmer avant réalisation des éléments concernés, notamment Journal, parcours photographe, widgets, mentions Apple et éventuel direct généralisé. Les achats et l’Analyste restent en V2.
+- **L’étape 3 attend un accord explicite.** Elle demandera l’accès Internet, la configuration staging et une adresse de courriel de test autorisée.
+- La variante production est déclarée avec son propre identifiant, mais désactivée. Elle n’a jamais été compilée. Avant de l’activer, lui donner son nom d’app, car « BCR Staging » est commun aux deux variantes.
+- Les [dépendances de staging](BESOINS-SERVEUR.md) et le périmètre à confirmer (Journal, photographe, widgets, mentions Apple, direct généralisé) restent inchangés. Les achats et l’Analyste restent en V2.
 
 ## Organisation locale
 
@@ -47,8 +54,10 @@ Le responsable travaille dans le clone principal sur `android`. Les agents utili
 | 6 · Contrôle indépendant des tests | `tests` | `audit/android-tests` |
 | 7 · Revue sécurité et performance | `securite` | `audit/android-securite` |
 
+Pour l’étape 2, les mêmes rôles ont utilisé `/Users/jeen.nico/BCR-android-etape2/` et les branches `etape2/*`. Leur travail utile est intégré à `android`.
+
 ## Prochaine étape autorisable
 
-Après accord explicite pour **l’étape 2 seulement**, annoncer les fichiers prévus, vérifier l’outillage et réaliser les fondations décrites dans le [plan](PLAN.md). Projet compilable, variantes séparées, thème BCR, navigation, FR/EN et tests automatiques. Revue indépendante, comparaison sur émulateur, bilan et commit local sur `android`, puis nouvel arrêt.
+Après accord explicite, **l’étape 3 seulement** : client réseau typé, invité, inscription, confirmation, connexion, récupération, déconnexion et suppression, selon le [plan](PLAN.md). Staging uniquement.
 
-Reprendre dans ce clone sans le recréer. Préserver les worktrees d’audit à leur révision de référence. Préparer les futurs travaux d’écriture sur des branches et dossiers distincts issus de la révision Android validée. Aucun changement iPhone, serveur, production ou `main`. Aucune intervention dans l’autre clone. Aucun envoi distant, fusion, achat ou publication.
+Reprendre dans ce clone sans le recréer. Aucun changement iPhone, serveur, production ou `main`. Aucun envoi distant, fusion, achat ou publication sans accord. Un seul assistant à la fois dans ce dossier.

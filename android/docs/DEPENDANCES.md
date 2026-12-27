@@ -1,0 +1,16 @@
+# Bibliothèques de l’étape 2
+
+Choix avant intégration, versions fixes. Les métadonnées Maven ont été consultées pour les dépendances directes. Le minimum de l’app reste 26. Le manifeste fusionné et l’essai sur Android 8 contrôlent la compatibilité effective. Les outils de compilation ne sont pas embarqués.
+
+| Choix | Usage et dépendances associées |
+|---|---|
+| JDK Temurin 17, Gradle 9.4.1, [AGP 9.2.1](https://developer.android.com/build/releases/agp-9-2-0-release-notes), Kotlin intégré et plugins Compose et Serialization 2.2.10 | Chaîne stable pour compiler avec le SDK 37.0, Build Tools 36.0.0. Lanceur et distribution Gradle vérifiés par SHA-256. JDK GPLv2 avec exception Classpath. Gradle, Kotlin et AGP sous Apache 2.0. |
+| [BOM Compose](https://developer.android.com/develop/ui/compose/bom) 2026.03.01, UI, Foundation, Material 3 | Versions alignées des composants, du dessin, du texte et des animations. Couleurs et formes locales. Aucun pack d’icônes. |
+| Activity Compose 1.12.4, Lifecycle Runtime Compose et ViewModel Compose 2.10.0, coroutines Android 1.10.2 | Relier l’activité et le cycle de vie à Compose, exposer StateFlow et annuler le délai d’ouverture. Inclut SavedState, Core et le cœur de coroutines. |
+| [Navigation 3](https://developer.android.com/jetpack/androidx/releases/navigation3) UI et Runtime 1.0.1, Lifecycle ViewModel Navigation3 2.10.0, kotlinx-serialization-core 1.9.0 | Cinq piles avec clés sérialisables, retour système, sauvegarde Compose et durée de vie d’une entrée. Inclut NavigationEvent et SavedState Compose. Aucun transport de données. |
+| [AppCompat](https://developer.android.com/guide/topics/resources/app-languages) 1.7.1 et Core SplashScreen 1.2.0 | Choix de langue par application avant et après API 33, fond noir pendant le lancement. AppCompat entraîne notamment ressources, Fragment, Emoji2 et ProfileInstaller. Le choix est déjà persisté par le système ou AppCompat. Aucun second stockage. |
+| JUnit 4.13.2, coroutines-test 1.10.2, AndroidX Test Runner 1.7.0, extension JUnit 1.3.0, Espresso 3.7.0 et Compose UI Test avec un hôte privé local | Uniquement pour les assertions, le temps virtuel et les interactions instrumentées. Inclut Hamcrest, monitor, tracing et les utilitaires de synchronisation. |
+
+AndroidX et kotlinx sont sous Apache 2.0. JUnit 4 est sous EPL 1.0. Le manifeste fourni par Compose exportait son activité d’essai. Un hôte privé déclaré en débogage le remplace. Le lecteur MediaPlayer et TextureView sont fournis par Android et suffisent à la seule vidéo locale. Ni Media3 ni DataStore à cette étape. L’application ne demande aucun accès Internet.
+
+Pour retrouver les versions transitives exactes, utiliser `./gradlew :app:dependencies --configuration stagingDebugRuntimeClasspath` puis les configurations `stagingDebugUnitTestRuntimeClasspath` et `stagingDebugAndroidTestRuntimeClasspath`.
