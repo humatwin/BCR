@@ -1,5 +1,6 @@
 package ca.bcr.app.welcome
 
+import androidx.lifecycle.viewModelScope
 import ca.bcr.app.FakeBcr
 import ca.bcr.app.FakeSport
 import ca.bcr.app.R
@@ -11,6 +12,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestCoroutineScheduler
@@ -28,7 +31,8 @@ import org.junit.Test
 class WelcomeViewModelTest {
     private val clock = TestCoroutineScheduler()
     private val server = FakeBcr()
-    private val rig = Rig(server, CoroutineScope(SupervisorJob() + Dispatchers.Default))
+    private val work = SupervisorJob()
+    private val rig = Rig(server, CoroutineScope(work + Dispatchers.Default))
     private lateinit var model: WelcomeViewModel
     private val state get() = model.state.value
 
@@ -39,7 +43,12 @@ class WelcomeViewModelTest {
         until { rig.store.state.value.loaded }
     }
 
-    @After fun reset() = Dispatchers.resetMain()
+    /** Plus rien ne doit revenir sur le fil principal au moment où il est rendu. */
+    @After fun reset() {
+        model.viewModelScope.cancel()
+        runBlocking { work.cancelAndJoin() }
+        Dispatchers.resetMain()
+    }
 
     /** Le faux serveur répond sur un autre fil. Le temps virtuel n’avance pas ici. */
     private fun until(condition: () -> Boolean) {

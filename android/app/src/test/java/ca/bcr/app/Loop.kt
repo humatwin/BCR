@@ -5,6 +5,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.resetMain
@@ -19,11 +21,16 @@ internal class Loop : ExternalResource() {
     val time = AtomicLong(1_800_000_000_000)
     val secrets = MemoryStore()
     val phone = FakePhone()
-    val rig = Rig(server, CoroutineScope(SupervisorJob() + Dispatchers.Default), secrets, now = time::get, device = phone, widgets = phone)
+    private val work = SupervisorJob()
+    val rig = Rig(server, CoroutineScope(work + Dispatchers.Default), secrets, now = time::get, device = phone, widgets = phone)
     val services get() = rig.services
 
     override fun before() = Dispatchers.setMain(StandardTestDispatcher(clock))
-    override fun after() = Dispatchers.resetMain()
+    /** Plus rien ne doit revenir sur le fil principal au moment où il est rendu. */
+    override fun after() {
+        runBlocking { work.cancelAndJoin() }
+        Dispatchers.resetMain()
+    }
 
     fun advance(milliseconds: Long) = clock.advanceTimeBy(milliseconds)
 

@@ -2,6 +2,14 @@
 
 [État](ETAT.md) · [Plan](PLAN.md) · [Audit de référence](AUDIT.md)
 
+## 27 décembre 2026 · Étape 9 · Finition
+
+| Sujet | Décision | Justification et portée |
+|---|---|---|
+| Tablette | Même écran, contenu centré sur 720 dp au plus. Pas de double colonne. | Rien n’est coupé et les parcours restent ceux du téléphone. |
+| Mesures | Faites sur `stagingRelease`, optimisée par R8, avec un émulateur. Elles servent de référence entre deux versions. | Un émulateur ne prédit pas un vrai téléphone. Un essai sur appareil reste à faire. |
+| Tests | La fermeture d’un test arrête d’abord le travail du compte, puis rend le fil principal. | Un test unitaire échouait au hasard à cause de ce retour tardif. |
+
 ## 27 décembre 2026 · Étape 8 · Partage et alertes
 
 | Sujet | Décision | Justification et portée |
