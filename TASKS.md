@@ -9,6 +9,7 @@
 - [x] Matchs du premier import confirmés par tournamentsoftware remis dans les statistiques (migration 56, 2026-12-22).
 - [x] Sauvegarde quotidienne de la production sur le Mac de JN (son choix du 2026-12-26, « pour l'instant ») — [guide](tools/sauvegarde-mac/README.md). Active depuis le 2026-12-26, première copie réelle restaurée en local.
 - [x] Alertes de panne, site admin et courriel (migration 62) — [guide](docs/alertes-pannes.md). En production depuis le 2026-12-26. Le jeton `BCR_LOGS_TOKEN` expire : le renouveler quand l'alerte le demande.
+- [ ] Recherche légère en mémoire (migration 63) — prête sur staging. Production : migration, `bcr-monitor` version 2, accord de JN requis.
 - [ ] Sauvegarde — copie hors du Mac (perte ou panne) et fichiers du stockage ; répéter une restauration dans un nouveau projet Supabase.
 - [ ] Examiner les 615 rencontres du premier import sans correspondance exacte (12 tournois reconnus).
 - [ ] JN : créer son compte en production ; puis lui donner le rôle `admin`, première connexion 2FA et essai d'un live non répertorié dans l'app App Store.

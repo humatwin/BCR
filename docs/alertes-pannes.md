@@ -56,3 +56,20 @@ Vérifié : [suite 62](../db/tests/62_monitoring.sql) sur staging (annulée) ; r
 ## Première panne détectée • 2026-12-26, 11 h 35
 
 La recherche de joueurs a dépassé deux fois les 3 secondes permises aux invités. La base était ralentie environ 25 secondes : `bcr_actif.rapprocher()` a duré 27 s au lieu de 3 s, en même temps que cinq autres tâches, dont la surveillance, et l'ouverture de l'app par une personne. Revenue seule au contrôle de 11 h 40. Hors de ce moment, la recherche prend de 50 à 450 ms. Fait : surveillance décalée de 2 minutes (production et staging). Migration 61 installée en production à 11 h 44 : plus de calcul complet quand rien n'a changé.
+
+**Cause corrigée le 2026-12-26 au soir.** Les tâches simultanées n'étaient pas la vraie cause : voir ci-dessous.
+
+## Deuxième panne • 2026-12-26, 21 h 22
+
+Même alerte, sans aucune autre tâche lourde en cours. Aucune erreur 5xx chez de vrais utilisateurs dans les journaux lus. Terminée au contrôle de 21 h 27.
+
+Cause : la mémoire vive de la petite base (plan gratuit, 224 Mo de tampons), pas le processeur. Mesuré en production : le même calcul prend 59 ms à chaque essai, mais les 2 355 pages de `participations`, déjà en cache, se lisent en 1 233 ms la première fois et en 10 ms ensuite. Une page inutilisée depuis un moment coûte environ 0,5 ms à relire. La recherche « li » en lisait plus de 1 400, d'où 1,5 s à chaque contrôle, et plus de 3 s dans les mauvais moments.
+
+Correction, [migration 63](../db/backend/63_search_light.sql) :
+
+- l'indice de mise en avant est calculé d'avance dans `bcr_app.search_scores` : « li » ne lit plus que 105 pages sur staging ;
+- un index évite à `bcr-stats` et à la surveillance de relire tous les matchs reçus ;
+- `bcr-menage` vide chaque jour l'historique des tâches planifiées (réussites des tâches fréquentes après 2 jours, tout le reste après 60 jours) ;
+- `bcr-monitor` attend 15 secondes au lieu de 4 avant son deuxième essai : un ralentissement passager n'est plus annoncé comme une panne.
+
+Limite : les autres lectures de l'app gardent ce coût après une période calme. Seul un plan Supabase avec plus de mémoire l'enlèverait partout ; aucun coût n'est engagé.
