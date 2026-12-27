@@ -14,7 +14,7 @@
 
 **2026-12-26, migration 62** (alertes de panne, demande de JN) : installée sur staging (`bcr_monitoring_v1`) et en production avec l'accord de JN (`bcr_prod_62_alertes_de_panne`). Courriel d'essai envoyé depuis la production. État exact et limites : [docs/alertes-pannes.md](docs/alertes-pannes.md).
 
-**2026-12-26, migration 63** (`bcr_search_light_v1`, staging seulement) : la recherche lit un indice calculé d'avance, 105 pages au lieu de plus de 1 400, après la panne de 21 h 22. Suite 63 réussie (annulée) : mêmes réponses que la migration 25 pour 30 recherches et même indice pour chaque fiche. Retrait vérifié dans une transaction annulée. `bcr-monitor` version 2 sur staging. Production : attend l'accord de JN ([récit](docs/alertes-pannes.md)).
+**2026-12-26, migration 63** (`bcr_search_light_v1`) : la recherche lit un indice calculé d'avance, 105 pages au lieu de plus de 1 400, après la panne de 21 h 22. Suite 63 réussie (annulée) : mêmes réponses que la migration 25 pour 30 recherches et même indice pour chaque fiche. Retrait vérifié dans une transaction annulée. Installée ensuite en production avec l'accord de JN (`bcr_prod_63_recherche_legere`), avec `bcr-monitor` version 2 : mêmes réponses avant et après pour trois recherches ([récit](docs/alertes-pannes.md)).
 
 **Backend branch** `dev/backend`. Production is read-only. Staging uses disposable fixtures only. Never replay the historical import in production.
 

@@ -65,7 +65,7 @@ Même alerte, sans aucune autre tâche lourde en cours. Aucune erreur 5xx chez d
 
 Cause : la mémoire vive de la petite base (plan gratuit, 224 Mo de tampons), pas le processeur. Mesuré en production : le même calcul prend 59 ms à chaque essai, mais les 2 355 pages de `participations`, déjà en cache, se lisent en 1 233 ms la première fois et en 10 ms ensuite. Une page inutilisée depuis un moment coûte environ 0,5 ms à relire. La recherche « li » en lisait plus de 1 400, d'où 1,5 s à chaque contrôle, et plus de 3 s dans les mauvais moments.
 
-Correction, [migration 63](../db/backend/63_search_light.sql) :
+Correction, [migration 63](../db/backend/63_search_light.sql), en production depuis le 2026-12-26, 21 h 59 :
 
 - l'indice de mise en avant est calculé d'avance dans `bcr_app.search_scores` : « li » ne lit plus que 105 pages sur staging ;
 - un index évite à `bcr-stats` et à la surveillance de relire tous les matchs reçus ;
