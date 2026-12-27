@@ -109,6 +109,10 @@ select pg_temp.check_ok(bcr_app.event_reminder_label('2026-12-25','2026-12-27','
   and bcr_app.event_reminder_label('2026-12-18','2026-12-20','2026-12-20')->>'fr'='En cours, jour 3'
   and bcr_app.event_reminder_label(null,null,'2026-12-20')->>'en'='Date to be confirmed','libellés');
 
-select coalesce(string_agg(label,' | ' order by n),'OK') as result,
-  (select count(*) from pg_temp.ev where state='upcoming') a_venir,(select count(*) from playing) en_cours from pg_temp.failures;
+do $$ declare f text; begin
+  select string_agg(label,' | ' order by n) into f from pg_temp.failures;
+  if f is not null then raise exception 'Suite 46 ÉCHEC : %',f; end if;
+end $$;
+select 'OK' as result,
+  (select count(*) from pg_temp.ev where state='upcoming') a_venir,(select count(*) from playing) en_cours;
 rollback;

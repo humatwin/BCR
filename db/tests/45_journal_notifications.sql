@@ -107,5 +107,9 @@ update bcr_app.journal_editions set publish_at=statement_timestamp()-interval '1
   where edition_id=pg_temp.id();
 select pg_temp.check_ok(bcr_app.journal_announce()=jsonb_build_object('featured',0,'others',0),'retirée : rien');
 
-select coalesce(string_agg(label,' | ' order by n),'OK') as result from pg_temp.failures;
+do $$ declare f text; begin
+  select string_agg(label,' | ' order by n) into f from pg_temp.failures;
+  if f is not null then raise exception 'Suite 45 ÉCHEC : %',f; end if;
+end $$;
+select 'OK' as result;
 rollback;

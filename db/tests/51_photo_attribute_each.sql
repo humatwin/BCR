@@ -104,6 +104,9 @@ select pg_temp.check_ok(pg_temp.players(1)=(select array_agg(x order by x) from 
   and pg_temp.players(2)=(select array_agg(x order by x) from unnest(array[pg_temp.pid(2),pg_temp.pid(3)]) x),'état final');
 select pg_temp.check_ok(exists(select from bcr_app.media_attribution_log where media_id=pg_temp.m(1)),'correction journalisée');
 
-select label as echec from failures order by n;
-select count(*) as echecs from failures;
+do $$ declare f text; begin
+  select string_agg(label,' | ' order by n) into f from pg_temp.failures;
+  if f is not null then raise exception 'Suite 51 ÉCHEC : %',f; end if;
+end $$;
+select 'OK' as resultat;
 rollback;

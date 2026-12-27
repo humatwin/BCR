@@ -71,7 +71,7 @@ Apply db/backend numbered SQL once in order after the staging baseline. Run db/t
 
 02_statistics.sql creates private bcr_stats.eligible_v1, seats_v1, snapshot_v1 and summary_v1. refresh_v1() atomically replaces player rows using the source snapshot. Use the owner only. No network or scheduled work. The snapshot reflects the last successful refresh. Rebuild after adjudication. reviewed_rosters is a private record of independent roster verification with a required evidence reference and frozen ordered IDs. Never populate from names alone.
 
-03_glicko2.sql makes SELECT bcr_stats.refresh_v1() the sole owner entry point for a full seat and rating rebuild. Use a dedicated transaction after evidence review. It serializes on advisory lock 63982572. Readers see the previous committed snapshot until successful commit. Never call the intermediate refresh_seats_v1() alone. The historical projection lives in ratings_v1 keyed by player, pool and Monday. A change of algorithm requires a new version. Run 03_volume.sql only on empty staging.
+03_glicko2.sql makes SELECT bcr_stats.refresh_v1() the sole owner entry point for a full seat and rating rebuild. Use a dedicated transaction after evidence review. It serializes on advisory lock 63982572. Readers see the previous committed snapshot until successful commit. Never call the intermediate refresh_seats_v1() alone. The historical projection lives in ratings_v1 keyed by player, pool and Monday. A change of algorithm requires a new version.
 
 04_player_api.sql adds ordered roster, scores, side and position to the atomic seat snapshot, plus the three authenticated public read functions. Each uses a fixed search path and a narrowly scoped response. 05_score_formats.sql extends eligibility to games to 15. Refresh the analytics snapshot after applying all migrations to a populated environment. Staging is empty. No schedule is installed. The RPCs in 04 require Supabase's authenticated role and public schema exposure via PostgREST.
 
@@ -93,7 +93,7 @@ La politique bcr_insert_original contrôle la clé, la session et la réservatio
 
 ## Mesures d'utilisation 09
 
-[Migration](db/backend/09_usage.sql), [retrait](db/rollback/09_usage.down.sql), [suite transactionnelle](db/tests/09_usage.sql), [mesure de volume](db/tests/09_volume.sql), [contrat et exemples](docs/etape-04-analytique.md).
+[Migration](db/backend/09_usage.sql), [retrait](db/rollback/09_usage.down.sql), [suite transactionnelle](db/tests/09_usage.sql), [contrat et exemples](docs/etape-04-analytique.md).
 
 Deux tables privées sous RLS. activity_days regroupe les signaux par jour de Montréal, type d'acteur et pseudonyme. usage_totals regroupe les volumes, catégories, cohortes et performances. Les compteurs par profil sont temporaires. Les autres agrégats restent disponibles après le nettoyage. Un index sur users.created_at sert aux fenêtres d'inscription. Aucun déclencheur sur les tables métier antérieures.
 
@@ -180,7 +180,7 @@ player_claims accepte linked et withdrawn sans preuve. approved et revoked exige
 
 ## Rapatriement 31 à 36 et fonction Edge
 
-[Guide](docs/changements-hors-depot-2026-12.md), [contrôle d'intégrité](db/tests/31_36_integrity.test.mjs) et [contrôle staging en lecture seule](db/tests/31_36_staging_check.sql). Appliquées sur staging du 2026-12-17 au 2026-12-19 hors dépôt, rapatriées le 2026-12-20 sans modification.
+[Guide](docs/changements-hors-depot-2026-12.md), [contrôle des droits en lecture seule](db/tests/31_36_rights.sql). Appliquées sur staging du 2026-12-17 au 2026-12-19 hors dépôt, rapatriées le 2026-12-20 sans modification.
 
 - 31 [`bcr_claim_abc_order_v1`](db/backend/31_claim_abc_order.sql) : `bcr_claim_profile_v1` remplacée à signature et droits constants ; un nom ABC « Nom, Prénom » est comparé dans l'ordre « Prénom Nom ». [Retrait](db/rollback/31_claim_abc_order.down.sql).
 - 32 [`bcr_analyst_access_v1`](db/backend/32_analyst_access.sql) : table privée `bcr_app.analyst_accounts` (user_id, trial_report, exempt_email_hash de 32 octets) sous RLS sans droit client ; fonction privée `analyst_unlimited` ; RPC `bcr_analyst_access_v1` (authenticated). [Retrait protégé](db/rollback/32_analyst_access.down.sql).
