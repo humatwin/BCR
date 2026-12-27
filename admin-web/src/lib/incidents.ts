@@ -7,6 +7,9 @@ export interface Monitor {
 }
 export interface Incidents { items: Incident[]; open: number; monitor: Monitor }
 
+// Une seule erreur de l'app, sans gravité : enregistrée sans courriel (migration 65).
+export const isolated = (i: Incident) => i.scope === 'app' && i.severity === 'warning' && i.occurrences === 1;
+
 // Ce qui empêche la surveillance de faire son travail, en clair. Liste vide : tout est branché.
 export function monitorProblems(m: Monitor): string[] {
   if (!m.enabled) return ['La surveillance est arrêtée.'];

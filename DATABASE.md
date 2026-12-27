@@ -285,3 +285,7 @@ player_claims accepte linked et withdrawn sans preuve. approved et revoked exige
 ## Recalcul des statistiques sans relecture du registre 64
 
 [Migration](db/backend/64_stats_refresh.sql), [retrait](db/rollback/64_stats_refresh.down.sql) et [tests](db/tests/64_stats_refresh.sql). Seule la façon de lire change : `bcr_stats.eligible_v1` trouve chaque joueur par sa clé au lieu de relire tout `bcr_actif.registre` pour chaque match, et `bcr_stats.rankings_at_v1(date)` calcule l'âge d'un tableau une fois par tableau. Règles, colonnes, droits, tâches et données inchangés. La migration et son retrait vérifient l'empreinte des deux objets avant et après. Installée le 2026-12-27 sur staging (`bcr_stats_refresh_v1`) et en production (`bcr_prod_64_recalcul_statistiques`), empreintes égales.
+
+## Erreurs isolées 65
+
+[Migration](db/backend/65_isolated_errors.sql), [retrait](db/rollback/65_isolated_errors.down.sql) et [tests](db/tests/65_isolated_errors.sql). Seule `bcr_app.incident_apply` change : le courriel de début d'une erreur de l'app n'est créé que si elle est importante, répétée, ou accompagnée d'une autre erreur ouverte. Aucune table ni RPC modifiée.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { duration, monitorProblems, type Monitor } from './incidents';
+import { duration, isolated, monitorProblems, type Incident, type Monitor } from './incidents';
 
 const ok: Monitor = { enabled: true, checked_at: '2026-12-26T15:00:00Z', late: false, logs_state: 'ready', mail_state: 'ready', mail_to: 'a@example.invalid' };
 describe('surveillance', () => {
@@ -17,5 +17,10 @@ describe('surveillance', () => {
     expect(duration('2026-12-26T15:00:00Z', '2026-12-26T15:00:10Z')).toBe('1 min');
     expect(duration('2026-12-26T15:00:00Z', '2026-12-26T16:35:00Z')).toBe('1 h 35');
     expect(duration('2026-12-20T00:00:00Z', '2026-12-26T00:00:00Z')).toBe('6 jours');
+  });
+  it('erreur isolée : une seule, dans l\'app, sans gravité', () => {
+    const one = { scope: 'app', severity: 'warning', occurrences: 1 } as Incident;
+    expect(isolated(one)).toBe(true);
+    expect([{ occurrences: 2 }, { severity: 'critical' }, { scope: 'probe' }].map((x) => isolated({ ...one, ...x } as Incident))).toEqual([false, false, false]);
   });
 });

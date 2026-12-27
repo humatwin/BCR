@@ -9,6 +9,7 @@
 - [x] Matchs du premier import confirmés par tournamentsoftware remis dans les statistiques (migration 56, 2026-12-22).
 - [x] Sauvegarde quotidienne de la production sur le Mac de JN (son choix du 2026-12-26, « pour l'instant ») — [guide](tools/sauvegarde-mac/README.md). Active depuis le 2026-12-26, première copie réelle restaurée en local.
 - [x] Alertes de panne, site admin et courriel (migration 62) — [guide](docs/alertes-pannes.md). En production depuis le 2026-12-26. Le jeton `BCR_LOGS_TOKEN` expire : le renouveler quand l'alerte le demande.
+- [ ] Pas de courriel pour une erreur isolée (migration 65) — installée sur staging, suite 65 à relancer. Production : accord de JN requis.
 - [x] Recherche légère en mémoire (migration 63) et `bcr-monitor` version 2 — [récit](docs/alertes-pannes.md). En production depuis le 2026-12-26.
 - [x] Recalcul des statistiques sans relecture du registre (migration 64) — en production depuis le 2026-12-27, sur accord de JN.
 - [ ] Ensuite, si JN le veut : ne recalculer que les semaines de cotes touchées (essai annulé sur staging : 1,5 s au lieu de 10 s pour la v2). Traiter les corrections de vieux matchs.
