@@ -512,10 +512,12 @@ Activée par JN le 2026-12-26 : première copie réelle à 10 h 35 (18,8 Mo). Es
 
 Constat : à chaque nouveau résultat, `bcr_stats.refresh_v1()` refait tout (cinq passages de 67 à 80 s en production le 25 décembre, pour 8 matchs). Plus de la moitié du temps allait à `eligible_v1`, qui relisait tout le registre pour chaque match : PostgreSQL suppose 100 joueurs par match et choisit une lecture complète.
 
-Correction, sur accord de JN (« si rien ne change ») : [migration 64](db/backend/64_stats_refresh.sql), installée sur staging (`bcr_stats_refresh_v1`). Production inchangée, même code de départ que staging (empreintes égales).
+Correction, sur accord de JN (« si rien ne change ») : [migration 64](db/backend/64_stats_refresh.sql), installée sur staging (`bcr_stats_refresh_v1`), même code de départ qu'en production (empreintes égales).
 
 Mesures sur staging : vérification des matchs 42,8 s → 4,6 s ; `rankings_at_v1` 6,2 s → 1,3 s (deux appels par actualisation) ; actualisation complète réelle 88 s (mesure du 22 décembre) → 52 s, deux fois. Les temps varient beaucoup : le processeur du staging est partagé et ralentit après un usage soutenu.
 
 Tests : suite 64 réussie sur staging, annulée : ancienne et nouvelle vue comparées sur 381 matchs réels et 12 cas modifiés (numéro absent ou différent, ordre, version bloquante, correction, premier import avec et sans preuve), classements identiques à deux dates, droits inchangés. Après l'actualisation réelle : places, cotes v1 et v2 et divisions identiques, empreinte par empreinte. Suites 02, 03, 04 et 05 réussies avant et après la nouvelle vue sur un PostgreSQL 16 local. Retrait vérifié puis annulé : objets d'origine rétablis à l'identique.
 
-Non vérifié : durée en production ; suites 16 et 17 (staging vide exigé), remplacées par la comparaison des classements. Aucun coût.
+Production, 2026-12-27, sur accord de JN (« Install and merge ») : migration `bcr_prod_64_recalcul_statistiques`, puis une actualisation complète lancée à la main. 21 223 matchs, comme avant ; places, cotes v1 et v2, divisions et classements identiques à l'état d'avant, empreinte par empreinte ; 4 095 jalons, aucune notification. Durée : 49,6 s, contre 67 à 80 s le 25 décembre (un passage isolé avait déjà pris 42 s avant, les temps varient) ; blocs lus : 5,2 millions → 3,5 millions.
+
+Non vérifié : première actualisation planifiée avec de nouveaux matchs ; suites 16 et 17 (staging vide exigé), remplacées par la comparaison des classements. Aucun coût.
