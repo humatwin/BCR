@@ -1,8 +1,22 @@
 # Décisions BCR Android
 
-[État](ETAT.md) · [Audit de référence](AUDIT.md)
+[État](ETAT.md) · [Plan](PLAN.md) · [Audit de référence](AUDIT.md)
 
-## 26 décembre 2026 · Étape 0
+## 26 décembre 2026 · Étape 1
+
+**Autorisation reçue** · Le propriétaire a validé l’étape 0 et demandé le plan documentaire uniquement. L’arrêt indiqué dans la section historique est levé pour cette seule étape. [Le plan](PLAN.md) reste soumis à validation. Aucun choix technique ci-dessous ne vaut accord de développement.
+
+| Sujet | Proposition ou règle | Motif et contrôle |
+|---|---|---|
+| Minimum | Proposer Android 8.0, API 26. | 99,0 % en cumulant les parts par API du [fichier Google](https://dl.google.com/android/studio/metadata/distributions.json) du 1er octobre 2026, consulté le 26 décembre. Dates civiles et canaux natifs. Mesure de version du système, sans estimation propre au Canada ou à BCR. Recalcul et comparaison dans le plan. |
+| Architecture | Kotlin, Compose, Material 3 BCR, MVVM, coroutines et Flow. Un module applicatif, injection par constructeur, Navigation 3 et cinq piles. | Garder navigation, session, règles sportives et accès aux données testables séparément. Choisir les versions stables compatibles avant chaque ajout. Aucune bibliothèque installée. |
+| Données | Transport OkHttp et sérialisation Kotlin proposés. Une demande de données par liste ou page à froid, y compris identités, titres et signatures nécessaires. | Les lots supplémentaires restent des appels. Mesurer aussi les fichiers séparément. Suspendre la validation du parcours incomplet et consigner tout besoin dans [BESOINS-SERVEUR.md](BESOINS-SERVEUR.md). |
+| Sécurité | Staging seul pour les essais. Session chiffrée, renouvellement unique, reprise d’inscription liée à la même adresse confirmée et limitée à 24 h. | Vérifier purge et changement d’identité. Une session refusée après perte de réponse ne prouve aucune suppression. Aucune répétition automatique de l’opération. |
+| Parité | Viser le sombre iPhone en FR/EN, soumettre les adaptations Apple et de contraste. Proposer Journal et parcours photographe en V1. Les deux widgets restent à délimiter. | Les captures validées ne couvrent qu’une partie des états. Comparer chaque vue et consigner les écarts. Les fonctions conditionnelles attendent leur contrat et leur validation. |
+| Direct et partage | Distinguer diffusion BCR, résultats de journée et éventuel flux général. Séparer story, lien public et retour du widget. Alertes locales volontaires. | Seule la diffusion avec tableau facultatif est repérée. Domaine, repli Web et ressource publique du lien restent à confirmer. Aucun push présumé. |
+| Arrêt | Présenter l’étape 1 et attendre un accord explicite pour l’étape 2. | Aucun projet Gradle, installation, développement, test applicatif, envoi distant ou changement serveur à cette étape. La V2 requiert son propre accord. |
+
+## 26 décembre 2026 · Étape 0 · Historique
 
 | Sujet | Décision ou consigne retenue | Justification et portée |
 |---|---|---|
@@ -16,7 +30,7 @@
 | Portée des preuves | Les images contenant des noms de joueurs sont exclues du dépôt. Les captures restantes montrent l’interface de staging sans compte personnel. | Respecter la confidentialité et éviter un export d’identités. Les raccourcis Debug ne prouvent pas le parcours complet. |
 | Point d’arrêt | Étape 0 uniquement. L’étape 1 attend l’accord du propriétaire. | Technologies demandées pour la suite, Kotlin, Jetpack Compose, Material 3 adapté, MVVM, coroutines et Flow. Aucune bibliothèque ajoutée. La proposition de version minimale et de couverture chiffrée relève du plan. Les abonnements et l’Analyste restent une seconde version après accord distinct. |
 
-## Sujets ouverts, sans décision anticipée
+### Sujets ouverts à la fin de l’audit
 
 - Degré de couverture des résultats en direct au-delà de la seule diffusion BCR, URL publiques de partage et destinations disponibles en staging.
 - Périmètre des widgets, du Journal et de l’espace photographe au regard des écrans iPhone. Leur inventaire ne vaut pas autorisation de vente ni de publication.

@@ -1,12 +1,14 @@
 # BCR Android · Reprise du travail
 
-**Étape 0 terminée. Arrêt avant l’étape 1, en attente de l’accord explicite du propriétaire.**
+**Étape 0 validée. Étape 1 documentée. Arrêt avant l’étape 2, en attente de l’accord explicite du propriétaire.**
 
 26 décembre 2026 · `/Users/jeen.nico/BCR-android` · branche locale `android`
 
-[Tableau des écrans](AUDIT.md) · [Tests et captures](VERIFICATIONS.md) · [Textes FR/EN](TEXTES-FR-EN.md) · [Appels serveur](CONTRATS.md) · [Besoins serveur](BESOINS-SERVEUR.md) · [Décisions](DECISIONS.md)
+[Plan proposé](PLAN.md) · [Tableau des écrans](AUDIT.md) · [Tests et captures](VERIFICATIONS.md) · [Textes FR/EN](TEXTES-FR-EN.md) · [Appels serveur](CONTRATS.md) · [Besoins serveur](BESOINS-SERVEUR.md) · [Décisions](DECISIONS.md)
 
 ## Fait
+
+### Étape 0 · Audit validé au commit `33445d0`
 
 - Clone limité à `dev/frontend`, vérification de la [PR 88](https://github.com/humatwin/BCR/pull/88) et création de la branche `android` au commit de fusion `5b7cb5a69e3c8e9a4c6b3c951996d3a970d18618`. Aucune fusion locale ni publication.
 - Lecture initiale de [AGENTS.md](../../AGENTS.md), [PROJECT.md](../../PROJECT.md), [STATE.md](../../STATE.md), [DATABASE.md](../../DATABASE.md), [TASKS.md](../../TASKS.md) et [DECISIONS.md](../../DECISIONS.md), puis [guide iPhone](../../ios/README.md), [inventaire historique](../../ios/FONCTIONS.md) et sources de l’app, des widgets et des tests. Recoupement en lecture seule avec [les notes du serveur](https://github.com/humatwin/BCR/blob/dev/backend/STATE.md).
@@ -14,19 +16,28 @@
 - Export iOS temporaire, compilation de BCR-Staging, **236 tests réussis, 0 échec, 0 ignoré**. 29 captures de référence retenues. Aucun test Android possible à ce stade. Le simulateur temporaire dédié a été retiré après vérification.
 - Revue des tests par un agent distinct, puis revue sécurité et performance des livrables. Deux renvois de traduction corrigés. Risques précisés pour la reprise de compte, le trousseau, la résolution des avatars et les lectures de chronologie. Aucune modification du code iPhone ou serveur.
 
+### Étape 1 · Plan documentaire
+
+- Après validation de l’audit, lecture des six documents de référence dans ce clone. [Plan](PLAN.md) et [décisions](DECISIONS.md) mis à jour sur `android`. Seuls ces deux documents et le présent état sont concernés.
+- Proposition de minimum Android 8.0, API 26. Somme vérifiée de 99,0 % dans la distribution Google datée du 1er octobre 2026. Le plan détaille la méthode, les limites, les sources et les conditions de sortie des étapes 2 à 12.
+- Avis séparés des cinq premiers rôles. Relectures indépendantes des tests et de la sécurité. Précisions intégrées sur les cinq piles, la chronologie sans relecture, les annonces non traduites, les accès au match, les mesures comparables, la récupération, l’effacement et les signatures expirées.
+- Contrôles documentaires et Git uniquement. Aucun essai applicatif, accès staging, appel de production ou modification de service à l’étape 1. Les résultats de tests ci-dessus restent ceux de l’étape 0.
+
 ## En cours
 
-Aucun développement. Seule l’autorisation de passer au plan est attendue.
+Aucun développement. Le plan est soumis au propriétaire. Les choix techniques sont des propositions.
 
-## Points ouverts
+## Bloqué ou à confirmer
 
-Aucun blocage pour terminer l’audit. Les [besoins de staging](BESOINS-SERVEUR.md) concernent les lots de données, les signatures, le palmarès, les courriels, la suppression, l’origine du site Photos, le direct et le partage par lien. L’audit ne démontre pas le fonctionnement de ces parcours de bout en bout. Android Studio et le SDK n’ont pas été trouvés aux emplacements usuels. Aucune installation n’a été effectuée.
+- Aucun blocage pour présenter le plan. **L’étape 2 attend un nouvel accord explicite.** Android Studio et le SDK n’avaient pas été trouvés aux emplacements usuels lors de l’audit. Vérifier l’outillage avant la première compilation. Aucune installation à l’étape 1.
+- Les [dépendances de staging](BESOINS-SERVEUR.md) concernent les courriels et la suppression (3), les réponses groupées et signatures (4 à 7), le site Photos isolé (5), le palmarès et la source du direct (6) et les liens publics (8). La présence d’une RPC au catalogue ne valide aucun parcours complet.
+- Périmètre à confirmer avant réalisation des éléments concernés, notamment Journal, parcours photographe, widgets, mentions Apple et éventuel direct généralisé. Les achats et l’Analyste restent en V2.
 
 ## Organisation locale
 
-Le responsable travaille dans le clone principal sur `android`. Chaque agent a examiné sa propre copie, sans éditer de fichier. Les sept dossiers Git sont conservés sous `/Users/jeen.nico/BCR-android-audit/`, à la révision de départ. Les analyses ont été menées par groupes de trois agents au maximum. Le responsable a réuni les observations et intégré uniquement la documentation.
+Le responsable travaille dans le clone principal sur `android`. Les agents utilisent chacun leur propre dossier et leur branche. Pour l’étape 1, ils ont lu les documents dans le clone principal, sans aucune édition. Les sept dossiers Git sont conservés sous `/Users/jeen.nico/BCR-android-audit/`, à la révision de départ. Les analyses ont été menées par groupes de trois agents au maximum. Le responsable a réuni les observations et intégré uniquement la documentation.
 
-| Rôle d’audit | Sous-dossier | Branche locale |
+| Rôle | Sous-dossier | Branche locale |
 |---|---|---|
 | 1 · Analyse iPhone | `iphone` | `audit/android-iphone` |
 | 2 · Architecture et appels | `architecture` | `audit/android-architecture` |
@@ -38,20 +49,6 @@ Le responsable travaille dans le clone principal sur `android`. Chaque agent a e
 
 ## Prochaine étape autorisable
 
-Après accord seulement, présenter le plan d’architecture, les bibliothèques justifiées, la version Android minimale avec une couverture sourcée et datée, l’ordre du travail, les risques et les critères de vérification. Attendre un second accord avant toute fondation logicielle. La suite demandée est conservée ci-dessous pour la reprise.
+Après accord explicite pour **l’étape 2 seulement**, annoncer les fichiers prévus, vérifier l’outillage et réaliser les fondations décrites dans le [plan](PLAN.md). Projet compilable, variantes séparées, thème BCR, navigation, FR/EN et tests automatiques. Revue indépendante, comparaison sur émulateur, bilan et commit local sur `android`, puis nouvel arrêt.
 
-| Étape | Mandat du propriétaire |
-|---|---|
-| 2 | Projet compilable, thème BCR, navigation, FR/EN, environnements séparés et tests. |
-| 3 | Client typé, erreurs, comptes, courriels, sessions, déconnexion et suppression. |
-| 4 | Accueil, annonces, classements, recherche et filtres. |
-| 5 | Fiches, historique, statistiques, favoris et association. |
-| 6 | Matchs, face-à-face, tournois et résultats en direct selon les sources disponibles. |
-| 7 | Moments forts, lecture, préparation des médias et miniatures. |
-| 8 | Story, partage par lien, ouverture dans l’app et notifications. |
-| 9 | Hors ligne, états d’écran, accessibilité, tablettes et performance. |
-| 10 | Sécurité, stockage, permissions et confidentialité. |
-| 11 | Préparation Google Play, règles officielles à jour, visuels, textes FR/EN, sécurité des données, signature et guide interne. Aucune publication. |
-| 12 | Version 2, sur nouvel accord seulement. Abonnements Google Play puis étude de l’Analyste avant toute réalisation. |
-
-Pour chaque étape ultérieure, annoncer les fichiers touchés, isoler les agents, faire contrôler les travaux par un autre agent, tester et comparer sur appareils, mettre à jour les documents, faire un commit local clair sur `android`, puis attendre l’accord suivant. Toute intervention serveur reste hors mandat. Le dossier iPhone d’origine, la branche principale et la production restent exclus.
+Reprendre dans ce clone sans le recréer. Préserver les worktrees d’audit à leur révision de référence. Préparer les futurs travaux d’écriture sur des branches et dossiers distincts issus de la révision Android validée. Aucun changement iPhone, serveur, production ou `main`. Aucune intervention dans l’autre clone. Aucun envoi distant, fusion, achat ou publication.
