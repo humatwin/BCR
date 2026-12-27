@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import ca.bcr.app.R
 import ca.bcr.app.account.AccountState
 import ca.bcr.app.account.Eligibility
+import ca.bcr.app.account.provinceName
 import ca.bcr.app.account.EmailRule
 import ca.bcr.app.account.Follower
 import ca.bcr.app.account.Mode
@@ -332,21 +333,11 @@ private fun BcrSwitch(checked: Boolean) = Switch(
     ),
 )
 
-private val provinceNames = mapOf(
-    "AB" to R.string.account_province_ab, "BC" to R.string.account_province_bc,
-    "MB" to R.string.account_province_mb, "NB" to R.string.account_province_nb,
-    "NL" to R.string.account_province_nl, "NS" to R.string.account_province_ns,
-    "NT" to R.string.account_province_nt, "NU" to R.string.account_province_nu,
-    "ON" to R.string.account_province_on, "PE" to R.string.account_province_pe,
-    "QC" to R.string.account_province_qc, "SK" to R.string.account_province_sk,
-    "YT" to R.string.account_province_yt,
-)
-
 @Composable
 private fun ProvinceMenu(label: String, selected: String?, onSelect: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
     val focus = LocalFocusManager.current
-    val names = Eligibility.Provinces.associateWith { stringResource(provinceNames.getValue(it)) }
+    val names = Eligibility.Provinces.associateWith { provinceName(it) }
     val locale = LocalConfiguration.current.locales[0]
     val sorted = remember(names, locale) { names.entries.sortedWith(compareBy(Collator.getInstance(locale)) { it.value }) }
     val shown = selected?.let(names::get)

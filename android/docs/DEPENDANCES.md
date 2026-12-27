@@ -1,5 +1,13 @@
 # Bibliothèques
 
+## Ajout de l’étape 4
+
+| Choix | Usage |
+|---|---|
+| [Coil](https://coil-kt.github.io/coil/) 3.3.0, `coil-compose` et `coil-network-okhttp` | Afficher les avatars et les photos d’annonce, avec un cache de 20 Mo. Passe par le même OkHttp. Version 3.7.0 disponible, mais 3.3.0 reste alignée sur Kotlin 2.2. Apache 2.0. |
+
+AndroidX Browser, prévu au plan, n’est pas ajouté : le navigateur du téléphone suffit.
+
 ## Ajouts de l’étape 3
 
 | Choix | Usage |

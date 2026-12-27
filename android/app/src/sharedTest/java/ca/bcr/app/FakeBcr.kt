@@ -1,9 +1,5 @@
 package ca.bcr.app
 
-import ca.bcr.app.account.AccountStore
-import ca.bcr.app.data.AuthApi
-import ca.bcr.app.data.AuthVault
-import ca.bcr.app.data.BcrClient
 import ca.bcr.app.data.Failure
 import ca.bcr.app.data.SecretStore
 import ca.bcr.app.data.Transport
@@ -78,6 +74,7 @@ internal class FakeBcr : Interceptor {
             users += it
         }
 
+    fun count(name: String) = names().count { it == name }
     fun names() = synchronized(calls) { calls.map { it.name } }
     fun revokeAll() = synchronized(this) { access.clear(); refresh.clear() }
     fun expireAccess() = synchronized(this) { access.clear() }
@@ -151,6 +148,7 @@ internal class FakeBcr : Interceptor {
         }
         if (call.name == "logout") return 204 to ""
         if (call.bearer != null && user == null) return 401 to """{"code":"PGRST301"}"""
+        FakeSport.reply(call)?.let { return 200 to it }
         if (user == null) return if (call.name == "bcr_me_v1") 200 to """{"ok":true,"state":"guest","roles":[]}""" else 401 to "{}"
         if (user !in users) return denied("session_required")
         when (call.name) {
@@ -194,11 +192,14 @@ internal class Rig(
     now: () -> Long = System::currentTimeMillis,
 ) {
     private val http = OkHttpClient.Builder().addInterceptor(server).build()
-    private val transport = Transport("https://essai.supabase.co/".toHttpUrl(), "sb_publishable_essai", http)
-    val auth = AuthApi(transport, now)
-    val vault = AuthVault(secrets, auth, scope, now)
-    val client = BcrClient(transport, vault)
-    val store = AccountStore(auth, vault, client, secrets, caches, now)
+    private val base = "https://essai.supabase.co/".toHttpUrl()
+    val services = Services(
+        base, Transport(base, "sb_publishable_essai", http), secrets, caches, scope, now,
+    )
+    val auth = services.auth
+    val vault = services.vault
+    val client = services.client
+    val store = services.account
 }
 
 internal val lost: (String) -> (FakeBcr.Call) -> Unit = { name ->

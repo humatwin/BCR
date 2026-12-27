@@ -26,7 +26,8 @@ import ca.bcr.app.welcome.WelcomeViewModel
 class MainActivity : AppCompatActivity() {
     private val opening by viewModels<OpeningViewModel>()
     private val language by viewModels<LanguageViewModel> { LanguageViewModel.Factory }
-    private val store get() = (application as BcrApp).services.account
+    private val services get() = (application as BcrApp).services
+    private val store get() = services.account
     private val welcome by viewModels<WelcomeViewModel> {
         viewModelFactory { initializer { WelcomeViewModel(store) } }
     }
@@ -46,7 +47,7 @@ class MainActivity : AppCompatActivity() {
                 val phase by opening.state.collectAsStateWithLifecycle()
                 val selected by language.selected.collectAsStateWithLifecycle()
                 if (phase == Opening.Done || phase == Opening.Fading) {
-                    BcrRoot(store, welcome, settings, selected, language::select)
+                    BcrRoot(services, welcome, settings, selected, language::select)
                 }
                 if (phase != Opening.Done) {
                     DisposableEffect(Unit) {

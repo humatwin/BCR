@@ -1,10 +1,10 @@
 # BCR Android · Reprise du travail
 
-**Étapes 0 à 2 acceptées. Étape 3 réalisée, essai réel du mot de passe oublié reporté, à valider par le propriétaire. Arrêt avant l’étape 4.**
+**Étapes 0 à 3 acceptées. Étape 4 réalisée, à valider par le propriétaire. Arrêt avant l’étape 5.**
 
-26 décembre 2026 · `/Users/jeen.nico/BCR-android` · branche locale `android`
+26 décembre 2026 · `/Users/jeen.nico/BCR-android` · branche `android`
 
-[Plan](PLAN.md) · [Tableau des écrans](AUDIT.md) · [Vérifications de l’étape 0](VERIFICATIONS.md) · [Vérifications de l’étape 2](VERIFICATIONS-ETAPE2.md) · [Vérifications de l’étape 3](VERIFICATIONS-ETAPE3.md) · [Bibliothèques](DEPENDANCES.md) · [Textes FR/EN](TEXTES-FR-EN.md) · [Appels serveur](CONTRATS.md) · [Besoins serveur](BESOINS-SERVEUR.md) · [Décisions](DECISIONS.md)
+[Plan](PLAN.md) · [Tableau des écrans](AUDIT.md) · [Vérifications de l’étape 0](VERIFICATIONS.md) · [Vérifications de l’étape 2](VERIFICATIONS-ETAPE2.md) · [Vérifications de l’étape 3](VERIFICATIONS-ETAPE3.md) · [Vérifications de l’étape 4](VERIFICATIONS-ETAPE4.md) · [Bibliothèques](DEPENDANCES.md) · [Textes FR/EN](TEXTES-FR-EN.md) · [Appels serveur](CONTRATS.md) · [Besoins serveur](BESOINS-SERVEUR.md) · [Décisions](DECISIONS.md)
 
 ## Fait
 
@@ -35,17 +35,26 @@
 - Accès typé à staging, session chiffrée, choix du mode, invité, inscription, confirmation, connexion, mot de passe oublié, contrat photographe, changement de mode ou de compte, effacement local et suppression du compte. Écran Réglages en français et en anglais.
 - 54 tests unitaires et 16 tests sur appareil réussis, sur Android 8 et Android 17. [Détail, captures et limites](VERIFICATIONS-ETAPE3.md).
 - Aucune modification du serveur, de l’app iPhone, de `main` ou de la production.
+- Envoyée sur la branche `android` de GitHub avec l’accord du propriétaire, qui a aussi demandé l’étape 4.
+
+### Étape 4 · Accueil et classements
+
+- Barre à cinq onglets, accueil avec annonces et Journal, édition et archives du Journal, classements BCR et Badminton Canada avec filtres, recherche et favoris de joueurs, Ma fiche et Plus. En français et en anglais.
+- 83 tests unitaires et 25 tests sur appareil réussis, sur Android 8 et Android 17. [Détail, captures et limites](VERIFICATIONS-ETAPE4.md).
+- Aucune modification du serveur, de l’app iPhone, de `main` ou de la production.
 
 ## En cours
 
-Aucun développement. L’étape 3 est soumise au propriétaire.
+Aucun développement. L’étape 4 est soumise au propriétaire.
 
 ## Bloqué ou à confirmer
 
 - **Mot de passe oublié.** Codé et testé avec un faux serveur. L’essai réel est reporté avec l’accord du propriétaire, à faire avant la sortie de l’app. Staging doit d’abord avoir un service d’envoi SMTP et le [modèle avec code](BESOINS-SERVEUR.md).
-- **L’étape 4 attend un accord explicite.**
+- **L’étape 5 attend un accord explicite.**
+- **Le Journal** est inclus sur la recommandation du plan, à confirmer. Il se retire sans toucher au reste.
+- **Une demande par page** n’est pas atteinte pour les listes de joueurs, faute d’une [réponse serveur plus complète](BESOINS-SERVEUR.md).
 - La variante production est déclarée avec son propre identifiant, mais désactivée. Elle n’a jamais été compilée. Avant de l’activer, lui donner son nom d’app, car « BCR Staging » est commun aux deux variantes.
-- Les [dépendances de staging](BESOINS-SERVEUR.md) et le périmètre à confirmer (Journal, photographe, widgets, mentions Apple, direct généralisé) restent inchangés. Les achats et l’Analyste restent en V2.
+- Les [dépendances de staging](BESOINS-SERVEUR.md) et le périmètre à confirmer (photographe, widgets, mentions Apple, direct généralisé) restent inchangés. Les achats et l’Analyste restent en V2.
 
 ## Organisation locale
 
@@ -65,6 +74,6 @@ Pour l’étape 2, les mêmes rôles ont utilisé `/Users/jeen.nico/BCR-android-
 
 ## Prochaine étape autorisable
 
-Après accord explicite, **l’étape 4 seulement**, selon le [plan](PLAN.md). Staging uniquement.
+Après accord explicite, **l’étape 5 seulement**, selon le [plan](PLAN.md). Staging uniquement.
 
 Reprendre dans ce clone sans le recréer. Aucun changement iPhone, serveur, production ou `main`. Aucun envoi distant, fusion, achat ou publication sans accord. Un seul assistant à la fois dans ce dossier.

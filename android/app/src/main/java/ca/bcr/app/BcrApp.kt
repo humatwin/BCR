@@ -9,30 +9,82 @@ import ca.bcr.app.data.Environment
 import ca.bcr.app.data.KeystoreStore
 import ca.bcr.app.data.SecretStore
 import ca.bcr.app.data.Transport
+import ca.bcr.app.home.HomeViewModel
+import ca.bcr.app.people.Favorites
+import ca.bcr.app.people.PeopleStore
+import coil3.ImageLoader
+import coil3.PlatformContext
+import coil3.SingletonImageLoader
+import coil3.disk.DiskCache
+import coil3.network.okhttp.OkHttpNetworkFetcherFactory
+import coil3.request.crossfade
 import java.io.File
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.withContext
+import okhttp3.HttpUrl
+import okio.Path.Companion.toOkioPath
 import okhttp3.HttpUrl.Companion.toHttpUrl
 
 /** Dépendances partagées, construites une seule fois. Aucun écran ne connaît l’adresse du serveur. */
-internal class Services(transport: Transport, secrets: SecretStore, caches: List<File>, scope: CoroutineScope) {
-    private val auth = AuthApi(transport)
-    private val vault = AuthVault(secrets, auth, scope)
+internal class Services(
+    base: HttpUrl,
+    transport: Transport,
+    val secrets: SecretStore,
+    caches: List<File>,
+    scope: CoroutineScope,
+    now: () -> Long = System::currentTimeMillis,
+    val disk: CoroutineDispatcher = Dispatchers.IO,
+    /** Efface les images publiques gardées sur l’appareil. */
+    clearImages: () -> Unit = {},
+) {
+    val auth = AuthApi(transport, now)
+    val vault = AuthVault(secrets, auth, scope, now)
     val client = BcrClient(transport, vault)
-    val account = AccountStore(auth, vault, client, secrets, caches)
+    val account = AccountStore(auth, vault, client, secrets, caches, now, disk)
+    val people = PeopleStore(client, base, scope, now)
+    val favorites = Favorites(secrets, account.state, scope, disk)
+
+    init {
+        account.onErase = { user ->
+            favorites.erase(user)
+            withContext(disk) {
+                secrets.delete(HomeViewModel.Opened)
+                clearImages()
+            }
+        }
+    }
 }
 
-class BcrApp : Application() {
+class BcrApp : Application(), SingletonImageLoader.Factory {
     internal val services: Services by lazy {
         val environment = checkNotNull(
             Environment.resolve(BuildConfig.BCR_ENVIRONMENT, BuildConfig.BCR_SUPABASE_URL, BuildConfig.BCR_SUPABASE_KEY),
         ) { "Réglages BCR absents ou invalides." }
+        val base = environment.url.toHttpUrl()
         Services(
-            Transport(environment.url.toHttpUrl(), environment.key),
+            base,
+            Transport(base, environment.key),
             KeystoreStore(File(noBackupFilesDir, "bcr"), "bcr.${environment.name}.v1"),
             listOf(cacheDir),
             CoroutineScope(SupervisorJob() + Dispatchers.Default),
+            clearImages = {
+                val images = SingletonImageLoader.get(this)
+                images.memoryCache?.clear()
+                images.diskCache?.clear()
+            },
         )
     }
+
+    /** Images publiques, sans jeton ni clé, avec le même client strict que le reste de l’app. */
+    override fun newImageLoader(context: PlatformContext): ImageLoader = ImageLoader.Builder(context)
+        .components { add(OkHttpNetworkFetcherFactory(callFactory = { Transport.client() })) }
+        // Hors du dossier vidé à l’effacement : seul Coil supprime ses propres fichiers ouverts.
+        .diskCache {
+            DiskCache.Builder().directory(File(noBackupFilesDir, "images").toOkioPath()).maxSizeBytes(20L * 1024 * 1024).build()
+        }
+        .crossfade(true)
+        .build()
 }

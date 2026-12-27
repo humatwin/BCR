@@ -4,18 +4,24 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
 import ca.bcr.app.account.AccountState
-import ca.bcr.app.account.AccountStore
 import ca.bcr.app.language.LanguageScreen
-import ca.bcr.app.settings.SettingsScreen
+import ca.bcr.app.main.BcrMain
 import ca.bcr.app.settings.SettingsViewModel
 import ca.bcr.app.welcome.AdmissionStep
 import ca.bcr.app.welcome.CheckEmailStep
@@ -28,28 +34,49 @@ import ca.bcr.app.welcome.Step
 import ca.bcr.app.welcome.WelcomeState
 import ca.bcr.app.welcome.WelcomeViewModel
 
-/**
- * L’accueil tant qu’aucun mode n’est choisi, puis l’app. À cette étape, l’app se limite aux
- * Réglages : la barre à cinq onglets s’affichera avec les premiers écrans réels.
- */
+/** Le choix du mode tant qu’il manque, puis l’app et ses cinq onglets. */
 @Composable
 internal fun BcrRoot(
-    store: AccountStore,
+    services: Services,
     welcome: WelcomeViewModel,
     settings: SettingsViewModel,
     language: String?,
     onLanguage: (String) -> Unit,
 ) {
-    val account by store.state.collectAsStateWithLifecycle()
+    val account by services.account.state.collectAsStateWithLifecycle()
     val step by welcome.state.collectAsStateWithLifecycle()
-    val options by settings.state.collectAsStateWithLifecycle()
+    // Les écrans d’une session ne survivent pas à son départ : ni recherche, ni liste, ni position.
+    val screens = viewModel<SessionScreens>()
+    val key = account.entry?.let { account.user ?: "guest" }
+    val session = remember(key) { screens.of(key) }
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         when {
             !account.loaded -> Unit
-            account.entry != null -> SettingsScreen(account, options, settings, language, onLanguage)
+            account.entry != null -> CompositionLocalProvider(LocalViewModelStoreOwner provides session) {
+                BcrMain(services, account, settings, language, onLanguage)
+            }
             else -> Welcome(account, step, welcome, language, onLanguage)
         }
     }
+}
+
+/** Garde les ViewModels d’une seule session, y compris après une rotation. */
+internal class SessionScreens : ViewModel() {
+    private class Owner(override val viewModelStore: ViewModelStore = ViewModelStore()) : ViewModelStoreOwner
+
+    private var session: String? = null
+    private var owner = Owner()
+
+    fun of(session: String?): ViewModelStoreOwner {
+        if (session != this.session) {
+            owner.viewModelStore.clear()
+            owner = Owner()
+            this.session = session
+        }
+        return owner
+    }
+
+    override fun onCleared() = owner.viewModelStore.clear()
 }
 
 @Composable

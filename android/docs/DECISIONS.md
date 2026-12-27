@@ -2,6 +2,24 @@
 
 [État](ETAT.md) · [Plan](PLAN.md) · [Audit de référence](AUDIT.md)
 
+## 26 décembre 2026 · Étape 4
+
+**Autorisation reçue** · Le propriétaire a accepté l’envoi de l’étape 3 sur GitHub et le début de l’étape 4. L’étape 5 attend son accord.
+
+| Sujet | Décision | Motif et contrôle |
+|---|---|---|
+| Journal | Inclus : carte d’accueil, édition, archives, ouverture unique. Extraits vidéo, liens vers matchs et fiches, page personnelle aux étapes prévues. | Recommandé par le plan. À confirmer par le propriétaire, facile à retirer. |
+| Fiches et tournois | Un nom ou un lien d’annonce vers une fiche ou un tournoi ne se touche pas encore. | Aucun lien vers un écran absent. S’active aux étapes 5 et 6. |
+| Onglet Tournois | Présent, avec un message qui annonce une prochaine version d’essai. | Garder la barre définitive sans simuler de contenu. |
+| Favoris de joueurs | Avancés de l’étape 5. Étoile dans la recherche, liste dans Joueurs et Ma fiche. Sur cet appareil, par compte. | Les textes de la recherche iPhone en dépendent. |
+| Ta cote, joueurs du même niveau | Restent à l’étape 5. | Demandent une fiche associée. |
+| Ma fiche, moments forts, photographe | Textes adaptés à ce qui fonctionne. Moments forts absents de l’accueil, tuile photographe absente de Plus. | Ne rien promettre de faux. |
+| Page suivante en échec | La liste reste et le bouton réessaie. Si le classement a changé entre deux pages, il repart du début. | L’iPhone s’arrête sans le dire. Deux classements ne se mélangent jamais. |
+| Actualité des listes | Annonces et Journal relus après 5 min, classements après 30 min, ou en tirant vers le bas. | Le projet vise une mise à jour quotidienne des classements. |
+| Avatars | Lus par lot de 100 au plus et gardés 5 min. | Le serveur ne les joint pas aux listes. |
+| Liens web | Ouverts par le navigateur, dans un onglet intégré s’il en offre un. | Pas de bibliothèque de plus. |
+| Grand texte | À partir de 150 %, la cote passe sous le nom et l’avatar des classements s’efface. | Un nom d’un seul mot rétrécit au lieu de se couper. |
+
 ## 26 décembre 2026 · Étape 3
 
 **Autorisation reçue** · Le propriétaire a accepté l’étape 3, sur staging seulement. L’étape 4 attend son accord.

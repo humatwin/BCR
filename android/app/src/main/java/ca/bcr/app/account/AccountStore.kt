@@ -87,6 +87,9 @@ internal class AccountStore(
     private val starting = Mutex()
     private var revision = 0
 
+    /** Autres données locales d’un compte, ou de l’invité si l’identité est nulle. */
+    var onErase: suspend (user: String?) -> Unit = {}
+
     init {
         vault.onEnded = { user -> ended(user) }
     }
@@ -257,7 +260,7 @@ internal class AccountStore(
     /** [erase] efface aussi ce que BCR garde sur l’appareil. Le compte en ligne reste intact. */
     suspend fun signOut(erase: Boolean) {
         // La session part en dernier : en cas d’échec, la personne voit l’erreur et peut recommencer.
-        if (erase) eraseLocal() else secrets(Pending, Profile)
+        if (erase) eraseLocal(current.value.user) else secrets(Pending, Profile)
         vault.clear()
         leave(null)
     }
@@ -267,6 +270,7 @@ internal class AccountStore(
      * rien n’est déclaré supprimé et la demande n’est jamais répétée d’elle-même.
      */
     suspend fun deleteAccount() {
+        val user = current.value.user
         try {
             client.call("bcr_account_delete_v1", Done.serializer(), account = true)
         } catch (failure: Failure) {
@@ -278,7 +282,7 @@ internal class AccountStore(
         // Le compte n’existe plus : un fichier local récalcitrant ne doit pas garder la session ouverte.
         try { vault.clear() } catch (_: Failure.Storage) {}
         leave(Notice.Deleted)
-        try { eraseLocal() } catch (_: Failure.Storage) {}
+        try { eraseLocal(user) } catch (_: Failure.Storage) {}
     }
 
     @Serializable
@@ -297,8 +301,9 @@ internal class AccountStore(
         current.value = AccountState(loaded = true, notice = notice)
     }
 
-    private suspend fun eraseLocal() {
+    private suspend fun eraseLocal(user: String?) {
         secrets(Pending, Profile, Deletion)
+        onErase(user)
         withContext(disk) { caches.forEach { root -> root.listFiles()?.forEach { it.deleteRecursively() } } }
     }
 

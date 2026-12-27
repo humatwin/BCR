@@ -1,0 +1,111 @@
+package ca.bcr.app
+
+import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.view.WindowManager
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.Density
+import androidx.test.espresso.Espresso
+import androidx.test.platform.app.InstrumentationRegistry
+import ca.bcr.app.design.BcrTheme
+import ca.bcr.app.settings.SettingsViewModel
+import ca.bcr.app.welcome.WelcomeViewModel
+import java.io.File
+import java.util.Locale
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import org.junit.Rule
+
+/** Écrans réels et logique réelle, reliés au faux serveur. Aucun appel réseau. */
+abstract class FlowTest(private val folder: String) {
+    @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
+    internal val server = FakeBcr()
+    internal val rig = Rig(server, CoroutineScope(SupervisorJob() + Dispatchers.Default))
+    internal lateinit var welcome: WelcomeViewModel
+    private var tag by mutableStateOf("fr")
+
+    protected fun open(language: String = "fr", scale: Float = 1f) {
+        tag = language
+        rule.runOnUiThread {
+            rule.activity.enableEdgeToEdge(
+                SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+                SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            )
+            @Suppress("DEPRECATION")
+            rule.activity.window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+            welcome = WelcomeViewModel(rig.store)
+            welcome.foreground(language)
+        }
+        val settings = SettingsViewModel(rig.store)
+        rule.setContent {
+            val base = LocalContext.current
+            val original = LocalConfiguration.current
+            val config = remember(tag, original) {
+                Configuration(original).apply { setLocale(Locale.forLanguageTag(tag)) }
+            }
+            val density = LocalDensity.current
+            CompositionLocalProvider(
+                LocalContext provides remember(config) { base.createConfigurationContext(config) },
+                LocalConfiguration provides config,
+                LocalDensity provides Density(density.density, density.fontScale * scale),
+            ) {
+                BcrTheme { BcrRoot(rig.services, welcome, settings, tag) { tag = it } }
+            }
+        }
+        wait(if (language == "fr") "Choisis ta langue" else "Choose your language")
+        rule.onNodeWithText(if (language == "fr") "Français" else "English").performClick()
+        wait(if (language == "fr") "BIENVENUE" else "WELCOME")
+    }
+
+    protected fun wait(text: String) = rule.waitUntil(8_000) {
+        rule.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty()
+    }
+
+    protected fun tap(text: String) {
+        val node = rule.onNodeWithText(text)
+        try { node.performScrollTo() } catch (_: AssertionError) { /* Bouton fixe, hors du défilement. */ }
+        node.performClick()
+    }
+
+    protected fun type(label: String, value: String) =
+        rule.onNode(hasSetTextAction() and hasContentDescription(label, substring = true)).performScrollTo()
+            .performTextInput(value)
+
+    /** Capture sans donnée réelle, relue à la main puis comparée à l’iPhone. */
+    protected fun shoot(name: String) {
+        Espresso.closeSoftKeyboard()
+        rule.waitForIdle()
+        Thread.sleep(400)
+        val image = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
+        val folder = File(rule.activity.filesDir, folder).apply { mkdirs() }
+        File(folder, "$name.png").outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    /** L’app s’ouvre sur l’Accueil. Les Réglages se trouvent sous l’onglet Plus. */
+    protected fun settings() {
+        val french = tag == "fr"
+        wait(if (french) "Accueil" else "Home")
+        tap(if (french) "Plus" else "More")
+        tap(if (french) "RÉGLAGES" else "SETTINGS")
+        wait(if (french) "Compte".uppercase() else "Account".uppercase())
+    }
+}

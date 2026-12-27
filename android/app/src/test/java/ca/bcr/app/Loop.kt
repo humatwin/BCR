@@ -1,0 +1,43 @@
+package ca.bcr.app
+
+import java.util.concurrent.atomic.AtomicLong
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestCoroutineScheduler
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import org.junit.rules.ExternalResource
+
+/** Fil principal en temps virtuel, faux serveur sur ses propres fils et horloge déplaçable. */
+@OptIn(ExperimentalCoroutinesApi::class)
+internal class Loop : ExternalResource() {
+    val clock = TestCoroutineScheduler()
+    val server = FakeBcr()
+    val time = AtomicLong(1_800_000_000_000)
+    val secrets = MemoryStore()
+    val rig = Rig(server, CoroutineScope(SupervisorJob() + Dispatchers.Default), secrets, now = time::get)
+    val services get() = rig.services
+
+    override fun before() = Dispatchers.setMain(StandardTestDispatcher(clock))
+    override fun after() = Dispatchers.resetMain()
+
+    fun advance(milliseconds: Long) = clock.advanceTimeBy(milliseconds)
+
+    fun until(condition: () -> Boolean) {
+        val limit = System.nanoTime() + 5_000_000_000
+        do {
+            clock.runCurrent()
+            if (condition()) return
+            Thread.sleep(2)
+        } while (System.nanoTime() < limit)
+        error("État attendu jamais atteint. Appels : ${server.names()}")
+    }
+
+    /** Laisse à un appel indésirable le temps de partir avant de vérifier qu’il n’existe pas. */
+    fun settle() = repeat(20) { clock.runCurrent(); Thread.sleep(5) }
+}
+
+internal const val Conflict = """{"ok":false,"code":"conflict","message":{"fr":"Le classement a changé.","en":"The ranking changed."}}"""

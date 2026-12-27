@@ -1,0 +1,35 @@
+package ca.bcr.app.design
+
+import java.text.NumberFormat
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeParseException
+import java.time.format.FormatStyle
+import java.util.Locale
+
+/** Mise en forme des noms, nombres et dates civiles reçus du serveur. */
+internal object Format {
+    /** « 20 déc. 2026 ». Le jour est une date civile de Montréal, sans heure ni conversion. */
+    fun day(day: String, locale: Locale): String = try {
+        LocalDate.parse(day.take(10)).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale))
+    } catch (_: DateTimeParseException) {
+        day
+    }
+
+    /** Arrondi à l’unité, avec le séparateur de milliers de la langue. */
+    fun whole(value: Double, locale: Locale): String =
+        NumberFormat.getIntegerInstance(locale).format(Math.round(value))
+
+    /** Prénom et nom de famille. « Nom, Prénom » est aussi reconnu. */
+    fun name(full: String): Pair<String, String> {
+        val clean = full.trim().replace(Regex("\\s+"), " ")
+        val comma = clean.indexOf(',')
+        if (comma >= 0) return clean.substring(comma + 1).trim() to clean.substring(0, comma).trim()
+        val space = clean.lastIndexOf(' ')
+        return if (space < 0) "" to clean else clean.substring(0, space) to clean.substring(space + 1)
+    }
+
+    /** Manches telles que publiées : « 21-18 · 19-21 · 21-15 ». */
+    fun games(games: List<List<Int>>): String =
+        games.filter { it.size == 2 }.joinToString(" · ") { "${it[0]}-${it[1]}" }
+}

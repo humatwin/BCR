@@ -4,19 +4,15 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
@@ -47,8 +43,8 @@ import ca.bcr.app.design.BcrCaption
 import ca.bcr.app.design.BcrCard
 import ca.bcr.app.design.BcrChoice
 import ca.bcr.app.design.BcrColors
+import ca.bcr.app.design.BcrPage
 import ca.bcr.app.design.BcrSpace
-import ca.bcr.app.design.BcrTitle
 import ca.bcr.app.welcome.Group
 import ca.bcr.app.welcome.text
 import ca.bcr.app.welcome.title
@@ -63,15 +59,14 @@ internal fun SettingsScreen(
     model: SettingsViewModel,
     language: String?,
     onLanguage: (String) -> Unit,
+    onBack: () -> Unit,
 ) {
     val context = LocalContext.current
-    Box(Modifier.fillMaxSize().background(Color.Black).safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
+    BcrPage(stringResource(R.string.account_more_settings), onBack) {
         Column(
-            Modifier.widthIn(max = BcrSpace.MaxWidth).fillMaxWidth().verticalScroll(rememberScrollState())
-                .padding(BcrSpace.Lg),
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(BcrSpace.Lg),
             verticalArrangement = Arrangement.spacedBy(BcrSpace.Section),
         ) {
-            BcrTitle(stringResource(R.string.account_more_settings).uppercase())
             Group(stringResource(R.string.account_me_group_account)) {
                 BcrCard {
                     Column {
@@ -150,7 +145,7 @@ internal fun SettingsScreen(
 }
 
 @Composable
-private fun AccountState.label(): String = when {
+internal fun AccountState.label(): String = when {
     !signedIn -> stringResource(R.string.account_me_state_guest)
     mode == Mode.Follower && follower == Follower.Coach -> stringResource(R.string.account_mode_coach)
     mode == Mode.Follower -> stringResource(R.string.account_mode_parent)

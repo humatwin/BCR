@@ -2,22 +2,24 @@ package ca.bcr.app.navigation
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSerializable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavEntry
@@ -32,7 +34,6 @@ import kotlinx.serialization.KSerializer
  * Une racine reçoit une route nulle et aucune flèche. Les clés doivent se limiter aux
  * identifiants nécessaires à la navigation, sans contenu privé ni jeton.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun <T : NavKey> SpaceNavigation(
     routeSerializer: KSerializer<T>,
@@ -70,6 +71,11 @@ fun <T : NavKey> SpaceNavigation(
     val selected = state.selected
     val current = state.current
     val home = entries.getValue(Space.Home)
+    // La hauteur du clavier vaut zéro avant la première mesure. Sa visibilité vaut « vrai », ce qui
+    // cachait la barre pendant une image à l’ouverture.
+    val keyboard = WindowInsets.ime
+    val density = LocalDensity.current
+    val typing by remember(keyboard, density) { derivedStateOf { keyboard.getBottom(density) > 0 } }
     val visible = if (selected == Space.Home) home else home + entries.getValue(selected)
     Box(modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
         Column(Modifier.widthIn(max = 720.dp).fillMaxSize()) {
@@ -78,7 +84,7 @@ fun <T : NavKey> SpaceNavigation(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 onBack = { state = state.back(current) },
             )
-            if (!WindowInsets.isImeVisible) {
+            if (!typing) {
                 bar(selected) { space -> state = state.select(space) }
             }
         }
