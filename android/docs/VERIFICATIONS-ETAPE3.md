@@ -12,11 +12,11 @@
 
 ## Essai avec un vrai compte sur staging
 
-Adresse fournie par le propriétaire. Inscription faite depuis l’app sur Android 8, courriel envoyé par le serveur, connexion refusée tant que l’adresse n’est pas confirmée. Après le lien, le retour dans l’app connecte la personne en mode Joueur. Session conservée après un arrêt forcé, effacée du téléphone à la déconnexion et fermée sur le serveur. Aucun jeton ni adresse dans le journal d’Android. **Restent à essayer :** la récupération, bloquée par le [modèle de courriel de staging](BESOINS-SERVEUR.md), puis la suppression.
+Adresse fournie par le propriétaire. Inscription faite depuis l’app sur Android 8, courriel envoyé par le serveur, connexion refusée tant que l’adresse n’est pas confirmée. Après le lien, le retour dans l’app connecte la personne en mode Joueur. Session conservée après un arrêt forcé, effacée du téléphone à la déconnexion et fermée sur le serveur. Aucun jeton ni adresse dans le journal d’Android. Passage du mode Joueur au mode Coach accepté par le serveur. Suppression du compte confirmée dans l’app, compte absent de staging ensuite et session effacée du téléphone. **Reste à essayer avant la sortie de l’app :** le mot de passe oublié, bloqué par les [modèles de courriel de staging](BESOINS-SERVEUR.md). Essai reporté avec l’accord du propriétaire.
 
 ## Ce qui est prouvé seulement avec un faux serveur
 
-Récupération, changement de mode, contrat et suppression. Le faux serveur imite les réponses relevées dans les fonctions de staging.
+Récupération, contrat photographe et suppression dont la réponse se perd. Le faux serveur imite les réponses relevées dans les fonctions de staging.
 
 ## Défauts trouvés et corrigés
 

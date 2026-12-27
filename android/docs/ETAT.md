@@ -1,6 +1,6 @@
 # BCR Android · Reprise du travail
 
-**Étapes 0 à 2 acceptées. Étape 3 réalisée sauf la fin de l’essai avec un vrai compte, à valider par le propriétaire. Arrêt avant l’étape 4.**
+**Étapes 0 à 2 acceptées. Étape 3 réalisée, essai réel du mot de passe oublié reporté, à valider par le propriétaire. Arrêt avant l’étape 4.**
 
 26 décembre 2026 · `/Users/jeen.nico/BCR-android` · branche locale `android`
 
@@ -42,7 +42,7 @@ Aucun développement. L’étape 3 est soumise au propriétaire.
 
 ## Bloqué ou à confirmer
 
-- **Vrai compte de test.** Créé sur staging avec l’adresse fournie par le propriétaire. Confirmation, récupération et suppression à terminer avec lui.
+- **Mot de passe oublié.** Codé et testé avec un faux serveur. L’essai réel est reporté avec l’accord du propriétaire, à faire avant la sortie de l’app. Staging doit d’abord avoir un service d’envoi SMTP et le [modèle avec code](BESOINS-SERVEUR.md).
 - **L’étape 4 attend un accord explicite.**
 - La variante production est déclarée avec son propre identifiant, mais désactivée. Elle n’a jamais été compilée. Avant de l’activer, lui donner son nom d’app, car « BCR Staging » est commun aux deux variantes.
 - Les [dépendances de staging](BESOINS-SERVEUR.md) et le périmètre à confirmer (Journal, photographe, widgets, mentions Apple, direct généralisé) restent inchangés. Les achats et l’Analyste restent en V2.
