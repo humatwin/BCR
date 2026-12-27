@@ -1,6 +1,7 @@
 package ca.bcr.app.players
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -42,10 +44,12 @@ import ca.bcr.app.design.currentLocale
 import ca.bcr.app.design.disciplineName
 import ca.bcr.app.design.largeText
 import ca.bcr.app.design.scoreText
+import ca.bcr.app.events.LocalOpenEvent
+import ca.bcr.app.events.eventId
 import ca.bcr.app.welcome.text
 import kotlin.math.abs
 
-/** Matchs réunis par tournoi, du plus récent au plus ancien. Un match n’a pas encore d’écran à ouvrir. */
+/** Matchs réunis par tournoi, du plus récent au plus ancien. L’en-tête ouvre le tournoi. */
 internal fun LazyListScope.matches(state: PlayerState, model: PlayerViewModel) {
     val failure = state.historyFailure
     val visible = state.visible
@@ -73,9 +77,12 @@ internal fun LazyListScope.matches(state: PlayerState, model: PlayerViewModel) {
 
 @Composable
 private fun TournamentHead(tournament: Tournament, title: String?, effects: List<WeekEffect>) {
+    val open = LocalOpenEvent.current
+    val id = eventId(tournament.id)
     Column(Modifier.fillMaxWidth().padding(top = BcrSpace.Md, bottom = BcrSpace.Xs)) {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = BcrSpace.Target).semantics(mergeDescendants = true) { heading() },
+            Modifier.fillMaxWidth().then(if (id == null) Modifier else Modifier.clickable(role = Role.Button) { open(id, null) })
+                .heightIn(min = BcrSpace.Target).semantics(mergeDescendants = true) { heading() },
             horizontalArrangement = Arrangement.spacedBy(BcrSpace.Sm), verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -86,6 +93,7 @@ private fun TournamentHead(tournament: Tournament, title: String?, effects: List
                 BcrCaption(Format.range(tournament.first, tournament.last, currentLocale()))
             }
             BcrCaption(stringResource(R.string.timeline_record, tournament.wins, tournament.losses))
+            if (id != null) Icon(painterResource(R.drawable.bcr_chevron), null, Modifier.size(18.dp), BcrColors.Soft)
         }
         effects.forEach { Effect(it) }
     }

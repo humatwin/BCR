@@ -36,6 +36,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -78,8 +79,15 @@ import ca.bcr.app.design.LocalOpenPlayer
 import ca.bcr.app.design.currentLocale
 import ca.bcr.app.design.english
 import ca.bcr.app.design.opens
+import ca.bcr.app.events.LocalOpenEvent
+import ca.bcr.app.events.MyEvents
+import ca.bcr.app.events.MyEventsRow
 import ca.bcr.app.journal.Forward
 import ca.bcr.app.journal.JournalCard
+import ca.bcr.app.live.FollowLive
+import ca.bcr.app.live.LiveBanner
+import ca.bcr.app.live.LiveScreen
+import ca.bcr.app.live.LiveViewModel
 import ca.bcr.app.players.DivisionLabel
 import ca.bcr.app.players.Mine
 import coil3.compose.AsyncImage
@@ -90,6 +98,8 @@ import kotlinx.coroutines.delay
 @Composable
 internal fun HomeScreen(
     model: HomeViewModel,
+    live: LiveViewModel,
+    events: MyEvents,
     mine: Mine,
     onEdition: (String) -> Unit,
     onArchive: () -> Unit,
@@ -103,19 +113,32 @@ internal fun HomeScreen(
         model.show(locale)
         onStopOrDispose {}
     }
+    LifecycleStartEffect(events) {
+        events.show()
+        onStopOrDispose {}
+    }
+    val broadcast by live.state.collectAsStateWithLifecycle()
+    var watching by rememberSaveable { mutableStateOf<String?>(null) }
+    FollowLive(live, watching != null)
+    watching?.let { LiveScreen(live, it) { watching = null } }
     LaunchedEffect(state.opening) {
         state.opening?.let {
             model.opened()
             onEdition(it)
         }
     }
-    PullToRefreshBox(state.refreshing, model::refresh, Modifier.fillMaxSize()) {
+    PullToRefreshBox(state.refreshing, { model.refresh(); events.refresh() }, Modifier.fillMaxSize()) {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState())
                 .padding(start = BcrSpace.Lg, end = BcrSpace.Lg, bottom = BcrSpace.Section),
             verticalArrangement = Arrangement.spacedBy(BcrSpace.Section),
         ) {
-            BcrHeading("BCR", Modifier.padding(bottom = 0.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(BcrSpace.Section)) {
+                broadcast.banner?.let { LiveBanner(it, { watching = it.id }, live::hide, Modifier.padding(top = BcrSpace.Sm)) }
+                BcrHeading("BCR", Modifier.padding(bottom = 0.dp))
+            }
+            val upcoming by events.items.collectAsStateWithLifecycle()
+            if (upcoming.isNotEmpty()) MyEventsRow(upcoming)
             Carousel(state, model::showPhoto, onWeb)
             JournalCard(state.journal, onEdition, onArchive)
             MyRating(mine)
@@ -158,8 +181,10 @@ private fun presentation() = listOf(
 @Composable
 private fun Carousel(state: HomeState, onPhoto: (String) -> Unit, onWeb: (String) -> Unit) {
     val openPlayer = LocalOpenPlayer.current
+    val openEvent = LocalOpenEvent.current
     val news = state.announcements.map { item ->
         val open = item.web?.let { { onWeb(it) } } ?: item.player?.let { { openPlayer(it) } }
+            ?: item.event?.let { { openEvent(it, null) } }
         Slide(item.title, item.body, item.label, null, false, item.locale, item.photo, open)
     }
     val slides = news.ifEmpty { presentation() }

@@ -2,6 +2,26 @@
 
 [État](ETAT.md) · [Plan](PLAN.md) · [Audit de référence](AUDIT.md)
 
+## 27 décembre 2026 · Étape 6
+
+**Autorisation reçue** · Enchaînement des étapes et envoi sur `android`, accordés par le propriétaire le 26 décembre au soir. Mêmes limites qu’à l’étape 5.
+
+| Sujet | Décision | Motif et contrôle |
+|---|---|---|
+| Palmarès | Lu en une demande avec `bcr_event_v1`. | L’iPhone en fait de 5 à 14. Comparé sur 16 tournois principaux de staging : mêmes gagnants. Un tableau d’exhibition est écarté par le nombre de joueurs attendu, un en simple et deux en double. |
+| Tournoi ouvert depuis un lien | Son titre et ses dates viennent de `bcr_event_v1`. | L’iPhone les déduit des journées de matchs, ce qui décale les dates d’un tournoi sans match le premier jour. |
+| Favoris de tournois | Sur cet appareil, chiffrés, un rangement par compte et un pour l’invité. | Même règle que les joueurs. |
+| « J’y participe » | Visible pour un compte connecté, tournoi à venir ou en cours. Le texte rappelle que l’inscription se fait auprès de l’organisateur. | Une intention n’est pas une inscription. |
+| Actualité | Un tournoi ouvert se relit au retour dans l’app après 5 min ou un changement de jour, sans effacer l’écran. | Éviter un écran vide à chaque retour. |
+| Journée de plusieurs pages | Tout repart du début si le relevé change pendant la lecture. | Deux relevés ne se mélangent jamais. |
+| Match dans la fiche | Le titre du tournoi se touche, pas la ligne du match. | Comme sur iPhone. |
+| Diffusion BCR | Une coupure retire l’annonce de l’accueil mais n’arrête pas la vidéo ouverte. | L’iPhone dirait à tort que le direct est terminé. |
+| Lecteur YouTube | Vue web isolée, domaine `youtube-nocookie.com`, liens touchés ouverts dans le navigateur. Image et son s’arrêtent hors de l’app. | Aucune bibliothèque de plus. |
+| Circuit inconnu | Non affiché. | Ne pas montrer un code interne. |
+| Grand texte | Le bloc calendrier garde sa taille et les dates sont écrites à côté. | Les chiffres étaient coupés à 200 %. |
+| Signaler une erreur sur un match | Absent. | Sur iPhone, le bouton annonce seulement « bientôt ». |
+| Résultats en direct généralisés | Absents. | Aucun service ne les fournit, voir [BESOINS-SERVEUR.md](BESOINS-SERVEUR.md). |
+
 ## 27 décembre 2026 · Étape 5
 
 **Autorisation reçue** · Le propriétaire a accepté l’envoi de l’étape 4, Journal compris, et l’étape 5. Il a ensuite autorisé l’enchaînement des étapes et leur envoi sur `android`. Les autres limites restent : staging seulement, aucun changement du serveur, de l’iPhone, de `main` ou de la production, aucune dépense.

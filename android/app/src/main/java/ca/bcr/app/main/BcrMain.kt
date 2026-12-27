@@ -5,12 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -18,22 +12,27 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
-import ca.bcr.app.R
 import ca.bcr.app.Services
 import ca.bcr.app.account.AccountState
 import ca.bcr.app.account.Me
 import ca.bcr.app.design.BcrBar
-import ca.bcr.app.design.BcrEmpty
-import ca.bcr.app.design.BcrHeading
-import ca.bcr.app.design.BcrSpace
 import ca.bcr.app.design.LocalFaces
 import ca.bcr.app.design.LocalOpenPlayer
+import ca.bcr.app.events.EventScreen
+import ca.bcr.app.events.EventSummary
+import ca.bcr.app.events.EventViewModel
+import ca.bcr.app.events.EventsScreen
+import ca.bcr.app.events.EventsViewModel
+import ca.bcr.app.events.LocalOpenEvent
+import ca.bcr.app.events.LocalOpenMatch
+import ca.bcr.app.events.MatchRef
+import ca.bcr.app.events.MatchScreen
+import ca.bcr.app.events.MatchViewModel
+import ca.bcr.app.events.PlanViewModel
 import ca.bcr.app.home.HomeScreen
 import ca.bcr.app.home.HomeViewModel
 import ca.bcr.app.journal.ArchiveScreen
@@ -43,6 +42,7 @@ import ca.bcr.app.journal.EditionViewModel
 import ca.bcr.app.journal.JournalMonth
 import ca.bcr.app.journal.PersonalScreen
 import ca.bcr.app.journal.PersonalViewModel
+import ca.bcr.app.live.LiveViewModel
 import ca.bcr.app.navigation.Space
 import ca.bcr.app.navigation.SpaceNavigation
 import ca.bcr.app.people.PlayersScreen
@@ -69,7 +69,7 @@ import ca.bcr.app.settings.SettingsScreen
 import ca.bcr.app.settings.SettingsViewModel
 import kotlinx.serialization.Serializable
 
-/** Écrans ouverts depuis un onglet. Seulement de quoi les rouvrir, jamais un nom ni un jeton. */
+/** Écrans ouverts depuis un onglet. Seulement de quoi les rouvrir, jamais un nom de personne ni un jeton. */
 @Serializable
 internal sealed interface Route : NavKey {
     @Serializable data object Players : Route
@@ -81,6 +81,9 @@ internal sealed interface Route : NavKey {
     @Serializable data class MyMonth(val month: String) : Route
     @Serializable data object Claim : Route
     @Serializable data object About : Route
+    /** [known] : titre et dates publics déjà affichés, absents depuis un lien. */
+    @Serializable data class Event(val id: String, val known: EventSummary? = null) : Route
+    @Serializable data class Match(val ref: MatchRef) : Route
 }
 
 /** L’app après le choix du mode : cinq onglets qui gardent chacun leur position. */
@@ -93,8 +96,9 @@ internal fun BcrMain(
     onLanguage: (String) -> Unit,
 ) {
     val faces by services.people.faces.collectAsStateWithLifecycle()
-    val players by services.favorites.players.collectAsStateWithLifecycle(emptyList())
+    val players by services.favorites.items.collectAsStateWithLifecycle(emptyList())
     val stars = Stars(players, services.favorites::toggle)
+    val events by services.events.items.collectAsStateWithLifecycle(emptyList())
     LaunchedEffect(players) { services.people.show(players.map { it.id }) }
     val options by settings.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -108,11 +112,16 @@ internal fun BcrMain(
             val fiche: @Composable (String, @Composable (PlayerViewModel, PlayerLinks) -> Unit) -> Unit = { id, screen ->
                 Fiche(services, id, push, { if (account.signedIn) push(Route.Claim) else settings.welcome() }, screen)
             }
-            CompositionLocalProvider(LocalOpenPlayer provides { push(Route.Player(it)) }) {
+            CompositionLocalProvider(
+                LocalOpenPlayer provides { push(Route.Player(it)) },
+                LocalOpenEvent provides { id, known -> push(Route.Event(id, known)) },
+                LocalOpenMatch provides { push(Route.Match(it)) },
+            ) {
                 when (route) {
                     null -> when (space) {
                         Space.Home -> HomeScreen(
-                            viewModel { HomeViewModel(services.client, services.secrets, services.disk) }, mine,
+                            viewModel { HomeViewModel(services.client, services.secrets, services.disk) },
+                            viewModel { LiveViewModel(services.client) }, services.mine, mine,
                             onEdition = { push(Route.Journal(it)) }, onArchive = { push(Route.Archive) },
                             onPlayers = { push(Route.Players) }, onWeb = { openWeb(context, it) },
                         )
@@ -130,16 +139,7 @@ internal fun BcrMain(
                                 }
                             }
                         }
-                        Space.Tournaments -> Column(
-                            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = BcrSpace.Lg),
-                            verticalArrangement = Arrangement.spacedBy(BcrSpace.Lg),
-                        ) {
-                            BcrHeading(stringResource(R.string.bcr_tab_tournaments))
-                            BcrEmpty(
-                                R.drawable.bcr_calendar, stringResource(R.string.tournaments_soon_title),
-                                stringResource(R.string.tournaments_soon_message),
-                            )
-                        }
+                        Space.Tournaments -> EventsScreen(viewModel { EventsViewModel(services.client) }, events)
                         Space.More -> MoreScreen(
                             viewModel { PlayersViewModel(services.client, services.people) }, stars, mine,
                             { mineModel.show(own, places = true) }, { push(Route.Players) }, { push(Route.Settings) },
@@ -178,6 +178,15 @@ internal fun BcrMain(
                     } else {
                         AboutScreen(viewModel { AboutViewModel(services.client, services.people, own) }, leave, leave, leave)
                     }
+                    is Route.Event -> EventScreen(
+                        viewModel { EventViewModel(services.client, services.people, route.id, route.known) }, events, services.events::toggle,
+                        // Un autre compte relit sa propre intention.
+                        plan = account.user?.let { user ->
+                            { viewModel(key = "plan:$user") { PlanViewModel(services.client, services.mine, route.id) } }
+                        },
+                        onWeb = { openWeb(context, it) }, onBack = leave,
+                    )
+                    is Route.Match -> MatchScreen(viewModel { MatchViewModel(services.client, services.people, route.ref) }, leave)
                     Route.About -> own?.let { player ->
                         AboutScreen(viewModel { AboutViewModel(services.client, services.people, player) }, leave, leave)
                     }

@@ -7,8 +7,11 @@ import ca.bcr.app.data.AuthVault
 import ca.bcr.app.data.BcrClient
 import ca.bcr.app.data.Environment
 import ca.bcr.app.data.KeystoreStore
+import ca.bcr.app.data.Person
 import ca.bcr.app.data.SecretStore
 import ca.bcr.app.data.Transport
+import ca.bcr.app.events.EventSummary
+import ca.bcr.app.events.MyEvents
 import ca.bcr.app.home.HomeViewModel
 import ca.bcr.app.people.Favorites
 import ca.bcr.app.people.PeopleStore
@@ -26,8 +29,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl
-import okio.Path.Companion.toOkioPath
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import okio.Path.Companion.toOkioPath
 
 /** Dépendances partagées, construites une seule fois. Aucun écran ne connaît l’adresse du serveur. */
 internal class Services(
@@ -46,12 +49,15 @@ internal class Services(
     val client = BcrClient(transport, vault)
     val account = AccountStore(auth, vault, client, secrets, caches, now, disk)
     val people = PeopleStore(client, base, scope, now)
-    val favorites = Favorites(secrets, account.state, scope, disk)
+    val favorites = Favorites("favorites", Person.serializer(), Person::id, secrets, account.state, scope, disk)
+    val events = Favorites("events", EventSummary.serializer(), EventSummary::id, secrets, account.state, scope, disk)
+    val mine = MyEvents(client, account.state, scope, now)
     val photos = PhotoLink(client, base)
 
     init {
         account.onErase = { user ->
             favorites.erase(user)
+            events.erase(user)
             withContext(disk) {
                 secrets.delete(HomeViewModel.Opened)
                 clearImages()

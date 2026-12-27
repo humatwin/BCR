@@ -17,7 +17,7 @@ internal object FakePlayers {
     @Volatile var snapshot = "chrono-1"
 
     fun media(n: Int): String = UUID.nameUUIDFromBytes("photo-$n".toByteArray()).toString()
-    private fun event(n: Int): String = UUID.nameUUIDFromBytes("tournoi-$n".toByteArray()).toString()
+    private fun event(n: Int): String = FakeEvents.event(n)
     private fun rank(player: String) = player.takeLast(12).trimStart('0').toInt()
 
     fun reply(call: FakeBcr.Call): String? {
@@ -111,7 +111,7 @@ internal object FakePlayers {
         fun side(n: Int) = """[{"name":"${FakeSport.name(n)}","id_bcr":"${FakeSport.id(n)}"}]"""
         fun match(day: String, won: Boolean, other: String) = """{"title":${if (won) "\"Omnium fictif\"" else null},"day":"$day","discipline":"SM U19",
             "kind":"singles","gender":"men","age":"U19","side":"A","won":$won,"games":${if (won) "[[21,15],[18,21],[21,19]]" else "[[12,21],[17,21]]"},
-            "sides":{"A":${side(player)},"B":$other},"match":"m1","tournament":"e1"}"""
+            "sides":{"A":${side(player)},"B":$other},"match":"m1","tournament":"${FakeEvents.event(3)}"}"""
         return """{"career":{"wins":50,"matches":84},"opponent_career":{"wins":31,"matches":72},"summary":{"matches":3,"wins":2,"losses":1},
             "matches":[${match("2026-12-06", true, side(opponent))},${match("2026-10-11", false, """[{"name":null,"id_bcr":null,"hidden":true}]""")}]}"""
     }

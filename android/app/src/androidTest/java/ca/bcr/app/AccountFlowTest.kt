@@ -26,7 +26,7 @@ class AccountFlowTest : FlowTest() {
         tap("Créer un compte ou me connecter")
         wait("Choisis ta langue")
         // L’invité ne fait que des lectures publiques.
-        assertEquals(setOf("bcr_home_announcements_v1", "bcr_journal_home_v1"), server.names().toSet())
+        assertEquals(setOf("bcr_home_announcements_v1", "bcr_journal_home_v1", "bcr_live_v1"), server.names().toSet())
         assertTrue(server.calls.toList().all { it.bearer == null })
     }
 

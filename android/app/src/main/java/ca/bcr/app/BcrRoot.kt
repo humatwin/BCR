@@ -2,7 +2,9 @@ package ca.bcr.app
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ime
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -53,6 +55,9 @@ internal fun BcrRoot(
     val screens = viewModel<SessionScreens>()
     val key = account.entry?.let { account.user ?: "guest" }
     val session = remember(key) { screens.of(key) }
+    // Suivi du clavier gardé d’un écran à l’autre. Sinon, avant Android 11, un clavier qui se ferme
+    // pendant l’entrée dans l’app est encore cru ouvert, et la barre du bas reste cachée.
+    WindowInsets.ime
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         when {
             !account.loaded -> Unit

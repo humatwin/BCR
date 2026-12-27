@@ -92,8 +92,6 @@
     <string name="journal_rank">No. %1$d</string>
     <string name="sport_choose_state">%1$s: %2$s</string>
     <string name="list_more_failed">The rest could not be loaded.</string>
-    <string name="tournaments_soon_title">Tournaments coming soon</string>
-    <string name="tournaments_soon_message">This test version does not include tournaments yet.</string>
     <string name="me_guest_body">Open Settings to sign in and link your profile. You can already add players to your favourites.</string>
     <string name="me_athlete_body">Link your profile with your name and Badminton Canada number to find your full history.</string>
     <string name="me_photographer_body">The photographer space is coming in a later test version. You can already search for a player.</string>

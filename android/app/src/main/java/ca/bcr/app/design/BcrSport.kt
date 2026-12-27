@@ -1,24 +1,37 @@
 package ca.bcr.app.design
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -80,6 +93,37 @@ internal fun BcrOverlay(onClose: () -> Unit, content: @Composable () -> Unit) {
             LocalContext provides context, LocalConfiguration provides configuration, LocalDensity provides density,
         ) {
             Box(Modifier.fillMaxSize().background(Color.Black).safeDrawingPadding()) { content() }
+        }
+    }
+}
+
+/** Rangée qui défile jusqu’aux bords de l’écran, dans une page aux marges [BcrSpace.Lg]. */
+internal fun Modifier.toEdges(): Modifier = layout { measurable, constraints ->
+    val margin = BcrSpace.Lg.roundToPx()
+    val placed = measurable.measure(constraints.copy(minWidth = 0, maxWidth = constraints.maxWidth + 2 * margin))
+    layout(constraints.maxWidth, placed.height) { placed.place(-margin, 0) }
+}
+
+/** Choix entre deux ou trois listes. */
+@Composable
+internal fun <T> BcrSegmented(options: List<Pair<T, String>>, selected: T, modifier: Modifier = Modifier, onSelect: (T) -> Unit) {
+    Row(
+        modifier.fillMaxWidth().background(BcrColors.Pill, CircleShape).selectableGroup().padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        for ((value, label) in options) {
+            val active = value == selected
+            Box(
+                Modifier.weight(1f).clip(CircleShape).background(if (active) BcrColors.Maple else Color.Transparent)
+                    .selectable(active, role = Role.Tab) { onSelect(value) }.heightIn(min = BcrSpace.Target)
+                    .padding(horizontal = BcrSpace.Sm),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    label, color = if (active) Color.White else BcrColors.Soft, textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
         }
     }
 }

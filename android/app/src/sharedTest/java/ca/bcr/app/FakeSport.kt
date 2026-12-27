@@ -99,7 +99,7 @@ internal object FakeSport {
           {"type":"most_active","title":{"fr":"Joueur le plus actif","en":"Most active player"},"rank":2,"players":[{"id_bcr":"${id(8)}","name":"${name(8)}"}],"detail":{"fr":"16 matchs","en":"16 matches"}},
           {"type":"closest_match","title":{"fr":"Match le plus serré","en":"Closest match"},"rank":1,
            "players":[{"id_bcr":"${id(2)}","name":"${name(2)}"},{"id_bcr":"${id(5)}","name":"${name(5)}"}],
-           "games":[[21,19],[19,21],[24,22]],"winner":"A","match":{"event":"e1","event_title":"Tournoi fictif","day":"2026-12-06","match":"m1","draw":"SM A"}}],
+           "games":[[21,19],[19,21],[24,22]],"winner":"A","match":{"event":"${FakeEvents.event(3)}","event_title":"Tournoi fictif","day":"2026-12-06","match":"m1","draw":"SM A"}}],
         "highlights":[],
         "rankings":{"elite":[{"board":"MS","board_name":{"fr":"Simple masculin","en":"Men's singles"},"total":120,"items":${ranks(5)}}],
           "provinces":[{"area":"QC","lists":[{"board":"MS","board_name":{"fr":"Simple masculin","en":"Men's singles"},"total":60,"items":${ranks(3)}}]}],

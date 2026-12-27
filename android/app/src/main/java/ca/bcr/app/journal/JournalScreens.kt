@@ -70,6 +70,8 @@ import ca.bcr.app.design.elite
 import ca.bcr.app.design.english
 import ca.bcr.app.design.opens
 import ca.bcr.app.design.spoken
+import ca.bcr.app.events.MatchRef
+import ca.bcr.app.events.opensMatch
 import ca.bcr.app.welcome.message
 import ca.bcr.app.welcome.text
 import ca.bcr.app.welcome.title
@@ -205,8 +207,8 @@ private fun Mention(mention: JournalMention, ranked: Boolean, english: Boolean) 
                 Side(sides.first, mention.winner == "A")
                 Side(sides.second, mention.winner == "B")
                 Text(Format.games(mention.games.orEmpty()), style = BcrFigures.copy(fontWeight = FontWeight.ExtraBold))
-                listOfNotNull(mention.match?.event, mention.match?.draw).joinToString(" · ").takeIf { it.isNotEmpty() }
-                    ?.let { BcrCaption(it) }
+                listOfNotNull(mention.match?.title, mention.match?.draw).joinToString(" · ").takeIf { it.isNotEmpty() }
+                    ?.let { MatchLink(it, mention.match?.ref) }
             } else {
                 mention.players.forEach { Name(it, true) }
                 mention.detail?.text(english)?.takeIf { it.isNotEmpty() }?.let { BcrCaption(it) }
@@ -215,6 +217,17 @@ private fun Mention(mention: JournalMention, ranked: Boolean, english: Boolean) 
                 Text(it, color = Color.White.copy(alpha = 0.9f), style = MaterialTheme.typography.bodyLarge)
             }
         }
+    }
+}
+
+@Composable
+private fun MatchLink(text: String, ref: MatchRef?) {
+    Row(
+        Modifier.opensMatch(ref).then(if (ref == null) Modifier else Modifier.heightIn(min = BcrSpace.Target)),
+        horizontalArrangement = Arrangement.spacedBy(BcrSpace.Xs), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BcrCaption(text, Modifier.weight(1f, fill = false))
+        if (ref != null) Icon(painterResource(R.drawable.bcr_chevron), null, Modifier.size(14.dp), BcrColors.Soft)
     }
 }
 

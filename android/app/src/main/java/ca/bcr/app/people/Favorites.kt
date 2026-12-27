@@ -3,7 +3,6 @@ package ca.bcr.app.people
 import ca.bcr.app.account.AccountState
 import ca.bcr.app.data.BcrJson
 import ca.bcr.app.data.Failure
-import ca.bcr.app.data.Person
 import ca.bcr.app.data.SecretStore
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -16,22 +15,29 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
 
 /**
- * Joueurs favoris de cet appareil, un rangement par compte et un pour l’invité. Un même compte
- * retrouve sa liste dans tous ses modes et après une déconnexion. Rien n’est envoyé au serveur.
+ * Joueurs ou tournois favoris de cet appareil, un rangement par compte et un pour l’invité. Un même
+ * compte retrouve sa liste dans tous ses modes et après une déconnexion. Rien n’est envoyé au serveur.
  */
-internal class Favorites(
+internal class Favorites<T>(
+    /** Nom du rangement, propre à chaque genre de favori. */
+    private val kind: String,
+    item: KSerializer<T>,
+    private val id: (T) -> String,
     private val secrets: SecretStore,
     account: Flow<AccountState>,
     private val scope: CoroutineScope,
     private val disk: CoroutineDispatcher,
 ) {
-    private data class Shelf(val owner: String? = null, val players: List<Person> = emptyList())
+    private class Shelf<T>(val owner: String? = null, val items: List<T> = emptyList())
 
-    private val shelf = MutableStateFlow(Shelf())
-    val players: Flow<List<Person>> = shelf.map { it.players }.distinctUntilChanged()
+    private val serializer = ListSerializer(item)
+    private val shelf = MutableStateFlow(Shelf<T>())
+    /** Dans l’ordre d’ajout. */
+    val items: Flow<List<T>> = shelf.map { it.items }.distinctUntilChanged()
     private val turn = Mutex()
 
     init {
@@ -43,11 +49,11 @@ internal class Favorites(
         }
     }
 
-    fun toggle(player: Person) {
+    fun toggle(item: T) {
         shelf.update { now ->
             if (now.owner == null) return
-            val without = now.players.filter { it.id != player.id }
-            now.copy(players = if (without.size < now.players.size) without else without + player)
+            val without = now.items.filter { id(it) != id(item) }
+            Shelf(now.owner, if (without.size < now.items.size) without else without + item)
         }
         scope.launch {
             turn.withLock {
@@ -55,7 +61,7 @@ internal class Favorites(
                 val now = shelf.value
                 val owner = now.owner ?: return@withLock
                 try {
-                    withContext(disk) { secrets.write(name(owner), BcrJson.encodeToString(serializer, now.players)) }
+                    withContext(disk) { secrets.write(name(owner), BcrJson.encodeToString(serializer, now.items)) }
                 } catch (_: Failure.Storage) {
                     // Rien n’a été gardé : l’étoile montre ce qui est vraiment enregistré.
                     val kept = read(owner)
@@ -72,15 +78,15 @@ internal class Favorites(
         withContext(disk) { secrets.delete(name(owner)) }
     }
 
-    private suspend fun read(owner: String): List<Person> = withContext(disk) {
+    private suspend fun read(owner: String): List<T> = withContext(disk) {
         secrets.read(name(owner))?.let {
             try { BcrJson.decodeFromString(serializer, it) } catch (_: IllegalArgumentException) { null }
         }.orEmpty()
     }
 
+    private fun name(owner: String) = "$kind.$owner"
+
     private companion object {
         const val Guest = "guest"
-        val serializer = ListSerializer(Person.serializer())
-        fun name(owner: String) = "favorites.$owner"
     }
 }

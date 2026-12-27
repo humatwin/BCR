@@ -3,6 +3,7 @@ package ca.bcr.app.journal
 import ca.bcr.app.data.LocalizedName
 import ca.bcr.app.data.Lossy
 import ca.bcr.app.data.Person
+import ca.bcr.app.events.MatchRef
 import ca.bcr.app.rankings.Move
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -92,7 +93,15 @@ internal data class JournalRankings(
 }
 
 @Serializable
-internal data class JournalMatch(@SerialName("event_title") val event: String? = null, val draw: String? = null)
+internal data class JournalMatch(
+    @SerialName("event_title") val title: String? = null,
+    val draw: String? = null,
+    val event: String? = null,
+    val day: String? = null,
+    val match: String? = null,
+) {
+    val ref: MatchRef? get() = MatchRef.of(event, day, match)
+}
 
 @Serializable
 internal data class JournalMention(

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textes repris de l’iPhone, sauf adaptations notées dans docs/DECISIONS.md. -->
+<resources>
+    <string name="events_search">Search tournaments</string>
+    <string name="events_scope_main">Main</string>
+    <string name="events_scope_all">All</string>
+    <string name="events_next14">Next 14 days</string>
+    <string name="events_remaining">Current and past</string>
+    <string name="events_empty_title">No tournaments yet</string>
+    <string name="events_empty_message">Tournaments will appear here after the next calendar collection.</string>
+    <string name="events_none_title">No tournaments found</string>
+    <string name="events_none_message">Try another word from the title.</string>
+    <string name="events_favorites">Favourite tournaments</string>
+    <string name="events_favorites_empty">No favourite tournaments</string>
+    <string name="events_favorites_hint">Open a tournament, then tap the star at the top right to find it here.</string>
+    <string name="event_timing_ongoing">In progress</string>
+    <string name="event_timing_upcoming">Upcoming</string>
+    <string name="event_timing_finished">Finished</string>
+    <string name="circuit_abc">ABC circuit</string>
+    <string name="circuit_rseq">RSEQ university</string>
+    <string name="circuit_canada">Badminton Canada</string>
+    <string name="event_screen">Tournament</string>
+    <string name="event_source_draws">View draws</string>
+    <string name="event_source_winners">View official winners</string>
+    <string name="event_source_name">Badminton Canada · Tournament Software</string>
+    <string name="event_winners">Winners by category</string>
+    <string name="event_winners_empty">No finals published in BCR</string>
+    <string name="event_winners_hint">See the official results for categories without a published final in BCR.</string>
+    <string name="event_draw">Draw</string>
+    <string name="event_draw_all">All draws</string>
+    <string name="event_nodays_title">No matches published in BCR</string>
+    <string name="event_nodays_message">Draws are available once the organizer publishes them on Badminton Canada.</string>
+    <string name="event_nomatches_title">No matches</string>
+    <string name="event_nomatches_message">No matches have been received for this day.</string>
+    <string name="collection_error">Read failed, retry scheduled</string>
+    <string name="collection_stopped">Reading stopped</string>
+    <string name="collection_notread">Not read yet</string>
+    <string name="match_status_validated">Validated</string>
+    <string name="match_status_correction">Being corrected</string>
+    <string name="match_status_correction_long">This result is being corrected at the source.</string>
+    <string name="match_status_none">No result yet</string>
+    <string name="match_status_special">Special status</string>
+    <string name="match_screen">Match</string>
+    <string name="match_winner">Winner</string>
+    <string name="match_games_a11y">Games: %1$s</string>
+    <string name="plan_join">I’m playing</string>
+    <string name="plan_going">In My tournaments</string>
+    <string name="plan_join_hint">Adds this tournament to My tournaments on the home screen.</string>
+    <string name="plan_going_hint">Removes this tournament from My tournaments.</string>
+    <string name="plan_going_note">Reminder on the home screen until the tournament ends. Register officially with the organizer.</string>
+    <string name="home_myevents">My tournaments</string>
+    <string name="live_badge">Live</string>
+    <string name="live_upcoming">Upcoming</string>
+    <string name="live_banner">Live: %1$s</string>
+    <string name="live_upcoming_banner">Upcoming live: %1$s</string>
+    <string name="live_watch">Watch the live</string>
+    <string name="live_loading">Connecting to the live stream…</string>
+    <string name="live_failed">The live stream is unavailable right now.</string>
+    <string name="live_ended">The live has ended.</string>
+    <string name="live_close">Leave the live stream</string>
+    <string name="live_dismiss">Hide the live notification</string>
+    <string name="live_score_a11y">%1$s, games %2$d, points %3$d</string>
+    <plurals name="event_day_matches">
+        <item quantity="one">%1$d match</item>
+        <item quantity="other">%1$d matches</item>
+    </plurals>
+</resources>

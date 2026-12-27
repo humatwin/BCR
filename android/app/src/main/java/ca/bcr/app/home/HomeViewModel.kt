@@ -6,6 +6,7 @@ import ca.bcr.app.data.BcrClient
 import ca.bcr.app.data.Failure
 import ca.bcr.app.data.Items
 import ca.bcr.app.data.SecretStore
+import ca.bcr.app.events.eventId
 import ca.bcr.app.journal.JournalHome
 import ca.bcr.app.players.isPlayerId
 import java.net.URI
@@ -38,8 +39,7 @@ internal data class Announcement(
     data class Link(val kind: String? = null, val target: String? = null)
 
     /**
-     * Page web à ouvrir, `https` seulement. Le lien vers un tournoi attend son écran : l’annonce
-     * s’affiche alors sans invitation à toucher.
+     * Page web à ouvrir, `https` seulement. Un lien inutilisable laisse l’annonce sans invitation.
      */
     val web: String?
         get() {
@@ -51,6 +51,9 @@ internal data class Announcement(
     /** Fiche à ouvrir. */
     val player: String?
         get() = link?.takeIf { it.kind == "player" }?.target?.trim()?.takeIf(::isPlayerId)
+
+    val event: String?
+        get() = link?.takeIf { it.kind == "event" }?.let { eventId(it.target) }
 }
 
 internal data class HomeState(

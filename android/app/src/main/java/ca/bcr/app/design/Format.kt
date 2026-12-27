@@ -2,6 +2,8 @@ package ca.bcr.app.design
 
 import java.text.NumberFormat
 import java.time.LocalDate
+import java.time.OffsetDateTime
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.time.format.FormatStyle
@@ -14,6 +16,28 @@ internal object Format {
         LocalDate.parse(day.take(10)).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale))
     } catch (_: DateTimeParseException) {
         day
+    }
+
+    /** « dim. 13 décembre 2026 ». */
+    fun longDay(day: String, locale: Locale): String = pattern(day, locale, "EEE d MMMM yyyy", "EEE, MMMM d, yyyy")
+
+    /** « 13 déc. ». */
+    fun shortDay(day: String, locale: Locale): String = pattern(day, locale, "d MMM", "MMM d")
+
+    private fun pattern(day: String, locale: Locale, french: String, english: String): String = try {
+        LocalDate.parse(day.take(10)).format(DateTimeFormatter.ofPattern(if (locale.language == "fr") french else english, locale))
+    } catch (_: DateTimeParseException) {
+        day
+    }
+
+    /** Instant du serveur, à l’heure de l’appareil. */
+    fun moment(instant: String?, locale: Locale, zone: ZoneId = ZoneId.systemDefault()): String? = try {
+        instant?.let {
+            OffsetDateTime.parse(it).atZoneSameInstant(zone)
+                .format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withLocale(locale))
+        }
+    } catch (_: DateTimeParseException) {
+        null
     }
 
     /** Du premier au dernier jour : « 12–14 déc. » ou « Dec 12–14 ». */

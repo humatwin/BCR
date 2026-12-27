@@ -159,19 +159,21 @@ private fun PlayerRow(player: Person, details: List<String>, stars: Stars) {
 }
 
 @Composable
-internal fun Star(player: Person, stars: Stars) {
+internal fun Star(player: Person, stars: Stars) = Star(player.name, player in stars) { stars.toggle(player) }
+
+@Composable
+internal fun Star(name: String, kept: Boolean, onToggle: () -> Unit) {
     val view = LocalView.current
-    val kept = player in stars
     val label = stringResource(if (kept) R.string.favorites_remove else R.string.favorites_add)
     Box(
         Modifier.size(BcrSpace.Target).clip(CircleShape).clickable(role = Role.Button) {
             view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-            stars.toggle(player)
+            onToggle()
         },
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            painterResource(if (kept) R.drawable.bcr_star_fill else R.drawable.bcr_star), "$label, ${player.name}",
+            painterResource(if (kept) R.drawable.bcr_star_fill else R.drawable.bcr_star), "$label, $name",
             Modifier.size(24.dp), if (kept) BcrColors.Accent else BcrColors.Soft,
         )
     }

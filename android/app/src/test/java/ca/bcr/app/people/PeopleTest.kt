@@ -19,7 +19,7 @@ class PeopleTest {
     private val server get() = loop.server
     private val people get() = loop.services.people
     private val favorites get() = loop.services.favorites
-    private fun kept() = runBlocking { favorites.players.first() }
+    private fun kept() = runBlocking { favorites.items.first() }
     private fun player(n: Int) = Person(FakeSport.id(n), FakeSport.name(n))
 
     // Recherche

@@ -66,6 +66,7 @@ import ca.bcr.app.design.disciplineName
 import ca.bcr.app.design.elite
 import ca.bcr.app.design.opens
 import ca.bcr.app.design.spoken
+import ca.bcr.app.events.opensMatch
 import ca.bcr.app.welcome.message
 import ca.bcr.app.welcome.text
 
@@ -238,7 +239,7 @@ private fun Versus(title: String, left: Double?, right: Double?, leftText: Strin
 /** Gagnant en gras, points des manches gagnées en rouge. */
 @Composable
 private fun Result(match: HeadToHead.Match) {
-    Column(Modifier.fillMaxWidth().clip(panel).background(BcrColors.Raised).semantics(mergeDescendants = true) {}) {
+    Column(Modifier.fillMaxWidth().clip(panel).background(BcrColors.Raised).opensMatch(match.ref).semantics(mergeDescendants = true) {}) {
         Column(Modifier.fillMaxWidth().background(BcrColors.Pill).padding(BcrSpace.Lg), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 (match.title ?: stringResource(R.string.timeline_tournament)).uppercase(),

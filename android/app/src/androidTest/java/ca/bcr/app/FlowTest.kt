@@ -99,7 +99,7 @@ abstract class FlowTest {
     protected fun reach(text: String) =
         rule.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText(text))
 
-    protected fun back() = rule.onNodeWithContentDescription("Retour").performClick()
+    protected fun back() = rule.onNodeWithContentDescription(if (tag == "fr") "Retour" else "Back").performClick()
 
     protected fun tap(text: String) {
         val node = rule.onNodeWithText(text)

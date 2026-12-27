@@ -132,9 +132,6 @@ class SportFlowTest : FlowTest() {
         shoot("ma-fiche-fr")
         rule.onNodeWithContentDescription("Retirer des favoris, ${FakeSport.name(2)}").performClick()
         rule.waitUntil(8_000) { rule.onAllNodesWithText("MES FAVORIS").fetchSemanticsNodes().isEmpty() }
-        tap("Tournois")
-        wait("Tournois à venir")
-        shoot("tournois-fr")
         tap("Plus")
         shoot("plus-fr")
         type("Nom du joueur", "essai")

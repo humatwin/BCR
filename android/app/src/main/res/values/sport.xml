@@ -93,8 +93,6 @@
     <string name="journal_rank">%1$dᵉ</string>
     <string name="sport_choose_state">%1$s : %2$s</string>
     <string name="list_more_failed">La suite n’a pas pu être chargée.</string>
-    <string name="tournaments_soon_title">Tournois à venir</string>
-    <string name="tournaments_soon_message">Cette version d’essai ne contient pas encore les tournois.</string>
     <string name="me_guest_body">Ouvre Réglages pour te connecter et associer ta fiche. Tu peux déjà ajouter des joueurs à tes favoris.</string>
     <string name="me_athlete_body">Associe ta fiche avec ton nom et ton numéro Badminton Canada pour retrouver tout ton historique.</string>
     <string name="me_photographer_body">L’espace photographe arrive dans une prochaine version d’essai. Tu peux déjà chercher un joueur.</string>

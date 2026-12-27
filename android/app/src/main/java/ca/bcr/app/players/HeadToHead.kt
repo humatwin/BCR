@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ca.bcr.app.data.BcrClient
 import ca.bcr.app.data.Failure
+import ca.bcr.app.events.MatchRef
 import ca.bcr.app.people.PeopleStore
 import ca.bcr.app.welcome.Message
 import kotlinx.coroutines.Job
@@ -73,7 +74,12 @@ internal data class HeadToHead(
         val won: Boolean? = null,
         val games: List<List<Int>>? = null,
         val sides: Sides,
+        val tournament: String? = null,
+        val match: String? = null,
     ) {
+        /** Rencontre publiée à ouvrir. */
+        val ref: MatchRef? get() = MatchRef.of(tournament, day, match)
+
         /** Côté gagnant : le résultat publié, sinon les manches. */
         val winner: String?
             get() {

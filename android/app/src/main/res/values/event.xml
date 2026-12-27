@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textes repris de l’iPhone, sauf adaptations notées dans docs/DECISIONS.md. -->
+<resources>
+    <string name="events_search">Chercher un tournoi</string>
+    <string name="events_scope_main">Principaux</string>
+    <string name="events_scope_all">Tous</string>
+    <string name="events_next14">Les 14 prochains jours</string>
+    <string name="events_remaining">En cours et passés</string>
+    <string name="events_empty_title">Aucun tournoi pour l’instant</string>
+    <string name="events_empty_message">Les tournois apparaîtront ici dès la prochaine collecte du calendrier.</string>
+    <string name="events_none_title">Aucun tournoi trouvé</string>
+    <string name="events_none_message">Essaie un autre mot du titre.</string>
+    <string name="events_favorites">Tournois favoris</string>
+    <string name="events_favorites_empty">Aucun tournoi favori</string>
+    <string name="events_favorites_hint">Ouvre un tournoi, puis touche l’étoile en haut à droite pour le retrouver ici.</string>
+    <string name="event_timing_ongoing">En cours</string>
+    <string name="event_timing_upcoming">À venir</string>
+    <string name="event_timing_finished">Terminé</string>
+    <string name="circuit_abc">Circuit ABC</string>
+    <string name="circuit_rseq">RSEQ universitaire</string>
+    <string name="circuit_canada">Badminton Canada</string>
+    <string name="event_screen">Tournoi</string>
+    <string name="event_source_draws">Voir les tableaux</string>
+    <string name="event_source_winners">Voir le palmarès officiel</string>
+    <string name="event_source_name">Badminton Canada · Tournament Software</string>
+    <string name="event_winners">Gagnants par catégorie</string>
+    <string name="event_winners_empty">Aucune finale publiée dans BCR</string>
+    <string name="event_winners_hint">Consulte le palmarès officiel pour les catégories sans finale publiée dans BCR.</string>
+    <string name="event_draw">Tableau</string>
+    <string name="event_draw_all">Tous les tableaux</string>
+    <string name="event_nodays_title">Aucun match publié dans BCR</string>
+    <string name="event_nodays_message">Les tableaux sont accessibles dès que l’organisateur les publie chez Badminton Canada.</string>
+    <string name="event_nomatches_title">Aucune rencontre</string>
+    <string name="event_nomatches_message">Aucune rencontre n’a été reçue pour cette journée.</string>
+    <string name="collection_error">Lecture en échec, nouvel essai prévu</string>
+    <string name="collection_stopped">Lecture arrêtée</string>
+    <string name="collection_notread">Pas encore lue</string>
+    <string name="match_status_validated">Validé</string>
+    <string name="match_status_correction">En correction</string>
+    <string name="match_status_correction_long">Résultat en cours de correction à la source.</string>
+    <string name="match_status_none">Pas encore de résultat</string>
+    <string name="match_status_special">Statut particulier</string>
+    <string name="match_screen">Match</string>
+    <string name="match_winner">Gagnant</string>
+    <string name="match_games_a11y">Manches : %1$s</string>
+    <string name="plan_join">J’y participe</string>
+    <string name="plan_going">Dans Mes tournois</string>
+    <string name="plan_join_hint">Ajoute ce tournoi à Mes tournois sur l’accueil.</string>
+    <string name="plan_going_hint">Retire ce tournoi de Mes tournois.</string>
+    <string name="plan_going_note">Rappel sur l’accueil jusqu’à la fin du tournoi. Ton inscription officielle se fait auprès de l’organisateur.</string>
+    <string name="home_myevents">Mes tournois</string>
+    <string name="live_badge">En direct</string>
+    <string name="live_upcoming">À venir</string>
+    <string name="live_banner">En direct : %1$s</string>
+    <string name="live_upcoming_banner">Live à venir : %1$s</string>
+    <string name="live_watch">Regarder le live</string>
+    <string name="live_loading">Connexion au direct…</string>
+    <string name="live_failed">Diffusion indisponible pour l’instant.</string>
+    <string name="live_ended">Le live est terminé.</string>
+    <string name="live_close">Quitter le direct</string>
+    <string name="live_dismiss">Masquer la notification du direct</string>
+    <string name="live_score_a11y">%1$s, manches %2$d, points %3$d</string>
+    <plurals name="event_day_matches">
+        <item quantity="one">%1$d match</item>
+        <item quantity="other">%1$d matchs</item>
+    </plurals>
+</resources>

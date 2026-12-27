@@ -63,6 +63,8 @@ internal class FakeBcr : Interceptor {
         /** Derniers champs de fiche envoyés, et leur numéro de révision. */
         var fields: JsonObject? = null
         var revision = 4
+        /** Tournois marqués « J’y participe ». */
+        val plans = mutableListOf<String>()
     }
 
     val calls: MutableList<Call> = Collections.synchronizedList(mutableListOf())
@@ -167,7 +169,7 @@ internal class FakeBcr : Interceptor {
             val own = user?.athlete?.let { call.path == "/storage/v1/object/bcr-avatars/$it/avatar.jpg" } == true
             return if (own) 200 to "{}" else 400 to "{}"
         }
-        (FakeSport.reply(call) ?: FakePlayers.reply(call))?.let { return 200 to it }
+        (FakeEvents.reply(call) ?: FakeSport.reply(call) ?: FakePlayers.reply(call))?.let { return 200 to it }
         if (user == null) return if (call.name == "bcr_me_v1") 200 to """{"ok":true,"state":"guest","roles":[]}""" else 401 to "{}"
         if (user !in users) return denied("session_required")
         when (call.name) {
@@ -207,6 +209,15 @@ internal class FakeBcr : Interceptor {
                 user.avatar = if ("p_remove" in call.body) null else "/storage/v1/object/public/bcr-avatars/${user.athlete}/avatar.jpg?v=2"
                 return 200 to """{"ok":true,"avatar_url":${user.avatar?.let { "\"$it\"" }}}"""
             }
+            "bcr_event_plan_v1" -> return 200 to """{"ok":true,"event":"${call.text("p_event")}","going":${call.text("p_event") in user.plans}}"""
+            "bcr_event_plan_set_v1" -> {
+                val event = call.text("p_event")
+                val going = call.text("p_going").toBoolean()
+                user.plans -= event
+                if (going) user.plans += event
+                return 200 to """{"ok":true,"event":"$event","going":$going}"""
+            }
+            "bcr_home_events_v1" -> return 200 to FakeEvents.home(user.plans)
             "bcr_account_delete_v1" -> {
                 users -= user
                 return 200 to """{"ok":true}"""

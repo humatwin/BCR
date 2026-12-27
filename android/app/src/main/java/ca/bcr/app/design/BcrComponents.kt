@@ -1,6 +1,7 @@
 package ca.bcr.app.design
 
 import android.view.HapticFeedbackConstants
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -30,8 +31,8 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading as markHeading
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading as markHeading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -83,6 +84,7 @@ fun BcrButton(
     kind: BcrButtonKind = BcrButtonKind.Primary,
     enabled: Boolean = true,
     working: Boolean = false,
+    @DrawableRes icon: Int? = null,
 ) {
     val container = when (kind) {
         BcrButtonKind.Primary -> BcrColors.Maple
@@ -106,6 +108,7 @@ fun BcrButton(
                 color = content, strokeWidth = 2.dp,
             )
         } else {
+            if (icon != null) Icon(painterResource(icon), null, Modifier.padding(end = BcrSpace.Sm).size(18.dp))
             Text(label, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
         }
     }
