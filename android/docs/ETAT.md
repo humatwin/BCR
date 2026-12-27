@@ -91,7 +91,7 @@
 
 - Achats Google Play écrits et essayés avec une fausse boutique. Absents de l’app normale. Voir les [vérifications](VERIFICATIONS-ETAPE12.md).
 - [Contrat proposé au serveur](BESOINS-SERVEUR.md#achats-google-play--étape-12), non déployé.
-- [Étude de l’Analyste](ETUDE-ANALYSTE.md). Rien n’est construit.
+- [Étude et essai mesuré de l’Analyste](ETUDE-ANALYSTE.md) : justesse au niveau de l’iPhone, vitesse à mesurer sur un vrai téléphone. Rien n’est construit dans l’app.
 - Aucun achat réel, aucune dépense, aucune modification du serveur, de l’app iPhone, de `main` ou de la production.
 
 ## En cours
@@ -127,6 +127,6 @@ Pour l’étape 2, les mêmes rôles ont utilisé `/Users/jeen.nico/BCR-android-
 
 ## Prochaine étape autorisable
 
-**Aucune sans accord.** Décider de la suite de l’[Analyste](ETUDE-ANALYSTE.md). La publication demande aussi un accord.
+**Aucune sans accord.** Mesurer la vitesse de l’[Analyste](ETUDE-ANALYSTE.md) sur un vrai téléphone, puis décider de le construire. La publication demande aussi un accord.
 
 Reprendre dans ce clone sans le recréer. Aucun changement iPhone, serveur, production ou `main`. L’envoi sur la branche `android` est autorisé à la fin de chaque étape. Aucune fusion dans `main`, aucun achat ni publication sans accord. Un seul assistant à la fois dans ce dossier.

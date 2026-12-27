@@ -1,65 +1,52 @@
 # Analyste IA sur Android · Étude
 
-27 décembre 2026 · **Étude seulement. Rien n’est construit, installé ni acheté. Le propriétaire décide.**
+27 décembre 2026 · **Étude et essai mesuré. Rien n’est construit dans l’app. Le propriétaire décide de la suite.**
 
 ## En bref
 
-L’Analyste de l’iPhone peut être refait sur Android, avec les mêmes calculs sur le téléphone et sans envoyer de vidéo. Le réseau qui suit le volant se convertit en principe. La détection des joueurs est à remplacer, car celle d’Apple n’existe pas sur Android. Deux inconnues décident de tout : la vitesse sur un téléphone ordinaire et la justesse avec le nouveau détecteur.
+L’essai (option A) a été autorisé puis fait le 27 décembre 2026, sans dépense. **La justesse est bonne. La vitesse reste le risque.**
 
-**Recommandation : un essai mesuré d’abord (option A), avant de promettre l’Analyste ou d’ouvrir les abonnements.**
-
-## Ce que fait l’iPhone
-
-Source : [guide de l’Analyste](../../ios/ANALYSTE.md) et [code](../../ios/BCR/Analyst/), environ 4 400 lignes.
-
-| Partie | Sur iPhone | Sur Android |
-|---|---|---|
-| Volant | TrackNetV3, fond médian et huit images en 512 × 288, 22 Mo, licence MIT poids compris | Repartir des poids PyTorch d’origine et les convertir pour [LiteRT](https://developers.google.com/edge/litert/overview.md) |
-| Joueurs | Pose et silhouettes d’Apple Vision | **À remplacer.** Candidat : [Pose Landmarker de MediaPipe](https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker/android). Le joueur éloigné, très petit, est le point faible à vérifier |
-| Secours joueurs | MobileNetV2 + SSDLite, 8,8 Mo, Apache 2.0 et MIT | Même famille de modèles disponible |
-| Lecture vidéo | AVFoundation | MediaCodec d’Android |
-| Lignes, caméra, coups, échanges, points | Calculs en Swift | À réécrire en Kotlin, puis à comparer nombre par nombre |
-| Rapport et lecture | SwiftUI | Compose, avec le lecteur Media3 déjà présent |
-
-## Précision attendue
-
-Android ne fera pas mieux que l’iPhone avec la même méthode. Les mesures de l’iPhone servent de cible, pas de promesse.
-
-| Mesure sur iPhone (essais sur Mac) | Résultat |
+| Question | Réponse |
 |---|---|
-| Coups trouvés, vidéo d’origine | F1 de 83,1 |
-| Bon côté du terrain | 85 % |
-| Volant, neuf vidéos annotées | 93,8 % des positions retrouvées, 98,2 % des détections justes |
-| Limite connue | Environ un coup sur quatre manque encore, surtout du côté éloigné |
+| Le volant est-il aussi bien suivi que sur iPhone ? | **Oui.** F1 de 95,8 contre 95,9 |
+| Les joueurs sont-ils trouvés sans Apple ? | **Oui, avec des zones agrandies.** Joueur proche 160 images sur 160, joueur éloigné 154 sur 160 |
+| Est-ce assez rapide ? | **Inconnu.** Le réseau du volant est lourd. Un vrai téléphone est nécessaire |
 
-### Comment mesurer
+**Recommandation : mesurer la vitesse sur un ou deux vrais téléphones avant de construire.** L’app d’essai est prête.
 
-1. Mêmes vidéos, mêmes coins, mêmes annotations que l’iPhone.
-2. Le réseau du volant d’abord : à 12 pixels près, l’écart avec l’iPhone doit rester sous 1 point de F1.
-3. Les joueurs ensuite : part des images où les deux pieds sont trouvés, de près et de loin.
-4. Le rapport complet : services, coups, côté, points attribués et points fictifs.
-5. Quelques vidéos de club gardées de côté, jamais utilisées pour régler.
+## Résultats de l’essai
 
-Seuil proposé pour continuer : au plus 3 points de F1 sous l’iPhone sur les coups.
+### Volant
 
-## Vitesse
+Neuf vidéos publiques annotées, 3 285 positions visibles. Une position est juste à moins de 12 pixels en 1 280 × 720.
 
-**Inconnue.** Le temps sur un iPhone réel n’a pas été mesuré non plus. Une vidéo de 45 minutes demande environ 86 000 images, donc près de 10 800 passages du réseau.
+| Version | Rappel | Précision | F1 | Calcul par passage |
+|---|---|---|---|---|
+| iPhone, code actuel lancé sur Mac | 93,8 % | 98,2 % | 95,9 | 114 milliards d’opérations |
+| Android, réseau converti | 94,1 % | 97,6 % | 95,8 | identique |
+| Image réduite à 384 × 216 | 91,4 % | 97,3 % | 94,3 | 56 % |
+| Image réduite à 256 × 144 | 82,7 % | 95,9 % | 88,8 | 25 % |
 
-| Temps d’un passage | Réseau du volant seul, 45 minutes de vidéo |
-|---|---|
-| 50 ms | 9 minutes |
-| 200 ms | 36 minutes |
-| 500 ms | 1 h 30 |
+Le réseau converti rend les mêmes valeurs que l’original à moins d’un millionième près. Cinq lots relus sur l’émulateur Android 17 donnent les mêmes positions que sur ordinateur. Les neuf vidéos ont été passées sur ordinateur avec le modèle Android, pas sur l’émulateur. Les petits écarts entre iPhone et Android viennent de la réduction des images.
 
-Calcul simple, sans le décodage vidéo ni les joueurs. Les téléphones Android varient beaucoup. LiteRT peut utiliser le processeur graphique et [revient au processeur ordinaire sinon](https://developers.google.com/edge/litert/overview.md). Il faudra sans doute une liste de téléphones acceptés, vérifiée par un court essai avant tout débit.
+### Joueurs
 
-## Confidentialité
+160 images de huit vidéos, avec MediaPipe sur l’émulateur. Aucune annotation humaine : la comparaison se fait avec Apple Vision.
+
+| Méthode | Joueur proche | Joueur éloigné | Écart médian au sol |
+|---|---|---|---|
+| Apple Vision | 159 | 140 | référence |
+| MediaPipe, image entière et terrain éloigné | 13 | 24 | non utilisable |
+| MediaPipe léger, douze zones agrandies | 160 | 154 | 13 cm et 9 cm |
+
+Les modèles `full` et `heavy` ne trouvent pas plus de joueurs. Le léger suffit. Environ une image sur dix contient aussi une position à plus d’un mètre : il faudra garder la meilleure par joueur, comme le fait déjà l’iPhone. Vidéos de compétition en simple seulement : **ni double, ni vidéo de club n’a été essayé.**
+
+### Confidentialité
 
 - Vidéo lue et analysée sur le téléphone, jamais envoyée. Comme sur iPhone.
 - Choix de la vidéo par le sélecteur d’Android, sans accès à toute la galerie.
 - Le serveur reçoit seulement l’identifiant du rapport, pour le débit.
-- MediaPipe : vérifier avant tout ajout s’il envoie des mesures d’usage à Google, et les couper.
+- MediaPipe contient une bibliothèque de mesures d’usage de Google, à couper avant tout ajout.
 
 ## Coûts
 
@@ -77,7 +64,7 @@ Calcul simple, sans le décodage vidéo ni les joueurs. Les téléphones Android
 
 | Option | Pour | Contre |
 |---|---|---|
-| **A · Essai mesuré** (recommandée) | Convertir le réseau, tester les joueurs, mesurer vitesse et justesse sur de vrais téléphones. Aucun écran. Réponse claire avant d’investir | Demande deux téléphones. Aucun résultat visible pour le public |
+| **A · Essai mesuré** (fait, sauf la vitesse sur un vrai téléphone) | Convertir le réseau, tester les joueurs, mesurer vitesse et justesse sur de vrais téléphones. Aucun écran. Réponse claire avant d’investir | Demande deux téléphones. Aucun résultat visible pour le public |
 | B · Refaire tout l’Analyste | Parité avec l’iPhone | Le plus gros chantier de l’app, avec un risque de lenteur découvert tard |
 | C · Calcul sur un serveur | Même résultat pour tous les téléphones | Coût par vidéo, vidéos de mineurs envoyées, règles de confidentialité à refaire. Contraire au choix actuel |
 | D · Relire seulement | Montrer sur Android les rapports faits sur iPhone | Les rapports restent sur l’iPhone aujourd’hui : il faudrait les garder sur le serveur |
@@ -89,4 +76,4 @@ Les trois produits ne donnent que des analyses. **Sans Analyste sur Android, la 
 
 ## Décision demandée
 
-Autoriser ou non l’option A, et dire quels téléphones Android sont disponibles pour les mesures.
+Prêter ou non un téléphone Android pour mesurer la vitesse. La construction demande ensuite un accord séparé.

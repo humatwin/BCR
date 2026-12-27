@@ -11,7 +11,7 @@
 | Qui accorde un droit | Le serveur seul. L’app confirme à Google uniquement ce qu’il a accepté. | Un achat non vérifié est remboursé par Google au lieu d’être perdu. |
 | Produits | Mêmes identifiants que chez Apple. Prix affichés par Google. | Un abonnement pris sur iPhone compte aussi sur Android, sans second paiement. |
 | Changement de forfait | Se fait dans Google Play, pas dans l’app. | Comme sur iPhone. Évite les calculs de prorata. |
-| Analyste | [Étude](ETUDE-ANALYSTE.md) seulement. | Le plan demande une décision avant toute réalisation. |
+| Analyste | [Étude](ETUDE-ANALYSTE.md), puis essai mesuré sans dépense, autorisé par le propriétaire le 27 décembre 2026. | La construction demande un accord séparé, après la mesure de vitesse sur un vrai téléphone. |
 
 ## 27 décembre 2026 · Étape 11 · Préparation Google Play
 
