@@ -24,14 +24,16 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import ca.bcr.app.R
+import ca.bcr.app.account.Notice
 import ca.bcr.app.design.BcrCaption
 import ca.bcr.app.design.BcrChoice
 import ca.bcr.app.design.BcrGlobe
 import ca.bcr.app.design.BcrTitle
+import ca.bcr.app.welcome.NoticeCard
 
 /** Le système peut fournir la langue affichée sans que la personne ait fait un choix. */
 @Composable
-fun LanguageScreen(selected: String?, onSelect: (String) -> Unit) {
+internal fun LanguageScreen(selected: String?, notice: Notice? = null, onSelect: (String) -> Unit) {
     // En portrait, les 62 dp de la référence incluent la barre d’état.
     val insets = if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT) {
         WindowInsets.safeDrawing.union(WindowInsets(top = 62.dp))
@@ -60,6 +62,7 @@ fun LanguageScreen(selected: String?, onSelect: (String) -> Unit) {
             )
             BcrGlobe(modifier = Modifier.padding(top = 24.dp))
             BcrTitle(text = stringResource(R.string.language_title))
+            notice?.let { NoticeCard(it) }
             Column(
                 modifier = Modifier.fillMaxWidth().selectableGroup(),
                 verticalArrangement = Arrangement.spacedBy(16.dp),

@@ -1,6 +1,7 @@
 package ca.bcr.app.design
 
 import android.view.HapticFeedbackConstants
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -19,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -28,10 +31,12 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading as markHeading
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -67,26 +72,42 @@ fun BcrCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     )
 }
 
+enum class BcrButtonKind { Primary, Important, Secondary }
+
+/** [working] garde le libellé pour le lecteur d’écran et bloque un second toucher. */
 @Composable
 fun BcrButton(
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    kind: BcrButtonKind = BcrButtonKind.Primary,
     enabled: Boolean = true,
-    important: Boolean = false,
+    working: Boolean = false,
 ) {
+    val container = when (kind) {
+        BcrButtonKind.Primary -> BcrColors.Maple
+        BcrButtonKind.Important -> BcrColors.Action
+        BcrButtonKind.Secondary -> Color.Transparent
+    }
+    val content = if (kind == BcrButtonKind.Secondary) BcrColors.Accent else Color.White
+    val active = enabled && !working
     Button(
         onClick = onClick,
-        enabled = enabled,
-        modifier = modifier.fillMaxWidth().heightIn(min = BcrSpace.Target),
+        enabled = active,
+        modifier = modifier.fillMaxWidth().heightIn(min = BcrSpace.Target).alpha(if (active) 1f else 0.7f),
         shape = MaterialTheme.shapes.small,
+        border = if (kind == BcrButtonKind.Secondary) BorderStroke(1.dp, BcrColors.Accent) else null,
         contentPadding = PaddingValues(horizontal = BcrSpace.Md, vertical = BcrSpace.Sm),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = if (important) BcrColors.Action else BcrColors.Maple,
-            contentColor = Color.White,
-        ),
+        colors = ButtonDefaults.buttonColors(container, content, container, content),
     ) {
-        Text(label, style = MaterialTheme.typography.labelLarge)
+        if (working) {
+            CircularProgressIndicator(
+                Modifier.size(20.dp).semantics { contentDescription = label },
+                color = content, strokeWidth = 2.dp,
+            )
+        } else {
+            Text(label, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
+        }
     }
 }
 

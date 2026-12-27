@@ -12,17 +12,27 @@ import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.bcr.app.design.BcrTheme
-import ca.bcr.app.language.LanguageScreen
 import ca.bcr.app.language.LanguageViewModel
 import ca.bcr.app.opening.Opening
 import ca.bcr.app.opening.OpeningVideo
 import ca.bcr.app.opening.OpeningViewModel
+import ca.bcr.app.settings.SettingsViewModel
+import ca.bcr.app.welcome.WelcomeViewModel
 
 class MainActivity : AppCompatActivity() {
     private val opening by viewModels<OpeningViewModel>()
     private val language by viewModels<LanguageViewModel> { LanguageViewModel.Factory }
+    private val store get() = (application as BcrApp).services.account
+    private val welcome by viewModels<WelcomeViewModel> {
+        viewModelFactory { initializer { WelcomeViewModel(store) } }
+    }
+    private val settings by viewModels<SettingsViewModel> {
+        viewModelFactory { initializer { SettingsViewModel(store) } }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
@@ -36,7 +46,7 @@ class MainActivity : AppCompatActivity() {
                 val phase by opening.state.collectAsStateWithLifecycle()
                 val selected by language.selected.collectAsStateWithLifecycle()
                 if (phase == Opening.Done || phase == Opening.Fading) {
-                    LanguageScreen(selected, language::select)
+                    BcrRoot(store, welcome, settings, selected, language::select)
                 }
                 if (phase != Opening.Done) {
                     DisposableEffect(Unit) {
@@ -55,8 +65,15 @@ class MainActivity : AppCompatActivity() {
         language.refresh()
     }
 
+    override fun onStart() {
+        super.onStart()
+        val english = resources.configuration.locales[0].language == "en"
+        welcome.foreground(if (english) "en" else "fr")
+    }
+
     override fun onStop() {
         opening.dismiss()
+        if (!isChangingConfigurations) welcome.background()
         super.onStop()
     }
 }

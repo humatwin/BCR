@@ -1,4 +1,16 @@
-# Bibliothèques de l’étape 2
+# Bibliothèques
+
+## Ajouts de l’étape 3
+
+| Choix | Usage |
+|---|---|
+| [OkHttp](https://square.github.io/okhttp/) 5.3.2 | Seul transport vers le serveur. Version 5.5.1 disponible, mais 5.3.2 reste alignée sur la famille Kotlin 2.2 du projet. Sans redirection, relance ni cache. |
+| kotlinx-serialization-json 1.9.0 | Lire et écrire le JSON, même version que le cœur déjà présent. |
+| mockwebserver3 5.3.2 | Tests locaux seulement. |
+
+Toutes sous Apache 2.0. Le chiffrement utilise le Keystore d’Android, sans bibliothèque. Ni DataStore, ni kit Supabase, ni Media3 : les appels nécessaires sont peu nombreux et les petites valeurs privées passent par le même rangement chiffré.
+
+## Étape 2
 
 Choix avant intégration, versions fixes. Les métadonnées Maven ont été consultées pour les dépendances directes. Le minimum de l’app reste 26. Le manifeste fusionné et l’essai sur Android 8 contrôlent la compatibilité effective. Les outils de compilation ne sont pas embarqués.
 
@@ -11,6 +23,6 @@ Choix avant intégration, versions fixes. Les métadonnées Maven ont été cons
 | [AppCompat](https://developer.android.com/guide/topics/resources/app-languages) 1.7.1 et Core SplashScreen 1.2.0 | Choix de langue par application avant et après API 33, fond noir pendant le lancement. AppCompat entraîne notamment ressources, Fragment, Emoji2 et ProfileInstaller. Le choix est déjà persisté par le système ou AppCompat. Aucun second stockage. |
 | JUnit 4.13.2, coroutines-test 1.10.2, AndroidX Test Runner 1.7.0, extension JUnit 1.3.0, Espresso 3.7.0 et Compose UI Test avec un hôte privé local | Uniquement pour les assertions, le temps virtuel et les interactions instrumentées. Inclut Hamcrest, monitor, tracing et les utilitaires de synchronisation. |
 
-AndroidX et kotlinx sont sous Apache 2.0. JUnit 4 est sous EPL 1.0. Le manifeste fourni par Compose exportait son activité d’essai. Un hôte privé déclaré en débogage le remplace. Le lecteur MediaPlayer et TextureView sont fournis par Android et suffisent à la seule vidéo locale. Ni Media3 ni DataStore à cette étape. L’application ne demande aucun accès Internet.
+AndroidX et kotlinx sont sous Apache 2.0. JUnit 4 est sous EPL 1.0. Le manifeste fourni par Compose exportait son activité d’essai. Un hôte privé déclaré en débogage le remplace. Le lecteur MediaPlayer et TextureView sont fournis par Android et suffisent à la seule vidéo locale. Ni Media3 ni DataStore à cette étape. À l’étape 2, l’application ne demandait aucun accès Internet.
 
 Pour retrouver les versions transitives exactes, utiliser `./gradlew :app:dependencies --configuration stagingDebugRuntimeClasspath` puis les configurations `stagingDebugUnitTestRuntimeClasspath` et `stagingDebugAndroidTestRuntimeClasspath`.

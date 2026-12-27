@@ -2,6 +2,21 @@
 
 [État](ETAT.md) · [Plan](PLAN.md) · [Audit de référence](AUDIT.md)
 
+## 26 décembre 2026 · Étape 3
+
+**Autorisation reçue** · Le propriétaire a accepté l’étape 3, sur staging seulement. L’étape 4 attend son accord.
+
+| Sujet | Décision | Motif et contrôle |
+|---|---|---|
+| Écran après connexion | Réglages est le seul écran de l’app. La barre à cinq onglets apparaîtra avec les premiers écrans réels. | Aucun onglet vide ni commande factice. |
+| Association à une fiche | Reste à l’étape 5. Un joueur entre directement dans l’app. | L’association dépend de la recherche et des fiches. |
+| Contrat photographe | Inclus dans le parcours, comme sur iPhone. Refuser ou reporter ouvre l’app sans l’accès photographe. | Périmètre encore à confirmer par le propriétaire. Facile à retirer. |
+| Session | Chiffrée par une clé du Keystore, hors des sauvegardes. Un seul renouvellement à la fois. Aucune demande relancée en silence. | Une demande peut modifier des données. Un appel n’est refait qu’une fois, après un refus 401 qui précède toute exécution. |
+| Suppression sans réponse | L’app dit que le compte est peut-être supprimé, sans l’affirmer. Le doute est levé dès que le compte répond. | Écart voulu avec l’iPhone, qui conclut à une suppression. Voir [BESOINS-SERVEUR.md](BESOINS-SERVEUR.md). |
+| Fin de session | L’accueil explique pourquoi la personne est déconnectée. | L’iPhone revient à l’accueil sans message. |
+| App fermée avant la confirmation | Retour à « Vérifie ta boîte courriel ». L’âge, la province et l’adresse sont gardés chiffrés 24 h au plus. Le mot de passe n’est jamais gardé. | Reprise liée à la même adresse. |
+| Textes | Repris de l’iPhone, sans les mentions Apple. « Cet appareil » remplace « cet iPhone ». Aide du choix de langue identique à l’iPhone, l’écran Réglages existant maintenant. | [account.xml](../app/src/main/res/values/account.xml) |
+
 ## 26 décembre 2026 · Étape 2
 
 **Autorisation reçue** · Le propriétaire a validé l’étape 1, demandé l’étape 2 et accepté le contrat du SDK Android. L’étape 3 attend son accord.

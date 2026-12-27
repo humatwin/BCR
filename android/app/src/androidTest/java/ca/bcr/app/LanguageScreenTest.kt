@@ -1,13 +1,13 @@
 package ca.bcr.app
 
 import android.content.pm.PackageManager
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -30,28 +30,32 @@ class LanguageScreenTest {
         }
     }
 
-    @Test fun stagingIsOffline() {
+    @Test fun onlyTheInternetPermissionIsRequested() {
         assertEquals("ca.bcr.app.staging", rule.activity.packageName)
+        val asked = rule.activity.packageManager
+            .getPackageInfo(rule.activity.packageName, PackageManager.GET_PERMISSIONS).requestedPermissions.orEmpty()
+        // La seconde est ajoutée par AndroidX pour ses récepteurs internes.
         assertEquals(
-            PackageManager.PERMISSION_DENIED,
-            rule.activity.checkSelfPermission(android.Manifest.permission.INTERNET),
+            setOf("android.permission.INTERNET", "${rule.activity.packageName}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"),
+            asked.toSet(),
         )
     }
 
-    @Test fun switchingLanguagesUpdatesTheActiveScreenAndSurvivesRecreation() {
-        awaitText("Français")
-        for ((label, title) in listOf(
-            "Français" to "Choisis ta langue",
-            "English" to "Choose your language",
-            "Français" to "Choisis ta langue",
+    @Test fun choosingALanguageOpensTheModesAndTheGlobeComesBack() {
+        for ((label, modes, globe, title) in listOf(
+            listOf("Français", "BIENVENUE", "Langue de l'app", "Choisis ta langue"),
+            listOf("English", "WELCOME", "App language", "Choose your language"),
+            listOf("Français", "BIENVENUE", "Langue de l'app", "Choisis ta langue"),
         )) {
+            awaitText(label)
             rule.onNodeWithText(label).performScrollTo().performClick()
+            awaitText(modes)
+            rule.activityRule.scenario.recreate()
+            awaitText(modes)
+            rule.onNodeWithContentDescription(globe).performClick()
             awaitText(title, label)
             rule.onNodeWithText(label).assertIsSelected()
             rule.onNodeWithText(if (label == "English") "Français" else "English").assertIsNotSelected()
-            rule.activityRule.scenario.recreate()
-            awaitText(title, label)
-            rule.onNodeWithText(label).performScrollTo().assertIsDisplayed().assertIsSelected()
         }
     }
 }

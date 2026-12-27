@@ -4,5 +4,5 @@
     <string name="language_french" translatable="false">Français</string>
     <string name="language_english" translatable="false">English</string>
     <string name="language_title">Choisis ta langue</string>
-    <string name="language_hint">Tu peux changer de langue ici à tout moment.</string>
+    <string name="language_hint">Tu peux changer la langue dans Réglages.</string>
 </resources>

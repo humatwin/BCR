@@ -1,10 +1,10 @@
 # BCR Android · Reprise du travail
 
-**Étapes 0 et 1 validées. Étape 2 réalisée, à valider par le propriétaire. Arrêt avant l’étape 3.**
+**Étapes 0 à 2 acceptées. Étape 3 réalisée sauf deux essais, à valider par le propriétaire. Arrêt avant l’étape 4.**
 
 26 décembre 2026 · `/Users/jeen.nico/BCR-android` · branche locale `android`
 
-[Plan](PLAN.md) · [Tableau des écrans](AUDIT.md) · [Vérifications de l’étape 0](VERIFICATIONS.md) · [Vérifications de l’étape 2](VERIFICATIONS-ETAPE2.md) · [Bibliothèques](DEPENDANCES.md) · [Textes FR/EN](TEXTES-FR-EN.md) · [Appels serveur](CONTRATS.md) · [Besoins serveur](BESOINS-SERVEUR.md) · [Décisions](DECISIONS.md)
+[Plan](PLAN.md) · [Tableau des écrans](AUDIT.md) · [Vérifications de l’étape 0](VERIFICATIONS.md) · [Vérifications de l’étape 2](VERIFICATIONS-ETAPE2.md) · [Vérifications de l’étape 3](VERIFICATIONS-ETAPE3.md) · [Bibliothèques](DEPENDANCES.md) · [Textes FR/EN](TEXTES-FR-EN.md) · [Appels serveur](CONTRATS.md) · [Besoins serveur](BESOINS-SERVEUR.md) · [Décisions](DECISIONS.md)
 
 ## Fait
 
@@ -30,13 +30,21 @@
 - L’app n’affiche que l’ouverture et le choix de langue. La barre et les piles ne sont exercées que dans les tests, faute d’écrans réels. L’app n’a aucun accès Internet.
 - 12 tests unitaires et 8 tests d’interface réussis, ces derniers sur Android 8 et Android 17. [Détail, captures et limites](VERIFICATIONS-ETAPE2.md).
 
+### Étape 3 · Serveur et comptes
+
+- Accès typé à staging, session chiffrée, choix du mode, invité, inscription, confirmation, connexion, mot de passe oublié, contrat photographe, changement de mode ou de compte, effacement local et suppression du compte. Écran Réglages en français et en anglais.
+- 54 tests unitaires et 16 tests sur Android 17 réussis. [Détail, captures et limites](VERIFICATIONS-ETAPE3.md).
+- Aucune modification du serveur, de l’app iPhone, de `main` ou de la production.
+
 ## En cours
 
-Aucun développement. L’étape 2 est soumise au propriétaire.
+Aucun développement. L’étape 3 est soumise au propriétaire.
 
 ## Bloqué ou à confirmer
 
-- **L’étape 3 attend un accord explicite.** Elle demandera l’accès Internet, la configuration staging et une adresse de courriel de test autorisée.
+- **Essai sur Android 8.** L’émulateur Android 17 ouvert par ChatGPT occupe la mémoire du Mac. Le fermer demande l’accord du propriétaire.
+- **Vrai compte de test.** Inscription, courriel, récupération et suppression n’ont été essayés que contre un faux serveur. Il faut une adresse de test autorisée.
+- **L’étape 4 attend un accord explicite.**
 - La variante production est déclarée avec son propre identifiant, mais désactivée. Elle n’a jamais été compilée. Avant de l’activer, lui donner son nom d’app, car « BCR Staging » est commun aux deux variantes.
 - Les [dépendances de staging](BESOINS-SERVEUR.md) et le périmètre à confirmer (Journal, photographe, widgets, mentions Apple, direct généralisé) restent inchangés. Les achats et l’Analyste restent en V2.
 
@@ -58,6 +66,6 @@ Pour l’étape 2, les mêmes rôles ont utilisé `/Users/jeen.nico/BCR-android-
 
 ## Prochaine étape autorisable
 
-Après accord explicite, **l’étape 3 seulement** : client réseau typé, invité, inscription, confirmation, connexion, récupération, déconnexion et suppression, selon le [plan](PLAN.md). Staging uniquement.
+Après accord explicite, **l’étape 4 seulement**, selon le [plan](PLAN.md). Staging uniquement.
 
 Reprendre dans ce clone sans le recréer. Aucun changement iPhone, serveur, production ou `main`. Aucun envoi distant, fusion, achat ou publication sans accord. Un seul assistant à la fois dans ce dossier.

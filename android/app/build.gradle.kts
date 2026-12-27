@@ -26,8 +26,18 @@ android {
             dimension = "environment"
             applicationIdSuffix = if (probe) ".staging.controle" else ".staging"
             versionNameSuffix = "-staging"
+            // Clé publiable, faite pour être embarquée. Les droits sont vérifiés par le serveur.
+            buildConfigField("String", "BCR_ENVIRONMENT", "\"staging\"")
+            buildConfigField("String", "BCR_SUPABASE_URL", "\"https://tfhofsevbgrdeypryuqk.supabase.co\"")
+            buildConfigField("String", "BCR_SUPABASE_KEY", "\"sb_publishable_2V083zJ4EuhMT8MbEJpQCg_Sqj5Ap9M\"")
         }
-        create("production") { dimension = "environment" }
+        create("production") {
+            dimension = "environment"
+            // Volontairement vide : sans réglage autorisé, l’app refuse de démarrer.
+            buildConfigField("String", "BCR_ENVIRONMENT", "\"production\"")
+            buildConfigField("String", "BCR_SUPABASE_URL", "\"\"")
+            buildConfigField("String", "BCR_SUPABASE_KEY", "\"\"")
+        }
     }
 
     if (probe) {
@@ -37,7 +47,14 @@ android {
         }
     }
 
-    buildFeatures { compose = true }
+    // Faux serveur BCR commun aux tests locaux et aux tests sur appareil, jamais dans l’app.
+    sourceSets.getByName("test").kotlin.directories += "src/sharedTest/java"
+    sourceSets.getByName("androidTest").kotlin.directories += "src/sharedTest/java"
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -71,10 +88,13 @@ dependencies {
     implementation("androidx.navigation3:navigation3-runtime:1.0.1")
     implementation("androidx.navigation3:navigation3-ui:1.0.1")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:1.9.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
+    implementation("com.squareup.okhttp3:okhttp:5.3.2")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
+    testImplementation("com.squareup.okhttp3:mockwebserver3:5.3.2")
     androidTestImplementation(compose)
     androidTestImplementation("androidx.test:runner:1.7.0")
     androidTestImplementation("androidx.test.ext:junit:1.3.0")
