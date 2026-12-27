@@ -1,6 +1,6 @@
 # BCR Android · Reprise du travail
 
-**Étapes 0 à 11 réalisées. Le propriétaire a autorisé l’enchaînement des étapes suivantes, sans attendre son accord entre chacune.**
+**Étapes 0 à 11 réalisées. L’étape 12 et toute publication attendent l’accord du propriétaire.**
 
 27 décembre 2026 · `/Users/jeen.nico/BCR-android` · branche `android`
 
