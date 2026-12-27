@@ -43,7 +43,7 @@ internal data class Me(
 internal data class Contract(val version: String, val body: String? = null)
 
 internal enum class Entry { Guest, Account }
-internal enum class NextStep { Eligibility, Contract, Done }
+internal enum class NextStep { Eligibility, Contract, Claim, Done }
 
 /** Ce que la personne doit savoir après être revenue à l’accueil sans l’avoir demandé. */
 internal enum class Notice { SessionEnded, DeletionUnknown, Deleted }
@@ -61,6 +61,10 @@ internal data class AccountState(
     val notice: Notice? = null,
 ) {
     val signedIn: Boolean get() = user != null
+    val athlete: Boolean get() = signedIn && mode == Mode.Athlete
+
+    /** Fiche associée au compte, en mode Joueur seulement. */
+    val ownProfile: String? get() = if (athlete) me?.athleteId else null
 }
 
 /** Compte et mode d’utilisation. Les droits réels sont revérifiés par le serveur à chaque appel. */
@@ -237,8 +241,34 @@ internal class AccountStore(
         }
         current.update { it.copy(mode = mode, follower = follower.takeIf { mode == Mode.Follower }) }
         remember()
-        return if (mode == Mode.Photographer && !me.contractAccepted) NextStep.Contract else NextStep.Done
+        return when {
+            mode == Mode.Photographer && !me.contractAccepted -> NextStep.Contract
+            mode == Mode.Athlete && me.athleteId == null -> NextStep.Claim
+            else -> NextStep.Done
+        }
     }
+
+    /**
+     * Associe la fiche de compétition au compte. Le numéro reste un texte : ses zéros de tête comptent.
+     * Rien n’est gardé sur l’appareil.
+     */
+    suspend fun claim(name: String, member: String) {
+        val user = current.value.user
+        val claimed = client.call(
+            "bcr_claim_profile_v1", Claimed.serializer(),
+            mapOf("p_name" to JsonPrimitive(name), "p_member" to JsonPrimitive(member)), account = true,
+        )
+        try {
+            change("bcr_me_v1")
+        } catch (_: Failure) {
+            // L’association est faite : seule sa relecture a échoué.
+            val me = current.value.me
+            if (user != null && me != null) keep(user, me.copy(athleteId = me.athleteId ?: claimed.id))
+        }
+    }
+
+    @Serializable
+    private class Claimed(@SerialName("id_bcr") val id: String? = null)
 
     suspend fun contract(): Contract = client.call("bcr_contract_v1", Contract.serializer(), account = true)
 

@@ -1,8 +1,5 @@
 package ca.bcr.app.settings
 
-import android.content.ActivityNotFoundException
-import android.content.Intent
-import android.net.Uri
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -27,7 +24,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -45,11 +41,10 @@ import ca.bcr.app.design.BcrChoice
 import ca.bcr.app.design.BcrColors
 import ca.bcr.app.design.BcrPage
 import ca.bcr.app.design.BcrSpace
+import ca.bcr.app.design.rememberMail
 import ca.bcr.app.welcome.Group
 import ca.bcr.app.welcome.text
 import ca.bcr.app.welcome.title
-
-private const val Contact = "bcrinfos@gmail.com"
 
 /** Compte, langue et version. Les autres rubriques arrivent avec leurs écrans. */
 @Composable
@@ -59,9 +54,10 @@ internal fun SettingsScreen(
     model: SettingsViewModel,
     language: String?,
     onLanguage: (String) -> Unit,
+    onProfile: () -> Unit,
     onBack: () -> Unit,
 ) {
-    val context = LocalContext.current
+    val mail = rememberMail()
     BcrPage(stringResource(R.string.account_more_settings), onBack) {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(BcrSpace.Lg),
@@ -72,6 +68,11 @@ internal fun SettingsScreen(
                     Column {
                         Line(R.drawable.bcr_person, stringResource(R.string.account_me_mode), account.label())
                         Divider()
+                        if (account.athlete) {
+                            if (account.ownProfile == null) Line(R.drawable.bcr_link, stringResource(R.string.me_claim), onClick = onProfile)
+                            else Line(R.drawable.bcr_athlete, stringResource(R.string.about_section), onClick = onProfile)
+                            Divider()
+                        }
                         if (account.signedIn) {
                             Line(R.drawable.bcr_swap, stringResource(R.string.account_settings_switch), enabled = !state.working) {
                                 model.ask(Ask.Switch)
@@ -115,14 +116,7 @@ internal fun SettingsScreen(
                 val staging = BuildConfig.BCR_ENVIRONMENT == "staging"
                 BcrCard {
                     Column {
-                        Line(R.drawable.bcr_mail, stringResource(R.string.account_report_contact)) {
-                            val mail = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$Contact?subject=BCR"))
-                            try {
-                                context.startActivity(mail)
-                            } catch (_: ActivityNotFoundException) {
-                                model.noMailApp(Contact)
-                            }
-                        }
+                        Line(R.drawable.bcr_mail, stringResource(R.string.account_report_contact)) { mail("BCR", null) }
                         Divider()
                         if (staging) {
                             Line(

@@ -1,6 +1,7 @@
 package ca.bcr.app.welcome
 
 import ca.bcr.app.FakeBcr
+import ca.bcr.app.FakeSport
 import ca.bcr.app.R
 import ca.bcr.app.Rig
 import ca.bcr.app.account.Entry
@@ -10,6 +11,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.resetMain
@@ -52,6 +54,13 @@ class WelcomeViewModelTest {
 
     private fun idle() = until { !state.working }
 
+    /** Un joueur sans fiche passe par l’association, qu’il peut remettre à plus tard. */
+    private fun skipClaim() {
+        until { state.step == Step.Claim && !state.working }
+        assertNull("L’app ne s’ouvre pas avant la réponse.", rig.store.state.value.entry)
+        model.later()
+    }
+
     private fun toCheckEmail(email: String = "a@exemple.ca") {
         model.openMode(Mode.Athlete)
         model.startSignUp()
@@ -80,6 +89,7 @@ class WelcomeViewModelTest {
         server.users.single().confirmed = true
         model.background()
         model.foreground("fr")
+        skipClaim()
         until { rig.store.state.value.entry == Entry.Account }
         until { state == WelcomeState() }
     }
@@ -123,6 +133,7 @@ class WelcomeViewModelTest {
         model.haveAccount()
         model.email("a@exemple.ca"); model.password("motdepasse")
         model.signIn("fr"); model.signIn("fr")
+        skipClaim()
         until { rig.store.state.value.entry == Entry.Account }
         assertEquals(1, server.names().count { it == "token:password" })
     }
@@ -164,6 +175,7 @@ class WelcomeViewModelTest {
         assertNull(rig.secrets.read("session"))
         server.before = { null }
         model.changePassword("fr")
+        skipClaim()
         until { rig.store.state.value.entry == Entry.Account }
         assertEquals(1, server.names().count { it == "verify" })
         assertEquals("nouveaumot", server.users.single().password)
@@ -177,6 +189,7 @@ class WelcomeViewModelTest {
         until { state.error != null && !state.working }
         server.after = {}
         model.changePassword("fr")
+        skipClaim()
         until { rig.store.state.value.entry == Entry.Account }
     }
 
@@ -188,6 +201,30 @@ class WelcomeViewModelTest {
         assertFalse(state.recovered)
         assertEquals(Message.Local(R.string.account_auth_error_code), state.error)
         assertFalse(state.canChangePassword)
+    }
+
+    @Test fun aClaimedProfileIsPresentedThenTheAppOpens() {
+        server.user("a@exemple.ca", "motdepasse", true, "athlete")
+        model.openMode(Mode.Athlete)
+        model.haveAccount()
+        model.email("a@exemple.ca"); model.password("motdepasse")
+        model.signIn("fr")
+        until { state.step == Step.Claim && !state.working }
+        runBlocking { rig.store.claim(FakeSport.name(7), "QC00006") }
+        model.claimed()
+        until { state.step == Step.About(FakeSport.id(7)) && !state.working }
+        assertNull(rig.store.state.value.entry)
+        model.later()
+        until { rig.store.state.value.entry == Entry.Account }
+        until { state == WelcomeState() }
+        assertEquals(FakeSport.id(7), rig.store.state.value.ownProfile)
+        // La prochaine connexion n’en parle plus.
+        runBlocking { rig.store.signOut(false) }
+        model.openMode(Mode.Athlete)
+        model.haveAccount()
+        model.email("a@exemple.ca"); model.password("motdepasse")
+        model.signIn("fr")
+        until { rig.store.state.value.entry == Entry.Account }
     }
 
     @Test fun aNewContractVersionMustBeReadAndAcceptedAgain() {

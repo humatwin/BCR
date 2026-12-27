@@ -29,8 +29,6 @@ internal class SettingsViewModel(private val account: AccountStore) : ViewModel(
 
     fun ask(question: Ask?) = current.update { it.copy(asking = question) }
     fun dismissError() = current.update { it.copy(error = null, deletionFailed = false) }
-    fun noMailApp(address: String) =
-        current.update { it.copy(error = Message.Local(R.string.account_settings_contact_none, address)) }
 
     fun welcome() = work { account.showWelcome() }
     fun switchAccount() = work { account.signOut(erase = false) }

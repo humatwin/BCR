@@ -15,7 +15,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Du choix de la langue à la suppression du compte. */
-class AccountFlowTest : FlowTest("etape3") {
+class AccountFlowTest : FlowTest() {
     @Test fun guestSeesSettingsAndCanComeBack() {
         open()
         shoot("modes-fr")
@@ -68,6 +68,8 @@ class AccountFlowTest : FlowTest("etape3") {
         wait("Confirme d'abord ton adresse avec le lien reçu par courriel.")
         server.users.single().confirmed = true
         tap("J'ai confirmé, me connecter")
+        wait("ASSOCIE TA FICHE")
+        tap("Plus tard")
         settings()
         rule.onNodeWithText("Joueur").assertExists()
         shoot("reglages-compte-fr")
@@ -127,6 +129,8 @@ class AccountFlowTest : FlowTest("etape3") {
         type("Confirme le mot de passe", "nouveaumot")
         shoot("nouveau-mot-de-passe-fr")
         tap("Changer et me connecter")
+        wait("ASSOCIE TA FICHE")
+        tap("Plus tard")
         settings()
         tap("Changer de compte ou de mode")
         shoot("changer-fr")

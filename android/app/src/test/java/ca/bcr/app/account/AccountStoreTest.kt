@@ -85,7 +85,7 @@ class AccountStoreTest {
         store.signUp("autre@exemple.ca", pass, Mode.Athlete, Follower.Parent, adult)
         assertEquals(NextStep.Eligibility, store.signIn())
         assertFalse("bcr_onboard_v1" in server.names())
-        assertEquals(NextStep.Done, store.onboard(adult, Mode.Athlete, Follower.Parent, "en"))
+        assertEquals(NextStep.Claim, store.onboard(adult, Mode.Athlete, Follower.Parent, "en"))
 
         store.signOut(erase = false)
         store.signUp("vieux@exemple.ca", pass, Mode.Athlete, Follower.Parent, adult)
@@ -101,7 +101,7 @@ class AccountStoreTest {
         server.after = lost("bcr_onboard_v1")
         assertTrue(failure { store.onboard(adult, Mode.Athlete, Follower.Parent, "fr") } is Failure.Offline)
         server.after = {}
-        assertEquals(NextStep.Done, store.onboard(adult, Mode.Athlete, Follower.Parent, "fr"))
+        assertEquals(NextStep.Claim, store.onboard(adult, Mode.Athlete, Follower.Parent, "fr"))
     }
 
     @Test fun changingModeAddsTheRoleAndKeepsTheOldModeIfRefused() = runBlocking {

@@ -50,6 +50,7 @@ import ca.bcr.app.design.BcrSkeleton
 import ca.bcr.app.design.BcrSpace
 import ca.bcr.app.design.Format
 import ca.bcr.app.design.currentLocale
+import ca.bcr.app.design.opens
 import ca.bcr.app.welcome.message
 import ca.bcr.app.welcome.text
 
@@ -142,12 +143,12 @@ private fun PlayerHit.details(): List<String> = buildList {
 @Composable
 private fun PlayerRow(player: Person, details: List<String>, stars: Stars) {
     Row(
-        Modifier.fillMaxWidth().padding(vertical = BcrSpace.Md),
+        Modifier.fillMaxWidth().opens(player.id).padding(vertical = BcrSpace.Md),
         horizontalArrangement = Arrangement.spacedBy(BcrSpace.Lg), verticalAlignment = Alignment.CenterVertically,
     ) {
         BcrAvatar(56.dp, player.id)
         Column(
-            Modifier.weight(1f).semantics(mergeDescendants = true) {},
+            Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(BcrSpace.Xs),
         ) {
             BcrPlayerName(player.name, player.id)
@@ -158,7 +159,7 @@ private fun PlayerRow(player: Person, details: List<String>, stars: Stars) {
 }
 
 @Composable
-private fun Star(player: Person, stars: Stars) {
+internal fun Star(player: Person, stars: Stars) {
     val view = LocalView.current
     val kept = player in stars
     val label = stringResource(if (kept) R.string.favorites_remove else R.string.favorites_add)

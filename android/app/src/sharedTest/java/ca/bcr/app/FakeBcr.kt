@@ -44,12 +44,25 @@ internal class MemoryStore : SecretStore {
  * lecture des fonctions du serveur : elles ne prouvent pas un parcours réel.
  */
 internal class FakeBcr : Interceptor {
-    class Call(val name: String, val body: JsonObject, val bearer: String?)
+    class Call(
+        val name: String,
+        val body: JsonObject,
+        val bearer: String?,
+        val method: String = "POST",
+        val path: String = "",
+        /** Fichier déposé, sans corps JSON. */
+        val file: ByteArray? = null,
+    )
     class User(val id: String, val email: String, var password: String, var confirmed: Boolean) {
         var onboarded = false
         val roles = mutableListOf<String>()
         var active: String? = null
         var adult = true
+        var athlete: String? = null
+        var avatar: String? = null
+        /** Derniers champs de fiche envoyés, et leur numéro de révision. */
+        var fields: JsonObject? = null
+        var revision = 4
     }
 
     val calls: MutableList<Call> = Collections.synchronizedList(mutableListOf())
@@ -81,11 +94,13 @@ internal class FakeBcr : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
-        val text = Buffer().also { request.body!!.writeTo(it) }.readUtf8()
+        val bytes = Buffer().also { request.body?.writeTo(it) }.readByteArray()
         val path = request.url.encodedPath
         val name = path.substringAfterLast('/') + (request.url.queryParameter("grant_type")?.let { ":$it" } ?: "")
+        val storage = path.startsWith("/storage/")
         val call = Call(
-            name, Json.parseToJsonElement(text).jsonObject, request.header("Authorization")?.removePrefix("Bearer "),
+            name, if (storage) JsonObject(emptyMap()) else Json.parseToJsonElement(bytes.decodeToString()).jsonObject,
+            request.header("Authorization")?.removePrefix("Bearer "), request.method, path, bytes.takeIf { storage },
         )
         calls += call
         val (status, body) = before(call) ?: synchronized(this) { answer(call) }
@@ -114,7 +129,7 @@ internal class FakeBcr : Interceptor {
     } else {
         val roles = user.roles.joinToString(",") { "\"$it\"" }
         val active = user.active?.let { "\"$it\"" }
-        """{"ok":true,"state":"ready","locale":"fr","roles":[$roles],"active_role":$active,"athlete_id":null,
+        """{"ok":true,"state":"ready","locale":"fr","roles":[$roles],"active_role":$active,"athlete_id":${user.athlete?.let { "\"$it\"" }},
             "association":null,"contract_accepted":${"photographer" in user.roles}}"""
     }
 
@@ -148,7 +163,11 @@ internal class FakeBcr : Interceptor {
         }
         if (call.name == "logout") return 204 to ""
         if (call.bearer != null && user == null) return 401 to """{"code":"PGRST301"}"""
-        FakeSport.reply(call)?.let { return 200 to it }
+        if (call.name == "avatar.jpg") {
+            val own = user?.athlete?.let { call.path == "/storage/v1/object/bcr-avatars/$it/avatar.jpg" } == true
+            return if (own) 200 to "{}" else 400 to "{}"
+        }
+        (FakeSport.reply(call) ?: FakePlayers.reply(call))?.let { return 200 to it }
         if (user == null) return if (call.name == "bcr_me_v1") 200 to """{"ok":true,"state":"guest","roles":[]}""" else 401 to "{}"
         if (user !in users) return denied("session_required")
         when (call.name) {
@@ -173,6 +192,20 @@ internal class FakeBcr : Interceptor {
                 if (call.text("p_version") != contract) return denied("contract_changed")
                 user.roles += "photographer"
                 user.active = user.active ?: "photographer"
+            }
+            "bcr_claim_profile_v1" -> {
+                if (call.text("p_name") != FakeSport.name(7) || call.text("p_member") != "QC00006") return denied("unavailable")
+                user.athlete = FakeSport.id(7)
+                return 200 to """{"ok":true,"id_bcr":"${user.athlete}","status":"verified"}"""
+            }
+            "bcr_update_profile_v1" -> {
+                if (call.body.getValue("p_revision").jsonPrimitive.int != user.revision) return denied("conflict")
+                user.fields = call.body.getValue("p_patch").jsonObject
+                return 200 to """{"ok":true,"revision":${++user.revision}}"""
+            }
+            "bcr_set_avatar_v1" -> {
+                user.avatar = if ("p_remove" in call.body) null else "/storage/v1/object/public/bcr-avatars/${user.athlete}/avatar.jpg?v=2"
+                return 200 to """{"ok":true,"avatar_url":${user.avatar?.let { "\"$it\"" }}}"""
             }
             "bcr_account_delete_v1" -> {
                 users -= user

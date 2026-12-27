@@ -17,7 +17,34 @@ internal data class LocalizedName(val fr: String? = null, val en: String? = null
 
 /** Division d’une cote établie. Les seuils et les noms viennent du serveur, rien n’est calculé ici. */
 @Serializable
-internal data class Division(val tier: Int, val name: LocalizedName)
+internal data class Division(
+    val tier: Int,
+    val name: LocalizedName,
+    /** Seuil d’entrée du palier, absent en Bronze. */
+    @SerialName("min_rating") val floor: Int? = null,
+    /** Cote entière que le serveur compare aux seuils. */
+    val rating: Int? = null,
+    /** Palier suivant, absent en Élite. */
+    val next: Next? = null,
+) {
+    @Serializable
+    data class Next(
+        val tier: Int,
+        val name: LocalizedName,
+        @SerialName("min_rating") val floor: Int,
+        @SerialName("points_to_go") val points: Int,
+    )
+
+    /** Avancement entre deux seuils, de 0 à 1. Bronze part de 1 250 pour la barre seulement. */
+    val progress: Float
+        get() {
+            val next = next ?: return 1f
+            val start = floor ?: 1250
+            val span = next.floor - start
+            if (span <= 0) return 0f
+            return (((rating ?: (next.floor - next.points)) - start).toFloat() / span).coerceIn(0f, 1f)
+        }
+}
 
 /** Réponse à un seul champ `items`. */
 @Serializable

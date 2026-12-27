@@ -10,6 +10,7 @@ import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -47,6 +48,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -65,15 +67,21 @@ import ca.bcr.app.R
 import ca.bcr.app.design.BcrAvatar
 import ca.bcr.app.design.BcrCaption
 import ca.bcr.app.design.BcrColors
+import ca.bcr.app.design.BcrEyebrow
 import ca.bcr.app.design.BcrHeading
 import ca.bcr.app.design.BcrHero
 import ca.bcr.app.design.BcrHeroCourt
 import ca.bcr.app.design.BcrSection
 import ca.bcr.app.design.BcrSpace
+import ca.bcr.app.design.Format
+import ca.bcr.app.design.LocalOpenPlayer
 import ca.bcr.app.design.currentLocale
 import ca.bcr.app.design.english
+import ca.bcr.app.design.opens
 import ca.bcr.app.journal.Forward
 import ca.bcr.app.journal.JournalCard
+import ca.bcr.app.players.DivisionLabel
+import ca.bcr.app.players.Mine
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.delay
 
@@ -82,6 +90,7 @@ import kotlinx.coroutines.delay
 @Composable
 internal fun HomeScreen(
     model: HomeViewModel,
+    mine: Mine,
     onEdition: (String) -> Unit,
     onArchive: () -> Unit,
     onPlayers: () -> Unit,
@@ -109,6 +118,7 @@ internal fun HomeScreen(
             BcrHeading("BCR", Modifier.padding(bottom = 0.dp))
             Carousel(state, model::showPhoto, onWeb)
             JournalCard(state.journal, onEdition, onArchive)
+            MyRating(mine)
             Column(verticalArrangement = Arrangement.spacedBy(BcrSpace.Md)) {
                 BcrSection(stringResource(R.string.home_players))
                 PlayersCard(onPlayers)
@@ -125,7 +135,8 @@ private class Slide(
     val large: Boolean = false,
     val locale: String? = null,
     val photo: String? = null,
-    val web: String? = null,
+    /** Ouvre la page ou la fiche annoncée. */
+    val open: (() -> Unit)? = null,
 )
 
 @Composable
@@ -146,7 +157,11 @@ private fun presentation() = listOf(
 
 @Composable
 private fun Carousel(state: HomeState, onPhoto: (String) -> Unit, onWeb: (String) -> Unit) {
-    val news = state.announcements.map { Slide(it.title, it.body, it.label, null, false, it.locale, it.photo, it.web) }
+    val openPlayer = LocalOpenPlayer.current
+    val news = state.announcements.map { item ->
+        val open = item.web?.let { { onWeb(it) } } ?: item.player?.let { { openPlayer(it) } }
+        Slide(item.title, item.body, item.label, null, false, item.locale, item.photo, open)
+    }
     val slides = news.ifEmpty { presentation() }
     // De nouvelles annonces repartent de la première carte.
     key(state.announcements.map { it.id }) {
@@ -168,7 +183,7 @@ private fun Carousel(state: HomeState, onPhoto: (String) -> Unit, onWeb: (String
             HorizontalPager(pager, pageSpacing = BcrSpace.Lg, beyondViewportPageCount = slides.size) { page ->
                 val slide = slides[page]
                 Card(
-                    slide, slide.photo?.let { state.photos[it] }, onWeb,
+                    slide, slide.photo?.let { state.photos[it] },
                     Modifier.heightIn(min = with(LocalDensity.current) { tallest.toDp() })
                         .onSizeChanged { if (it.height > tallest) tallest = it.height },
                 )
@@ -202,11 +217,11 @@ private fun rememberMoving(): Boolean {
 }
 
 @Composable
-private fun Card(slide: Slide, photo: ByteArray?, onWeb: (String) -> Unit, modifier: Modifier) {
+private fun Card(slide: Slide, photo: ByteArray?, modifier: Modifier) {
     BcrHero(
         modifier.then(
-            if (slide.web == null) Modifier.semantics(mergeDescendants = true) {}
-            else Modifier.clickable(role = Role.Button) { onWeb(slide.web) },
+            if (slide.open == null) Modifier.semantics(mergeDescendants = true) {}
+            else Modifier.clickable(role = Role.Button, onClick = slide.open),
         ),
     ) {
         if (photo == null) {
@@ -235,11 +250,11 @@ private fun Card(slide: Slide, photo: ByteArray?, onWeb: (String) -> Unit, modif
             if (!slide.body.isNullOrBlank()) {
                 Text(
                     said(slide.body, slide.locale), color = Color.White.copy(alpha = 0.85f),
-                    maxLines = if (slide.large) Int.MAX_VALUE else if (slide.web == null) 5 else 4,
+                    maxLines = if (slide.large) Int.MAX_VALUE else if (slide.open == null) 5 else 4,
                     overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge,
                 )
             }
-            if (slide.web != null) Forward(stringResource(R.string.announcement_more))
+            if (slide.open != null) Forward(stringResource(R.string.announcement_more))
         }
     }
 }
@@ -267,6 +282,41 @@ private fun Head(slide: Slide) {
 /** Une annonce servie dans l’autre langue est lue avec la bonne voix. */
 private fun said(text: String, locale: String?) = buildAnnotatedString {
     if (locale == null) append(text) else withStyle(SpanStyle(localeList = LocaleList(locale))) { append(text) }
+}
+
+/** « Ta cote » : la discipline principale du titulaire et son prochain palier. */
+@Composable
+private fun MyRating(mine: Mine) {
+    val profile = mine.profile ?: return
+    val pool = profile.mainPool
+    val rating = profile.rating(pool) ?: return
+    val locale = currentLocale()
+    val shape = RoundedCornerShape(22.dp)
+    Row(
+        Modifier.fillMaxWidth().clip(shape).background(BcrColors.Raised).border(1.dp, BcrColors.Hairline, shape)
+            .opens(profile.id).padding(BcrSpace.Lg),
+        horizontalArrangement = Arrangement.spacedBy(BcrSpace.Md), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(BcrSpace.Xs)) {
+            BcrEyebrow(stringResource(R.string.home_myrating))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(BcrSpace.Sm), itemVerticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    Format.whole(rating.rating, locale),
+                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold, fontFeatureSettings = "tnum"),
+                )
+                rating.division?.let { DivisionLabel(it.tier, it.name.text(locale.english), MaterialTheme.typography.labelLarge) }
+                    ?: BcrCaption(stringResource(R.string.rating_provisional))
+                BcrCaption("· " + stringResource(pool.title))
+            }
+            val next = rating.division?.next
+            when {
+                next != null -> BcrCaption(stringResource(R.string.division_next, next.name.text(locale.english), next.points))
+                rating.division != null -> BcrCaption(stringResource(R.string.division_top))
+                rating.missing > 0 -> BcrCaption(pluralStringResource(R.plurals.division_first, rating.missing, rating.missing))
+            }
+        }
+        Icon(painterResource(R.drawable.bcr_chevron), null, tint = BcrColors.Soft)
+    }
 }
 
 @Composable

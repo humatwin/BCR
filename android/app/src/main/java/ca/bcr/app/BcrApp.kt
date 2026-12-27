@@ -12,6 +12,7 @@ import ca.bcr.app.data.Transport
 import ca.bcr.app.home.HomeViewModel
 import ca.bcr.app.people.Favorites
 import ca.bcr.app.people.PeopleStore
+import ca.bcr.app.players.PhotoLink
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
@@ -46,6 +47,7 @@ internal class Services(
     val account = AccountStore(auth, vault, client, secrets, caches, now, disk)
     val people = PeopleStore(client, base, scope, now)
     val favorites = Favorites(secrets, account.state, scope, disk)
+    val photos = PhotoLink(client, base)
 
     init {
         account.onErase = { user ->

@@ -41,7 +41,7 @@ import ca.bcr.app.settings.label
 
 /** Ma fiche avant l’association : ce que chaque mode peut déjà faire. */
 @Composable
-internal fun MeScreen(account: AccountState, stars: Stars, onPlayers: () -> Unit, onSettings: () -> Unit) {
+internal fun MeScreen(account: AccountState, stars: Stars, onPlayers: () -> Unit, onClaim: () -> Unit, onSettings: () -> Unit) {
     val (title, body) = when (account.mode.takeIf { account.signedIn }) {
         Mode.Athlete -> R.string.me_title to R.string.me_athlete_body
         Mode.Follower -> R.string.me_follower_title to R.string.me_follower_body
@@ -79,15 +79,25 @@ internal fun MeScreen(account: AccountState, stars: Stars, onPlayers: () -> Unit
                 }
             }
             item("find") {
-                BcrButton(
-                    stringResource(R.string.me_find_player), onPlayers,
-                    Modifier.padding(vertical = BcrSpace.Lg), BcrButtonKind.Important,
-                )
+                Column(Modifier.padding(vertical = BcrSpace.Lg), verticalArrangement = Arrangement.spacedBy(BcrSpace.Sm)) {
+                    if (account.athlete) BcrButton(stringResource(R.string.me_claim), onClaim, kind = BcrButtonKind.Important)
+                    BcrButton(
+                        stringResource(R.string.me_find_player), onPlayers,
+                        kind = if (account.athlete) BcrButtonKind.Secondary else BcrButtonKind.Important,
+                    )
+                }
             }
             if (stars.players.isNotEmpty() || account.mode == Mode.Follower) favorites(stars)
         }
     }
 }
+
+/** Sa propre fiche, à la racine de l’onglet : le menu ouvre Réglages. */
+@Composable
+internal fun MyProfile(onSettings: () -> Unit, content: @Composable () -> Unit) = BcrPage(
+    stringResource(R.string.bcr_tab_me), R.drawable.bcr_menu, stringResource(R.string.account_more_settings), onSettings,
+    tint = BcrColors.Action,
+) { content() }
 
 private fun icon(account: AccountState): Int = when (account.mode.takeIf { account.signedIn }) {
     Mode.Athlete -> R.drawable.bcr_athlete

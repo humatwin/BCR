@@ -22,6 +22,10 @@ import androidx.navigation3.ui.NavDisplay
 import ca.bcr.app.account.AccountState
 import ca.bcr.app.language.LanguageScreen
 import ca.bcr.app.main.BcrMain
+import ca.bcr.app.players.AboutScreen
+import ca.bcr.app.players.AboutViewModel
+import ca.bcr.app.players.ClaimScreen
+import ca.bcr.app.players.ClaimViewModel
 import ca.bcr.app.settings.SettingsViewModel
 import ca.bcr.app.welcome.AdmissionStep
 import ca.bcr.app.welcome.CheckEmailStep
@@ -55,7 +59,7 @@ internal fun BcrRoot(
             account.entry != null -> CompositionLocalProvider(LocalViewModelStoreOwner provides session) {
                 BcrMain(services, account, settings, language, onLanguage)
             }
-            else -> Welcome(account, step, welcome, language, onLanguage)
+            else -> Welcome(services, account, step, welcome, language, onLanguage)
         }
     }
 }
@@ -81,6 +85,7 @@ internal class SessionScreens : ViewModel() {
 
 @Composable
 private fun Welcome(
+    services: Services,
     account: AccountState,
     state: WelcomeState,
     model: WelcomeViewModel,
@@ -113,6 +118,16 @@ private fun Welcome(
                     Step.CheckEmail -> CheckEmailStep(state, model, locale)
                     Step.Recover -> RecoverStep(state, model, locale)
                     Step.PhotographerContract -> ContractStep(state, model)
+                    Step.Claim -> ClaimScreen(
+                        viewModel(model.forms) { ClaimViewModel(services.account) }, model::claimed, model::back, model::later,
+                    )
+                    is Step.About -> AboutScreen(
+                        // L’âge de l’inscription est proposé, jamais enregistré sans la personne.
+                        viewModel(model.forms, step.player) {
+                            AboutViewModel(services.client, services.people, step.player, state.eligibility.age)
+                        },
+                        model::later, model::back, model::later,
+                    )
                 }
             }
         },

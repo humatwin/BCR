@@ -21,16 +21,7 @@ internal class BcrClient(private val transport: Transport, private val vault: Au
         account: Boolean = false,
     ): T {
         val body = JsonObject(params)
-        var token = vault.token()
-        if (token == null && account) throw Failure.Auth(AuthReason.SessionEnded)
-        var reply = transport.send("rest/v1/rpc/$function", body, bearer = token)
-        if (reply.status == 401 && token != null) {
-            // Jeton rejeté avant toute exécution, par exemple si l’horloge de l’appareil est fausse.
-            token = vault.token(refused = token) ?: throw Failure.Auth(AuthReason.SessionEnded)
-            reply = transport.send("rest/v1/rpc/$function", body, bearer = token)
-            if (reply.status == 401) refuse(token)
-        }
-        if (!reply.ok) throw Failure.Http(reply.status)
+        val (reply, token) = authorized(account) { transport.send("rest/v1/rpc/$function", body, bearer = it) }
         try {
             val json = BcrJson.parseToJsonElement(reply.body)
             val envelope = json as? JsonObject
@@ -44,6 +35,37 @@ internal class BcrClient(private val transport: Transport, private val vault: Au
         } catch (_: SerializationException) {
             throw Failure.Format()
         }
+    }
+
+    /** Fonction Edge publique, sans jeton : la réponse ne dépend jamais du compte. */
+    suspend fun <T> edge(path: String, result: DeserializationStrategy<T>, params: Map<String, JsonElement>): T {
+        val reply = transport.send("functions/v1/$path", JsonObject(params))
+        if (!reply.ok) throw Failure.Http(reply.status)
+        try {
+            return BcrJson.decodeFromString(result, reply.body)
+        } catch (_: SerializationException) {
+            throw Failure.Format()
+        }
+    }
+
+    /** Fichier du titulaire. [jpeg] nul efface le fichier. */
+    suspend fun file(path: String, jpeg: ByteArray?) {
+        authorized(account = true) { transport.file("storage/v1/object/$path", jpeg, checkNotNull(it)) }
+    }
+
+    /** Joint le jeton et le renouvelle une seule fois si le serveur le rejette. */
+    private suspend fun authorized(account: Boolean, send: suspend (String?) -> Reply): Pair<Reply, String?> {
+        var token = vault.token()
+        if (token == null && account) throw Failure.Auth(AuthReason.SessionEnded)
+        var reply = send(token)
+        if (reply.status == 401 && token != null) {
+            // Jeton rejeté avant toute exécution, par exemple si l’horloge de l’appareil est fausse.
+            token = vault.token(refused = token) ?: throw Failure.Auth(AuthReason.SessionEnded)
+            reply = send(token)
+            if (reply.status == 401) refuse(token)
+        }
+        if (!reply.ok) throw Failure.Http(reply.status)
+        return reply to token
     }
 
     private suspend fun refuse(token: String): Nothing {

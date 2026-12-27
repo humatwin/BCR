@@ -6,6 +6,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,6 +37,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
@@ -147,6 +150,9 @@ private val divisions = listOf(
     Color(0xFFB07A55), Color(0xFFA9B0B8), Color(0xFFC8A659), Color(0xFF8FB3B0), Color(0xFF8EA6E0), Color(0xFFF2F2F2),
 )
 
+/** Couleur d’un palier, toujours accompagnée de son nom. */
+internal fun divisionColor(tier: Int): Color = divisions.getOrElse(tier - 1) { BcrColors.Soft }
+
 /** Écusson du palier. Le nom de la division est lu : la couleur n’est jamais le seul indice. */
 @Composable
 internal fun BcrDivisionMark(division: Division, size: Dp) {
@@ -156,7 +162,7 @@ internal fun BcrDivisionMark(division: Division, size: Dp) {
         if (division.tier >= 6) Icon(painterResource(R.drawable.bcr_shield), null, Modifier.size(size + 3.dp).align(Alignment.Center), BcrColors.Action)
         Icon(
             painterResource(R.drawable.bcr_shield), null, Modifier.size(size).align(Alignment.Center),
-            divisions.getOrElse(division.tier - 1) { BcrColors.Soft },
+            divisionColor(division.tier),
         )
     }
 }
@@ -188,4 +194,14 @@ internal fun BcrMove(move: Move) {
         )
         Move.None -> Unit
     }
+}
+
+/** Ouvre une fiche depuis n’importe quelle liste, dans l’onglet où l’on se trouve. */
+internal val LocalOpenPlayer = staticCompositionLocalOf<(String) -> Unit> { {} }
+
+/** Rend un nom ou une ligne touchable. Sans identifiant sûr, aucun lien n’est proposé. */
+@Composable
+internal fun Modifier.opens(player: String?): Modifier {
+    val open = LocalOpenPlayer.current
+    return if (player == null) this else clickable(role = Role.Button) { open(player) }
 }

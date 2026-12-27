@@ -16,6 +16,25 @@ internal object Format {
         day
     }
 
+    /** Du premier au dernier jour : « 12–14 déc. » ou « Dec 12–14 ». */
+    fun range(first: String, last: String, locale: Locale): String = try {
+        val from = LocalDate.parse(first.take(10))
+        val to = LocalDate.parse(last.take(10))
+        val french = locale.language == "fr"
+        val full = DateTimeFormatter.ofPattern(if (french) "d MMM" else "MMM d", locale)
+        when {
+            from == to -> from.format(full)
+            from.month == to.month && french -> "${from.dayOfMonth}–${to.format(full)}"
+            from.month == to.month -> "${from.format(full)}–${to.dayOfMonth}"
+            else -> "${from.format(full)} – ${to.format(full)}"
+        }
+    } catch (_: DateTimeParseException) {
+        first
+    }
+
+    /** « +18 », « −4 » ou « 0 », avec le vrai signe moins. */
+    fun change(value: Double): String = Math.round(value).let { if (it > 0) "+$it" else if (it < 0) "−${-it}" else "0" }
+
     /** Arrondi à l’unité, avec le séparateur de milliers de la langue. */
     fun whole(value: Double, locale: Locale): String =
         NumberFormat.getIntegerInstance(locale).format(Math.round(value))

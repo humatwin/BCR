@@ -3,13 +3,16 @@ package ca.bcr.app.rankings
 import androidx.annotation.StringRes
 import ca.bcr.app.R
 import ca.bcr.app.data.Division
+import ca.bcr.app.players.Pool
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-internal enum class Board(@param:StringRes val title: Int) {
+/** [pool] : discipline de la cote affichée, absente du Général. */
+internal enum class Board(@param:StringRes val title: Int, val pool: Pool? = null) {
     OM(R.string.discipline_om), OW(R.string.discipline_ow),
-    MS(R.string.discipline_ms), WS(R.string.discipline_ws),
-    MD(R.string.discipline_md), WD(R.string.discipline_wd), XD(R.string.discipline_xd),
+    MS(R.string.discipline_ms, Pool.Singles), WS(R.string.discipline_ws, Pool.Singles),
+    MD(R.string.discipline_md, Pool.Doubles), WD(R.string.discipline_wd, Pool.Doubles),
+    XD(R.string.discipline_xd, Pool.Mixed),
 }
 
 /** La cote propre à BCR, ou le classement officiel de Badminton Canada repris tel quel. */

@@ -4,6 +4,7 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.CompositionLocalProvider
@@ -14,13 +15,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.ComposeTimeoutException
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.Density
 import androidx.test.espresso.Espresso
@@ -36,7 +43,7 @@ import kotlinx.coroutines.SupervisorJob
 import org.junit.Rule
 
 /** Écrans réels et logique réelle, reliés au faux serveur. Aucun appel réseau. */
-abstract class FlowTest(private val folder: String) {
+abstract class FlowTest {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
     internal val server = FakeBcr()
     internal val rig = Rig(server, CoroutineScope(SupervisorJob() + Dispatchers.Default))
@@ -66,6 +73,7 @@ abstract class FlowTest(private val folder: String) {
             CompositionLocalProvider(
                 LocalContext provides remember(config) { base.createConfigurationContext(config) },
                 LocalConfiguration provides config,
+                LocalActivityResultRegistryOwner provides rule.activity,
                 LocalDensity provides Density(density.density, density.fontScale * scale),
             ) {
                 BcrTheme { BcrRoot(rig.services, welcome, settings, tag) { tag = it } }
@@ -76,9 +84,22 @@ abstract class FlowTest(private val folder: String) {
         wait(if (language == "fr") "BIENVENUE" else "WELCOME")
     }
 
-    protected fun wait(text: String) = rule.waitUntil(8_000) {
-        rule.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty()
+    protected fun wait(text: String) = until(hasText(text))
+
+    protected fun waitName(name: String) = until(hasContentDescription(name, substring = true))
+
+    /** Un échec laisse une capture de l’écran réellement affiché. */
+    private fun until(shown: SemanticsMatcher) = try {
+        rule.waitUntil(8_000) { rule.onAllNodes(shown).fetchSemanticsNodes().isNotEmpty() }
+    } catch (failure: ComposeTimeoutException) {
+        shoot("echec")
+        throw failure
     }
+
+    protected fun reach(text: String) =
+        rule.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText(text))
+
+    protected fun back() = rule.onNodeWithContentDescription("Retour").performClick()
 
     protected fun tap(text: String) {
         val node = rule.onNodeWithText(text)
@@ -96,7 +117,7 @@ abstract class FlowTest(private val folder: String) {
         rule.waitForIdle()
         Thread.sleep(400)
         val image = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
-        val folder = File(rule.activity.filesDir, folder).apply { mkdirs() }
+        val folder = File(rule.activity.filesDir, "captures").apply { mkdirs() }
         File(folder, "$name.png").outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 

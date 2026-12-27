@@ -15,7 +15,7 @@ internal object FakeSport {
     private val provinces = listOf("QC", "ON", "BC", "AB")
 
     fun name(n: Int) = "${first[n % first.size]} ${last[n % last.size]}"
-    fun id(n: Int) = "BCR-ESSAI-%04d".format(n)
+    fun id(n: Int) = "BCR-00000000-0000-4000-8000-%012d".format(n)
 
     fun reply(call: FakeBcr.Call): String? {
         fun text(key: String) = call.body[key]?.jsonPrimitive?.contentOrNull

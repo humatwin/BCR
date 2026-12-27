@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -67,6 +68,7 @@ import ca.bcr.app.design.Format
 import ca.bcr.app.design.currentLocale
 import ca.bcr.app.design.elite
 import ca.bcr.app.design.english
+import ca.bcr.app.design.opens
 import ca.bcr.app.design.spoken
 import ca.bcr.app.welcome.message
 import ca.bcr.app.welcome.text
@@ -74,7 +76,7 @@ import ca.bcr.app.welcome.title
 
 /** Une édition telle que parue. Ses classements ne suivent jamais ceux d’aujourd’hui. */
 @Composable
-internal fun EditionScreen(model: EditionViewModel, onArchive: () -> Unit, onBack: () -> Unit) {
+internal fun EditionScreen(model: EditionViewModel, onArchive: () -> Unit, onMine: (() -> Unit)?, onBack: () -> Unit) {
     val state by model.state.collectAsStateWithLifecycle()
     BcrPage(stringResource(R.string.journal_screen), onBack) {
         when (val now = state) {
@@ -86,17 +88,17 @@ internal fun EditionScreen(model: EditionViewModel, onArchive: () -> Unit, onBac
                 )
             }
             is EditionState.Failed -> Around { BcrFailure(now.failure.message().text(), onRetry = model::load) }
-            is EditionState.Ready -> Edition(now.edition, onArchive)
+            is EditionState.Ready -> Edition(now.edition, onArchive, onMine)
         }
     }
 }
 
 @Composable
-private fun Around(content: @Composable () -> Unit) =
+internal fun Around(content: @Composable () -> Unit) =
     Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(BcrSpace.Lg)) { content() }
 
 @Composable
-private fun Edition(edition: JournalEdition, onArchive: () -> Unit) {
+private fun Edition(edition: JournalEdition, onArchive: () -> Unit, onMine: (() -> Unit)?) {
     val english = currentLocale().english
     LazyColumn(
         Modifier.fillMaxSize(), contentPadding = PaddingValues(BcrSpace.Lg, BcrSpace.Lg, BcrSpace.Lg, BcrSpace.Section),
@@ -115,6 +117,7 @@ private fun Edition(edition: JournalEdition, onArchive: () -> Unit) {
         edition.cover?.takeIf { it.player != null || !it.caption?.text(english).isNullOrEmpty() }?.let { cover ->
             item("cover") { Cover(cover, english) }
         }
+        if (onMine != null) item("mine") { MineCard(onMine) }
         if (edition.mentions.isNotEmpty()) {
             item("mentions") { BcrSection(stringResource(R.string.journal_mentions), Modifier.padding(top = BcrSpace.Md)) }
             items(edition.groups) { Mentions(it, english) }
@@ -144,7 +147,7 @@ private fun Edition(edition: JournalEdition, onArchive: () -> Unit) {
 
 @Composable
 private fun Cover(cover: JournalCover, english: Boolean) {
-    BcrHero {
+    BcrHero(Modifier.opens(cover.player?.id)) {
         Column(Modifier.fillMaxWidth().padding(BcrSpace.Xl), verticalArrangement = Arrangement.spacedBy(BcrSpace.Md)) {
             BcrEyebrow(stringResource(R.string.journal_cover), color = Color.White)
             cover.player?.let { player ->
@@ -219,7 +222,9 @@ private fun Mention(mention: JournalMention, ranked: Boolean, english: Boolean) 
 private fun Name(player: Person, strong: Boolean, modifier: Modifier = Modifier) {
     val spoken = spoken(player.name, player.id)
     Text(
-        player.name, modifier.clearAndSetSemantics { contentDescription = spoken },
+        player.name,
+        modifier.opens(player.id).heightIn(min = BcrSpace.Target).wrapContentHeight()
+            .clearAndSetSemantics { contentDescription = spoken },
         style = (if (strong) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge).elite(player.id),
     )
 }
@@ -255,7 +260,7 @@ private fun Fold(name: String, group: JournalGroup, english: Boolean) {
 @Composable
 private fun Ranks(list: JournalList, english: Boolean) {
     BcrCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(BcrSpace.Lg), verticalArrangement = Arrangement.spacedBy(BcrSpace.Sm)) {
+        Column(Modifier.padding(BcrSpace.Lg)) {
             Text(
                 listOfNotNull(list.board.text(english), list.place?.text(english)).filter { it.isNotEmpty() }.joinToString(" "),
                 style = MaterialTheme.typography.titleMedium,
@@ -263,7 +268,7 @@ private fun Ranks(list: JournalList, english: Boolean) {
             list.total?.let { BcrCaption(pluralStringResource(R.plurals.journal_ranked, it, it)) }
             list.items.forEach { row ->
                 Row(
-                    Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+                    Modifier.fillMaxWidth().opens(row.id).heightIn(min = BcrSpace.Target).semantics(mergeDescendants = true) {},
                     horizontalArrangement = Arrangement.spacedBy(BcrSpace.Md), verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text("${row.rank}", Modifier.widthIn(min = 26.dp), style = BcrFigures.copy(fontWeight = FontWeight.ExtraBold))

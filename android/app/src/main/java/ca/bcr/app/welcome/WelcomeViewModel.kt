@@ -1,6 +1,8 @@
 package ca.bcr.app.welcome
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewModelScope
 import ca.bcr.app.R
 import ca.bcr.app.account.AccountStore
@@ -30,6 +32,8 @@ internal sealed interface Step {
     data object CheckEmail : Step
     data object Recover : Step
     data object PhotographerContract : Step
+    data object Claim : Step
+    data class About(val player: String) : Step
 }
 
 /** Les champs secrets restent en mémoire : ni sauvegarde d’écran, ni fichier, ni journal. */
@@ -78,6 +82,13 @@ internal class WelcomeViewModel(private val account: AccountStore) : ViewModel()
     private var signUpPassword: String? = null
     private var recovery: Session? = null
     private var away = true
+
+    /** Formulaires de la fiche. Leur saisie disparaît quand la personne revient ou entre dans l’app. */
+    val forms = object : ViewModelStoreOwner {
+        override val viewModelStore = ViewModelStore()
+    }
+
+    override fun onCleared() = forms.viewModelStore.clear()
 
     /**
      * L’app a été fermée avant la confirmation : retour à « Vérifie ta boîte courriel ».
@@ -144,6 +155,7 @@ internal class WelcomeViewModel(private val account: AccountStore) : ViewModel()
         abandonRecovery()
         current.update { it.copy(path = it.path.dropLast(1), working = false, sentTo = null).blank() }
         if (current.value.path.size == 1) signUpPassword = null
+        forms.viewModelStore.clear()
     }
 
     /** Efface la saisie secrète et l’erreur de l’étape quittée. */
@@ -163,6 +175,7 @@ internal class WelcomeViewModel(private val account: AccountStore) : ViewModel()
                 arrive(Step.PhotographerContract)
                 readContract()
             }
+            NextStep.Claim -> arrive(Step.Claim)
         }
     }
 
@@ -170,6 +183,7 @@ internal class WelcomeViewModel(private val account: AccountStore) : ViewModel()
     private fun enter() {
         resendDelay?.cancel()
         questioned = null
+        forms.viewModelStore.clear()
         current.value = WelcomeState()
     }
 
@@ -349,8 +363,14 @@ internal class WelcomeViewModel(private val account: AccountStore) : ViewModel()
         }
     }
 
-    /** « Plus tard » : le compte s’ouvre sans l’accès photographe. */
-    fun skipContract() = work { go(NextStep.Done) }
+    /** « Plus tard » : le compte s’ouvre sans l’accès photographe, sans fiche ou sans présentation. */
+    fun later() = work { go(NextStep.Done) }
+
+    /** La fiche est associée : elle peut se présenter tout de suite. */
+    fun claimed() = work {
+        val player = account.state.value.me?.athleteId
+        if (player == null) go(NextStep.Done) else arrive(Step.About(player))
+    }
 
     /** Une seule opération à la fois. Quitter l’étape l’annule. */
     private fun work(report: Boolean = true, block: suspend (WelcomeState) -> Unit) {

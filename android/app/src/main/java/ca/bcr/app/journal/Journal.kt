@@ -60,6 +60,7 @@ internal data class JournalRank(
     val province: String? = null,
     val movement: String? = null,
     @SerialName("previous_rank") val previous: Int? = null,
+    @SerialName("id_bcr") val id: String? = null,
 ) {
     val move: Move get() = Move.of(movement, rank, previous)
 }

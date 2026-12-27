@@ -150,6 +150,7 @@ internal fun Field(
     keyboard: KeyboardType = KeyboardType.Text,
     content: ContentType? = null,
     last: Boolean = false,
+    capitals: KeyboardCapitalization = KeyboardCapitalization.None,
     onDone: () -> Unit = {},
 ) {
     val secret = keyboard == KeyboardType.Password
@@ -161,7 +162,7 @@ internal fun Field(
         cursorBrush = SolidColor(BcrColors.Accent),
         visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
         keyboardOptions = KeyboardOptions(
-            capitalization = KeyboardCapitalization.None,
+            capitalization = capitals,
             autoCorrectEnabled = false,
             keyboardType = keyboard,
             imeAction = if (last) ImeAction.Done else ImeAction.Next,

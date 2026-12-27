@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
@@ -74,8 +73,13 @@ internal val Locale.english: Boolean get() = language == "en"
 
 /** Écran ouvert depuis un onglet : flèche de retour, titre centré, puis le contenu. */
 @Composable
-internal fun BcrPage(title: String, onBack: () -> Unit, content: @Composable BoxScope.() -> Unit) {
-    BcrPage(title, R.drawable.bcr_back, stringResource(R.string.account_back), onBack, content = content)
+internal fun BcrPage(
+    title: String,
+    onBack: () -> Unit,
+    action: @Composable () -> Unit = {},
+    content: @Composable BoxScope.() -> Unit,
+) {
+    BcrPage(title, R.drawable.bcr_back, stringResource(R.string.account_back), onBack, action = action, content = content)
 }
 
 @Composable
@@ -85,6 +89,8 @@ internal fun BcrPage(
     label: String,
     onIcon: () -> Unit,
     tint: Color = Color.White,
+    /** Bouton à droite du titre, de la taille d’une cible. */
+    action: @Composable () -> Unit = {},
     content: @Composable BoxScope.() -> Unit,
 ) {
     Column(Modifier.fillMaxSize().background(Color.Black).safeDrawingPadding()) {
@@ -97,7 +103,7 @@ internal fun BcrPage(
                 title, Modifier.weight(1f).padding(horizontal = BcrSpace.Sm).semantics { heading() },
                 style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,
             )
-            Spacer(Modifier.width(BcrSpace.Target))
+            Box(Modifier.size(BcrSpace.Target)) { action() }
         }
         Box(Modifier.weight(1f).fillMaxWidth(), content = content)
     }

@@ -1,5 +1,6 @@
 package ca.bcr.app.home
 
+import ca.bcr.app.FakeSport
 import ca.bcr.app.Loop
 import java.util.Base64
 import kotlinx.coroutines.Dispatchers
@@ -91,6 +92,13 @@ class HomeViewModelTest {
         for (bad in listOf(null, "", "http://bcrapp.ca", "javascript:alert(1)", "https://", "https://bcrapp.ca/a b", "https://bcrapp.ca@ailleurs.ca/", "intent://x")) {
             assertNull(bad, web(bad))
         }
-        assertNull(web("BCR-1", "player"))
+        assertNull(web(FakeSport.id(1), "player"))
+    }
+
+    @Test fun onlyARealProfileLinkOpensAPlayer() {
+        fun player(target: String?, kind: String = "player") = Announcement("a", "t", link = Announcement.Link(kind, target)).player
+        assertEquals(FakeSport.id(7), player(FakeSport.id(7)))
+        for (bad in listOf(null, "", "BCR-1", "https://bcrapp.ca", FakeSport.id(7) + "/x")) assertNull(bad, player(bad))
+        assertNull(player(FakeSport.id(7), "event"))
     }
 }

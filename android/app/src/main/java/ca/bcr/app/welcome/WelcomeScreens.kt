@@ -558,7 +558,7 @@ internal fun ContractStep(state: WelcomeState, model: WelcomeViewModel) {
                 stringResource(
                     if (state.contractUnavailable) R.string.account_auth_continue else R.string.account_claim_later,
                 ),
-                model::skipContract,
+                model::later,
                 kind = if (state.contractUnavailable) BcrButtonKind.Important else BcrButtonKind.Secondary,
                 enabled = !state.working,
             )

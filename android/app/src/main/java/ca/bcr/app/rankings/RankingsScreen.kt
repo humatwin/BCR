@@ -89,7 +89,9 @@ import ca.bcr.app.design.Format
 import ca.bcr.app.design.currentLocale
 import ca.bcr.app.design.elite
 import ca.bcr.app.design.largeText
+import ca.bcr.app.design.opens
 import ca.bcr.app.design.spoken
+import ca.bcr.app.players.Mine
 import ca.bcr.app.welcome.message
 import ca.bcr.app.welcome.text
 import java.text.Collator
@@ -97,7 +99,7 @@ import java.text.Collator
 /** La cote BCR ou le classement officiel de Badminton Canada, par pages de 50. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun RankingsScreen(model: RankingsViewModel, onPlayers: () -> Unit) {
+internal fun RankingsScreen(model: RankingsViewModel, mine: Mine, onMine: () -> Unit, onPlayers: () -> Unit) {
     val choice by model.choice.collectAsStateWithLifecycle()
     val filters by model.filters.collectAsStateWithLifecycle()
     val rating by model.rating.collectAsStateWithLifecycle()
@@ -117,16 +119,54 @@ internal fun RankingsScreen(model: RankingsViewModel, onPlayers: () -> Unit) {
             list.scrollToItem(0)
         }
     }
-    PullToRefreshBox(isRefreshing = false, onRefresh = model::load, modifier = Modifier.fillMaxSize()) {
-        LazyColumn(
-            Modifier.fillMaxSize(), list,
-            contentPadding = PaddingValues(start = BcrSpace.Lg, end = BcrSpace.Lg, bottom = BcrSpace.Section),
-        ) {
-            item("title") { SourceMenu(choice.source, detail(choice.source, rating.head, national.head), model::choose) }
-            item("note") { SourceNote(choice.source) }
-            item("filters") { Filters(choice, filters, model) }
-            if (choice.source == Source.Bcr) rating(rating, model, onPlayers) else national(national, model, onPlayers)
+    LaunchedEffect(choice.source) { if (choice.source == Source.Bcr) onMine() }
+    Column(Modifier.fillMaxSize()) {
+        PullToRefreshBox(isRefreshing = false, onRefresh = model::load, modifier = Modifier.weight(1f)) {
+            LazyColumn(
+                Modifier.fillMaxSize(), list,
+                contentPadding = PaddingValues(start = BcrSpace.Lg, end = BcrSpace.Lg, bottom = BcrSpace.Section),
+            ) {
+                item("title") { SourceMenu(choice.source, detail(choice.source, rating.head, national.head), model::choose) }
+                item("note") { SourceNote(choice.source) }
+                item("filters") { Filters(choice, filters, model) }
+                if (choice.source == Source.Bcr) rating(rating, model, onPlayers) else national(national, model, onPlayers)
+            }
         }
+        if (choice.source == Source.Bcr) MyRank(mine, choice)
+    }
+}
+
+/** Le titulaire reste repérable, même très loin dans la liste. Rien s’il n’y est pas classé. */
+@Composable
+private fun MyRank(mine: Mine, choice: Choice) {
+    val player = mine.player ?: return
+    val spot = mine.position?.spot(choice.board, choice.province, choice.age) ?: return
+    val locale = currentLocale()
+    // Le Général réunit plusieurs disciplines : aucune cote n’y est affichée à tort.
+    val rating = choice.board.pool?.let { mine.profile?.rating(it) }
+    BcrLine()
+    Row(
+        Modifier.fillMaxWidth().background(BcrColors.Raised).opens(player).heightIn(min = 56.dp)
+            .padding(horizontal = BcrSpace.Lg, vertical = BcrSpace.Sm),
+        horizontalArrangement = Arrangement.spacedBy(BcrSpace.Md), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (!largeText()) BcrAvatar(34.dp, player)
+        Column(Modifier.weight(1f)) {
+            BcrCaption(stringResource(R.string.rankings_me))
+            Text(
+                listOfNotNull(
+                    stringResource(R.string.rank_ordinal, spot.rank), spot.of?.let { stringResource(R.string.rank_of, it) },
+                ).joinToString(" "),
+                style = MaterialTheme.typography.titleMedium,
+            )
+        }
+        rating?.let {
+            Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+                it.division?.let { division -> BcrDivisionMark(division, 11.dp) }
+                Text(Format.whole(it.rating, locale), style = BcrFigures.copy(fontWeight = FontWeight.ExtraBold))
+            }
+        }
+        Icon(painterResource(R.drawable.bcr_chevron), null, Modifier.size(18.dp), BcrColors.Soft)
     }
 }
 
@@ -290,7 +330,8 @@ private fun Podium(top: List<RankingItem>) {
 private fun Step(entry: RankingItem, height: Dp, modifier: Modifier) {
     val first = entry.rank == 1
     Column(
-        modifier.semantics(mergeDescendants = true) { traversalIndex = entry.rank.toFloat() },
+        modifier.then(if (entry.pair) Modifier else Modifier.clip(MaterialTheme.shapes.small).opens(entry.id))
+            .semantics(mergeDescendants = true) { traversalIndex = entry.rank.toFloat() },
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(BcrSpace.Sm),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(if (entry.pair) (-10).dp else 0.dp)) {
@@ -303,7 +344,8 @@ private fun Step(entry: RankingItem, height: Dp, modifier: Modifier) {
                 val style = MaterialTheme.typography.labelLarge
                 BasicText(
                     Format.name(member.name).second.uppercase(),
-                    Modifier.clearAndSetSemantics { contentDescription = spoken },
+                    (if (entry.pair) Modifier.opens(member.id).heightIn(min = 24.dp) else Modifier)
+                        .clearAndSetSemantics { contentDescription = spoken },
                     style = style.copy(fontWeight = FontWeight.ExtraBold, color = Color.White, textAlign = TextAlign.Center)
                         .elite(member.id),
                     maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
@@ -341,11 +383,15 @@ private fun Rank(rank: Int, move: Move) {
     }
 }
 
+/** Une ligne ouvre la fiche. Dans une paire, chaque nom ouvre la sienne. [own] surligne le titulaire. */
 @Composable
-private fun RatingRow(row: RankingItem) {
+internal fun RatingRow(row: RankingItem, own: Boolean = false) {
     val large = largeText()
     Row(
-        Modifier.fillMaxWidth().padding(vertical = BcrSpace.Md).semantics(mergeDescendants = true) {},
+        Modifier.fillMaxWidth()
+            .then(if (own) Modifier.background(BcrColors.Pill, MaterialTheme.shapes.small) else Modifier)
+            .then(if (row.pair) Modifier.semantics(mergeDescendants = true) {} else Modifier.opens(row.id))
+            .padding(vertical = BcrSpace.Md),
         horizontalArrangement = Arrangement.spacedBy(BcrSpace.Md), verticalAlignment = Alignment.CenterVertically,
     ) {
         Rank(row.rank, row.move)
@@ -353,7 +399,7 @@ private fun RatingRow(row: RankingItem) {
             .joinToString(" · ")
         if (row.pair) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(BcrSpace.Sm)) {
-                row.members.forEach { Member(it.name, it.id) }
+                row.members.forEach { Member(it.name, it.id, link = true) }
                 if (facts.isNotEmpty()) BcrCaption(facts)
                 if (large) Rating(row)
             }
@@ -378,8 +424,10 @@ private fun Rating(row: RankingItem) {
 }
 
 @Composable
-private fun Member(name: String, player: String?, detail: String? = null) {
-    Row(horizontalArrangement = Arrangement.spacedBy(BcrSpace.Sm), verticalAlignment = Alignment.CenterVertically) {
+private fun Member(name: String, player: String?, detail: String? = null, link: Boolean = false) {
+    Row(
+        if (link) Modifier.fillMaxWidth().opens(player).heightIn(min = BcrSpace.Target) else Modifier,
+       horizontalArrangement = Arrangement.spacedBy(BcrSpace.Sm), verticalAlignment = Alignment.CenterVertically) {
         if (!largeText()) BcrAvatar(34.dp, player)
         Column(Modifier.weight(1f)) {
             BcrPlayerName(name, player)
@@ -429,7 +477,7 @@ private fun NationalRow(row: NationalItem) {
     ) {
         Rank(row.rank, row.move)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(BcrSpace.Sm)) {
-            row.players.forEach { Member(it.name, it.id, it.province) }
+            row.players.forEach { Member(it.name, it.id, it.province, link = true) }
             if (large) Points(row, Alignment.Start)
         }
         if (!large) Points(row, Alignment.End)

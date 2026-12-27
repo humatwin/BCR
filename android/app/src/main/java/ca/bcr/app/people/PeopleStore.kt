@@ -4,7 +4,9 @@ import ca.bcr.app.data.BcrClient
 import ca.bcr.app.data.Failure
 import ca.bcr.app.data.Items
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -37,6 +39,18 @@ internal class PeopleStore(
 
     private val current = MutableStateFlow(Faces())
     val faces = current.asStateFlow()
+
+    private val changes = MutableSharedFlow<String>(extraBufferCapacity = 4)
+    /** Fiches que le titulaire vient de modifier dans l’app. */
+    val edits = changes.asSharedFlow()
+
+    fun edited(player: String) {
+        changes.tryEmit(player)
+    }
+
+    /** Photo que le titulaire vient de déposer ou de retirer, sans attendre la prochaine lecture. */
+    fun setAvatar(player: String, path: String?) =
+        current.update { now -> now.copy(avatars = safe(path)?.let { now.avatars + (player to it) } ?: (now.avatars - player)) }
 
     private val avatars = Batches(now)
     private val elite = Batches(now)

@@ -4,35 +4,22 @@ import android.animation.ValueAnimator
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasScrollToNodeAction
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToNode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 /** Accueil, Journal, classements, joueurs, Ma fiche et Plus. Tous les noms sont fictifs. */
-class SportFlowTest : FlowTest("etape4") {
+class SportFlowTest : FlowTest() {
     private fun guest(language: String = "fr", scale: Float = 1f) {
         open(language, scale)
         tap(if (language == "fr") "INVITÉ" else "GUEST")
         wait(if (language == "fr") "OUVERTURE DE LA SAISON" else "SEASON OPENER")
     }
-
-    private fun waitName(name: String) = rule.waitUntil(8_000) {
-        rule.onAllNodes(hasContentDescription(name, substring = true)).fetchSemanticsNodes().isNotEmpty()
-    }
-
-    private fun reach(text: String) =
-        rule.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText(text))
-
-    private fun back() = rule.onNodeWithContentDescription("Retour").performClick()
 
     @Test fun homeLeadsToTheJournalAndItsArchive() {
         guest()

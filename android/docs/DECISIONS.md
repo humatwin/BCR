@@ -2,13 +2,30 @@
 
 [État](ETAT.md) · [Plan](PLAN.md) · [Audit de référence](AUDIT.md)
 
+## 27 décembre 2026 · Étape 5
+
+**Autorisation reçue** · Le propriétaire a accepté l’envoi de l’étape 4, Journal compris, et l’étape 5. Il a ensuite autorisé l’enchaînement des étapes et leur envoi sur `android`. Les autres limites restent : staging seulement, aucun changement du serveur, de l’iPhone, de `main` ou de la production, aucune dépense.
+
+| Sujet | Décision | Motif et contrôle |
+|---|---|---|
+| Vignettes de photos | Tuiles numérotées. Une photo est signée quand on l’ouvre. | Une signature par vignette serait une demande par élément. À remplacer dès que le serveur signe une page entière. |
+| Achat de photo, studio | Absents. | Le site public pointe sur la production et l’achat est hors de cette version. |
+| Chronologie | Une seule lecture par pages de 50, partagée par le bilan, la courbe et les matchs, 20 pages au plus. | L’iPhone relit les premières pages. |
+| Tournoi incomplet | Un tournoi coupé par une fin de page attend la suite. | Son bilan serait faux. |
+| Matchs et tournois | Un match ou un tournoi de la fiche ne se touche pas encore. | L’écran arrive à l’étape 6. |
+| Association | Proposée après la connexion à un joueur sans fiche, puis dans Ma fiche et sur une fiche. « Plus tard » ouvre l’app. | Comme sur iPhone. |
+| Association sans dernière réponse | Considérée faite si le serveur l’a confirmée, même si la relecture du compte échoue. | Éviter un second essai qui serait refusé. |
+| À propos | Seuls les champs changés partent. Si la fiche a changé ailleurs, elle est relue et la saisie reste. | Ne rien écraser. |
+| Partage de la fiche, moments forts | Aux étapes 8 et 7. | Ordre du plan. |
+| Grand texte | À partir de 150 %, la barre d’onglets de la fiche glisse. | Cinq mots ne tiennent pas à 200 %. |
+
 ## 26 décembre 2026 · Étape 4
 
 **Autorisation reçue** · Le propriétaire a accepté l’envoi de l’étape 3 sur GitHub et le début de l’étape 4. L’étape 5 attend son accord.
 
 | Sujet | Décision | Motif et contrôle |
 |---|---|---|
-| Journal | Inclus : carte d’accueil, édition, archives, ouverture unique. Extraits vidéo, liens vers matchs et fiches, page personnelle aux étapes prévues. | Recommandé par le plan. À confirmer par le propriétaire, facile à retirer. |
+| Journal | Inclus : carte d’accueil, édition, archives, ouverture unique. Extraits vidéo, liens vers matchs et fiches, page personnelle aux étapes prévues. | Recommandé par le plan, confirmé par le propriétaire le 26 décembre. |
 | Fiches et tournois | Un nom ou un lien d’annonce vers une fiche ou un tournoi ne se touche pas encore. | Aucun lien vers un écran absent. S’active aux étapes 5 et 6. |
 | Onglet Tournois | Présent, avec un message qui annonce une prochaine version d’essai. | Garder la barre définitive sans simuler de contenu. |
 | Favoris de joueurs | Avancés de l’étape 5. Étoile dans la recherche, liste dans Joueurs et Ma fiche. Sur cet appareil, par compte. | Les textes de la recherche iPhone en dépendent. |

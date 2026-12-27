@@ -44,16 +44,15 @@ internal class EditionViewModel(
                 people.show(listOf(edition.cover?.player?.id) + edition.mentions.flatMap { it.players }.map { it.id })
                 EditionState.Ready(edition)
             } catch (failure: Failure) {
-                if (failure is Failure.Refused && failure.code in Absent) EditionState.Missing
-                else EditionState.Failed(failure)
+                if (failure.unpublished) EditionState.Missing else EditionState.Failed(failure)
             }
         }
     }
-
-    private companion object {
-        val Absent = setOf("not_found", "invalid_input")
-    }
 }
+
+/** Édition pas encore parue, retirée ou mois refusé. */
+internal val Failure.unpublished: Boolean
+    get() = this is Failure.Refused && (code == "not_found" || code == "invalid_input")
 
 internal class ArchiveViewModel(private val client: BcrClient, people: PeopleStore) : ViewModel() {
     private val pager = Pager<JournalIssue, Unit>(viewModelScope) { page -> people.show(page.map { it.cover?.player?.id }) }

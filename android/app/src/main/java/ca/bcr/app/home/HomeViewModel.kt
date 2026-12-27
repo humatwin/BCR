@@ -7,6 +7,7 @@ import ca.bcr.app.data.Failure
 import ca.bcr.app.data.Items
 import ca.bcr.app.data.SecretStore
 import ca.bcr.app.journal.JournalHome
+import ca.bcr.app.players.isPlayerId
 import java.net.URI
 import java.net.URISyntaxException
 import java.util.Base64
@@ -37,8 +38,8 @@ internal data class Announcement(
     data class Link(val kind: String? = null, val target: String? = null)
 
     /**
-     * Page web à ouvrir, `https` seulement. Les liens vers une fiche ou un tournoi attendent leurs
-     * écrans : l’annonce s’affiche alors sans invitation à toucher.
+     * Page web à ouvrir, `https` seulement. Le lien vers un tournoi attend son écran : l’annonce
+     * s’affiche alors sans invitation à toucher.
      */
     val web: String?
         get() {
@@ -46,6 +47,10 @@ internal data class Announcement(
             val uri = try { URI(target) } catch (_: URISyntaxException) { return null }
             return target.takeIf { uri.scheme == "https" && uri.host != null && uri.userInfo == null }
         }
+
+    /** Fiche à ouvrir. */
+    val player: String?
+        get() = link?.takeIf { it.kind == "player" }?.target?.trim()?.takeIf(::isPlayerId)
 }
 
 internal data class HomeState(

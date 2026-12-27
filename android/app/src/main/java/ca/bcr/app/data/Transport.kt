@@ -55,6 +55,17 @@ internal class Transport(
         return http.newCall(request).await()
     }
 
+    /** Dépose un fichier du titulaire, ou l’efface si [jpeg] est nul. */
+    suspend fun file(path: String, jpeg: ByteArray?, bearer: String): Reply {
+        val request = Request.Builder().url(base.newBuilder().addPathSegments(path).build())
+            .header("apikey", key).header("Authorization", "Bearer $bearer")
+            .apply {
+                if (jpeg == null) delete()
+                else header("x-upsert", "true").header("Cache-Control", "max-age=3600").post(jpeg.toRequestBody(jpegType))
+            }.build()
+        return http.newBuilder().callTimeout(30, TimeUnit.SECONDS).build().newCall(request).await()
+    }
+
     private suspend fun Call.await(): Reply = suspendCancellableCoroutine { waiting ->
         waiting.invokeOnCancellation { cancel() }
         enqueue(object : Callback {
@@ -80,6 +91,7 @@ internal class Transport(
 
     companion object {
         private val jsonType = "application/json".toMediaType()
+        private val jpegType = "image/jpeg".toMediaType()
         private const val MaxBytes = 4L * 1024 * 1024
 
         fun client(timeoutMillis: Long = 15_000): OkHttpClient = OkHttpClient.Builder()
