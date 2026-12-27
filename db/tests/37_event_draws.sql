@@ -96,5 +96,9 @@ set local request.jwt.claims='{"role":"anon"}';
 select pg_temp.check_ok(public.bcr_event_v1(big)->>'has_draws'='true','invité') from pick;
 reset role;
 
-select coalesce(string_agg(label,' | ' order by n),'OK') as result from pg_temp.failures;
+do $$ declare f text; begin
+  select string_agg(label,' | ' order by n) into f from pg_temp.failures;
+  if f is not null then raise exception 'Suite 37 ÉCHEC : %',f; end if;
+end $$;
+select 'OK' as result;
 rollback;

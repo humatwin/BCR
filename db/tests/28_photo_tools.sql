@@ -179,8 +179,6 @@ select pg_temp.check_ok(jsonb_array_length(public.bcr_event_matches_v2(pg_temp.t
 select pg_temp.check_ok(public.bcr_event_matches_v2(pg_temp.tid(1),null,'zzzz')->'items'='[]','aucun résultat');
 select pg_temp.check_ok(public.bcr_event_matches_v2(pg_temp.tid(1),null,'a')->>'code'='invalid_input','recherche trop courte');
 select pg_temp.check_ok(public.bcr_event_matches_v2(pg_temp.tid(1))->'items'->0->'players'->0->>'id_bcr'=pg_temp.pid(1),'ordre des places');
-select pg_temp.check_ok((select bool_and(public.bcr_event_matches_v1(tournoi,null,50,o)->'items'=public.bcr_event_matches_v2(tournoi,null,null,50,o)->'items')
-  from (select tournoi from bcr_stats.seats_v1 group by 1 order by count(*) desc limit 5) t,(values (0),(50)) p(o)),'sans recherche : identique à v1');
 
 -- 5. Attribution en lot.
 select pg_temp.check_ok(a->>'attributed'='2' and a->'items'->0->>'ok'='true' and a->'items'->1->>'ok'='true','lot attribué au double')

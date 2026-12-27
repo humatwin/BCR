@@ -307,7 +307,7 @@ Non vérifié : suites comportementales de 31 à 35, retraits, appel HTTP réel 
 
 [Guide](docs/etape-16-photographes.md). Plan validé par le propriétaire sans les parents (étape 17). Migration 28 (`bcr_photo_tools_v1`) installée sur staging le 2026-12-17, puis deux correctifs de `bcr_event_matches_v2` (`bcr_photo_tools_v1_matches_fast`, `bcr_photo_tools_v1_matches_discipline`) ; le fichier contient l'état final. Numéro 28 choisi car 22 à 27 sont pris ou réservés par d'autres travaux (divisions, favoris, face-à-face, avatars, circuits, tournois à venir, annonces). Quatre tables privées sous RLS (60 tables bcr_app, toutes sous RLS), douze RPC pour les sessions, service média étendu (`POST /bcr_photo_session_reserve_v1`).
 
-Staging : suite 28 réussie dans une transaction annulée (droits, séances, lot avec doublon et lots invalides, recherche, lots d'attribution et de publication, retrait avec masquage d'un mineur, annulation, refus, acceptation, notifications, plafond quotidien, purge en cascade). La vérification d'égalité avec v1, ajoutée ensuite à la suite, a été jouée à part. `bcr_event_matches_v2` sans recherche identique à v1 sur les cinq plus gros tournois (deux pages) et avec filtre de jour ; recherche sur le plus gros tournoi (2 432 places) en 10 ms environ, contre 200 ms avant correctif. Retrait protégé vérifié : refus avec une séance ; retrait à vide rendant `notification_text`, `bcr_media_upload_v1`, `bcr_media_publish_v1` et `bcr_media_ready_v1` identiques (md5) à l'état d'avant 28, annulé. Après coup : un administrateur, aucune séance, demande, photo ni compte de test. Node : `media.test.mjs` 24/24, `npm test` 49/49. Production inchangée, aucun cron, aucun coût.
+Staging : suite 28 réussie dans une transaction annulée (droits, séances, lot avec doublon et lots invalides, recherche, lots d'attribution et de publication, retrait avec masquage d'un mineur, annulation, refus, acceptation, notifications, plafond quotidien, purge en cascade). La vérification d'égalité avec v1 a été jouée à part (retirée de la suite le 2026-12-27 : elle l'arrêtait sur un refus de droits). `bcr_event_matches_v2` sans recherche identique à v1 sur les cinq plus gros tournois (deux pages) et avec filtre de jour ; recherche sur le plus gros tournoi (2 432 places) en 10 ms environ, contre 200 ms avant correctif. Retrait protégé vérifié : refus avec une séance ; retrait à vide rendant `notification_text`, `bcr_media_upload_v1`, `bcr_media_publish_v1` et `bcr_media_ready_v1` identiques (md5) à l'état d'avant 28, annulé. Après coup : un administrateur, aucune séance, demande, photo ni compte de test. Node : `media.test.mjs` 24/24, `npm test` 49/49. Production inchangée, aucun cron, aucun coût.
 
 Non vérifié : suites 11 à 13 (elles exigent un staging vide), appel HTTP avec un vrai JWT, transfert TUS réel d'un lot vers Storage.
 
@@ -498,6 +498,15 @@ La production est au forfait gratuit, sans sauvegarde automatique. JN a choisi u
 Tests sur PostgreSQL 16 local avec une base fictive : copie, second passage sans effet, rotation, restauration (comptes identiques), table manquante refusée. Base inchangée, aucun coût.
 
 Activée par JN le 2026-12-26 : première copie réelle à 10 h 35 (18,8 Mo). Essai de restauration local : 192 tables avec données sur 192, comptes identiques à la production (59 comptes, 38 fiches associées, 75 940 participations, 17 669 résultats, 24 715 cotes). Deux index `pg_trgm` manquaient dans l'essai ; il active maintenant cette extension. Non vérifié : première copie automatique du lendemain et restauration dans un projet Supabase.
+
+## Purge des tests • 2026-12-27
+
+À la demande de JN. Aucune migration ni fonction ne change, rien n'est exécuté sur staging ou en production (lectures seules sur staging).
+
+- Retirés : `api/test_scraping.py` (aucune vérification, réseau réel), empreintes figées de 31 à 36 (en échec permanent depuis que `bcr-media` accepte la production), mesures de volume 01, 03 et 09, course à deux connexions `profile_race` (l'index unique `one_owner` la garantit), comparaison de 49 avec ses anciennes versions.
+- Corrigés : 12 suites SQL affichaient leurs échecs mais se terminaient comme réussies ; 55 et 57 annonçaient leur succès par une erreur ; 47 et 50 dépendaient du taux de commission du moment ; 28 s'arrêtait avant la fin ; 61 échouait si la base était lente. Une suite SQL réussit maintenant si et seulement si `psql -v ON_ERROR_STOP=1` sort avec 0.
+- Accélérés : suite 18, 21 s à 0,3 s ; vidéo, environ 20 s à 6 s, avec le même rendu réel par ffmpeg.
+- Vérifié sur PostgreSQL 16 local jetable (migrations 01 à 63), trois passages. Suite 15 : tout passe sauf le dernier contrôle, qui demande le déclencheur RLS de Supabase, absent en local. Non rejouées faute de données réelles : 25, 37, 42, 44, 45, 46, 59 et 61. Pour 37, 44, 45 et 46, seule la nouvelle fin de suite a été essayée.
 
 ## Recalcul des statistiques sans relecture du registre • 2026-12-27
 

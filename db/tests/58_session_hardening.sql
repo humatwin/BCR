@@ -95,5 +95,9 @@ select pg_temp.check_ok(has_function_privilege('anon','public.bcr_avatars_v1(tex
   and not has_function_privilege('authenticated','public.bcr_web_handoff_redeem_v1(text)','execute')
   and has_function_privilege('service_role','public.bcr_web_handoff_redeem_v1(text)','execute'),'droits');
 
-select coalesce(string_agg(label,', ' order by n),'OK : 18 vérifications') as resultat from pg_temp.failures;
+do $$ declare f text; begin
+  select string_agg(label,' | ' order by n) into f from pg_temp.failures;
+  if f is not null then raise exception 'Suite 58 ÉCHEC : %',f; end if;
+end $$;
+select 'OK' as resultat;
 rollback;

@@ -5,6 +5,8 @@ do $$ begin
  if to_regprocedure('public.bcr_photo_guest_checkout_v1(uuid,text)') is null then raise exception 'Migration 50 requise'; end if;
  if exists(select from auth.users where id=md5('bcr-49-1')::uuid) then raise exception 'Compte de test 49 présent'; end if;
 end $$;
+-- Le taux en vigueur est un réglage : fixé ici à 10 % pour vérifier le calcul, quel que soit le taux du moment.
+update bcr_app.photo_sale_settings set commission_bps=1000 where singleton;
 create temporary table failures(n serial,label text);
 create function pg_temp.check_ok(ok boolean, label text) returns void language plpgsql as $$
 begin if ok is not true then insert into pg_temp.failures(label) values(label); end if; end $$;
@@ -145,6 +147,9 @@ select pg_temp.login(2);
 select pg_temp.check_ok(public.bcr_photo_checkout_v1(pg_temp.m(1))->>'ok'='true','caisse membre inchangée');
 reset role;
 
-select label as echec from failures order by n;
-select count(*) as echecs from failures;
+do $$ declare f text; begin
+  select string_agg(label,' | ' order by n) into f from pg_temp.failures;
+  if f is not null then raise exception 'Suite 50 ÉCHEC : %',f; end if;
+end $$;
+select 'OK' as resultat;
 rollback;

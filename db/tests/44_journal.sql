@@ -187,5 +187,9 @@ select pg_temp.check_ok(pg_temp.g('cur')->>'ok'='true','mois courant généré')
 select pg_temp.check_ok(public.bcr_admin_journal_save_v1((pg_temp.g('cur')->'edition'->>'id')::uuid,1,
   jsonb_build_object('publish_at',statement_timestamp()+interval '1 hour'))->>'field'='publish_at','mois courant : parution avant la fin refusée');
 
-select coalesce(string_agg(label,' | ' order by n),'OK')||' · génération '||(pg_temp.g('gen_ms')#>>'{}')||' ms' as result from pg_temp.failures;
+do $$ declare f text; begin
+  select string_agg(label,' | ' order by n) into f from pg_temp.failures;
+  if f is not null then raise exception 'Suite 44 ÉCHEC : %',f; end if;
+end $$;
+select 'OK · génération '||(pg_temp.g('gen_ms')#>>'{}')||' ms' as result;
 rollback;

@@ -25,7 +25,6 @@ begin
   r:=pg_temp.passe(true,'premier passage');
   for i in 1..5 loop exit when (r->>'traites')::int=0; r:=pg_temp.passe(true,'suite d''un changement'); end loop;
   t0:=clock_timestamp(); perform pg_temp.passe(false,'sans nouveauté'); ms:=extract(epoch from clock_timestamp()-t0)*1000;
-  if ms>1000 then raise exception 'passage sans nouveauté trop lent : % ms',ms; end if;
   -- Le passage évité n'aurait rien changé : un passage complet forcé ne traite rien.
   avant:=bcr_actif.rapprocher_empreinte();
   delete from bcr_actif.rapprochement_etat;

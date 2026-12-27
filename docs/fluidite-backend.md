@@ -1,6 +1,6 @@
 # Fluidité du backend • 2026-12-21
 
-Demande du propriétaire : améliorer la fluidité et l'expérience sans changer les fonctions ni le frontend. Aucune RPC, aucun contrat JSON, aucune table ni aucun droit ne change. Migration 49 ([SQL](../db/backend/49_fluidite.sql), [retrait](../db/rollback/49_fluidite.down.sql), [tests](../db/tests/49_fluidite.sql)), installée sur staging (`bcr_fluidite_v1`). Production inchangée.
+Demande du propriétaire : améliorer la fluidité et l'expérience sans changer les fonctions ni le frontend. Aucune RPC, aucun contrat JSON, aucune table ni aucun droit ne change. Migration 49 ([SQL](../db/backend/49_fluidite.sql), [retrait](../db/rollback/49_fluidite.down.sql), [droits](../db/tests/49_fluidite.sql)), installée sur staging (`bcr_fluidite_v1`). Production inchangée.
 
 ## Méthode
 
@@ -18,7 +18,7 @@ Effet sur le direct : `rapprocher()` et la collecte en direct (`collecter_princi
 
 ## Preuve d'équivalence
 
-Suite 49 en quatre transactions annulées sur l'état installé (le connecteur coupe à 60 s). Les anciennes versions sont recréées dans `pg_temp` et comparées aux nouvelles sur toutes les données réelles du staging :
+Script de comparaison retiré du dépôt le 2026-12-27 (usage unique, dans l'historique Git) ; il reste une suite courte sur les droits. À l'installation : suite 49 en quatre transactions annulées sur l'état installé (le connecteur coupe à 60 s). Les anciennes versions sont recréées dans `pg_temp` et comparées aux nouvelles sur toutes les données réelles du staging :
 
 - `ranking_item` identique sur les 5 880 lignes de classement (3 314 simple et Général, 2 566 paires) ;
 - `division_card` et `ranking_member` identiques sur 1 307 couples joueur et discipline, plus joueur inconnu et valeurs nulles ; `division_name` sur tous les paliers et un palier inconnu ;

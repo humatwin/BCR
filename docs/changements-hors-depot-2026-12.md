@@ -4,7 +4,7 @@ Le propriétaire a fait évoluer BCR-staging avec un autre assistant entre le 17
 
 ## Provenance et contrôle
 
-Chaque fichier `db/backend/31` à `36` contient, sous la ligne `-- ---- SQL appliqué ----`, le SQL enregistré dans `supabase_migrations.schema_migrations` sur staging, identique à l'octet près. `node --test db/tests/31_36_integrity.test.mjs` vérifie les empreintes md5 (9 tests). [31_36_staging_check.sql](../db/tests/31_36_staging_check.sql) contrôle staging en lecture seule (15 contrôles : empreintes des fonctions, droits, RLS, schéma privé fermé, tâche cron). Le 2026-12-20, les deux sont réussis.
+Chaque fichier `db/backend/31` à `36` contient, sous la ligne `-- ---- SQL appliqué ----`, le SQL enregistré dans `supabase_migrations.schema_migrations` sur staging, identique à l'octet près. Les empreintes md5 et l'état de staging ont été contrôlés le 2026-12-20, sans écart ; ces deux contrôles ponctuels sont dans l'historique Git. [31_36_rights.sql](../db/tests/31_36_rights.sql) garde les contrôles durables, en lecture seule : droits, RLS et schéma privé fermé.
 
 | N° | Fichier | Nom sur staging | Appliquée (UTC) |
 | --- | --- | --- | --- |
