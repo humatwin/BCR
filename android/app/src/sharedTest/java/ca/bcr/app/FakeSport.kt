@@ -93,14 +93,14 @@ internal object FakeSport {
 
     private val edition get() = """{"ok":true,"edition":{"month":"2026-12-01","month_name":{"fr":"décembre 2026","en":"December 2026"},
         "title":{"fr":"Un mois serré","en":"A tight month"},"intro":{"fr":"Trois tournois et beaucoup de matchs en trois manches.","en":"Three tournaments and many three-game matches."},
-        "matches":412,"cover":{"player":{"id_bcr":"${id(7)}","name":"${name(7)}"},"caption":{"fr":"Première place après sept victoires de suite.","en":"First place after seven wins in a row."}},
+        "matches":412,"cover":{"player":{"id_bcr":"${id(7)}","name":"${name(7)}"},"caption":{"fr":"Première place après sept victoires de suite.","en":"First place after seven wins in a row."},"clip":${FakeClips.clip(3)}},
         "mentions":[
           {"type":"most_active","title":{"fr":"Joueur le plus actif","en":"Most active player"},"rank":1,"players":[{"id_bcr":"${id(7)}","name":"${name(7)}"}],"detail":{"fr":"18 matchs","en":"18 matches"}},
           {"type":"most_active","title":{"fr":"Joueur le plus actif","en":"Most active player"},"rank":2,"players":[{"id_bcr":"${id(8)}","name":"${name(8)}"}],"detail":{"fr":"16 matchs","en":"16 matches"}},
           {"type":"closest_match","title":{"fr":"Match le plus serré","en":"Closest match"},"rank":1,
            "players":[{"id_bcr":"${id(2)}","name":"${name(2)}"},{"id_bcr":"${id(5)}","name":"${name(5)}"}],
            "games":[[21,19],[19,21],[24,22]],"winner":"A","match":{"event":"${FakeEvents.event(3)}","event_title":"Tournoi fictif","day":"2026-12-06","match":"m1","draw":"SM A"}}],
-        "highlights":[],
+        "highlights":[{"id":"h1","clip":${FakeClips.clip(1)},"caption":{"fr":"La finale fictive","en":"The fictional final"}},{"id":"h2","clip":null},{"id":"h3","clip":${FakeClips.clip(2)}}],
         "rankings":{"elite":[{"board":"MS","board_name":{"fr":"Simple masculin","en":"Men's singles"},"total":120,"items":${ranks(5)}}],
           "provinces":[{"area":"QC","lists":[{"board":"MS","board_name":{"fr":"Simple masculin","en":"Men's singles"},"total":60,"items":${ranks(3)}}]}],
           "ages":[{"age":"U19","lists":[{"board":"WS","board_name":{"fr":"Simple féminin","en":"Women's singles"},"total":20,"items":${ranks(3)}}]}]}}}"""

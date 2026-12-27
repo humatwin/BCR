@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reels">Highlights</string>
+    <string name="reels_open">Watch the video</string>
+    <string name="reels_close">Close highlights</string>
+    <string name="reels_next">Swipe up</string>
+    <string name="reels_pause">Pause</string>
+    <string name="reels_play">Resume playback</string>
+    <string name="reels_position">Video %1$d of %2$d</string>
+    <string name="reels_failed">Video unavailable</string>
+    <string name="reels_mine">Your best moment</string>
+</resources>

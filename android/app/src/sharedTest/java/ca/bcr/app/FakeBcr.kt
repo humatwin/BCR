@@ -3,6 +3,8 @@ package ca.bcr.app
 import ca.bcr.app.data.Failure
 import ca.bcr.app.data.SecretStore
 import ca.bcr.app.data.Transport
+import ca.bcr.app.reels.ClipLink
+import ca.bcr.app.reels.ClipStore
 import java.io.File
 import java.io.IOException
 import java.util.Base64
@@ -77,6 +79,7 @@ internal class FakeBcr : Interceptor {
     private var serial = 0
 
     /** Remplace une réponse : `null` laisse le faux serveur répondre. */
+    val clips = FakeClips()
     @Volatile var before: (Call) -> Pair<Int, String>? = { null }
     /** Appelé après l’exécution : lancer une exception simule une réponse perdue. */
     @Volatile var after: (Call) -> Unit = {}
@@ -169,6 +172,7 @@ internal class FakeBcr : Interceptor {
             val own = user?.athlete?.let { call.path == "/storage/v1/object/bcr-avatars/$it/avatar.jpg" } == true
             return if (own) 200 to "{}" else 400 to "{}"
         }
+        clips.reply(call)?.let { return it }
         (FakeEvents.reply(call) ?: FakeSport.reply(call) ?: FakePlayers.reply(call))?.let { return 200 to it }
         if (user == null) return if (call.name == "bcr_me_v1") 200 to """{"ok":true,"state":"guest","roles":[]}""" else 401 to "{}"
         if (user !in users) return denied("session_required")
@@ -234,11 +238,12 @@ internal class Rig(
     val secrets: SecretStore = MemoryStore(),
     caches: List<File> = emptyList(),
     now: () -> Long = System::currentTimeMillis,
+    clips: (ClipLink) -> ClipStore? = { null },
 ) {
     private val http = OkHttpClient.Builder().addInterceptor(server).build()
     private val base = "https://essai.supabase.co/".toHttpUrl()
     val services = Services(
-        base, Transport(base, "sb_publishable_essai", http), secrets, caches, scope, now,
+        base, Transport(base, "sb_publishable_essai", http), secrets, caches, scope, now, clips = clips,
     )
     val auth = services.auth
     val vault = services.vault

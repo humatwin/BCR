@@ -65,6 +65,7 @@ import ca.bcr.app.players.PlayerScreen
 import ca.bcr.app.players.PlayerViewModel
 import ca.bcr.app.rankings.RankingsScreen
 import ca.bcr.app.rankings.RankingsViewModel
+import ca.bcr.app.reels.LocalClips
 import ca.bcr.app.settings.SettingsScreen
 import ca.bcr.app.settings.SettingsViewModel
 import kotlinx.serialization.Serializable
@@ -106,7 +107,7 @@ internal fun BcrMain(
     val mineModel = viewModel { MineViewModel(services.client, services.people) }
     val mine by mineModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(own) { mineModel.show(own) }
-    CompositionLocalProvider(LocalFaces provides faces) {
+    CompositionLocalProvider(LocalFaces provides faces, LocalClips provides services.clips) {
         SpaceNavigation(Route.serializer(), bar = { space, select -> BcrBar(space, select) }) { space, route, push, back ->
             val leave = back ?: {}
             val fiche: @Composable (String, @Composable (PlayerViewModel, PlayerLinks) -> Unit) -> Unit = { id, screen ->

@@ -81,10 +81,11 @@ internal fun BcrGauge(value: Float, color: Color, modifier: Modifier = Modifier)
 
 /**
  * Écran par-dessus tout, fermé par le geste de retour. Une fenêtre repart de la langue et de la
- * taille du système : celles de l’app sont remises en place.
+ * taille du système : celles de l’app sont remises en place. Sans [inset], le contenu occupe tout
+ * l’écran et place lui-même ses commandes hors des barres du système.
  */
 @Composable
-internal fun BcrOverlay(onClose: () -> Unit, content: @Composable () -> Unit) {
+internal fun BcrOverlay(onClose: () -> Unit, inset: Boolean = true, content: @Composable () -> Unit) {
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
     val density = LocalDensity.current
@@ -92,7 +93,7 @@ internal fun BcrOverlay(onClose: () -> Unit, content: @Composable () -> Unit) {
         CompositionLocalProvider(
             LocalContext provides context, LocalConfiguration provides configuration, LocalDensity provides density,
         ) {
-            Box(Modifier.fillMaxSize().background(Color.Black).safeDrawingPadding()) { content() }
+            Box(Modifier.fillMaxSize().background(Color.Black).then(if (inset) Modifier.safeDrawingPadding() else Modifier)) { content() }
         }
     }
 }

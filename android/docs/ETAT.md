@@ -1,10 +1,10 @@
 # BCR Android · Reprise du travail
 
-**Étapes 0 à 6 réalisées. Le propriétaire a autorisé l’enchaînement des étapes suivantes, sans attendre son accord entre chacune.**
+**Étapes 0 à 7 réalisées. Le propriétaire a autorisé l’enchaînement des étapes suivantes, sans attendre son accord entre chacune.**
 
 27 décembre 2026 · `/Users/jeen.nico/BCR-android` · branche `android`
 
-[Plan](PLAN.md) · [Tableau des écrans](AUDIT.md) · [Vérifications de l’étape 0](VERIFICATIONS.md) · [Vérifications de l’étape 2](VERIFICATIONS-ETAPE2.md) · [Vérifications de l’étape 3](VERIFICATIONS-ETAPE3.md) · [Vérifications de l’étape 4](VERIFICATIONS-ETAPE4.md) · [Vérifications de l’étape 5](VERIFICATIONS-ETAPE5.md) · [Vérifications de l’étape 6](VERIFICATIONS-ETAPE6.md) · [Bibliothèques](DEPENDANCES.md) · [Textes FR/EN](TEXTES-FR-EN.md) · [Appels serveur](CONTRATS.md) · [Besoins serveur](BESOINS-SERVEUR.md) · [Décisions](DECISIONS.md)
+[Plan](PLAN.md) · [Tableau des écrans](AUDIT.md) · [Vérifications de l’étape 0](VERIFICATIONS.md) · [Vérifications de l’étape 2](VERIFICATIONS-ETAPE2.md) · [Vérifications de l’étape 3](VERIFICATIONS-ETAPE3.md) · [Vérifications de l’étape 4](VERIFICATIONS-ETAPE4.md) · [Vérifications de l’étape 5](VERIFICATIONS-ETAPE5.md) · [Vérifications de l’étape 6](VERIFICATIONS-ETAPE6.md) · [Vérifications de l’étape 7](VERIFICATIONS-ETAPE7.md) · [Bibliothèques](DEPENDANCES.md) · [Textes FR/EN](TEXTES-FR-EN.md) · [Appels serveur](CONTRATS.md) · [Besoins serveur](BESOINS-SERVEUR.md) · [Décisions](DECISIONS.md)
 
 ## Fait
 
@@ -57,14 +57,21 @@
 - 134 tests unitaires et 40 tests sur appareil réussis, sur Android 8 et Android 17. [Détail, captures et limites](VERIFICATIONS-ETAPE6.md).
 - Aucune modification du serveur, de l’app iPhone, de `main` ou de la production.
 
+### Étape 7 · Moments forts
+
+- Rangée d’accueil, couverture et section du Journal, « Ton meilleur moment », lecteur vertical plein écran avec pause, boucle, reprise et préparation des suivants. En français et en anglais.
+- 139 tests unitaires et 48 tests sur appareil réussis, sur Android 8 et Android 17. [Détail, captures et limites](VERIFICATIONS-ETAPE7.md).
+- Aucune modification du serveur, de l’app iPhone, de `main` ou de la production.
+
 ## En cours
 
-Étape 7, Moments forts.
+Étape 8, Partage et alertes.
 
 ## Bloqué ou à confirmer
 
 - **Mot de passe oublié.** Codé et testé avec un faux serveur. L’essai réel est reporté avec l’accord du propriétaire, à faire avant la sortie de l’app. Staging doit d’abord avoir un service d’envoi SMTP et le [modèle avec code](BESOINS-SERVEUR.md).
 - **Vignettes de photos.** La grille montre des tuiles numérotées tant que le serveur signe [un seul lien à la fois](BESOINS-SERVEUR.md).
+- **Moments forts réels.** Staging n’en publie aucun. La lecture est prouvée avec un faux serveur et une vidéo locale.
 - **Une demande par page** n’est pas atteinte pour les listes de joueurs, faute d’une [réponse serveur plus complète](BESOINS-SERVEUR.md).
 - La variante production est déclarée avec son propre identifiant, mais désactivée. Elle n’a jamais été compilée. Avant de l’activer, lui donner son nom d’app, car « BCR Staging » est commun aux deux variantes.
 - Les [dépendances de staging](BESOINS-SERVEUR.md) et le périmètre à confirmer (photographe, widgets, mentions Apple, direct généralisé) restent inchangés. Les achats et l’Analyste restent en V2.
@@ -87,6 +94,6 @@ Pour l’étape 2, les mêmes rôles ont utilisé `/Users/jeen.nico/BCR-android-
 
 ## Prochaine étape autorisable
 
-**L’étape 7**, puis les suivantes dans l’ordre du [plan](PLAN.md). Staging uniquement. Une question qui demande le propriétaire est notée, puis réunie dans un bilan.
+**L’étape 8**, puis les suivantes dans l’ordre du [plan](PLAN.md). Staging uniquement. Une question qui demande le propriétaire est notée, puis réunie dans un bilan.
 
 Reprendre dans ce clone sans le recréer. Aucun changement iPhone, serveur, production ou `main`. L’envoi sur la branche `android` est autorisé à la fin de chaque étape. Aucune fusion dans `main`, aucun achat ni publication sans accord. Un seul assistant à la fois dans ce dossier.

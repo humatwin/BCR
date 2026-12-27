@@ -1,5 +1,11 @@
 # Bibliothèques
 
+## Ajout de l’étape 7
+
+| Choix | Usage |
+|---|---|
+| [Media3](https://developer.android.com/jetpack/androidx/releases/media3) 1.10.2, `media3-exoplayer` et `media3-ui-compose` | Lire les moments forts, les garder sur l’appareil et préparer les suivants. Apache 2.0. Sa permission `WAKE_LOCK` est fusionnée au manifeste, mais l’app ne s’en sert pas pour lire. |
+
 ## Ajout de l’étape 4
 
 | Choix | Usage |

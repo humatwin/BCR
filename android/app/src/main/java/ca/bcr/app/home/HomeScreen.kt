@@ -90,6 +90,8 @@ import ca.bcr.app.live.LiveScreen
 import ca.bcr.app.live.LiveViewModel
 import ca.bcr.app.players.DivisionLabel
 import ca.bcr.app.players.Mine
+import ca.bcr.app.reels.ClipRow
+import ca.bcr.app.reels.Reels
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.delay
 
@@ -121,6 +123,8 @@ internal fun HomeScreen(
     var watching by rememberSaveable { mutableStateOf<String?>(null) }
     FollowLive(live, watching != null)
     watching?.let { LiveScreen(live, it) { watching = null } }
+    var reel by rememberSaveable { mutableStateOf<String?>(null) }
+    if (state.clips.isNotEmpty()) reel?.let { Reels(state.clips, it) { reel = null } }
     LaunchedEffect(state.opening) {
         state.opening?.let {
             model.opened()
@@ -142,6 +146,12 @@ internal fun HomeScreen(
             Carousel(state, model::showPhoto, onWeb)
             JournalCard(state.journal, onEdition, onArchive)
             MyRating(mine)
+            if (state.clips.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(BcrSpace.Md)) {
+                    BcrSection(stringResource(R.string.reels))
+                    ClipRow(state.clips) { reel = it.id }
+                }
+            }
             Column(verticalArrangement = Arrangement.spacedBy(BcrSpace.Md)) {
                 BcrSection(stringResource(R.string.home_players))
                 PlayersCard(onPlayers)

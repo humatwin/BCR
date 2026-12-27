@@ -30,13 +30,14 @@ class LanguageScreenTest {
         }
     }
 
-    @Test fun onlyTheInternetPermissionIsRequested() {
+    @Test fun onlyJustifiedPermissionsAreRequested() {
         assertEquals("ca.bcr.app.staging", rule.activity.packageName)
         val asked = rule.activity.packageManager
             .getPackageInfo(rule.activity.packageName, PackageManager.GET_PERMISSIONS).requestedPermissions.orEmpty()
-        // La seconde est ajoutée par AndroidX pour ses récepteurs internes.
+        // L’état du réseau sert à respecter l’économie de données. Media3 ajoute WAKE_LOCK, AndroidX la dernière.
         assertEquals(
-            setOf("android.permission.INTERNET", "${rule.activity.packageName}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"),
+            setOf("INTERNET", "ACCESS_NETWORK_STATE", "WAKE_LOCK").map { "android.permission.$it" }.toSet() +
+                "${rule.activity.packageName}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
             asked.toSet(),
         )
     }

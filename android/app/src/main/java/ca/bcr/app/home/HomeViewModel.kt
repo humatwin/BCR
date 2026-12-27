@@ -9,6 +9,8 @@ import ca.bcr.app.data.SecretStore
 import ca.bcr.app.events.eventId
 import ca.bcr.app.journal.JournalHome
 import ca.bcr.app.players.isPlayerId
+import ca.bcr.app.reels.Clip
+import ca.bcr.app.reels.ClipsReply
 import java.net.URI
 import java.net.URISyntaxException
 import java.util.Base64
@@ -60,6 +62,7 @@ internal data class HomeState(
     val announcements: List<Announcement> = emptyList(),
     val photos: Map<String, ByteArray> = emptyMap(),
     val journal: JournalHome = JournalHome(),
+    val clips: List<Clip> = emptyList(),
     val refreshing: Boolean = false,
     /** Édition toute fraîche à ouvrir d’elle-même, une seule fois par appareil. */
     val opening: String? = null,
@@ -78,8 +81,10 @@ internal class HomeViewModel(
     private var locale: String? = null
     private var newsAt: Long? = null
     private var journalAt: Long? = null
+    private var clipsAt: Long? = null
     private var news: Job? = null
     private var journal: Job? = null
+    private var clips: Job? = null
     private var pull: Job? = null
     private val asked = mutableSetOf<String>()
 
@@ -94,6 +99,7 @@ internal class HomeViewModel(
         }
         if (!fresh(newsAt)) loadNews(locale)
         if (!fresh(journalAt)) loadJournal()
+        if (!fresh(clipsAt)) loadClips()
     }
 
     fun refresh() {
@@ -101,7 +107,7 @@ internal class HomeViewModel(
         if (pull?.isActive == true) return
         current.update { it.copy(refreshing = true) }
         pull = viewModelScope.launch {
-            joinAll(loadNews(locale), loadJournal())
+            joinAll(loadNews(locale), loadJournal(), loadClips())
             current.update { it.copy(refreshing = false) }
         }
     }
@@ -155,6 +161,15 @@ internal class HomeViewModel(
         } catch (_: Failure) {
         }
     }.also { journal = it }
+
+    private fun loadClips(): Job = clips?.takeIf { it.isActive } ?: viewModelScope.launch {
+        try {
+            val items = client.call("bcr_highlights_v1", ClipsReply.serializer(), mapOf("p_limit" to JsonPrimitive(4))).items
+            clipsAt = now()
+            current.update { it.copy(clips = items.filter(Clip::usable)) }
+        } catch (_: Failure) {
+        }
+    }.also { clips = it }
 
     private fun fresh(at: Long?) = at != null && now() - at < Fresh
 

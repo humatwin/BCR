@@ -195,6 +195,9 @@ class PlayerFlowTest : FlowTest() {
         tap("Ton mois en chiffres")
         wait("COTES EN FIN DE MOIS")
         shoot("mois-en-chiffres-fr")
+        rule.onNodeWithText("TON MEILLEUR MOMENT").performScrollTo()
+        rule.onNodeWithContentDescription(FakeClips.title(4)).assertExists()
+        shoot("mois-meilleur-moment-fr")
         assertEquals(1, server.count("bcr_ranking_position_v1"))
     }
 

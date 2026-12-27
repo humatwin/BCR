@@ -23,12 +23,13 @@ class HomeViewModelTest {
         val model = model()
         model.show("fr")
         loop.until { model.state.value.announcements.size == 2 && server.count("bcr_journal_home_v1") == 1 }
-        loop.until { model.state.value.journal.next != null }
-        assertEquals(2, server.calls.size)
+        loop.until { model.state.value.journal.next != null && server.count("bcr_highlights_v1") == 1 }
+        loop.settle()
+        assertEquals(3, server.calls.size)
         loop.time.addAndGet(299_000)
         model.show("fr")
         loop.settle()
-        assertEquals(2, server.calls.size)
+        assertEquals(3, server.calls.size)
         model.show("en")
         loop.until { model.state.value.announcements.singleOrNull()?.locale == "en" }
         assertEquals(listOf("fr", "en"), locales())
@@ -100,5 +101,22 @@ class HomeViewModelTest {
         assertEquals(FakeSport.id(7), player(FakeSport.id(7)))
         for (bad in listOf(null, "", "BCR-1", "https://bcrapp.ca", FakeSport.id(7) + "/x")) assertNull(bad, player(bad))
         assertNull(player(FakeSport.id(7), "event"))
+    }
+
+    @Test fun publishedHighlightsAreListedInOneRequest() {
+        server.clips.published = 4
+        val model = model()
+        model.show("fr")
+        loop.until { model.state.value.clips.size == 4 }
+        loop.settle()
+        // La liste seule : aucune signature, donc aucune demande par carte.
+        assertEquals(1, server.calls.toList().count { "highlight" in it.name })
+        // Un moment fort retiré disparaît à la lecture suivante.
+        server.clips.published = 1
+        model.refresh()
+        loop.until { model.state.value.clips.size == 1 }
+        server.before = { if (it.name == "bcr_highlights_v1") 200 to """{"items":[{"clip_id":"../x","title":{"fr":"T","en":"T"}},{"clip_id":3}]}""" else null }
+        model.refresh()
+        loop.until { model.state.value.clips.isEmpty() }
     }
 }

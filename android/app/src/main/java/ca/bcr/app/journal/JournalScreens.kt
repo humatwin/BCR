@@ -68,10 +68,15 @@ import ca.bcr.app.design.Format
 import ca.bcr.app.design.currentLocale
 import ca.bcr.app.design.elite
 import ca.bcr.app.design.english
+import ca.bcr.app.design.largeText
 import ca.bcr.app.design.opens
 import ca.bcr.app.design.spoken
 import ca.bcr.app.events.MatchRef
 import ca.bcr.app.events.opensMatch
+import ca.bcr.app.reels.Clip
+import ca.bcr.app.reels.ClipCard
+import ca.bcr.app.reels.ClipRow
+import ca.bcr.app.reels.Reels
 import ca.bcr.app.welcome.message
 import ca.bcr.app.welcome.text
 import ca.bcr.app.welcome.title
@@ -102,6 +107,8 @@ internal fun Around(content: @Composable () -> Unit) =
 @Composable
 private fun Edition(edition: JournalEdition, onArchive: () -> Unit, onMine: (() -> Unit)?) {
     val english = currentLocale().english
+    var reel by rememberSaveable { mutableStateOf<String?>(null) }
+    reel?.let { if (edition.reels.isNotEmpty()) Reels(edition.reels, it) { reel = null } }
     LazyColumn(
         Modifier.fillMaxSize(), contentPadding = PaddingValues(BcrSpace.Lg, BcrSpace.Lg, BcrSpace.Lg, BcrSpace.Section),
         verticalArrangement = Arrangement.spacedBy(BcrSpace.Md),
@@ -116,13 +123,22 @@ private fun Edition(edition: JournalEdition, onArchive: () -> Unit, onMine: (() 
                 edition.matches?.takeIf { it > 0 }?.let { BcrCaption(pluralStringResource(R.plurals.journal_matches, it, it)) }
             }
         }
-        edition.cover?.takeIf { it.player != null || !it.caption?.text(english).isNullOrEmpty() }?.let { cover ->
-            item("cover") { Cover(cover, english) }
+        edition.cover?.takeIf { it.player != null || it.clip?.usable == true || !it.caption?.text(english).isNullOrEmpty() }?.let { cover ->
+            item("cover") { Cover(cover, english) { reel = it.id } }
         }
         if (onMine != null) item("mine") { MineCard(onMine) }
         if (edition.mentions.isNotEmpty()) {
             item("mentions") { BcrSection(stringResource(R.string.journal_mentions), Modifier.padding(top = BcrSpace.Md)) }
             items(edition.groups) { Mentions(it, english) }
+        }
+        if (edition.clips.isNotEmpty()) {
+            item("clips") {
+                Column(Modifier.padding(top = BcrSpace.Md), verticalArrangement = Arrangement.spacedBy(BcrSpace.Md)) {
+                    BcrSection(stringResource(R.string.reels))
+                    val captions = edition.clips.associate { it.clip.id to it.caption?.text(english)?.ifEmpty { null } }
+                    ClipRow(edition.clips.map { it.clip }, { captions[it.id] }) { reel = it.id }
+                }
+            }
         }
         edition.rankings?.takeUnless { it.empty }?.let { rankings ->
             item("rankings") { BcrSection(stringResource(R.string.journal_rankings), Modifier.padding(top = BcrSpace.Md)) }
@@ -148,22 +164,33 @@ private fun Edition(edition: JournalEdition, onArchive: () -> Unit, onMine: (() 
 }
 
 @Composable
-private fun Cover(cover: JournalCover, english: Boolean) {
+private fun Cover(cover: JournalCover, english: Boolean, onClip: (Clip) -> Unit) {
     BcrHero(Modifier.opens(cover.player?.id)) {
         Column(Modifier.fillMaxWidth().padding(BcrSpace.Xl), verticalArrangement = Arrangement.spacedBy(BcrSpace.Md)) {
             BcrEyebrow(stringResource(R.string.journal_cover), color = Color.White)
-            cover.player?.let { player ->
-                val spoken = spoken(player.name, player.id)
-                BcrAvatar(72.dp, player.id, Color.White.copy(alpha = 0.6f))
-                Text(
-                    player.name.uppercase(), Modifier.clearAndSetSemantics { contentDescription = spoken },
-                    style = MaterialTheme.typography.displayMedium.elite(player.id),
-                )
+            val video: (@Composable (Modifier) -> Unit)? = cover.clip?.takeIf(Clip::usable)?.let { clip -> { ClipCard(clip, it) { onClip(clip) } } }
+            val wide = !largeText()
+            Row(horizontalArrangement = Arrangement.spacedBy(BcrSpace.Lg), verticalAlignment = Alignment.Bottom) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(BcrSpace.Md)) { CoverText(cover, english) }
+                if (wide) video?.invoke(Modifier)
             }
-            cover.caption?.text(english)?.takeIf { it.isNotEmpty() }?.let {
-                Text(it, color = Color.White.copy(alpha = 0.9f), style = MaterialTheme.typography.bodyLarge)
-            }
+            if (!wide) video?.invoke(Modifier)
         }
+    }
+}
+
+@Composable
+private fun CoverText(cover: JournalCover, english: Boolean) {
+    cover.player?.let { player ->
+        val spoken = spoken(player.name, player.id)
+        BcrAvatar(72.dp, player.id, Color.White.copy(alpha = 0.6f))
+        Text(
+            player.name.uppercase(), Modifier.clearAndSetSemantics { contentDescription = spoken },
+            style = MaterialTheme.typography.displayMedium.elite(player.id),
+        )
+    }
+    cover.caption?.text(english)?.takeIf { it.isNotEmpty() }?.let {
+        Text(it, color = Color.White.copy(alpha = 0.9f), style = MaterialTheme.typography.bodyLarge)
     }
 }
 

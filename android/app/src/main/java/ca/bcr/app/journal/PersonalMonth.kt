@@ -22,6 +22,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -60,6 +63,9 @@ import ca.bcr.app.design.english
 import ca.bcr.app.design.largeText
 import ca.bcr.app.players.Pool
 import ca.bcr.app.players.winRate
+import ca.bcr.app.reels.Clip
+import ca.bcr.app.reels.ClipCard
+import ca.bcr.app.reels.Reels
 import ca.bcr.app.welcome.message
 import ca.bcr.app.welcome.text
 import kotlinx.coroutines.Job
@@ -79,6 +85,7 @@ internal data class PersonalMonth(
     @Serializable(with = MonthRatings::class) val ratings: List<Rating> = emptyList(),
     val headline: Headline? = null,
     @SerialName("in_journal") val inJournal: Boolean? = null,
+    @SerialName("best_highlight") val best: Clip? = null,
 ) {
     @Serializable
     data class Stats(
@@ -225,6 +232,14 @@ private fun Month(month: PersonalMonth) {
             Column(verticalArrangement = Arrangement.spacedBy(BcrSpace.Md)) {
                 BcrSection(stringResource(R.string.journal_personal_ratings))
                 month.ratings.forEach { EndOfMonth(it) }
+            }
+        }
+        month.best?.takeIf(Clip::usable)?.let { clip ->
+            var open by rememberSaveable { mutableStateOf(false) }
+            if (open) Reels(listOf(clip), clip.id) { open = false }
+            Column(verticalArrangement = Arrangement.spacedBy(BcrSpace.Md)) {
+                BcrSection(stringResource(R.string.reels_mine))
+                ClipCard(clip) { open = true }
             }
         }
     }

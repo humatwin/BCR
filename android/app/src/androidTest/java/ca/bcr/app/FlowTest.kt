@@ -33,6 +33,8 @@ import androidx.compose.ui.unit.Density
 import androidx.test.espresso.Espresso
 import androidx.test.platform.app.InstrumentationRegistry
 import ca.bcr.app.design.BcrTheme
+import ca.bcr.app.reels.ClipLink
+import ca.bcr.app.reels.ClipStore
 import ca.bcr.app.settings.SettingsViewModel
 import ca.bcr.app.welcome.WelcomeViewModel
 import java.io.File
@@ -46,7 +48,11 @@ import org.junit.Rule
 abstract class FlowTest {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
     internal val server = FakeBcr()
-    internal val rig = Rig(server, CoroutineScope(SupervisorJob() + Dispatchers.Default))
+    internal val rig = Rig(server, CoroutineScope(SupervisorJob() + Dispatchers.Default), clips = { clips(it) })
+
+    /** Seuls les tests vidéo ont un lecteur. */
+    internal open fun clips(link: ClipLink): ClipStore? = null
+
     internal lateinit var welcome: WelcomeViewModel
     private var tag by mutableStateOf("fr")
 

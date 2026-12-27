@@ -5,6 +5,7 @@ import ca.bcr.app.data.Lossy
 import ca.bcr.app.data.Person
 import ca.bcr.app.events.MatchRef
 import ca.bcr.app.rankings.Move
+import ca.bcr.app.reels.Clip
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -18,8 +19,12 @@ internal object JournalMonth {
     }
 }
 
+/** [clip] manque quand le moment fort n’est plus publié : la couverture garde alors le joueur. */
 @Serializable
-internal data class JournalCover(val player: Person? = null, val caption: LocalizedName? = null)
+internal data class JournalCover(val player: Person? = null, val caption: LocalizedName? = null, val clip: Clip? = null)
+
+@Serializable
+internal data class JournalClip(val clip: Clip, val caption: LocalizedName? = null)
 
 /** Réponse de `bcr_journal_home_v1`. Les comptes à rebours sont rédigés par le serveur. */
 @Serializable
@@ -135,7 +140,13 @@ internal data class JournalEdition(
     val cover: JournalCover? = null,
     val rankings: JournalRankings? = null,
     @Serializable(with = JournalMentions::class) val mentions: List<JournalMention> = emptyList(),
+    @Serializable(with = JournalClips::class) val highlights: List<JournalClip> = emptyList(),
 ) {
+    val clips: List<JournalClip> get() = highlights.filter { it.clip.usable }.distinctBy { it.clip.id }
+    /** Vidéos du lecteur, dans l’ordre de l’édition. Celle de la couverture s’ajoute devant si elle manque. */
+    val reels: List<Clip>
+        get() = (listOfNotNull(cover?.clip?.takeIf { it.usable && clips.none { item -> item.clip.id == it.id } }) + clips.map { it.clip })
+
     /** Mentions réunies par type, dans l’ordre du serveur. */
     val groups: List<List<JournalMention>> get() = mentions.groupBy { it.type }.values.toList()
 }
@@ -155,4 +166,5 @@ internal object JournalRanks : Lossy<JournalRank>(JournalRank.serializer())
 internal object JournalLists : Lossy<JournalList>(JournalList.serializer())
 internal object JournalGroups : Lossy<JournalGroup>(JournalGroup.serializer())
 internal object JournalPeople : Lossy<Person>(Person.serializer())
+internal object JournalClips : Lossy<JournalClip>(JournalClip.serializer())
 internal object JournalMentions : Lossy<JournalMention>(JournalMention.serializer())

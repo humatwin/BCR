@@ -2,6 +2,18 @@
 
 [État](ETAT.md) · [Plan](PLAN.md) · [Audit de référence](AUDIT.md)
 
+## 27 décembre 2026 · Étape 7 · Moments forts
+
+| Sujet | Décision | Justification et portée |
+|---|---|---|
+| Section vide | Sans moment fort publié, la section est absente de l’accueil. | L’iPhone de staging montre « Bientôt ». Une carte sans contenu serait une commande factice. |
+| Affiches | Une rangée ne signe rien. Elle montre une carte rouge BCR, ou l’affiche déjà gardée après une ouverture. Le lecteur demande l’affiche de la vidéo ouverte. | Le serveur signe un fichier à la fois. Une affiche par carte serait une demande par élément. |
+| Préparation | Aucune vidéo préparée depuis l’accueil. Dans le lecteur, les deux suivantes au plus, une seconde après la première image. Rien en économie de données. | L’iPhone prépare de une à quatre vidéos dès l’accueil. Sur Android, seule une personne qui regarde consomme des données. |
+| Copie sur l’appareil | 200 Mo au plus, 30 jours sans lecture au plus, hors des sauvegardes. La vidéo se garde pendant sa lecture. Copie effacée avec le compte. | L’iPhone joue puis télécharge la même vidéo une seconde fois. Une vidéo retirée ne s’ouvre plus depuis une liste relue. |
+| Lien signé | Demandé au moment de lire, repris 45 s au plus, jamais écrit sur le disque. Adresse exacte du fichier demandé exigée. | Un lien vaut 60 s. Après un refus, le lecteur en demande un autre. |
+| Son | Un seul lecteur. Pause si une autre app prend le son ou si les écouteurs sont débranchés. La reprise attend un toucher. | Un seul son actif, sans surprise au retour. |
+| Décodage | Si le décodeur vidéo du téléphone échoue, celui d’Android prend le relais. | Échec constaté sur l’appareil d’essai Android 17. |
+
 ## 27 décembre 2026 · Étape 6
 
 **Autorisation reçue** · Enchaînement des étapes et envoi sur `android`, accordés par le propriétaire le 26 décembre au soir. Mêmes limites qu’à l’étape 5.

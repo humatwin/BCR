@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reels">Moments forts</string>
+    <string name="reels_open">Regarder la vidéo</string>
+    <string name="reels_close">Fermer les moments forts</string>
+    <string name="reels_next">Glisse vers le haut</string>
+    <string name="reels_pause">Mettre en pause</string>
+    <string name="reels_play">Reprendre la lecture</string>
+    <string name="reels_position">Vidéo %1$d sur %2$d</string>
+    <string name="reels_failed">Vidéo indisponible</string>
+    <string name="reels_mine">Ton meilleur moment</string>
+</resources>

@@ -16,6 +16,8 @@ import ca.bcr.app.home.HomeViewModel
 import ca.bcr.app.people.Favorites
 import ca.bcr.app.people.PeopleStore
 import ca.bcr.app.players.PhotoLink
+import ca.bcr.app.reels.ClipLink
+import ca.bcr.app.reels.ClipStore
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
@@ -43,6 +45,8 @@ internal class Services(
     val disk: CoroutineDispatcher = Dispatchers.IO,
     /** Efface les images publiques gardées sur l’appareil. */
     clearImages: () -> Unit = {},
+    /** Lecteur des moments forts, créé à la première ouverture. */
+    clips: (ClipLink) -> ClipStore? = { null },
 ) {
     val auth = AuthApi(transport, now)
     val vault = AuthVault(secrets, auth, scope, now)
@@ -53,6 +57,7 @@ internal class Services(
     val events = Favorites("events", EventSummary.serializer(), EventSummary::id, secrets, account.state, scope, disk)
     val mine = MyEvents(client, account.state, scope, now)
     val photos = PhotoLink(client, base)
+    val clips by lazy { clips(ClipLink(client, base, now)) }
 
     init {
         account.onErase = { user ->
@@ -61,6 +66,7 @@ internal class Services(
             withContext(disk) {
                 secrets.delete(HomeViewModel.Opened)
                 clearImages()
+                this@Services.clips?.clear()
             }
         }
     }
@@ -83,6 +89,7 @@ class BcrApp : Application(), SingletonImageLoader.Factory {
                 images.memoryCache?.clear()
                 images.diskCache?.clear()
             },
+            clips = { ClipStore(this, it, File(noBackupFilesDir, "clips")) },
         )
     }
 

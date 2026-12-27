@@ -39,7 +39,7 @@ internal object FakePlayers {
                 .joinToString(",", """{"items":[""", "]}") { """{"media_id":"${media(it)}","published_at":"2026-12-01T12:00:00Z"}""" }
             "bcr_media_url_v1" -> """{"url":"https://essai.supabase.co/storage/v1/object/sign/bcr-previews/${text("p_media")}/watermarked?token=essai"}"""
             "bcr_journal_personal_v1" -> """{"month":"2026-12-01","month_name":{"fr":"décembre 2026","en":"December 2026"},
-                "player":{"id_bcr":"$player","name":"${FakeSport.name(rank(player!!))}"},"in_journal":true,
+                "player":{"id_bcr":"$player","name":"${FakeSport.name(rank(player!!))}"},"in_journal":true,"best_highlight":${FakeClips.clip(4)},
                 "headline":{"label":{"fr":"18 matchs","en":"18 matches"},"detail":{"fr":"Ton mois le plus actif","en":"Your busiest month"}},
                 "stats":{"matches":18,"wins":12,"losses":6,"tournaments":2,"games_won":27,"games_lost":15},
                 "ratings":[{"pool":"singles","rating":1768.2,"change":26.4,"provisional":false},{"pool":"mixed","rating":1512,"change":null,"provisional":true}]}"""
