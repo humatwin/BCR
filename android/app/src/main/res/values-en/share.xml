@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_profile">Share profile</string>
+    <string name="share_failed">Couldn’t prepare the image. Try again in a moment.</string>
+    <string name="share_tagline">Canada’s badminton rating</string>
+    <string name="share_best">Best BCR rating</string>
+    <string name="share_rate">%1$d%%</string>
+    <string name="share_won">win rate</string>
+    <string name="share_season">Last 12 months</string>
+    <string name="share_join">Join BCR</string>
+    <string name="share_join_detail">and find out your ranking in Canada.</string>
+</resources>

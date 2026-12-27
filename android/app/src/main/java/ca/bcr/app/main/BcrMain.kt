@@ -10,15 +10,19 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import ca.bcr.app.Services
 import ca.bcr.app.account.AccountState
 import ca.bcr.app.account.Me
+import ca.bcr.app.alerts.AlertsScreen
+import ca.bcr.app.alerts.Target
 import ca.bcr.app.design.BcrBar
 import ca.bcr.app.design.LocalFaces
 import ca.bcr.app.design.LocalOpenPlayer
@@ -68,6 +72,7 @@ import ca.bcr.app.rankings.RankingsViewModel
 import ca.bcr.app.reels.LocalClips
 import ca.bcr.app.settings.SettingsScreen
 import ca.bcr.app.settings.SettingsViewModel
+import ca.bcr.app.share.ShareButton
 import kotlinx.serialization.Serializable
 
 /** Écrans ouverts depuis un onglet. Seulement de quoi les rouvrir, jamais un nom de personne ni un jeton. */
@@ -75,6 +80,7 @@ import kotlinx.serialization.Serializable
 internal sealed interface Route : NavKey {
     @Serializable data object Players : Route
     @Serializable data object Settings : Route
+    @Serializable data object Alerts : Route
     @Serializable data class Journal(val month: String) : Route
     @Serializable data object Archive : Route
     @Serializable data class Player(val id: String) : Route
@@ -104,11 +110,25 @@ internal fun BcrMain(
     val options by settings.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val own = account.ownProfile
-    val mineModel = viewModel { MineViewModel(services.client, services.people) }
+    val mineModel = viewModel { MineViewModel(services.client, services.people, onPlaces = services.summary::publish) }
     val mine by mineModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(own) { mineModel.show(own) }
+    LifecycleStartEffect(account.user) {
+        services.alerts.opened()
+        onStopOrDispose {}
+    }
+    // Une alerte ou un widget choisit l’onglet. L’accueil et les classements finissent d’ouvrir la leur.
+    val target by services.alerts.target.collectAsStateWithLifecycle()
+    var asked by remember { mutableStateOf<Target?>(null) }
+    LaunchedEffect(target) { (target as? Target.Edition)?.let { services.opened(it.month) } }
     CompositionLocalProvider(LocalFaces provides faces, LocalClips provides services.clips) {
-        SpaceNavigation(Route.serializer(), bar = { space, select -> BcrBar(space, select) }) { space, route, push, back ->
+        SpaceNavigation(
+            Route.serializer(), bar = { space, select -> BcrBar(space, select) }, jump = target?.place,
+            onJump = {
+                asked = target
+                services.alerts.open(null)
+            },
+        ) { space, route, push, back ->
             val leave = back ?: {}
             val fiche: @Composable (String, @Composable (PlayerViewModel, PlayerLinks) -> Unit) -> Unit = { id, screen ->
                 Fiche(services, id, push, { if (account.signedIn) push(Route.Claim) else settings.welcome() }, screen)
@@ -125,15 +145,17 @@ internal fun BcrMain(
                             viewModel { LiveViewModel(services.client) }, services.mine, mine,
                             onEdition = { push(Route.Journal(it)) }, onArchive = { push(Route.Archive) },
                             onPlayers = { push(Route.Players) }, onWeb = { openWeb(context, it) },
+                            asked = (asked as? Target.Video)?.id, onAsked = { asked = null },
                         )
                         Space.Rankings -> RankingsScreen(
                             viewModel { RankingsViewModel(services.client, services.people) }, mine,
                             onMine = { mineModel.show(own, places = true) }, onPlayers = { push(Route.Players) },
+                            asked = (asked as? Target.Rankings)?.board, onAsked = { asked = null },
                         )
                         Space.Me -> if (own == null) {
                             MeScreen(account, stars, { push(Route.Players) }, { push(Route.Claim) }, { push(Route.Settings) })
                         } else {
-                            MyProfile({ push(Route.Settings) }) {
+                            MyProfile({ push(Route.Settings) }, { ShareButton(services.client, own) }) {
                                 fiche(own) { model, links ->
                                     val avatar = viewModel(key = "avatar:$own") { AvatarViewModel(services.client, services.people, own) }
                                     PlayerContent(model, own = true, claim = false, links) { AvatarEditor(own, avatar) }
@@ -149,8 +171,14 @@ internal fun BcrMain(
                     Route.Players -> PlayersScreen(viewModel { PlayersViewModel(services.client, services.people) }, stars, leave)
                     Route.Settings -> SettingsScreen(
                         account, options, settings, language, onLanguage,
-                        onProfile = { push(if (own == null) Route.Claim else Route.About) }, onBack = leave,
+                        onProfile = { push(if (own == null) Route.Claim else Route.About) },
+                        onAlerts = { push(Route.Alerts) }, onBack = leave,
                     )
+                    Route.Alerts -> {
+                        // La discipline proposée est celle du titulaire.
+                        LaunchedEffect(own) { mineModel.show(own, places = true) }
+                        AlertsScreen(services.alerts, services.device, own != null, mine.nearby?.board, leave)
+                    }
                     is Route.Journal -> EditionScreen(
                         viewModel { EditionViewModel(services.client, services.people, route.month) },
                         onArchive = { push(Route.Archive) }, onMine = own?.let { { push(Route.MyMonth(route.month)) } }, onBack = leave,
@@ -162,7 +190,7 @@ internal fun BcrMain(
                     is Route.Player -> fiche(route.id) { model, links ->
                         // L’association reste possible tant que la personne n’a pas de fiche.
                         val claim = own == null && (!account.signedIn || account.athlete)
-                        PlayerScreen(model, stars, route.id == own, claim, links, leave)
+                        PlayerScreen(model, stars, route.id == own, claim, links, { ShareButton(services.client, route.id) }, leave)
                     }
                     is Route.HeadToHead -> HeadToHeadScreen(
                         viewModel { DuelViewModel(services.client, services.people, route.player, route.opponent) }, leave,
@@ -196,6 +224,14 @@ internal fun BcrMain(
         }
     }
 }
+
+private val Target.place: Pair<Space, Route?>
+    get() = when (this) {
+        Target.Me -> Space.Me to null
+        is Target.Rankings -> Space.Rankings to null
+        is Target.Video, is Target.News -> Space.Home to null
+        is Target.Edition -> Space.Home to Route.Journal(month)
+    }
 
 /** Une fiche et ce qu’elle ouvre, dans l’onglet où elle se trouve. */
 @Composable

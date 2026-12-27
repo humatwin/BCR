@@ -128,10 +128,11 @@ internal fun PlayerScreen(
     own: Boolean,
     claim: Boolean,
     links: PlayerLinks,
+    share: @Composable () -> Unit,
     onBack: () -> Unit,
 ) {
     val state by model.state.collectAsStateWithLifecycle()
-    BcrPage(stringResource(R.string.player_screen), onBack, { state.profile?.let { Star(it.person, stars) } }) {
+    BcrPage(stringResource(R.string.player_screen), onBack, { state.profile?.let { Star(it.person, stars); share() } }) {
         PlayerContent(model, own, claim, links)
     }
 }

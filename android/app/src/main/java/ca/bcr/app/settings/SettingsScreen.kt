@@ -55,6 +55,7 @@ internal fun SettingsScreen(
     language: String?,
     onLanguage: (String) -> Unit,
     onProfile: () -> Unit,
+    onAlerts: () -> Unit,
     onBack: () -> Unit,
 ) {
     val mail = rememberMail()
@@ -91,6 +92,7 @@ internal fun SettingsScreen(
                 }
                 BcrCaption(stringResource(account.eraseDetail))
             }
+            BcrCard { Line(R.drawable.bcr_bell, stringResource(R.string.alerts_title), onClick = onAlerts) }
             if (account.signedIn) {
                 Column(verticalArrangement = Arrangement.spacedBy(BcrSpace.Sm)) {
                     BcrCard {

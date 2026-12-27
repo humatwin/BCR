@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -39,12 +40,22 @@ fun <T : NavKey> SpaceNavigation(
     routeSerializer: KSerializer<T>,
     bar: @Composable (Space, (Space) -> Unit) -> Unit,
     modifier: Modifier = Modifier,
+    /** Onglet et écran demandés par une alerte ou un widget. */
+    jump: Pair<Space, T?>? = null,
+    onJump: () -> Unit = {},
     content: @Composable (space: Space, route: T?, push: (T) -> Unit, back: (() -> Unit)?) -> Unit,
 ) {
     var state by rememberSerializable(stateSerializer = SpaceStacks.serializer(routeSerializer)) {
         mutableStateOf(SpaceStacks<T>())
     }
     val render by rememberUpdatedState(content)
+    val jumped by rememberUpdatedState(onJump)
+    LaunchedEffect(jump) {
+        jump?.let { (space, route) ->
+            state = state.open(space, route)
+            jumped()
+        }
+    }
 
     // Chaque pile garde ses propres états Compose et ViewModels, même hors écran.
     val entries = Space.entries.associateWith { space ->

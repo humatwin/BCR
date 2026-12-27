@@ -99,7 +99,21 @@ import java.text.Collator
 /** La cote BCR ou le classement officiel de Badminton Canada, par pages de 50. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun RankingsScreen(model: RankingsViewModel, mine: Mine, onMine: () -> Unit, onPlayers: () -> Unit) {
+internal fun RankingsScreen(
+    model: RankingsViewModel,
+    mine: Mine,
+    onMine: () -> Unit,
+    onPlayers: () -> Unit,
+    /** Liste demandée par une alerte. */
+    asked: Board? = null,
+    onAsked: () -> Unit = {},
+) {
+    LaunchedEffect(asked) {
+        asked?.let {
+            model.open(it)
+            onAsked()
+        }
+    }
     val choice by model.choice.collectAsStateWithLifecycle()
     val filters by model.filters.collectAsStateWithLifecycle()
     val rating by model.rating.collectAsStateWithLifecycle()

@@ -34,6 +34,7 @@ internal object FakePlayers {
             "bcr_player_milestones_v1" -> milestones
             "bcr_head_to_head_v1" -> text("p_opponent")?.let { duel(rank(player!!), rank(it)) } ?: opponents(number("p_offset"))
             "bcr_ranking_position_v1" -> position(rank(player!!))
+            "bcr_profile_card_v1" -> card(rank(player!!))
             "bcr_journal_player_v1" -> """{"items":[{"month":"2026-12-01","cover":true,"badge":{"fr":"Une de décembre","en":"December cover"}}]}"""
             "bcr_player_media_v1" -> (0 until if (number("p_offset") == 0) 7 else 0)
                 .joinToString(",", """{"items":[""", "]}") { """{"media_id":"${media(it)}","published_at":"2026-12-01T12:00:00Z"}""" }
@@ -118,8 +119,21 @@ internal object FakePlayers {
 
     private fun position(n: Int): String {
         fun spot(board: String, scope: String, area: String?, rank: Int, of: Int) =
-            """{"board":"$board","scope":"$scope","area":${area?.let { "\"$it\"" }},"age":null,"rank":$rank,"previous_rank":$rank,"movement":"same","of":$of}"""
+            """{"board":"$board","scope":"$scope","area":${area?.let { "\"$it\"" }},"age":null,"rank":$rank,"previous_rank":${rank + 2},"movement":"up","of":$of}"""
         return """{"as_of":"2026-12-20","snapshot":"essai-1","province":"QC","pools":[{"pool":"singles","board":"MS","state":"ranked"},{"pool":"doubles","board":"MD","state":"ranked"}],
-            "positions":[${spot("MS", "canada", null, n, 120)},${spot("OM", "canada", null, n + 2, 120)},${spot("MS", "province", "QC", 12, 60)}],"national":[]}"""
+            "positions":[${spot("MS", "canada", null, n, 120)},${spot("OM", "canada", null, n + 2, 120)},${spot("MS", "province", "QC", 12, 60)}],"national":[{"board":"MD","rank":41,"previous_rank":38,"points":2350.0,"week":"2026-51"},{"board":"MS","rank":18,"previous_rank":21,"points":4120.0,"week":"2026-51"}]}"""
+    }
+
+    /** La fiche 3 n’a ni cote ni match. La fiche 7 est Élite. */
+    private fun card(n: Int): String {
+        val who = """"ok":true,"id_bcr":"${FakeSport.id(n)}","name":"${FakeSport.name(n)}""""
+        if (n == 3) return """{$who,"club":null,"city":null,"province":null,"ratings":[],"season":{"matches":0,"wins":0},"headline":null}"""
+        val division = if (n == 7) """{"tier":6,"name":{"fr":"Élite","en":"Elite"}}""" else """{"tier":3,"name":{"fr":"Or","en":"Gold"}}"""
+        return """{$who,"club":"Club fictif","city":"Sherbrooke","province":"QC",
+            "ratings":[{"pool":"singles","rating":${1768.4 - n},"matches":84,"provisional":false,"division":$division},
+              {"pool":"doubles","rating":1702.2,"matches":36,"provisional":false,"division":null},
+              {"pool":"mixed","rating":1512,"matches":6,"provisional":true,"division":null}],
+            "season":{"matches":52,"wins":34},
+            "headline":{"label":{"fr":"#$n au Canada","en":"#$n in Canada"},"detail":{"fr":"Simple messieurs · Classement BCR","en":"Men’s singles · BCR ranking"}}}"""
     }
 }

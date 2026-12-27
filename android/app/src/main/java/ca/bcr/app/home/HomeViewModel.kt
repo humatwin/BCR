@@ -36,6 +36,7 @@ internal data class Announcement(
     val locale: String? = null,
     val link: Link? = null,
     @SerialName("photo_id") val photo: String? = null,
+    @SerialName("starts_at") val startsAt: String? = null,
 ) {
     @Serializable
     data class Link(val kind: String? = null, val target: String? = null)
@@ -66,6 +67,8 @@ internal data class HomeState(
     val refreshing: Boolean = false,
     /** Édition toute fraîche à ouvrir d’elle-même, une seule fois par appareil. */
     val opening: String? = null,
+    /** Moment fort demandé par une alerte. */
+    val clip: String? = null,
 )
 
 /** Sans réponse, l’accueil garde ce qu’il connaît ou présente BCR : il n’affiche jamais d’erreur. */
@@ -134,6 +137,16 @@ internal class HomeViewModel(
     }
 
     fun opened() = current.update { it.copy(opening = null) }
+
+    /** Une vidéo retirée depuis l’alerte laisse simplement l’accueil. */
+    fun openClip(id: String) {
+        viewModelScope.launch {
+            if (current.value.clips.none { it.id == id }) loadClips().join()
+            if (current.value.clips.any { it.id == id }) current.update { it.copy(clip = id) }
+        }
+    }
+
+    fun clipOpened() = current.update { it.copy(clip = null) }
 
     private fun loadNews(locale: String): Job = news?.takeIf { it.isActive } ?: viewModelScope.launch {
         try {

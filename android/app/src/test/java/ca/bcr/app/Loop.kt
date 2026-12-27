@@ -18,7 +18,8 @@ internal class Loop : ExternalResource() {
     val server = FakeBcr()
     val time = AtomicLong(1_800_000_000_000)
     val secrets = MemoryStore()
-    val rig = Rig(server, CoroutineScope(SupervisorJob() + Dispatchers.Default), secrets, now = time::get)
+    val phone = FakePhone()
+    val rig = Rig(server, CoroutineScope(SupervisorJob() + Dispatchers.Default), secrets, now = time::get, device = phone, widgets = phone)
     val services get() = rig.services
 
     override fun before() = Dispatchers.setMain(StandardTestDispatcher(clock))

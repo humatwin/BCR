@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alerts_title">Notifications</string>
+    <string name="alerts_you">For you</string>
+    <string name="alerts_bcr">BCR news</string>
+    <string name="alerts_progress">When I move up</string>
+    <string name="alerts_leader">New BCR leader in Canada</string>
+    <string name="alerts_board">Discipline</string>
+    <string name="alerts_video">New short videos</string>
+    <string name="alerts_news">Announcements and journal</string>
+    <string name="alerts_account">Link your player profile to track your progress.</string>
+    <string name="alerts_frequency">BCR checks for updates a few times a day, when Android allows it. Nothing is sent between 10 PM and 8 AM (Montréal).</string>
+    <string name="alerts_blocked">BCR notifications are off on this device.</string>
+    <string name="alerts_authorize">Open Android settings</string>
+    <string name="alerts_up">You’re moving up! 🏸</string>
+    <string name="alerts_new_leader">New BCR leader in Canada 🏆</string>
+    <string name="alerts_clip">A new rally to watch 👀</string>
+    <string name="alerts_clip_body">Where would you have placed the shuttle? Watch the clip.</string>
+    <string name="alerts_headline">In the BCR headlines</string>
+    <string name="alerts_headline_body">There’s a new story for you on the home page.</string>
+    <string name="alerts_journal">The BCR Journal is out</string>
+    <string name="alerts_journal_body">The %1$s edition is online. Read it in the app.</string>
+    <string name="alerts_journal_you">You’re in the Journal</string>
+    <string name="alerts_journal_you_body">You’re in the %1$s BCR Journal. See it before everyone else!</string>
+    <string name="alerts_widgets">Ranking widgets</string>
+    <string name="alerts_widget_tip">Add a BCR widget to your home screen to see your rating or Badminton Canada points. The wide size shows up to three disciplines.</string>
+    <string name="widget_canada">My Canadian points</string>
+    <string name="widget_bcr">My BCR ranking</string>
+    <string name="widget_canada_detail">Your rankings and points published by Badminton Canada.</string>
+    <string name="widget_bcr_detail">Your rank, rating and progress by discipline.</string>
+    <string name="widget_connect">Open BCR and link your player profile.</string>
+    <string name="widget_empty">No published ranking for your profile yet.</string>
+    <string name="widget_points">%1$s pts</string>
+    <string name="widget_rating">Rating %1$s</string>
+    <string name="widget_up">Up %1$d</string>
+    <string name="widget_down">Down %1$d</string>
+</resources>

@@ -19,6 +19,7 @@ import androidx.media3.datasource.HttpDataSource
 import androidx.media3.datasource.ResolvingDataSource
 import androidx.test.espresso.Espresso
 import androidx.test.platform.app.InstrumentationRegistry
+import ca.bcr.app.alerts.Target
 import ca.bcr.app.reels.ClipLink
 import ca.bcr.app.reels.ClipStore
 import java.io.File
@@ -31,6 +32,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -137,6 +139,20 @@ class ClipFlowTest : FlowTest() {
         rule.onNodeWithContentDescription("Fermer les moments forts").performClick()
         store.clear()
         assertFalse(store.kept(FakeClips.id(1)))
+    }
+
+    @Test fun anAlertOpensItsHighlight() {
+        home()
+        tap("Classements")
+        rig.services.alerts.open(Target.Video(FakeClips.id(2)))
+        waitName("Vidéo 2 sur 4")
+        rule.onNodeWithContentDescription("Fermer les moments forts").performClick()
+        // Retirée depuis : l’accueil suffit.
+        rig.services.alerts.open(Target.Video("0a341806-b0fe-4c76-821b-6872a3fde999"))
+        wait("MOMENTS FORTS")
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription("Fermer les moments forts").assertDoesNotExist()
+        assertNull(rig.services.alerts.target.value)
     }
 
     @Test fun aRemovedHighlightSaysSoAndCanBeRetried() {

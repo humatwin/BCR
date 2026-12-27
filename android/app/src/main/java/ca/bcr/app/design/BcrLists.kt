@@ -89,7 +89,7 @@ internal fun BcrPage(
     label: String,
     onIcon: () -> Unit,
     tint: Color = Color.White,
-    /** Bouton à droite du titre, de la taille d’une cible. */
+    /** Un ou deux boutons à droite du titre, de la taille d’une cible. */
     action: @Composable () -> Unit = {},
     content: @Composable BoxScope.() -> Unit,
 ) {
@@ -103,7 +103,7 @@ internal fun BcrPage(
                 title, Modifier.weight(1f).padding(horizontal = BcrSpace.Sm).semantics { heading() },
                 style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,
             )
-            Box(Modifier.size(BcrSpace.Target)) { action() }
+            Row(Modifier.widthIn(min = BcrSpace.Target)) { action() }
         }
         Box(Modifier.weight(1f).fillMaxWidth(), content = content)
     }

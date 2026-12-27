@@ -2,10 +2,14 @@ package ca.bcr.app
 
 import android.app.Application
 import ca.bcr.app.account.AccountStore
+import ca.bcr.app.alerts.AlertDevice
+import ca.bcr.app.alerts.AlertStore
+import ca.bcr.app.alerts.PhoneAlerts
 import ca.bcr.app.data.AuthApi
 import ca.bcr.app.data.AuthVault
 import ca.bcr.app.data.BcrClient
 import ca.bcr.app.data.Environment
+import ca.bcr.app.data.Failure
 import ca.bcr.app.data.KeystoreStore
 import ca.bcr.app.data.Person
 import ca.bcr.app.data.SecretStore
@@ -18,6 +22,9 @@ import ca.bcr.app.people.PeopleStore
 import ca.bcr.app.players.PhotoLink
 import ca.bcr.app.reels.ClipLink
 import ca.bcr.app.reels.ClipStore
+import ca.bcr.app.widgets.PhoneWidgets
+import ca.bcr.app.widgets.SummaryStore
+import ca.bcr.app.widgets.WidgetDevice
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
@@ -29,6 +36,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -40,13 +48,15 @@ internal class Services(
     transport: Transport,
     val secrets: SecretStore,
     caches: List<File>,
-    scope: CoroutineScope,
+    private val scope: CoroutineScope,
     now: () -> Long = System::currentTimeMillis,
     val disk: CoroutineDispatcher = Dispatchers.IO,
     /** Efface les images publiques gardées sur l’appareil. */
     clearImages: () -> Unit = {},
     /** Lecteur des moments forts, créé à la première ouverture. */
     clips: (ClipLink) -> ClipStore? = { null },
+    val device: AlertDevice = AlertDevice.None,
+    widgets: WidgetDevice = WidgetDevice.None,
 ) {
     val auth = AuthApi(transport, now)
     val vault = AuthVault(secrets, auth, scope, now)
@@ -57,18 +67,27 @@ internal class Services(
     val events = Favorites("events", EventSummary.serializer(), EventSummary::id, secrets, account.state, scope, disk)
     val mine = MyEvents(client, account.state, scope, now)
     val photos = PhotoLink(client, base)
+    val summary = SummaryStore(secrets, account.state, scope, now, disk, widgets)
+    val alerts = AlertStore(client, account, secrets, summary, device, scope, now, disk)
     val clips by lazy { clips(ClipLink(client, base, now)) }
 
     init {
         account.onErase = { user ->
             favorites.erase(user)
             events.erase(user)
+            alerts.erase(user)
+            summary.save(null)
             withContext(disk) {
                 secrets.delete(HomeViewModel.Opened)
                 clearImages()
                 this@Services.clips?.clear()
             }
         }
+    }
+
+    /** Une édition lue depuis une alerte ne s’ouvre pas une seconde fois d’elle-même à l’accueil. */
+    fun opened(month: String) {
+        scope.launch(disk) { try { secrets.write(HomeViewModel.Opened, month) } catch (_: Failure.Storage) {} }
     }
 }
 
@@ -90,6 +109,7 @@ class BcrApp : Application(), SingletonImageLoader.Factory {
                 images.diskCache?.clear()
             },
             clips = { ClipStore(this, it, File(noBackupFilesDir, "clips")) },
+            device = PhoneAlerts(this), widgets = PhoneWidgets(this),
         )
     }
 

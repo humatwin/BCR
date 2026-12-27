@@ -28,8 +28,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageShader
+import androidx.compose.ui.graphics.Shader
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.asImageBitmap
@@ -145,6 +147,9 @@ private val crystal by lazy {
     }
     ShaderBrush(ImageShader(bitmap.asImageBitmap(), TileMode.Repeated, TileMode.Repeated))
 }
+
+/** La même texture pour un dessin hors de Compose. */
+internal fun crystalShader(): Shader = crystal.createShader(Size(60f, 24f))
 
 private val divisions = listOf(
     Color(0xFFB07A55), Color(0xFFA9B0B8), Color(0xFFC8A659), Color(0xFF8FB3B0), Color(0xFF8EA6E0), Color(0xFFF2F2F2),

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_profile">Partager la fiche</string>
+    <string name="share_failed">Impossible de préparer l’image. Réessaie dans un instant.</string>
+    <string name="share_tagline">La cote du badminton au Canada</string>
+    <string name="share_best">Meilleure cote BCR</string>
+    <string name="share_rate">%1$d %%</string>
+    <string name="share_won">de victoires</string>
+    <string name="share_season">Bilan sur 12 mois</string>
+    <string name="share_join">Rejoins BCR</string>
+    <string name="share_join_detail">et découvre ton classement au Canada.</string>
+</resources>

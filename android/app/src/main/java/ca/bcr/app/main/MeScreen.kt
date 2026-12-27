@@ -94,9 +94,9 @@ internal fun MeScreen(account: AccountState, stars: Stars, onPlayers: () -> Unit
 
 /** Sa propre fiche, à la racine de l’onglet : le menu ouvre Réglages. */
 @Composable
-internal fun MyProfile(onSettings: () -> Unit, content: @Composable () -> Unit) = BcrPage(
+internal fun MyProfile(onSettings: () -> Unit, share: @Composable () -> Unit, content: @Composable () -> Unit) = BcrPage(
     stringResource(R.string.bcr_tab_me), R.drawable.bcr_menu, stringResource(R.string.account_more_settings), onSettings,
-    tint = BcrColors.Action,
+    tint = BcrColors.Action, action = share,
 ) { content() }
 
 private fun icon(account: AccountState): Int = when (account.mode.takeIf { account.signedIn }) {

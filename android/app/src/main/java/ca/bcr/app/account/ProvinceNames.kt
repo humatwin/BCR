@@ -1,5 +1,6 @@
 package ca.bcr.app.account
 
+import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import ca.bcr.app.R
@@ -18,3 +19,6 @@ private val provinceNames = mapOf(
 /** Nom dans la langue de l’app. Un code inconnu reste affiché tel que reçu. */
 @Composable
 internal fun provinceName(code: String): String = provinceNames[code]?.let { stringResource(it) } ?: code
+
+/** Hors d’un écran : notification ou widget. */
+internal fun provinceName(context: Context, code: String): String = provinceNames[code]?.let(context::getString) ?: code

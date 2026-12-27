@@ -39,6 +39,7 @@ internal data class JournalHome(val next: Next? = null, val latest: Latest? = nu
         val title: LocalizedName,
         val fresh: Boolean? = null,
         val cover: JournalCover? = null,
+        @SerialName("month_name") val name: LocalizedName? = null,
     )
 
     sealed interface Card {

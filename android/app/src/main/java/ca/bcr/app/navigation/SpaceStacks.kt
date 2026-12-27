@@ -32,6 +32,12 @@ internal data class SpaceStacks<T : NavKey>(
         return if (space == selected) this else copy(selected = space)
     }
 
+    /** Écran demandé hors de l’app : l’onglet repart de sa racine, les autres ne bougent pas. */
+    fun open(space: Space, route: T?): SpaceStacks<T> {
+        val path = stack(space).take(1) + listOfNotNull(route?.let { Visit(nextId.toString(), it) })
+        return copy(selected = space, stacks = stacks + (space to path), nextId = nextId + 1)
+    }
+
     fun push(from: Visit<T>, route: T): SpaceStacks<T> {
         // Une action de la vue sortante ne doit jamais modifier la pile qui vient de s'ouvrir.
         if (from != current) return this

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alerts_title">Notifications</string>
+    <string name="alerts_you">Pour toi</string>
+    <string name="alerts_bcr">Actualités BCR</string>
+    <string name="alerts_progress">Quand je gagne des places</string>
+    <string name="alerts_leader">Changement de nº 1 au Canada</string>
+    <string name="alerts_board">Discipline</string>
+    <string name="alerts_video">Nouvelles vidéos courtes</string>
+    <string name="alerts_news">Annonces et journal</string>
+    <string name="alerts_account">Associe ta fiche de joueur pour suivre ta progression.</string>
+    <string name="alerts_frequency">BCR vérifie les nouveautés quelques fois par jour, quand Android le permet. Rien n’est envoyé entre 22 h et 8 h (Montréal).</string>
+    <string name="alerts_blocked">Les notifications de BCR sont désactivées sur cet appareil.</string>
+    <string name="alerts_authorize">Ouvrir les réglages d’Android</string>
+    <string name="alerts_up">Tu remontes au classement ! 🏸</string>
+    <string name="alerts_new_leader">Nouveau nº 1 BCR au Canada 🏆</string>
+    <string name="alerts_clip">Un nouvel échange à voir 👀</string>
+    <string name="alerts_clip_body">Et toi, où aurais-tu placé le volant ? Regarde la vidéo.</string>
+    <string name="alerts_headline">À la une dans BCR</string>
+    <string name="alerts_headline_body">Une nouvelle publication vient de paraître. Découvre-la sur l’accueil.</string>
+    <string name="alerts_journal">Le Journal BCR est paru</string>
+    <string name="alerts_journal_body">L’édition %1$s est en ligne. Découvre-la dans l’app.</string>
+    <string name="alerts_journal_you">Tu es dans le Journal</string>
+    <string name="alerts_journal_you_body">Tu figures dans le Journal BCR %1$s. Découvre-le avant tout le monde !</string>
+    <string name="alerts_widgets">Widgets de classement</string>
+    <string name="alerts_widget_tip">Sur ton écran d’accueil, ajoute un widget BCR pour voir ta cote ou tes points de Badminton Canada. Le format large montre jusqu’à trois disciplines.</string>
+    <string name="widget_canada">Mes points au Canada</string>
+    <string name="widget_bcr">Mon classement BCR</string>
+    <string name="widget_canada_detail">Tes rangs et points publiés par Badminton Canada.</string>
+    <string name="widget_bcr_detail">Ton rang, ta cote et ta progression par discipline.</string>
+    <string name="widget_connect">Ouvre BCR et associe ta fiche de joueur.</string>
+    <string name="widget_empty">Aucun classement publié pour ta fiche.</string>
+    <string name="widget_points">%1$s pts</string>
+    <string name="widget_rating">Cote %1$s</string>
+    <string name="widget_up">%1$d places gagnées</string>
+    <string name="widget_down">%1$d places perdues</string>
+</resources>

@@ -91,6 +91,19 @@ class SpaceStacksTest {
     }
 
     @Test
+    fun aRequestFromOutsideReplacesOnlyItsOwnTab() {
+        val before = SpaceStacks<Route>().open(1).select(Space.Rankings).open(2)
+        val edition = before.open(Space.Home, Route(3))
+        assertEquals(Space.Home, edition.selected)
+        assertEquals(listOf(null, Route(3)), edition.stack(Space.Home).map { it.route })
+        assertEquals(before.stack(Space.Rankings), edition.stack(Space.Rankings))
+        val root = edition.open(Space.Rankings, null)
+        assertEquals(Space.Rankings to 1, root.selected to root.stack(Space.Rankings).size)
+        // Une visite fermée ne rend jamais son identifiant à la suivante.
+        assertNotEquals(edition.current.id, root.open(Space.Home, Route(3)).current.id)
+    }
+
+    @Test
     fun identicalRoutesDoNotShareVisitsOrReusePoppedState() {
         val first = SpaceStacks<Route>().open(1)
         val second = first.open(1)

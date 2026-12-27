@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
@@ -28,6 +29,7 @@ internal data class Spot(
     val area: String? = null,
     val age: String? = null,
     val rank: Int,
+    @SerialName("previous_rank") val previous: Int? = null,
     val of: Int? = null,
 )
 
@@ -38,6 +40,21 @@ internal data class PoolBoard(val pool: String, val board: String? = null)
 
 internal object PoolBoards : Lossy<PoolBoard>(PoolBoard.serializer())
 
+/** Rang et points publiés par Badminton Canada, repris tels quels. */
+@Serializable
+internal data class NationalSpot(
+    val board: String,
+    val rank: Int,
+    @SerialName("previous_rank") val previous: Int? = null,
+    val points: Double? = null,
+    val week: String? = null,
+)
+
+internal object NationalSpots : Lossy<NationalSpot>(NationalSpot.serializer())
+
+/** Liste principale d’une discipline : la province si elle classe le joueur, sinon le Canada. */
+internal data class Place(val board: Board, val province: String?, val spot: Spot)
+
 /** Réponse de `bcr_ranking_position_v1` : toutes les listes où le joueur est classé. */
 @Serializable
 internal data class Position(
@@ -45,7 +62,16 @@ internal data class Position(
     val province: String? = null,
     @Serializable(with = Spots::class) val positions: List<Spot> = emptyList(),
     @Serializable(with = PoolBoards::class) val pools: List<PoolBoard> = emptyList(),
+    @Serializable(with = NationalSpots::class) val national: List<NationalSpot> = emptyList(),
+    @SerialName("as_of") val asOf: String? = null,
 ) {
+    fun place(pool: Pool): Place? {
+        val code = pools.firstOrNull { it.pool == pool.code }?.board
+        val board = Board.entries.firstOrNull { it.name == code } ?: return null
+        province?.let { area -> spot(board, area, null)?.let { return Place(board, area, it) } }
+        return spot(board, null, null)?.let { Place(board, null, it) }
+    }
+
     fun spot(board: Board, province: String?, age: String?): Spot? = positions.firstOrNull {
         it.board == board.name && it.scope == (if (province == null) "canada" else "province") &&
             (province == null || it.area == province) && it.age == age
@@ -70,6 +96,8 @@ internal class MineViewModel(
     private val client: BcrClient,
     private val people: PeopleStore,
     private val now: () -> Long = System::currentTimeMillis,
+    /** Résumé des widgets, tenu à jour par les lectures déjà faites pour l’écran. */
+    private val onPlaces: suspend (Profile, Position) -> Unit = { _, _ -> },
 ) : ViewModel() {
     private val current = MutableStateFlow(Mine())
     val state = current.asStateFlow()
@@ -113,7 +141,9 @@ internal class MineViewModel(
         )
         placesAt = now()
         current.update { it.copy(position = position) }
-        val nearby = around(current.value.profile?.mainPool ?: return, position)
+        val profile = current.value.profile ?: return
+        onPlaces(profile, position)
+        val nearby = around(profile.mainPool, position)
         current.update { it.copy(nearby = nearby) }
         people.show(nearby?.items.orEmpty().flatMap { row -> row.members.map { it.id } })
     }
@@ -121,10 +151,7 @@ internal class MineViewModel(
     private val Long?.fresh: Boolean get() = this != null && now() - this < Fresh
 
     private suspend fun around(pool: Pool, position: Position): Nearby? {
-        val code = position.pools.firstOrNull { it.pool == pool.code }?.board
-        val board = Board.entries.firstOrNull { it.name == code } ?: return null
-        val province = position.province?.takeIf { position.spot(board, it, null) != null }
-        val spot = position.spot(board, province, null) ?: return null
+        val (board, province, spot) = position.place(pool) ?: return null
         // Le serveur refuse une page décalée sans l’instantané du rang.
         val snapshot = position.snapshot ?: return null
         val page = client.call(

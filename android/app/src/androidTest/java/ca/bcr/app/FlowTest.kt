@@ -1,11 +1,12 @@
 package ca.bcr.app
 
+import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -36,8 +37,10 @@ import ca.bcr.app.design.BcrTheme
 import ca.bcr.app.reels.ClipLink
 import ca.bcr.app.reels.ClipStore
 import ca.bcr.app.settings.SettingsViewModel
+import ca.bcr.app.share.LocalSend
 import ca.bcr.app.welcome.WelcomeViewModel
 import java.io.File
+import java.util.Collections
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -48,7 +51,10 @@ import org.junit.Rule
 abstract class FlowTest {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
     internal val server = FakeBcr()
-    internal val rig = Rig(server, CoroutineScope(SupervisorJob() + Dispatchers.Default), clips = { clips(it) })
+    internal val phone = FakePhone()
+    /** Partages remis au téléphone. */
+    internal val sent: MutableList<Intent> = Collections.synchronizedList(mutableListOf())
+    internal val rig = Rig(server, CoroutineScope(SupervisorJob() + Dispatchers.Default), clips = { clips(it) }, device = phone, widgets = phone)
 
     /** Seuls les tests vidéo ont un lecteur. */
     internal open fun clips(link: ClipLink): ClipStore? = null
@@ -79,6 +85,7 @@ abstract class FlowTest {
             CompositionLocalProvider(
                 LocalContext provides remember(config) { base.createConfigurationContext(config) },
                 LocalConfiguration provides config,
+                LocalSend provides { _, intent -> sent += intent },
                 LocalActivityResultRegistryOwner provides rule.activity,
                 LocalDensity provides Density(density.density, density.fontScale * scale),
             ) {

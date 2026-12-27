@@ -1,8 +1,8 @@
 package ca.bcr.app
 
 import android.content.pm.PackageManager
-import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelected
@@ -34,9 +34,10 @@ class LanguageScreenTest {
         assertEquals("ca.bcr.app.staging", rule.activity.packageName)
         val asked = rule.activity.packageManager
             .getPackageInfo(rule.activity.packageName, PackageManager.GET_PERMISSIONS).requestedPermissions.orEmpty()
-        // L’état du réseau sert à respecter l’économie de données. Media3 ajoute WAKE_LOCK, AndroidX la dernière.
+        // Réseau : économie de données. Notifications : alertes choisies. Reprise au démarrage : leur relevé
+        // périodique (WorkManager). Media3 et WorkManager ajoutent WAKE_LOCK, AndroidX la dernière.
         assertEquals(
-            setOf("INTERNET", "ACCESS_NETWORK_STATE", "WAKE_LOCK").map { "android.permission.$it" }.toSet() +
+            setOf("INTERNET", "ACCESS_NETWORK_STATE", "WAKE_LOCK", "POST_NOTIFICATIONS", "RECEIVE_BOOT_COMPLETED").map { "android.permission.$it" }.toSet() +
                 "${rule.activity.packageName}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
             asked.toSet(),
         )

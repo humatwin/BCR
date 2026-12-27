@@ -1,10 +1,14 @@
 package ca.bcr.app
 
+import ca.bcr.app.alerts.AlertDevice
+import ca.bcr.app.alerts.Notice
+import ca.bcr.app.alerts.Topic
 import ca.bcr.app.data.Failure
 import ca.bcr.app.data.SecretStore
 import ca.bcr.app.data.Transport
 import ca.bcr.app.reels.ClipLink
 import ca.bcr.app.reels.ClipStore
+import ca.bcr.app.widgets.WidgetDevice
 import java.io.File
 import java.io.IOException
 import java.util.Base64
@@ -239,16 +243,34 @@ internal class Rig(
     caches: List<File> = emptyList(),
     now: () -> Long = System::currentTimeMillis,
     clips: (ClipLink) -> ClipStore? = { null },
+    device: AlertDevice = AlertDevice.None,
+    widgets: WidgetDevice = WidgetDevice.None,
 ) {
     private val http = OkHttpClient.Builder().addInterceptor(server).build()
     private val base = "https://essai.supabase.co/".toHttpUrl()
     val services = Services(
-        base, Transport(base, "sb_publishable_essai", http), secrets, caches, scope, now, clips = clips,
+        base, Transport(base, "sb_publishable_essai", http), secrets, caches, scope, now, clips = clips, device = device, widgets = widgets,
     )
     val auth = services.auth
     val vault = services.vault
     val client = services.client
     val store = services.account
+}
+
+/** Téléphone qui retient ce qu’on lui demande d’afficher. */
+internal class FakePhone : AlertDevice, WidgetDevice {
+    val posted: MutableList<Notice> = Collections.synchronizedList(mutableListOf())
+    @Volatile var permitted = true
+    @Volatile var scheduled = false
+    @Volatile var widget = false
+    @Volatile var drawn = 0
+    override fun allowed() = permitted
+    override fun post(notice: Notice) { posted += notice }
+    override fun cancel(topic: Topic) = Unit
+    override fun schedule(needed: Boolean) { scheduled = needed }
+    override fun language() = "fr"
+    override fun placed() = widget
+    override fun redraw() { drawn++ }
 }
 
 internal val lost: (String) -> (FakeBcr.Call) -> Unit = { name ->

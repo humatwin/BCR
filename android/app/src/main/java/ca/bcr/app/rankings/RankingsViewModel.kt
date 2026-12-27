@@ -43,6 +43,8 @@ internal class RankingsViewModel(
         if (loadedAt?.let { now() - it < Fresh } != true) load()
     }
 
+    /** Liste BCR demandée par une alerte. */
+    fun open(board: Board) = choose(Choice(Source.Bcr, board))
     fun choose(source: Source) = choose(chosen.value.with(source))
     fun choose(board: Board) = choose(chosen.value.with(board))
     fun chooseProvince(code: String?) = choose(chosen.value.copy(province = code))

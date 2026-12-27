@@ -107,6 +107,9 @@ internal fun HomeScreen(
     onArchive: () -> Unit,
     onPlayers: () -> Unit,
     onWeb: (String) -> Unit,
+    /** Moment fort demandé par une alerte. */
+    asked: String? = null,
+    onAsked: () -> Unit = {},
 ) {
     val state by model.state.collectAsStateWithLifecycle()
     // Le serveur ne connaît que ces deux langues.
@@ -124,6 +127,18 @@ internal fun HomeScreen(
     FollowLive(live, watching != null)
     watching?.let { LiveScreen(live, it) { watching = null } }
     var reel by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(asked) {
+        asked?.let {
+            model.openClip(it)
+            onAsked()
+        }
+    }
+    LaunchedEffect(state.clip) {
+        state.clip?.let {
+            reel = it
+            model.clipOpened()
+        }
+    }
     if (state.clips.isNotEmpty()) reel?.let { Reels(state.clips, it) { reel = null } }
     LaunchedEffect(state.opening) {
         state.opening?.let {

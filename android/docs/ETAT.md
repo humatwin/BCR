@@ -65,7 +65,10 @@
 
 ## En cours
 
-Étape 8, Partage et alertes.
+Étape 8, Partage et alertes. Le code est écrit : image 1080 × 1920 d’une fiche, alertes par thème (WorkManager 2.12.0, silence de 22 h à 8 h à Montréal), ouverture du bon écran et deux widgets.
+
+- Fait : 156 tests unitaires, et les 15 tests sur appareil des alertes, du partage, des widgets et des permissions sur Android 8.
+- Reste avant de déclarer l’étape terminée : série complète sur Android 8 et Android 17, lint, `VERIFICATIONS-ETAPE8.md`, captures fictives, `DECISIONS`, `DEPENDANCES`, `BESOINS-SERVEUR`. Aucun lien public : BCR n’a pas encore d’adresse web pour les fiches.
 
 ## Bloqué ou à confirmer
 
