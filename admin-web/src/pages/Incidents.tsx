@@ -1,6 +1,6 @@
 import { rpc } from '../lib/api';
 import { dateTime } from '../lib/format';
-import { duration, monitorProblems, type Incident, type Incidents as Data } from '../lib/incidents';
+import { duration, isolated, monitorProblems, type Incident, type Incidents as Data } from '../lib/incidents';
 import { Badge, Empty, Loading, Notice, Page, useAction, useLoad } from '../components/ui';
 
 function Item({ i }: { i: Incident }) {
@@ -20,7 +20,7 @@ function Item({ i }: { i: Incident }) {
         {i.closed_at && <tr><th>Fin</th><td>{dateTime(i.closed_at)}</td></tr>}
         {i.occurrences > 1 && <tr><th>{i.scope === 'app' ? 'Nombre d\'erreurs' : 'Contrôles en panne'}</th><td>{i.occurrences}</td></tr>}
         {i.details.map(([k, v], n) => <tr key={n}><th>{k}</th><td className="detail">{v}</td></tr>)}
-        <tr><th>Courriel</th><td>{i.mailed_at ? `Envoyé ${dateTime(i.mailed_at)}` : 'Pas encore envoyé'}</td></tr>
+        <tr><th>Courriel</th><td>{i.mailed_at ? `Envoyé ${dateTime(i.mailed_at)}` : isolated(i) ? 'Aucun : erreur isolée' : 'Pas encore envoyé'}</td></tr>
         <tr><th>Numéro</th><td>{i.id}</td></tr>
       </tbody></table>
     </details>
@@ -37,7 +37,7 @@ export function Incidents() {
     if (await a.run('test', () => rpc('bcr_admin_incident_test_v1'), 'Essai créé. Le courriel part au prochain contrôle, dans 5 minutes au plus.')) await l.reload();
   };
   return (
-    <Page title="Pannes" intro="Le serveur se contrôle toutes les 5 minutes. Chaque panne reste ici avec ses détails, et un courriel part au début et à la fin."
+    <Page title="Pannes" intro="Le serveur se contrôle toutes les 5 minutes. Chaque panne reste ici avec ses détails, et un courriel part au début et à la fin, sauf pour une erreur isolée de l'app."
       actions={<><button onClick={test} disabled={a.busy !== null}>Envoyer un essai</button><button onClick={l.reload}>Actualiser</button></>}>
       <Notice notice={a.notice} />
       <Loading loading={l.loading && !d} error={l.error} onRetry={l.reload} />

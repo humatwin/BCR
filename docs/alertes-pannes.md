@@ -26,6 +26,7 @@ Si la fonction Edge ne répond pas, le réveil fait les contrôles en base et ou
 
 - Une panne qui dure garde une seule ligne et un seul courriel de début. Un retour dans les 30 minutes la rouvre.
 - Le courriel « réglée » part 30 minutes après la fin. Une erreur de l'app est fermée après une heure sans nouvelle erreur.
+- Une erreur isolée de l'app reste dans le site admin sans courriel (migration 65, demande de JN du 2026-12-27) : une seule erreur, sans gravité, aucune autre fonction en erreur dans l'heure. Le courriel part dès qu'elle se répète, qu'une autre fonction échoue aussi, ou qu'il s'agit d'un refus 429. Les contrôles en base et les essais publics envoient toujours le leur.
 - 20 courriels par 24 h au plus : ils partagent la limite Resend des inscriptions. Un envoi échoué est repris jusqu'à 8 fois.
 - Une erreur de l'app contient l'heure, la fonction, le code, la durée, la version de l'app, le message et l'endroit exact dans la base. Jamais l'adresse IP, la ville ni le compte.
 
