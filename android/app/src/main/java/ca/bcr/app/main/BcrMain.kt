@@ -68,6 +68,7 @@ import ca.bcr.app.rankings.RankingsViewModel
 import ca.bcr.app.reels.LocalClips
 import ca.bcr.app.settings.SettingsScreen
 import ca.bcr.app.settings.SettingsViewModel
+import ca.bcr.app.shop.ShopScreen
 import ca.bcr.app.share.ShareButton
 import kotlinx.serialization.Serializable
 
@@ -77,6 +78,7 @@ internal sealed interface Route : NavKey {
     @Serializable data object Players : Route
     @Serializable data object Settings : Route
     @Serializable data object Alerts : Route
+    @Serializable data object Shop : Route
     @Serializable data class Journal(val month: String) : Route
     @Serializable data object Archive : Route
     @Serializable data class Player(val id: String) : Route
@@ -166,15 +168,16 @@ internal fun BcrMain(
                     }
                     Route.Players -> PlayersScreen(viewModel { PlayersViewModel(services.client, services.people) }, stars, leave)
                     Route.Settings -> SettingsScreen(
-                        account, options, settings, language, onLanguage,
+                        account, options, settings, services.shop, language, onLanguage,
                         onProfile = { push(if (own == null) Route.Claim else Route.About) },
-                        onAlerts = { push(Route.Alerts) }, onBack = leave,
+                        onAlerts = { push(Route.Alerts) }, onShop = { push(Route.Shop) }, onBack = leave,
                     )
                     Route.Alerts -> {
                         // La discipline proposée est celle du titulaire.
                         LaunchedEffect(own) { mineModel.show(own, places = true) }
                         AlertsScreen(services.alerts, services.device, own != null, mine.nearby?.board, leave)
                     }
+                    Route.Shop -> ShopScreen(services.shop, leave)
                     is Route.Journal -> EditionScreen(
                         viewModel { EditionViewModel(services.client, services.people, route.month) },
                         onArchive = { push(Route.Archive) }, onMine = own?.let { { push(Route.MyMonth(route.month)) } }, onBack = leave,

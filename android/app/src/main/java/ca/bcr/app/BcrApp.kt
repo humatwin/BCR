@@ -24,6 +24,9 @@ import ca.bcr.app.people.PeopleStore
 import ca.bcr.app.players.PhotoLink
 import ca.bcr.app.reels.ClipLink
 import ca.bcr.app.reels.ClipStore
+import ca.bcr.app.shop.Market
+import ca.bcr.app.shop.Shop
+import ca.bcr.app.shop.market
 import ca.bcr.app.widgets.PhoneWidgets
 import ca.bcr.app.widgets.SummaryStore
 import ca.bcr.app.widgets.WidgetDevice
@@ -59,6 +62,8 @@ internal class Services(
     clips: (ClipLink) -> ClipStore? = { null },
     val device: AlertDevice = AlertDevice.None,
     widgets: WidgetDevice = WidgetDevice.None,
+    /** Boutique du téléphone, absente tant que la vente n’est pas ouverte. */
+    market: Market? = null,
 ) {
     val auth = AuthApi(transport, now)
     val vault = AuthVault(secrets, auth, scope, now)
@@ -71,6 +76,7 @@ internal class Services(
     val photos = PhotoLink(client, base)
     val summary = SummaryStore(secrets, account.state, scope, now, disk, widgets)
     val alerts = AlertStore(client, account, secrets, summary, device, scope, now, disk)
+    val shop = Shop(client, account.state, market, scope)
     val clips by lazy { clips(ClipLink(client, base, now)) }
 
     init {
@@ -116,7 +122,7 @@ class BcrApp : Application(), SingletonImageLoader.Factory {
                 }
             },
             clips = { ClipStore(this, it, File(noBackupFilesDir, "clips")) },
-            device = PhoneAlerts(this), widgets = PhoneWidgets(this),
+            device = PhoneAlerts(this), widgets = PhoneWidgets(this), market = market(this),
         )
     }
 

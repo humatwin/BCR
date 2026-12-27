@@ -8,6 +8,7 @@ import ca.bcr.app.data.SecretStore
 import ca.bcr.app.data.Transport
 import ca.bcr.app.reels.ClipLink
 import ca.bcr.app.reels.ClipStore
+import ca.bcr.app.shop.Market
 import ca.bcr.app.widgets.WidgetDevice
 import java.io.File
 import java.io.IOException
@@ -84,6 +85,7 @@ internal class FakeBcr : Interceptor {
 
     /** Remplace une réponse : `null` laisse le faux serveur répondre. */
     val clips = FakeClips()
+    val wallet = FakeWallet()
     @Volatile var before: (Call) -> Pair<Int, String>? = { null }
     /** Appelé après l’exécution : lancer une exception simule une réponse perdue. */
     @Volatile var after: (Call) -> Unit = {}
@@ -180,6 +182,7 @@ internal class FakeBcr : Interceptor {
         (FakeEvents.reply(call) ?: FakeSport.reply(call) ?: FakePlayers.reply(call))?.let { return 200 to it }
         if (user == null) return if (call.name == "bcr_me_v1") 200 to """{"ok":true,"state":"guest","roles":[]}""" else 401 to "{}"
         if (user !in users) return denied("session_required")
+        wallet.reply(call, user.id)?.let { return 200 to it }
         when (call.name) {
             "bcr_onboard_v1" -> {
                 if (user.onboarded) return denied("already_registered")
@@ -245,11 +248,13 @@ internal class Rig(
     clips: (ClipLink) -> ClipStore? = { null },
     device: AlertDevice = AlertDevice.None,
     widgets: WidgetDevice = WidgetDevice.None,
+    market: Market? = null,
 ) {
     private val http = OkHttpClient.Builder().addInterceptor(server).build()
     private val base = "https://essai.supabase.co/".toHttpUrl()
     val services = Services(
         base, Transport(base, "sb_publishable_essai", http), secrets, caches, scope, now, clips = clips, device = device, widgets = widgets,
+        market = market,
     )
     val auth = services.auth
     val vault = services.vault

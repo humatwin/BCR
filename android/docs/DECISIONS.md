@@ -2,6 +2,17 @@
 
 [État](ETAT.md) · [Plan](PLAN.md) · [Audit de référence](AUDIT.md)
 
+## 27 décembre 2026 · Étape 12
+
+| Sujet | Décision | Justification et portée |
+|---|---|---|
+| Portée | Code et tests seulement. | Accord du propriétaire de finir les étapes. Aucun achat, produit, dépense, publication ou changement au serveur. |
+| Boutique absente par défaut | Réglage de compilation `-Pboutique=true`, puis signal `play` du serveur. | Le champ `store` vaut déjà vrai sur staging pour l’App Store. S’y fier aurait vendu sans vérification. |
+| Qui accorde un droit | Le serveur seul. L’app confirme à Google uniquement ce qu’il a accepté. | Un achat non vérifié est remboursé par Google au lieu d’être perdu. |
+| Produits | Mêmes identifiants que chez Apple. Prix affichés par Google. | Un abonnement pris sur iPhone compte aussi sur Android, sans second paiement. |
+| Changement de forfait | Se fait dans Google Play, pas dans l’app. | Comme sur iPhone. Évite les calculs de prorata. |
+| Analyste | [Étude](ETUDE-ANALYSTE.md) seulement. | Le plan demande une décision avant toute réalisation. |
+
 ## 27 décembre 2026 · Étape 11 · Préparation Google Play
 
 | Sujet | Décision | Justification et portée |

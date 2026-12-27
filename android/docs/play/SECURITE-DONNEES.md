@@ -35,3 +35,7 @@ Supabase et Google Cloud traitent les données pour BCR. Google les considère c
 ## Données qui restent sur l’appareil
 
 Favoris, choix d’alertes, dernier résumé des widgets, langue et mode. Elles n’ont pas à être déclarées. L’app n’a ni mesure d’usage, ni rapport de plantage, ni identifiant publicitaire.
+
+## Si les achats ouvrent un jour
+
+L’app actuelle ne vend rien. Avec la boutique, ajouter « Historique des achats » (compte BCR, fonction de l’app) et relire ce que la bibliothèque de Google mesure elle-même. BCR ne reçoit jamais de numéro de carte.

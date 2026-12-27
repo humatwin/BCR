@@ -34,4 +34,30 @@ Le critère donné pour Android est **une demande de données groupée par liste
 | Résultats en direct · étape 6 | [Live.swift](../../ios/BCR/Data/Live.swift#L25) permet un direct YouTube. Si le tableau est activé, le lecteur affiche les points, manches et service du direct choisi. Les journées de tournoi sont des relevés. | Si la demande couvre tous les matchs en cours, préciser la source autorisée, la couverture, les identifiants stables, la dernière mise à jour, les corrections et le statut périmé ou terminé. Aucun flux général point par point identifié. Un état « En cours » du calendrier ne justifie jamais un score. |
 | Partage par lien · étape 8 | [ProfileShare.swift](../../ios/BCR/Screens/ProfileShare.swift#L104) partage une image. [RootView.swift](../../ios/BCR/App/RootView.swift#L79) accepte le lien local du widget vers Ma fiche. | Confirmer les URL HTTPS canoniques et les ressources partageables, le repli Web sans app, la réponse pour une fiche privée ou retirée et le domaine de test indépendant. La [documentation Android sur l’association au site](https://developer.android.com/training/app-links/configure-assetlinks) décrit le fichier `.well-known/assetlinks.json` et le certificat public de signature. Aucun fichier de domaine publié. |
 | Notifications · étape 8 | Le Swift observe les changements localement. Plusieurs fonctions de notification existent dans le catalogue. | Aucune demande de push pour reproduire l’existant. Ne pas déduire des fonctions présentes qu’un service Android est en place. |
-| Version 2 · hors accord actuel | Le service Analyste iPhone utilise des transactions Apple. | Les droits Google Play et l’étude de l’Analyste attendent l’accord spécifique de version 2. Aucune demande de déploiement. |
+| Abonnements · étape 12 | Le code Android est prêt et fermé. Le serveur ne connaît que les reçus d’Apple (`bcr_app.analyst_receipts`). | Contrat proposé dans [Achats Google Play](#achats-google-play--étape-12). Aucune demande de déploiement sans l’accord du propriétaire. |
+
+## Achats Google Play · étape 12
+
+Proposition, à valider côté serveur. Rien n’existe sur staging. Les noms servent aux tests Android et peuvent changer.
+
+**1. Droits.** `bcr_analyst_wallet_v1` garde sa réponse et ajoute :
+
+| Champ | Sens |
+|---|---|
+| `play` | Vente ouverte sur Google Play. Séparé de `store`, qui ne concerne que l’App Store. Faux pour un compte illimité |
+| `playMember` | L’abonnement en cours vient de Google Play |
+
+**2. Vérification.** `POST functions/v1/bcr-play/v1/purchases`, avec la session du compte.
+
+- Corps : `{"purchases":[{"product":"ca.bcrapp.premium.monthly","token":"…"}]}`
+- Réponse : les mêmes droits, plus `accepted`, la liste des preuves vérifiées et inscrites.
+- La même adresse que les autres appels est nécessaire : l’app refuse tout autre serveur.
+- Rejouer une preuve ne donne rien de plus et la remet dans `accepted`.
+
+Pour chaque preuve, le serveur interroge Google ([abonnements](https://developers.google.com/android-publisher/api-ref/rest/v3/purchases.subscriptionsv2)), vérifie l’app, le produit, l’état payé et le jeton du compte, inscrit l’achat, puis le confirme. Sans confirmation, Google [rembourse après trois jours](https://developer.android.com/google/play/billing/integrate). Le jeton du compte peut manquer pour un achat fait hors de l’app. Une preuve d’un autre compte est refusée.
+
+**3. Notifications.** Google prévient d’un [renouvellement, d’un arrêt ou d’un remboursement](https://developer.android.com/google/play/billing/lifecycle/subscriptions) par Pub/Sub. Le serveur relit alors l’état chez Google. Sans ce lien, un remboursement ne serait connu qu’au prochain passage.
+
+**4. Reçus.** La table actuelle demande un numéro de transaction Apple et l’environnement `Production` ou `Sandbox`. Prévoir la provenance, une empreinte de la preuve au lieu de la preuve en clair, et distinguer les achats d’essai.
+
+**5. À fournir par le propriétaire.** Compte de service Google avec accès aux achats, gardé dans les secrets du serveur. Trois produits dans Google Play, aux mêmes identifiants que chez Apple, forfaits mensuels sans offre d’essai. Page de conditions : `bcrapp.ca/conditions` et `bcrapp.ca/terms` n’existent pas au 27 décembre 2026.

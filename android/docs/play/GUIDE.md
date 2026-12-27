@@ -26,6 +26,8 @@
 8. **Public visé.** Proposition : 13 à 15 ans, 16 et 17 ans, 18 ans et plus. L’app refuse un compte avant 14 ans. Les moins de 13 ans ne sont pas visés.
 9. **Mot de passe oublié**, à essayer pour vrai avant la sortie. Voir [besoins serveur](../BESOINS-SERVEUR.md).
 
+**Achats.** Rien à déclarer pour cette version : elle ne contient aucun achat. Voir l’[étape 12](../VERIFICATIONS-ETAPE12.md) avant de les ouvrir.
+
 ## Clé d’envoi
 
 À lancer soi-même. L’outil demande un mot de passe : le garder dans un gestionnaire de mots de passe, avec une copie du fichier ailleurs.

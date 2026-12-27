@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.CompositionLocalProvider
@@ -48,13 +49,13 @@ import kotlinx.coroutines.SupervisorJob
 import org.junit.Rule
 
 /** Écrans réels et logique réelle, reliés au faux serveur. Aucun appel réseau. */
-abstract class FlowTest {
+abstract class FlowTest internal constructor(internal val market: FakeMarket? = null) {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
     internal val server = FakeBcr()
     internal val phone = FakePhone()
     /** Partages remis au téléphone. */
     internal val sent: MutableList<Intent> = Collections.synchronizedList(mutableListOf())
-    internal val rig = Rig(server, CoroutineScope(SupervisorJob() + Dispatchers.Default), clips = { clips(it) }, device = phone, widgets = phone)
+    internal val rig = Rig(server, CoroutineScope(SupervisorJob() + Dispatchers.Default), clips = { clips(it) }, device = phone, widgets = phone, market = market)
 
     /** Seuls les tests vidéo ont un lecteur. */
     internal open fun clips(link: ClipLink): ClipStore? = null
@@ -87,6 +88,7 @@ abstract class FlowTest {
                 LocalConfiguration provides config,
                 LocalSend provides { _, intent -> sent += intent },
                 LocalActivityResultRegistryOwner provides rule.activity,
+                LocalActivity provides rule.activity,
                 LocalDensity provides Density(density.density, density.fontScale * scale),
             ) {
                 BcrTheme { BcrRoot(rig.services, welcome, settings, tag) { tag = it } }

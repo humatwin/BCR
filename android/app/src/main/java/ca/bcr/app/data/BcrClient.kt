@@ -19,9 +19,15 @@ internal class BcrClient(private val transport: Transport, private val vault: Au
         result: DeserializationStrategy<T>,
         params: Map<String, JsonElement> = emptyMap(),
         account: Boolean = false,
-    ): T {
+    ): T = ask("rest/v1/rpc/$function", result, params, account)
+
+    /** Fonction Edge liée au compte : la session est obligatoire. */
+    suspend fun <T> service(path: String, result: DeserializationStrategy<T>, params: Map<String, JsonElement>): T =
+        ask("functions/v1/$path", result, params, account = true)
+
+    private suspend fun <T> ask(path: String, result: DeserializationStrategy<T>, params: Map<String, JsonElement>, account: Boolean): T {
         val body = JsonObject(params)
-        val (reply, token) = authorized(account) { transport.send("rest/v1/rpc/$function", body, bearer = it) }
+        val (reply, token) = authorized(account) { transport.send(path, body, bearer = it) }
         try {
             val json = BcrJson.parseToJsonElement(reply.body)
             val envelope = json as? JsonObject

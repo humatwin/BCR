@@ -15,14 +15,14 @@ import org.junit.rules.ExternalResource
 
 /** Fil principal en temps virtuel, faux serveur sur ses propres fils et horloge déplaçable. */
 @OptIn(ExperimentalCoroutinesApi::class)
-internal class Loop : ExternalResource() {
+internal class Loop(val market: FakeMarket? = null) : ExternalResource() {
     val clock = TestCoroutineScheduler()
     val server = FakeBcr()
     val time = AtomicLong(1_800_000_000_000)
     val secrets = MemoryStore()
     val phone = FakePhone()
     private val work = SupervisorJob()
-    val rig = Rig(server, CoroutineScope(work + Dispatchers.Default), secrets, now = time::get, device = phone, widgets = phone)
+    val rig = Rig(server, CoroutineScope(work + Dispatchers.Default), secrets, now = time::get, device = phone, widgets = phone, market = market)
     val services get() = rig.services
 
     override fun before() = Dispatchers.setMain(StandardTestDispatcher(clock))

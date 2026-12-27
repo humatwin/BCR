@@ -1,5 +1,13 @@
 # Bibliothèques
 
+## Ajout de l’étape 12, hors de l’app normale
+
+| Choix | Usage |
+|---|---|
+| [Google Play Billing](https://developer.android.com/google/play/billing/release-notes) 9.2.1 (`com.android.billingclient:billing`) | Achats. Seulement avec `-Pboutique=true`. Obligatoire pour vendre du contenu numérique sur Google Play. Licence du SDK Android. |
+
+Elle ajoute la permission `com.android.vending.BILLING`, deux écrans de Google et une mesure d’usage de Google (`datatransport`). C’est pourquoi elle reste hors de l’app tant que la vente est fermée.
+
 ## Correctif de l’étape 10
 
 | Choix | Usage |

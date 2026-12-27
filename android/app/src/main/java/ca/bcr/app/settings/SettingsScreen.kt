@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -31,6 +32,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.bcr.app.BuildConfig
 import ca.bcr.app.R
 import ca.bcr.app.account.AccountState
@@ -44,6 +46,8 @@ import ca.bcr.app.design.BcrPage
 import ca.bcr.app.design.BcrSpace
 import ca.bcr.app.design.openWeb
 import ca.bcr.app.design.rememberMail
+import ca.bcr.app.shop.Shop
+import ca.bcr.app.shop.manageSubscriptions
 import ca.bcr.app.welcome.Group
 import ca.bcr.app.welcome.text
 import ca.bcr.app.welcome.title
@@ -54,14 +58,17 @@ internal fun SettingsScreen(
     account: AccountState,
     state: SettingsState,
     model: SettingsViewModel,
+    shop: Shop,
     language: String?,
     onLanguage: (String) -> Unit,
     onProfile: () -> Unit,
     onAlerts: () -> Unit,
+    onShop: () -> Unit,
     onBack: () -> Unit,
 ) {
     val mail = rememberMail()
     val context = LocalContext.current
+    val sales by shop.state.collectAsStateWithLifecycle()
     BcrPage(stringResource(R.string.account_more_settings), onBack) {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(BcrSpace.Lg),
@@ -95,7 +102,15 @@ internal fun SettingsScreen(
                 }
                 BcrCaption(stringResource(account.eraseDetail))
             }
-            BcrCard { Line(R.drawable.bcr_bell, stringResource(R.string.alerts_title), onClick = onAlerts) }
+            BcrCard {
+                Column {
+                    Line(R.drawable.bcr_bell, stringResource(R.string.alerts_title), onClick = onAlerts)
+                    if (sales.open) {
+                        Divider()
+                        Line(R.drawable.bcr_chart, stringResource(R.string.shop_title), onClick = onShop)
+                    }
+                }
+            }
             if (account.signedIn) {
                 Column(verticalArrangement = Arrangement.spacedBy(BcrSpace.Sm)) {
                     BcrCard {
@@ -142,11 +157,11 @@ internal fun SettingsScreen(
             }
         }
     }
-    Dialogs(account, state, model)
+    Dialogs(account, state, model, subscribed = sales.rights?.member == true || sales.suspended, managed = sales.rights?.playMember == true || sales.suspended)
 }
 
 /** Page publique en français et en anglais, commune à l’iPhone. Google Play exige ce lien dans l’app. */
-private const val Privacy = "https://bcrapp.ca/confidentialite"
+internal const val Privacy = "https://bcrapp.ca/confidentialite"
 
 @Composable
 internal fun AccountState.label(): String = when {
@@ -197,7 +212,8 @@ private fun Line(
 }
 
 @Composable
-private fun Dialogs(account: AccountState, state: SettingsState, model: SettingsViewModel) {
+private fun Dialogs(account: AccountState, state: SettingsState, model: SettingsViewModel, subscribed: Boolean, managed: Boolean) {
+    val context = LocalContext.current
     val close = { model.ask(null) }
     when (state.asking) {
         Ask.Switch -> Question(
@@ -211,7 +227,11 @@ private fun Dialogs(account: AccountState, state: SettingsState, model: Settings
         )
         Ask.Delete -> Question(
             stringResource(R.string.account_settings_delete_confirm),
-            stringResource(R.string.account_settings_delete_detail), close,
+            // Le serveur ne peut pas arrêter un abonnement payé à Google ou à Apple.
+            if (subscribed) stringResource(R.string.account_settings_delete_detail) + "\n\n" + stringResource(R.string.shop_delete)
+            else stringResource(R.string.account_settings_delete_detail),
+            close,
+            *(if (managed) arrayOf(stringResource(R.string.shop_manage) to { manageSubscriptions(context) }) else emptyArray()),
             stringResource(R.string.account_settings_delete_action) to model::delete,
         )
         null -> Unit

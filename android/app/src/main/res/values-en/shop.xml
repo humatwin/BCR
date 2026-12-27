@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shop_title">Subscription</string>
+    <string name="shop_unlimited">Unlimited analyses</string>
+    <string name="shop_none">No analysis available</string>
+    <string name="shop_free">1 free analysis available</string>
+    <string name="shop_reset">Your balance goes back to 5 at each renewal.</string>
+    <string name="shop_valid">Access paid until %1$s.</string>
+    <string name="shop_elsewhere">This subscription was not bought on Google Play. Manage it where you bought it.</string>
+    <string name="shop_monthly">BCR Monthly</string>
+    <string name="shop_monthly_detail">For tracking your game from one match to the next.</string>
+    <string name="shop_monthly_count">5 analyses per month, no rollover</string>
+    <string name="shop_coach">Coaches / Parents</string>
+    <string name="shop_coach_detail">For reviewing every match, at your own pace.</string>
+    <string name="shop_coach_count">Unlimited analyses, for every role</string>
+    <string name="shop_single">Pay as you go</string>
+    <string name="shop_single_detail">For one match, with no subscription.</string>
+    <string name="shop_single_count">1 analysis, no expiry</string>
+    <string name="shop_subscribe">Subscribe for %1$s per month</string>
+    <string name="shop_buy">Buy for %1$s</string>
+    <string name="shop_renewal">Google Play charges your account every month until you cancel. You can cancel anytime in your Google Play subscriptions. You keep your access until the end of the paid month.</string>
+    <string name="shop_restore">Restore purchases</string>
+    <string name="shop_manage">Manage subscription</string>
+    <string name="shop_empty">Nothing is for sale right now.</string>
+    <string name="shop_pending">Your payment is pending with Google. Your purchase will start as soon as it is accepted.</string>
+    <string name="shop_suspended">Your subscription is paused or its payment was declined. Fix it in Google Play to get your access back.</string>
+    <string name="shop_thanks">All set. Your purchase has been added to your BCR account.</string>
+    <string name="shop_unconfirmed">Google has your purchase, but BCR has not confirmed it yet. Try again: the same purchase will be checked, with no new payment.</string>
+    <string name="shop_error_unavailable">Google Play purchases are not available on this device.</string>
+    <string name="shop_error_play">Google Play did not respond. Try again in a moment.</string>
+    <string name="shop_error_other">This purchase belongs to another BCR account. Sign in with that account.</string>
+    <string name="shop_delete">Your subscription does not end with your account. Cancel it first where you bought it.</string>
+    <plurals name="shop_left">
+        <item quantity="one">%1$d analysis left</item>
+        <item quantity="other">%1$d analyses left</item>
+    </plurals>
+</resources>

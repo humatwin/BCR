@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shop_title">Abonnement</string>
+    <string name="shop_unlimited">Analyses illimitées</string>
+    <string name="shop_none">Aucune analyse disponible</string>
+    <string name="shop_free">1 analyse gratuite disponible</string>
+    <string name="shop_reset">Le solde revient à 5 à chaque renouvellement.</string>
+    <string name="shop_valid">Accès payé jusqu’au %1$s.</string>
+    <string name="shop_elsewhere">Cet abonnement a été pris hors de Google Play. Il se gère là où tu l’as acheté.</string>
+    <string name="shop_monthly">BCR Mensuel</string>
+    <string name="shop_monthly_detail">Pour suivre ton jeu d’un match à l’autre.</string>
+    <string name="shop_monthly_count">5 analyses par mois, sans report</string>
+    <string name="shop_coach">Coachs / Parents</string>
+    <string name="shop_coach_detail">Pour analyser chaque rencontre, à ton rythme.</string>
+    <string name="shop_coach_count">Analyses illimitées, pour tous les rôles</string>
+    <string name="shop_single">À l’unité</string>
+    <string name="shop_single_detail">Pour revoir un match en détail, sans abonnement.</string>
+    <string name="shop_single_count">1 analyse, sans expiration</string>
+    <string name="shop_subscribe">S’abonner pour %1$s par mois</string>
+    <string name="shop_buy">Acheter pour %1$s</string>
+    <string name="shop_renewal">Google Play facture ton compte chaque mois, jusqu’à ce que tu annules. Tu peux annuler en tout temps dans tes abonnements Google Play. Ton accès reste ouvert jusqu’à la fin du mois payé.</string>
+    <string name="shop_restore">Restaurer les achats</string>
+    <string name="shop_manage">Gérer l’abonnement</string>
+    <string name="shop_empty">Rien n’est offert à l’achat pour le moment.</string>
+    <string name="shop_pending">Ton paiement est en attente chez Google. Ton achat s’activera dès qu’il sera accepté.</string>
+    <string name="shop_suspended">Ton abonnement est en pause ou son paiement a été refusé. Règle-le dans Google Play pour retrouver ton accès.</string>
+    <string name="shop_thanks">C’est fait. Ton achat est ajouté à ton compte BCR.</string>
+    <string name="shop_unconfirmed">Google a ton achat, mais BCR ne l’a pas encore confirmé. Réessaie : le même achat sera vérifié, sans nouveau paiement.</string>
+    <string name="shop_error_unavailable">Les achats Google Play ne sont pas disponibles sur cet appareil.</string>
+    <string name="shop_error_play">Google Play n’a pas répondu. Réessaie dans un instant.</string>
+    <string name="shop_error_other">Cet achat appartient à un autre compte BCR. Connecte-toi avec ce compte.</string>
+    <string name="shop_delete">Ton abonnement ne s’arrête pas avec ton compte. Annule-le d’abord là où tu l’as acheté.</string>
+    <plurals name="shop_left">
+        <item quantity="one">Il te reste %1$d analyse</item>
+        <item quantity="other">Il te reste %1$d analyses</item>
+    </plurals>
+</resources>

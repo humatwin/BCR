@@ -7,6 +7,9 @@ plugins {
 // L’essai de mort du processus a son propre identifiant et aucun accès depuis l’application.
 val probe = providers.gradleProperty("controlePiles").orNull == "true"
 
+// `-Pboutique=true` : achats Google Play. Sans ce réglage, ni bibliothèque ni permission d’achat dans l’app.
+val shop = providers.gradleProperty("boutique").orNull == "true"
+
 android {
     namespace = "ca.bcr.app"
     compileSdk = 37
@@ -60,6 +63,9 @@ android {
         }
     }
 
+    sourceSets.getByName("main").kotlin.directories += if (shop) "src/boutique/java" else "src/sansBoutique/java"
+    if (shop) sourceSets.getByName("androidTest").kotlin.directories += "src/boutiqueTest/java"
+
     // Faux serveur BCR commun aux tests locaux et aux tests sur appareil, jamais dans l’app.
     sourceSets.getByName("test").kotlin.directories += "src/sharedTest/java"
     sourceSets.getByName("androidTest").kotlin.directories += "src/sharedTest/java"
@@ -108,6 +114,7 @@ dependencies {
     implementation("androidx.media3:media3-ui-compose:1.10.2")
     implementation("androidx.work:work-runtime:2.12.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    if (shop) implementation("com.android.billingclient:billing:9.2.1")
     // Amenée par Media3. Version relevée pour CVE-2026-102554.
     constraints { implementation("com.google.guava:guava:33.7.2-android") }
 
