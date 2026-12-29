@@ -289,6 +289,13 @@ struct CourtCamera {
         ground = simd_double3x3(columns:(x,y,projection.columns.2))
     }
 
+    /// Hauteur de l'objectif au-dessus du sol, en mètres.
+    var height: Double {
+        let c = simd_double3x3(columns:(ground.columns.0,vertical,ground.columns.1)).inverse * ground.columns.2
+        return -c.y
+    }
+    var isLow: Bool { (0.2..<LowCamera.height).contains(height) }
+
     /// Intersection du rayon de visée et du plan vertical à la profondeur y.
     func section(_ image: FloorPoint, depth: Double) -> (x: Double, height: Double)? {
         let plane = simd_double3x3(columns:(ground.columns.0,vertical,ground.columns.2+depth*ground.columns.1))

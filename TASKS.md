@@ -1,5 +1,11 @@
 # Work queue
 
+## Analyste IA · caméra basse · 28 décembre 2026
+
+- [x] Retrouver les frappes et le bon joueur quand la caméra est à hauteur d’épaule, masquer ce qui n’est pas fiable, avertir avant tout débit.
+- [ ] Sur iPhone physique : analyser une vidéo filmée bas, vérifier l’avertissement et le rapport réduit.
+- [ ] Mesurer des caméras placées entre 2 et 5 m de haut, puis ajuster le seuil de 3 m.
+
 ## Partage avec lien, défi et demande de note · 26 décembre 2026
 
 - [x] Code QR et lien de l’App Store sur les images partagées, « Défie ce rival » au face-à-face, demande de note au bon moment.

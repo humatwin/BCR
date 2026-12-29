@@ -528,6 +528,8 @@
 "analyst.preview.points %lld %lld" = "已估计得分方 · %lld / %lld";
 "analyst.preview.ends %lld %lld" = "已识别结束方式 · %lld / %lld";
 "analyst.preview.detail" = "比赛的部分画面不够清晰，无法完整分析。可调整场地后重新计算，或免费取消。打开报告前不会扣除分析次数。";
+"analyst.low.title" = "拍摄位置过低";
+"analyst.low.detail" = "只会统计回合数和双方的击球数，不显示击球类型、打法、跑动距离和建议。如需完整报告，请从更高处拍摄。打开报告前不会扣除分析次数。";
 "analyst.preview.open" = "使用一次分析额度并打开";
 "analyst.preview.adjust" = "调整场地范围";
 "analyst.start" = "分析我的视频";

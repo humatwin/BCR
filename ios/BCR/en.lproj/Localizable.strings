@@ -572,6 +572,8 @@
 "analyst.preview.points %lld %lld" = "Winners estimated · %lld of %lld";
 "analyst.preview.ends %lld %lld" = "Endings identified · %lld of %lld";
 "analyst.preview.detail" = "Part of the match is not visible enough for a complete analysis. Adjust the court and run it again, or cancel at no cost. No analysis is used until you open the report.";
+"analyst.low.title" = "Camera too low";
+"analyst.low.detail" = "Only rallies and each player’s shots will be counted. Shot types, playing style, distances and advice will not be shown. For a full report, film from higher up. No analysis is used until you open the report.";
 "analyst.preview.open" = "Use one analysis and open";
 "analyst.preview.adjust" = "Adjust the court";
 "analyst.start" = "Analyze my video";

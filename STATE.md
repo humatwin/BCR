@@ -1,5 +1,9 @@
 # BCR handoff • 2026-12-20
 
+## Analyste IA · caméra basse · 28 décembre 2026
+
+Demande de JN après DeRaj – Bianchini. Quand la caméra est à moins de 3 m du sol (mesuré avec les coins du terrain), `LowCamera` résout chaque échange en entier. Sur 61 frappes de contrôle : 7 → 45 trouvées, bon joueur 33 sur 45. Sur une autre vidéo jamais vue : 6 → 20 frappes sur 22, bon joueur 19. Bons cadrages inchangés. Types de coups, style, distances et conseils sont masqués dans ce cas, avec un avertissement avant tout débit. 251 tests réussis sur simulateur ; avertissement pas encore vu à l’écran avec une vraie vidéo, rien d’essayé sur iPhone. Sur la branche `claude/project-thread-1jx3k8`, non fusionné. Voir `ios/ANALYSTE.md`, « Caméra basse ».
+
 ## Partage avec lien, défi et demande de note · 26 décembre 2026
 
 Demande de JN, pour faire connaître l’app. Les images partagées portent un code QR vers l’App Store (`AppLink`). Le bouton de partage ouvre un aperçu (`StoryShare.swift`) : image seule pour Instagram, image avec texte et lien pour Messages, ou lien copié pour l’autocollant d’une story. Le face-à-face a son image (`HeadToHeadShare.swift`) : « Défie ce rival » quand la fiche du compte est l’une des deux, « Partager ce face-à-face » sinon. `ReviewPrompt` demande une note après un partage terminé ou quand le titulaire regarde sa fiche après une hausse de sa cote établie, à partir de trois jours d’utilisation, une fois par version et au plus tous les quatre mois ; Apple décide de l’affichage. « Voir les photos » ouvre `bcrapp.ca/?photos`, car l’accueil du site présente maintenant l’app (dépôt `bcr-site`). Aucun changement du serveur. Pas dans la 2.0.1 : à inclure dans la prochaine version.

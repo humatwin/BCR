@@ -56,6 +56,8 @@ extension AnalystRallyHighlights {
 extension AnalystReport {
     func requiresConfirmation(for access: AnalystAccess) -> Bool {
         guard !access.hasUnlimitedAccess, let shuttle else { return false }
+        // Caméra basse : le rapport est réduit, le dire avant tout débit.
+        if shuttle.lowCamera == true { return true }
         let results = AnalystRallyHighlights(shuttle,opponent:false)
         return results.needsPreview(duration:duration)
     }
@@ -102,14 +104,17 @@ struct AnalystSummary: View {
                         metric("analyst.recap.perRally",
                                rally.rallies > 0 ? decimal(Double(strokes) / Double(rally.rallies)) : "0")
                     }
-                    Divider().overlay(Brand.white.opacity(0.32))
                 }
-                layout {
-                    metric(report.doubles ? "analyst.recap.team" : "analyst.recap.distance",
-                           String(Int(numbers.distance.rounded())), unit: "m", compact: rally != nil)
-                    metric("analyst.recap.average", decimal(numbers.mean), unit: "m/s", compact: rally != nil)
-                    if let peak = numbers.peak {
-                        metric("analyst.recap.peak", decimal(peak), unit: "m/s", compact: rally != nil)
+                // Caméra basse : la profondeur est trop imprécise pour une distance.
+                if report.shuttle?.lowCamera != true {
+                    if rally != nil { Divider().overlay(Brand.white.opacity(0.32)) }
+                    layout {
+                        metric(report.doubles ? "analyst.recap.team" : "analyst.recap.distance",
+                               String(Int(numbers.distance.rounded())), unit: "m", compact: rally != nil)
+                        metric("analyst.recap.average", decimal(numbers.mean), unit: "m/s", compact: rally != nil)
+                        if let peak = numbers.peak {
+                            metric("analyst.recap.peak", decimal(peak), unit: "m/s", compact: rally != nil)
+                        }
                     }
                 }
             }
@@ -180,11 +185,13 @@ struct MatchProfile {
     var lengths = [Length: Int]()
     var longest: AutoRally?
     var rear: Double?, front: Double?, parallel: Double?
+    /// Caméra basse : ni types de coups ni zones, donc ni style ni conseil.
+    var limited = false
 
     /// Frappes reconnues hors service.
     var classified: Int { Group.allCases.reduce(0) { $0 + count($1) } }
     var average: Double { Double(strokes) / Double(max(1, rallies)) }
-    var reliable: Bool { classified >= Self.minimumShots }
+    var reliable: Bool { !limited && classified >= Self.minimumShots }
 
     func count(_ group: Group) -> Int { group.shots.reduce(0) { $0 + (counts[$1] ?? 0) } }
     func share(_ group: Group) -> Double { Double(count(group)) / Double(max(1, classified)) }
@@ -195,6 +202,7 @@ struct MatchProfile {
     }
 
     init(_ review: ShuttleReview, opponent: Bool, doubles: Bool, movement: Movement?) {
+        limited = review.lowCamera == true
         for rally in review.sequences where !rally.strokes.isEmpty {
             rallies += 1
             strokes += rally.strokes.count
@@ -202,17 +210,18 @@ struct MatchProfile {
             if rally.strokes.count > (longest?.strokes.count ?? 0) { longest = rally }
             for hit in rally.strokes where hit.mine != opponent {
                 shots += 1
-                if hit.shot != .unknown && hit.shot != .serve { counts[hit.shot, default: 0] += 1 }
+                if !limited && hit.shot != .unknown && hit.shot != .serve { counts[hit.shot, default: 0] += 1 }
             }
         }
-        guard let movement, movement.seconds >= 30 else { return }
+        guard !limited, let movement, movement.seconds >= 30 else { return }
         rear = movement.zones[6...8].reduce(0, +) / movement.seconds
         front = movement.zones[0...2].reduce(0, +) / movement.seconds
         if doubles { parallel = movement.parallel / movement.seconds }
     }
 
-    /// Trois conseils au plus, toujours au moins deux.
+    /// Trois conseils au plus, toujours au moins deux, sauf si la caméra est trop basse.
     var advice: [Advice] {
+        guard !limited else { return [] }
         var list = [Advice]()
         if reliable {
             if share(.defence) >= 0.25 { list.append(.lowerLifts) }
@@ -276,14 +285,16 @@ struct MatchGuide: View {
                     Text("coach.average \(profile.average.formatted(.number.precision(.fractionLength(1))))").font(.callout)
                 }.accessibilityElement(children: .combine)
             }
-            Divider()
-            Label("coach.practice", systemImage: "checklist").font(.headline)
-            ForEach(Array(profile.advice.enumerated()), id: \.element) { index, advice in
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(verbatim: "\(index + 1). ").bold() + Text(advice.title).bold()
-                    if let fact = fact(advice, profile) { Text(fact).font(.callout).foregroundStyle(Brand.accent) }
-                    Text(advice.drill).font(.callout).fixedSize(horizontal: false, vertical: true)
-                }.accessibilityElement(children: .combine)
+            if !profile.advice.isEmpty {
+                Divider()
+                Label("coach.practice", systemImage: "checklist").font(.headline)
+                ForEach(Array(profile.advice.enumerated()), id: \.element) { index, advice in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(verbatim: "\(index + 1). ").bold() + Text(advice.title).bold()
+                        if let fact = fact(advice, profile) { Text(fact).font(.callout).foregroundStyle(Brand.accent) }
+                        Text(advice.drill).font(.callout).fixedSize(horizontal: false, vertical: true)
+                    }.accessibilityElement(children: .combine)
+                }
             }
         }.analystCard()
     }
@@ -317,12 +328,14 @@ struct MatchGuide: View {
         DisclosureGroup("analyst.compare") {
             VStack(alignment: .leading, spacing: Brand.Space.md) {
                 pair("analyst.recap.shots", String(a.shots), String(b.shots))
-                ForEach([RallyTag.Shot.smash, .drive, .clear, .drop, .net, .block, .lift], id: \.self) { shot in
-                    pair(LocalizedStringKey("analyst.shot." + shot.rawValue),
-                         String(a.counts[shot] ?? 0), String(b.counts[shot] ?? 0))
-                }
-                ForEach(MatchProfile.Group.allCases, id: \.self) { group in
-                    pair(group.label, a.reliable ? pct(a.share(group)) : "—", b.reliable ? pct(b.share(group)) : "—")
+                if !profile.limited {
+                    ForEach([RallyTag.Shot.smash, .drive, .clear, .drop, .net, .block, .lift], id: \.self) { shot in
+                        pair(LocalizedStringKey("analyst.shot." + shot.rawValue),
+                             String(a.counts[shot] ?? 0), String(b.counts[shot] ?? 0))
+                    }
+                    ForEach(MatchProfile.Group.allCases, id: \.self) { group in
+                        pair(group.label, a.reliable ? pct(a.share(group)) : "—", b.reliable ? pct(b.share(group)) : "—")
+                    }
                 }
             }.padding(.top, Brand.Space.md)
         }.analystCard()

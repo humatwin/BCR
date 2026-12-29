@@ -20,6 +20,8 @@ struct AnalystReportView: View {
 
     private var stats: Movement { opponent ? (report.opponent ?? report.mine) : report.mine }
     private var d: Bool { report.doubles }
+    /// Déplacements mesurés de façon fiable pour le côté affiché.
+    private var moves: Bool { report.shuttle?.lowCamera != true && (!opponent || report.opponent != nil) }
     private func number(_ x: Double) -> String { x.formatted(.number.precision(.fractionLength(1))) }
     private func pct(_ x: Double) -> String { x.formatted(.percent.precision(.fractionLength(0))) }
     private func metres(_ x: Double) -> String { number(x) + " m" }
@@ -57,13 +59,13 @@ struct AnalystReportView: View {
                         DisclosureGroup("coach.more") {
                             VStack(alignment:.leading,spacing:Brand.Space.md) {
                                 if let guide { guide.statistics }
-                                if !opponent || report.opponent != nil { moments(reader) }
+                                if moves { moments(reader) }
                                 if let review = report.shuttle {
                                     RallySummary(review:review,opponent:opponent,doubles:d,playable:player != nil) {
                                         play($0,reader)
                                     }
                                 }
-                                if !opponent || report.opponent != nil {
+                                if moves {
                                     court
                                     details
                                 }
