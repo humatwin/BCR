@@ -38,6 +38,40 @@ Volant seul, F1 à 12 pixels sur huit extraits de raw_data2 : tremblée 43,6 →
 
 **Limites.** Les déformations d’essai simulent un mouvement de caméra, pas un vrai changement de position ni le flou de bougé. Caméra au ras du sol, ou coin à plus de 15 % hors du cadre : placement impossible. Environ un coup sur quatre manque encore même sur un bon plan, surtout du côté éloigné, et beaucoup de coups trouvés restent sans type. Sur Mac, une vidéo tremblée demande nettement plus de calcul qu’un plan fixe. Durée sur iPhone réel non mesurée.
 
+## Caméra basse · 28 décembre 2026
+
+Demande de JN après DeRaj – Bianchini (YouTube `pXJW1UW96nc`), filmé derrière le terrain à hauteur d’épaule. `LowCamera.swift` prend le relais en simple quand la caméra est à moins de 3 m du sol. Aucun réseau, donnée ou coût ajouté.
+
+**Reconnaître le cas.** `CourtCamera.height` déduit la hauteur de l’objectif des quatre coins du terrain. DeRaj – Bianchini : 1,6 m. Bons cadrages mesurés : 5,5 à 11,7 m. Rien n’a été mesuré entre 1,7 et 5,5 m ; le seuil de 3 m est un choix prudent.
+
+**Causes des 32 frappes manquées sur 44** (partie réglage, volant vu autour de 30 d’entre elles, toutes dans un passage analysé) :
+
+- terrain écrasé, hauteur étirée 2,8 fois au lieu de 1,3 à 1,5 : 12 frappes du joueur proche refusées au-dessus d’environ 1,1 m. L’étirement est maintenant plafonné à 1,6 ;
+- joueur éloigné masqué par l’autre dans 11 des 18 frappes manquées de son côté ;
+- frappeur choisi coup par coup d’après les pieds, qui ne départagent pas les joueurs à cette hauteur.
+
+**Nouveau calcul.** Chaque passage est résolu en entier. Pour deux cassures de trajectoire, les deux sens de vol sont comparés dans l’espace : ligne droite au sol, gravité, position des joueurs, ralentissement apparent. Régression logistique ajustée sur 342 vols annotés de quatre matchs ; apprise sans DeRaj – Bianchini, elle oriente 31 de ses 38 vols. L’alternance n’est qu’un indice, un joueur masqué reste possible. Les passages séparés de moins de 4 s forment un échange. Un service est confirmé si le volant est calme juste avant et si le joueur proche est à sa place réglementaire (serveur près de la ligne centrale, receveur à l’écart). Lui seul donne le gagnant du point précédent. Ce qui précède les premiers services réguliers est ignoré.
+
+| DeRaj – Bianchini | Avant | Après |
+|---|---:|---:|
+| Réglage, 44 frappes : trouvées / inventées | 12 / 0 | 41 / 2 |
+| Réglage : bon joueur parmi les trouvées | 7 sur 12 | 39 sur 41 |
+| **Contrôle, 61 frappes : trouvées / inventées** | 7 / 0 | **45 / 3** |
+| **Contrôle : bon joueur parmi les trouvées** | 5 sur 7 | **33 sur 45** |
+| Points avec 0 / 1 / plusieurs séquences, sur 129 | 67 / 51 / 11 | 11 / 99 / 19 |
+| Gagnants justes / faux | 7 / 1 | 56 / 2 |
+| Séquences pendant l’échauffement | 5 | 0 |
+
+Frappes relevées à l’œil, à ±0,5 s. Le contrôle vient de points tirés au hasard, figé avant le code et ouvert une seule fois, moteur figé. Les lignes sur les 129 points et les gagnants ont servi au réglage : elles ne prouvent rien pour un autre match. Seule la règle de placement au service a été vérifiée ailleurs, 8 serveurs justes sur 8 quand elle se prononce (7 abstentions).
+
+**Autre vidéo, jamais vue.** Trois échanges amateurs d’un autre gymnase, caméra à 1,7 m, lignes proches coupées par le cadre : 6 → 20 frappes trouvées sur 22, aucune inventée, bon joueur 3 → 19. L’ancien moteur refusait deux des trois extraits. L’échantillon reste petit. Vidéo sans licence, utilisée seulement pour mesurer : absente du dépôt et de tout réglage.
+
+**Bons cadrages.** Mêmes résultats avant et après sur les cinq cadrages du tableau « Mauvais cadrages » (F1 83,1 / 82,3 / 82,5 / 83,0 / 82,0) et sur Bianchini – Agustino, caméra haute, gardé en contrôle : 40 frappes sur 49, 93 gagnants justes, aucun faux. Sur les matchs complets 0016 et 0018 : 34 et 24 gagnants justes, aucun faux. Les 18 rapports de ces vidéos sont identiques, fichier par fichier.
+
+**Rapport réduit.** Au fond du terrain, 2 m de profondeur tiennent en 9 pixels. Types de coups, style, pourcentages, zones, distances, vitesses et conseils ne sont donc ni calculés ni affichés (`ShuttleReview.lowCamera`). Restent les échanges, les frappes par joueur, le rythme et la vidéo. L’avertissement « Caméra trop basse » apparaît dès que le terrain est placé, avant le calcul, et le rapport demande une confirmation avant tout débit.
+
+**Limites.** Sur le contrôle, une frappe trouvée sur quatre est donnée au mauvais joueur : le nombre de frappes par joueur est une estimation. Le double en caméra basse garde l’ancien moteur, avec le même avertissement. Tests : `LowCameraTests`.
+
 ## Présentation du rapport · 21 décembre 2026
 
 Le rapport vendu ne montre que des valeurs mesurées et des conseils clairs. Le moteur et les données enregistrées sont inchangés.
