@@ -417,7 +417,7 @@ struct AnalystView: View {
             Label("analyst.preview.title", systemImage:"video.badge.checkmark")
                 .font(Brand.TypeStyle.section).foregroundStyle(Brand.accent)
             Text("analyst.preview.found \(counts.rallies)").font(.headline)
-            Text("analyst.preview.detail").analystNote()
+            Text(review.lowCamera == true ? LocalizedStringKey("analyst.low.detail") : "analyst.preview.detail").analystNote()
             Button("analyst.preview.open") {
                 guard !busy, preview?.id == result.id else { return }
                 preview = nil
@@ -481,6 +481,10 @@ private struct CourtSetupView: View {
     @State private var shownTime = 0.0
     /// Marge autour de l'image, pour un coin du terrain coupé par le cadrage.
     private let margin = 0.15
+    /// Connu dès que le terrain est placé, donc avant le calcul et avant tout débit.
+    private var low: Bool {
+        LowCamera.applies(corners:setup.corners,aspect:frame.size.width/max(1,frame.size.height))
+    }
 
     var body: some View {
         VStack(alignment:.leading,spacing:Brand.Space.md) {
@@ -544,6 +548,13 @@ private struct CourtSetupView: View {
             if CourtMap(setup.corners) == nil {
                 Text("analyst.invalid").foregroundStyle(Brand.accent)
             } else {
+                if low {
+                    VStack(alignment:.leading,spacing:4) {
+                        Label("analyst.low.title",systemImage:"exclamationmark.triangle.fill")
+                            .font(.headline).foregroundStyle(Brand.accent)
+                        Text("analyst.low.detail").analystNote()
+                    }.accessibilityElement(children:.combine).accessibilityIdentifier("analyst.low")
+                }
                 Toggle("analyst.confirm",isOn:$confirmed).tint(Brand.action)
             }
             if !unlimited { Text("analyst.charge").analystNote() }

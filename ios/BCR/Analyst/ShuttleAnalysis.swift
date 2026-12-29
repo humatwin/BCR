@@ -46,10 +46,12 @@ struct ShuttleReview: Codable, Sendable {
     let sampled: Int
     let visible: Int
     var sequences: [AutoRally]
+    /// Caméra trop basse : échanges et joueurs seulement. Absent des anciens rapports.
+    var lowCamera: Bool?
 
     var usable: Bool {
         visible >= 12 && sequences.contains {
-            $0.strokes.count >= 2 && $0.strokes.contains { $0.shot != .unknown }
+            $0.strokes.count >= 2 && (lowCamera == true || $0.strokes.contains { $0.shot != .unknown })
         }
     }
 }
@@ -64,6 +66,8 @@ struct ShuttleAnalysis {
     private let classifier: StrokeClassifier
     private let scale: FloorPoint
     private let projection: simd_double3x3
+    /// Présent en simple quand la caméra est posée près du sol.
+    private let low: LowCamera?
 
     init(map: CourtMap, setup: AnalystSetup, players: [PlayerFrame], classifier: StrokeClassifier, aspect: Double? = nil) {
         camera = aspect.flatMap { CourtCamera(map:map,aspect:$0) }
@@ -72,7 +76,14 @@ struct ShuttleAnalysis {
         self.players = players
         self.classifier = classifier
         let c = setup.corners
-        scale = FloorPoint(1080/(c[1].x-c[0].x+c[2].x-c[3].x),760/(c[2].y+c[3].y-c[0].y-c[1].y))
+        let across = 1080/(c[1].x-c[0].x+c[2].x-c[3].x), down = 760/(c[2].y+c[3].y-c[0].y-c[1].y)
+        // Un terrain écrasé par une caméra basse ne doit pas étirer la hauteur des frappes.
+        let limit = aspect.flatMap { $0 > 0 ? LowCamera.stretch*across/$0 : nil } ?? down
+        let scale = FloorPoint(across,min(down,limit))
+        self.scale = scale
+        low = setup.doubles ? nil : camera.flatMap { view in
+            view.isLow ? aspect.map { LowCamera(camera:view,aspect:$0,scale:scale,players:players) } : nil
+        }
         projection = map.inverse.inverse
     }
 
@@ -774,8 +785,12 @@ struct ShuttleAnalysis {
     }
 
     func review(_ dots: [ShuttleDot], sampled: Int) throws -> ShuttleReview {
+        if low != nil { return try reviewLow(dots,sampled:sampled) }
         let raw = try segment(dots, sampled: sampled)
-        guard !setup.doubles else { return raw }
+        guard !setup.doubles else {
+            return ShuttleReview(sampled:raw.sampled,visible:raw.visible,sequences:raw.sequences,
+                                 lowCamera:camera?.isLow == true ? true : nil)
+        }
         let enriched = raw.sequences.map { rally in
             let strokes = rally.strokes.map { stroke in
                 var shot = stroke
@@ -791,6 +806,62 @@ struct ShuttleAnalysis {
             return AutoRally(strokes:strokes,end:rally.end,finish:rally.finish,nextServe:rally.nextServe)
         }
         return ShuttleReview(sampled:sampled,visible:raw.visible,sequences:enriched)
+    }
+
+    /// Caméra basse : regrouper les passages d'un même échange, écarter les ramassages et
+    /// l'échauffement, puis ne donner le point qu'à partir d'un service suivant confirmé.
+    /// La profondeur est trop imprécise pour nommer les coups ou la fin de l'échange.
+    private func reviewLow(_ dots: [ShuttleDot], sampled: Int) throws -> ShuttleReview {
+        func changes(_ a: Double, _ b: Double) -> Bool { setup.changes.contains { $0 > a && $0 <= b } }
+        var groups = [(strokes: [AutoStroke], end: Double)]()
+        for part in try reviewFlights(dots[...],sampled:sampled,following:nil).sequences {
+            guard let first = part.strokes.first, let last = part.strokes.last else { continue }
+            let end = min(part.end,last.time+3)
+            if let prior = groups.last, let stroke = prior.strokes.last, first.time-stroke.time < 4,
+               !changes(stroke.time,first.time) {
+                groups[groups.count-1] = (prior.strokes+part.strokes,end)
+            } else { groups.append((part.strokes,end)) }
+        }
+        var rallies = groups.compactMap { group -> (strokes: [AutoStroke], end: Double, serve: AutoStroke?)? in
+            guard let first = group.strokes.first, let last = group.strokes.last, group.strokes.count > 1,
+                  last.time-first.time < 2.2*Double(group.strokes.count-1) else { return nil }
+            var strokes = group.strokes, serve: AutoStroke?
+            if served(first,in:dots) {
+                let stroke = AutoStroke(time:first.time,mine:first.mine,shot:.serve)
+                strokes[0] = stroke
+                serve = stroke
+            }
+            return (strokes,group.end,serve)
+        }
+        let serves = rallies.compactMap(\.serve?.time)
+        // Un match montre des services réguliers. Dans un court extrait, tout garder.
+        if serves.count >= 6 {
+            let begin = zip(serves,serves.dropFirst()).first { $1-$0 < 90 }?.0 ?? serves[0]
+            rallies.removeAll { $0.strokes[0].time < begin || ($0.strokes.count < 3 && $0.serve == nil) }
+        }
+        let sequences = rallies.indices.map { i -> AutoRally in
+            let rally = rallies[i]
+            var next: AutoStroke?
+            if i+1 < rallies.count, let serve = rallies[i+1].serve, (0.75...40).contains(serve.time-rally.end),
+               !changes(rally.end,serve.time) { next = serve }
+            return AutoRally(strokes:rally.strokes,end:rally.end,finish:.unknown,nextServe:next)
+        }
+        return ShuttleReview(sampled:sampled,visible:dots.count,sequences:sequences,lowCamera:true)
+    }
+
+    /// Première frappe précédée d'un volant calme, avec le joueur proche à sa place réglementaire.
+    /// Un volant déjà en vol signifie que le service a été manqué.
+    private func served(_ stroke: AutoStroke, in dots: [ShuttleDot]) -> Bool {
+        guard let low else { return false }
+        var l = 0, h = dots.count
+        while l < h {
+            let mid = (l+h)/2
+            if dots[mid].time < stroke.time-1.4 { l = mid+1 } else { h = mid }
+        }
+        let before = dots[l...].prefix { $0.time <= stroke.time-0.03 }
+        return flight(before.prefix { $0.time < stroke.time-0.6 }) <= 0.2 &&
+            flight(before.drop { $0.time < stroke.time-0.6 }) <= 0.2 &&
+            low.confirmsServe(near:stroke.mine == setup.isNear(at:stroke.time),at:stroke.time)
     }
 
     private func segment(_ dots: [ShuttleDot], sampled: Int) throws -> ShuttleReview {
@@ -885,6 +956,13 @@ struct ShuttleAnalysis {
     private func analyze(_ run: [ShuttleDot], landing: Int?, start: ServiceStart? = nil, rested: Bool = true, continuous: Bool = false) -> Detection? {
         let end = landing ?? run.count-1
         guard end >= 7, run[end].time-run[0].time >= 0.35 else { return nil }
+        if let low {
+            let strokes = low.hits(run,end:end,rested:rested).map {
+                AutoStroke(time:run[$0.index].time,mine:$0.near == setup.isNear(at:run[$0.index].time),shot:.unknown)
+            }
+            guard !strokes.isEmpty else { return nil }
+            return Detection(rally:AutoRally(strokes:strokes,end:run[end].time,finish:.unknown),serve:nil,tentativeFinish:.unknown)
+        }
         var contacts: [Contact] = []
         if let start {
             contacts.append(Contact(index:0,foot:start.foot,strength:0,service:true,receiverOnly:start.receiverOnly))

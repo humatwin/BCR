@@ -62,7 +62,8 @@ struct RallySummary: View {
         let sequences = review.sequences
         // Répartition calculée sur les frappes reconnues de ce côté.
         let shots = sequences.flatMap(\.strokes).filter { $0.mine != opponent && $0.shot != .unknown }
-        VStack(alignment:.leading,spacing:Brand.Space.md) {
+        let limited = review.lowCamera == true
+        if !limited { VStack(alignment:.leading,spacing:Brand.Space.md) {
             Text("analyst.shuttle.mix").font(Brand.TypeStyle.section)
             ForEach(RallyTag.Shot.allCases.dropFirst(),id:\.self) { shot in
                 let count = shots.filter { $0.shot == shot }.count
@@ -75,7 +76,7 @@ struct RallySummary: View {
                 }
             }
             if shots.isEmpty { Text("analyst.shuttle.none").analystNote() }
-        }.analystCard()
+        }.analystCard() }
         VStack(alignment:.leading,spacing:Brand.Space.md) {
             Text("analyst.shuttle.timeline").font(Brand.TypeStyle.section)
             Text("analyst.shuttle.help").analystNote()
@@ -87,7 +88,8 @@ struct RallySummary: View {
                             HStack {
                                 Text(stroke.time.clockLabel).font(.caption.monospacedDigit())
                                 VStack(alignment:.leading) {
-                                    Text(key(stroke.shot)).foregroundStyle(Brand.white)
+                                    // Type inconnu par construction : n'afficher que le joueur.
+                                    if !limited || stroke.shot == .serve { Text(key(stroke.shot)).foregroundStyle(Brand.white) }
                                     Text(stroke.mine ? LocalizedStringKey("analyst.mySide") : "analyst.otherSide")
                                         .analystNote()
                                 }

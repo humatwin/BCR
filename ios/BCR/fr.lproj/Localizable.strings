@@ -572,6 +572,8 @@
 "analyst.preview.points %lld %lld" = "Points attribués · %lld sur %lld";
 "analyst.preview.ends %lld %lld" = "Fins identifiées · %lld sur %lld";
 "analyst.preview.detail" = "Une partie du match n’est pas assez visible pour une analyse complète. Ajuste le terrain et relance le calcul, ou annule sans frais. Aucune analyse n’est utilisée tant que tu n’ouvres pas le rapport.";
+"analyst.low.title" = "Caméra trop basse";
+"analyst.low.detail" = "Seuls les échanges et les frappes de chaque joueur seront comptés. Les types de coups, le style, les distances et les conseils ne seront pas affichés. Pour un rapport complet, filme de plus haut. Aucune analyse n’est utilisée tant que tu n’ouvres pas le rapport.";
 "analyst.preview.open" = "Utiliser une analyse et ouvrir";
 "analyst.preview.adjust" = "Ajuster le terrain";
 "analyst.start" = "Analyser ma vidéo";
