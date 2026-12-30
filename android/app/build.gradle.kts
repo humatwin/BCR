@@ -20,7 +20,7 @@ android {
         targetSdk = 37
         // `-PbcrVersion=2` : essai local d’une mise à jour.
         versionCode = providers.gradleProperty("bcrVersion").orNull?.toInt() ?: 1
-        versionName = "0.1"
+        versionName = "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -39,10 +39,11 @@ android {
         }
         create("production") {
             dimension = "environment"
-            // Volontairement vide : sans réglage autorisé, l’app refuse de démarrer.
+            // Aucune signature ici : la clé d’envoi appartient au propriétaire. Voir `docs/play/GUIDE.md`.
+            // Clé publiable, la même que dans l’app iPhone.
             buildConfigField("String", "BCR_ENVIRONMENT", "\"production\"")
-            buildConfigField("String", "BCR_SUPABASE_URL", "\"\"")
-            buildConfigField("String", "BCR_SUPABASE_KEY", "\"\"")
+            buildConfigField("String", "BCR_SUPABASE_URL", "\"https://lzqcugneykyvfzttbjdm.supabase.co\"")
+            buildConfigField("String", "BCR_SUPABASE_KEY", "\"sb_publishable_5Em7s8uYnPwd5actc9zeOw_UTreCChA\"")
         }
     }
 
@@ -84,10 +85,14 @@ android {
     }
 }
 
-// Aucun paramètre externe ne peut activer une autre variante à cette étape.
+// Production : version optimisée seulement, jamais avec la boutique ni l’essai de mort du processus.
 androidComponents {
     beforeVariants { variant ->
-        variant.enable = variant.productFlavors.singleOrNull() == ("environment" to "staging")
+        variant.enable = when (variant.productFlavors.single().second) {
+            "staging" -> true
+            "production" -> variant.buildType == "release" && !shop && !probe
+            else -> false
+        }
     }
 }
 
