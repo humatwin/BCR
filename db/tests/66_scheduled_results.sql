@@ -125,7 +125,7 @@ set local role anon;
 select pg_temp.ok((select jsonb_object_agg(x->>'discipline',x->>'status')=
   '{"SMA":"validated","DMA":"validated","DDA":"validated","SME":"validated","SMF":"validated","D - A Flight":"validated","S - A Flight":"validated",
     "SMB":"correction_pending","SMC":"correction_pending","SMD":"special"}'::jsonb and count(*)=10
-  from jsonb_array_elements(public.bcr_event_day_v1(pg_temp.ev(),pg_temp.hier(),null,100)->'items') x),'journée passée dans l''app');
+  from jsonb_array_elements(public.bcr_event_day_v1(pg_temp.ev(),pg_temp.hier(),null,100)->'items') x),'journée passée dans l''app : '||(select string_agg(concat_ws('=',x->>'discipline',x->>'status',x->>'round',x->>'match'),' ; ') from jsonb_array_elements(public.bcr_event_day_v1(pg_temp.ev(),pg_temp.hier(),null,100)->'items') x));
 reset role;
 -- Aujourd'hui, l'horaire reste affiché « pas encore de résultat ».
 insert into bcr_actif.observations(tid,j,ref,version,detail,etat) values(pg_temp.ev(),pg_temp.hier()+1,'t66-j','1',
