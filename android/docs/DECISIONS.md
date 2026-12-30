@@ -2,6 +2,16 @@
 
 [État](ETAT.md) · [Plan](PLAN.md) · [Audit de référence](AUDIT.md)
 
+## 30 décembre 2026 · Version de production
+
+| Sujet | Décision | Justification |
+|---|---|---|
+| Variante | `productionRelease` seulement, sans version de débogage ni boutique. | Une version ordinaire d’essai ne doit jamais toucher la production. Les achats restent fermés. |
+| Réglages | Adresse et clé publiable de l’app iPhone, écrites dans le projet. | Elles sont publiques par nature. Aucun secret. |
+| Signature | Hors du projet, avec `jarsigner`. | La clé d’envoi et son mot de passe restent chez le propriétaire. |
+| Version | 1.0, code 1. | Première version publique. Modifiable jusqu’au premier envoi. |
+| Compte Google | Organisation, choisi par le propriétaire. | Le test de 12 personnes ne vise que les comptes personnels. |
+
 ## 27 décembre 2026 · Étape 12
 
 | Sujet | Décision | Justification et portée |

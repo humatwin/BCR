@@ -8,7 +8,7 @@
 | Données chiffrées en transit | Oui, HTTPS seulement |
 | Création de compte | Courriel et mot de passe |
 | Suppression du compte dans l’app | Oui : Plus, Réglages, Supprimer mon compte |
-| Lien web de suppression | **Manquant.** Voir le [guide](GUIDE.md) |
+| Lien web de suppression | `https://bcrapp.ca/supprimer-compte` |
 | Publicité | Aucune |
 
 ## Données recueillies
