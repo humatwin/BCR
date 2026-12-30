@@ -10,6 +10,7 @@
 | Réglages | Adresse et clé publiable de l’app iPhone, écrites dans le projet. | Elles sont publiques par nature. Aucun secret. |
 | Signature | Hors du projet, avec `jarsigner`. | La clé d’envoi et son mot de passe restent chez le propriétaire. |
 | Version | 1.0, code 1. | Première version publique. Modifiable jusqu’au premier envoi. |
+| Annonce « Analyse IA » | Masquée sur Android seulement, par son identifiant. | L’Analyste n’y existe pas. L’annonce et la production restent inchangées. À retirer quand Android l’aura. |
 | Compte Google | Organisation, choisi par le propriétaire. | Le test de 12 personnes ne vise que les comptes personnels. |
 
 ## 27 décembre 2026 · Étape 12

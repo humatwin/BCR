@@ -57,6 +57,15 @@ internal data class Announcement(
 
     val event: String?
         get() = link?.takeIf { it.kind == "event" }?.let { eventId(it.target) }
+
+    /** Faux pour une annonce qui offre une fonction absente d’Android. */
+    val here: Boolean get() = id !in Elsewhere
+
+    companion object {
+        /** « Analyse IA » : l’Analyste n’existe que sur iPhone. À retirer quand Android l’aura. */
+        const val Analyst = "c81639d3-e4b6-43aa-b899-43601c236964"
+        private val Elsewhere = setOf(Analyst)
+    }
 }
 
 internal data class HomeState(
@@ -153,7 +162,7 @@ internal class HomeViewModel(
             val items = client.call(
                 "bcr_home_announcements_v1", Items.serializer(Announcement.serializer()),
                 mapOf("p_locale" to JsonPrimitive(locale)),
-            ).items.take(Limit)
+            ).items.filter(Announcement::here).take(Limit)
             newsAt = now()
             val used = items.mapNotNull { it.photo }.toSet()
             current.update { it.copy(announcements = items, photos = it.photos.filterKeys(used::contains)) }

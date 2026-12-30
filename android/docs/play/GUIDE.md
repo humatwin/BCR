@@ -22,7 +22,7 @@
 4. **Identifiant.** `ca.bcr.app` devient définitif au premier envoi.
 5. **Compte d’essai** pour les évaluateurs de Google, avec une fiche associée.
 6. **Essai sur un vrai téléphone Android.** Rien n’a été essayé ailleurs que sur émulateur.
-7. **Annonces.** Les mêmes annonces sont servies à l’iPhone et à Android. Le 30 décembre 2026, l’une d’elles offre l’Analyste, absent d’Android. À revoir avant la sortie.
+7. **Annonces.** Les mêmes annonces sont servies à l’iPhone et à Android. « Analyse IA », qui offre l’Analyste, est masquée sur Android par son identifiant (`Announcement.Analyst`), à l’accueil et dans les alertes. Une nouvelle annonce sur l’Analyste, avec un autre identifiant, s’afficherait : l’ajouter à cette liste.
 8. **Public visé.** Proposition : 13 à 15 ans, 16 et 17 ans, 18 ans et plus. L’app refuse un compte avant 14 ans. Les moins de 13 ans ne sont pas visés.
 9. **Mot de passe oublié**, à essayer pour vrai avant la sortie. Voir [besoins serveur](../BESOINS-SERVEUR.md).
 

@@ -254,7 +254,7 @@ internal class AlertStore(
     private suspend fun readNews(owner: String) {
         val ids = client.call(
             "bcr_home_announcements_v1", Items.serializer(Announcement.serializer()), mapOf("p_locale" to JsonPrimitive(device.language())),
-        ).items.sortedByDescending { it.startsAt.orEmpty() }.map { it.id }
+        ).items.filter(Announcement::here).sortedByDescending { it.startsAt.orEmpty() }.map { it.id }
         val (next, new) = current.value.alerts.sawNews(ids)
         tell(owner, next) { new?.let(Notice::News) }
     }

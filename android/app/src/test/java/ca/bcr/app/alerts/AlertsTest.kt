@@ -6,6 +6,7 @@ import ca.bcr.app.Loop
 import ca.bcr.app.account.Follower
 import ca.bcr.app.account.Mode
 import ca.bcr.app.data.Failure
+import ca.bcr.app.home.Announcement
 import ca.bcr.app.rankings.Board
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -160,6 +161,17 @@ class AlertsTest {
         journal = """{"month":"2027-02-01","title":{"fr":"t","en":"t"},"fresh":false}"""
         later()
         assertEquals("une vieille édition ne s’annonce pas", 1, phone.posted.size)
+    }
+
+    @Test fun anAnnouncementForAMissingFeatureSendsNoAlert() {
+        guest()
+        set(Topic.News, true)
+        news = listOf(Announcement.Analyst, "a1")
+        later()
+        assertEquals(0, phone.posted.size)
+        news = listOf(Announcement.Analyst, "a2", "a1")
+        later()
+        assertEquals(listOf(Notice.News("a2")), phone.posted.toList())
     }
 
     @Test fun climbingIsAnnouncedForTheOwnProfileOnly() {
