@@ -66,7 +66,7 @@ select pg_temp.lire(pg_temp.page(
   pg_temp.fiche('DMA','Final',array[1,2],array[3,4],'[[18,21],[19,21]]','B'),
   pg_temp.fiche('SMB','Round 1',array[3],array[4],'[[15,5],[15,13]]','A'),
   pg_temp.fiche('SMC','Round 1',array[5],array[6],'[[15,5],[15,13]]','A'),
-  replace(pg_temp.fiche('SMD','Round 1',array[7],array[8],null,'A'),'match__footer">','match__footer">Walkover'),
+  replace(pg_temp.fiche('SMD','Round 1',array[7],array[8],null,'A'),'<div class="match__footer','Walkover<div class="match__footer'),
   pg_temp.fiche('SME','Round 1',array[11],array[12],'[[15,5],[15,13]]','A'),
   pg_temp.fiche('DDA','Final',array[5,6],'{}','[[15,7],[15,9]]','A')),'5 hours');
 select pg_temp.ok((select etat from bcr_actif.observations where tid=pg_temp.ev() and detail->>'tableau'='DDA' and detail->>'gagnant'='A')='à vérifier','deux coéquipiers ne sont pas un simple');
