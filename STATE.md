@@ -1,5 +1,9 @@
 # BCR handoff • 2026-12-20
 
+## Analyste IA · bon joueur en simple · 30 décembre 2026
+
+Demande de JN : trop de coups donnés au mauvais joueur. Cause : un coup manqué inversait les joueurs jusqu’à la fin de l’échange. L’échange est maintenant résolu en entier, puis le coup oublié est recherché. Contrôle à l’aveugle, 106 coups d’échanges tirés au hasard : caméra haute, bon joueur 42 sur 52 → 54 sur 58 ; caméra basse, 28 sur 34 → 29 sur 34, avec une frappe inventée de plus. 93 gagnants justes et aucun faux, inchangé, sur le match en caméra haute. Les 333 coups annotés n’ont pas été remesurés (fichiers effacés du Mac). 253 tests réussis sur simulateur, compilation Release réussie ; rien d’essayé sur iPhone. Sur la branche `claude/project-thread-5vn60h`, non fusionné. Voir `ios/ANALYSTE.md`, « Bon joueur en simple ».
+
 ## Analyste IA · caméra basse · 28 décembre 2026
 
 Demande de JN après DeRaj – Bianchini. Quand la caméra est à moins de 3 m du sol (mesuré avec les coins du terrain), `LowCamera` résout chaque échange en entier. Sur 61 frappes de contrôle : 7 → 45 trouvées, bon joueur 33 sur 45. Sur une autre vidéo jamais vue : 6 → 20 frappes sur 22, bon joueur 19. Bons cadrages inchangés. Types de coups, style, distances et conseils sont masqués dans ce cas, avec un avertissement avant tout débit. 251 tests réussis sur simulateur ; avertissement pas encore vu à l’écran avec une vraie vidéo, rien d’essayé sur iPhone. Sur la branche `claude/project-thread-1jx3k8`, non fusionné. Voir `ios/ANALYSTE.md`, « Caméra basse ».

@@ -1,5 +1,12 @@
 # Work queue
 
+## Analyste IA · bon joueur en simple · 30 décembre 2026
+
+- [x] Résoudre les frappeurs sur l’échange entier et retrouver le coup oublié, avec un contrôle à l’aveugle avant et après.
+- [ ] Remesurer les 333 coups annotés (FineBadminton 0013, 0016, 0018), après accord de JN pour retélécharger les trois fichiers.
+- [ ] Sur iPhone physique : analyser un simple filmé de haut et comparer quelques échanges à la vidéo.
+- [ ] Caméra basse : réduire les échanges encore inversés, puis mesurer sur un autre match.
+
 ## Analyste IA · caméra basse · 28 décembre 2026
 
 - [x] Retrouver les frappes et le bon joueur quand la caméra est à hauteur d’épaule, masquer ce qui n’est pas fiable, avertir avant tout débit.

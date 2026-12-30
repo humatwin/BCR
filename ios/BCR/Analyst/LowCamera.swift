@@ -4,11 +4,14 @@ import simd
 /// Caméra posée près du sol, derrière le terrain. Le regard est à hauteur des frappes :
 /// ni la hauteur du volant ni les pieds ne disent qui frappe, et le joueur éloigné est
 /// souvent caché. L'échange est donc résolu en entier, à partir de vols plausibles.
+/// Le même calcul des vols départage les frappeurs en simple sur une caméra haute (`sides`, `missing`).
 struct LowCamera {
     /// En dessous, le terrain est trop écrasé pour mesurer une profondeur.
     static let height = 3.0
     /// Étirement vertical maximal par rapport à l'image. De 1,30 à 1,52 sur les bons cadrages.
     static let stretch = 1.6
+    /// Saut maximal entre deux images. Un smash du joueur proche passe tout près de l'objectif.
+    static let speed = 9000.0
 
     struct Hit {
         let index: Int
@@ -148,6 +151,12 @@ struct LowCamera {
         var score = [[Double]](), from = [[(node: Int, side: Int)]]()
         for j in nodes.indices {
             var best = [0.0,0.0], back = [(node:-1,side:0),(node:-1,side:0)]
+            // Après un repos, la place du joueur proche désigne le serveur probable.
+            let t = run[nodes[j].index].time
+            if rested, t-run[0].time < 1.5 {
+                if confirmsServe(near:true,at:t) { best[1] = -3 }
+                else if confirmsServe(near:false,at:t) { best[0] = -3 }
+            }
             for i in nodes.indices.prefix(j).reversed() {
                 let dt = run[nodes[j].index].time-run[nodes[i].index].time
                 if dt < 0.3 { continue }
@@ -157,7 +166,7 @@ struct LowCamera {
                     for prior in 0...1 {
                         var cost = dt < 1 ? 8.0 : 4.0
                         if side != prior {
-                            cost = flight.map { min(8,log(1+exp(prior == 0 ? -$0.sign : $0.sign)))+min(4,$0.misfit) } ?? 3
+                            cost = flight.map { Self.cost($0,near:prior == 0)+0.5*min(4,$0.misfit) } ?? 3
                         }
                         if nodes[j].launch { cost += 0.5 }
                         let total = score[i][prior]-cost
@@ -181,6 +190,82 @@ struct LowCamera {
             (node,side) = prior
         }
         return result.reversed()
+    }
+
+    /// Coût d'un vol parti du côté indiqué.
+    private static func cost(_ flight: (sign: Double, misfit: Double), near: Bool) -> Double {
+        min(8,log(1+exp(near ? -flight.sign : flight.sign)))
+    }
+
+    /// Mètres hors de portée du joueur, au carré. Sans joueur visible, un léger doute.
+    private func reach(_ dot: ShuttleDot, _ foot: FloorPoint?, near: Bool) -> Double? {
+        guard let p = camera.section(dot.image,depth:foot?.y ?? (near ? Self.nearDepth : Self.farDepth)) else { return nil }
+        let x = foot.map { max(0,abs(p.x-$0.x)-1) } ?? 0.4, h = max(0,-p.height,p.height-3)/0.4
+        return 4*x*x+h*h
+    }
+
+    private func sides(at time: Double) -> Sides { Sides(near:player(at:time,near:true),far:player(at:time,near:false)) }
+
+    /// Position supposée du frappeur, même masqué.
+    func foot(at time: Double, near: Bool) -> FloorPoint {
+        player(at:time,near:near) ?? FloorPoint(3.05,near ? Self.nearDepth : Self.farDepth)
+    }
+
+    /// Frappeur de chaque contact déjà repéré, résolu sur tout l'échange. Choisis un par un,
+    /// un coup manqué inverse les joueurs jusqu'à la fin. Ici, deux coups de suite du même
+    /// joueur restent possibles, avec un coût, si les vols montrent qu'il en manque un.
+    func sides(_ run: [ShuttleDot], hits: [Int], guess: [Bool], server: Bool?) -> [Bool] {
+        var score = [[Double]](), from = [[Int]](), seen = [Sides]()
+        for (j,k) in hits.enumerated() {
+            let now = sides(at:run[k].time)
+            var cost = [min(4,reach(run[k],now.near,near:true) ?? 4),min(4,reach(run[k],now.far,near:false) ?? 4)]
+            cost[guess[j] ? 1 : 0] += 0.5
+            if j == 0, let server { cost[server ? 1 : 0] += 6 }
+            var back = [0,0]
+            if j > 0 {
+                let dt = run[k].time-run[hits[j-1]].time
+                let flight = dt < 2.8 ? direction(run,hits[j-1],k,seen[j-1],now) : nil
+                for side in 0...1 {
+                    let paths = (0...1).map { prior in
+                        score[j-1][prior]+(side == prior ? (dt < 1 ? 4 : 2)
+                            : flight.map { Self.cost($0,near:prior == 0)+0.3*min(4,$0.misfit) } ?? 1)
+                    }
+                    back[side] = paths[0] <= paths[1] ? 0 : 1
+                    cost[side] += paths[back[side]]
+                }
+            }
+            score.append(cost); from.append(back); seen.append(now)
+        }
+        guard let last = score.last else { return [] }
+        var side = last[0] <= last[1] ? 0 : 1, near = [Bool]()
+        for back in from.reversed() { near.append(side == 0); side = back[side] }
+        return near.reversed()
+    }
+
+    /// Coup adverse oublié entre deux coups du même joueur : une cassure à portée de
+    /// l'adversaire, qui sépare un aller et un retour plausibles.
+    func missing(_ run: [ShuttleDot], from: Int, to: Int, near: Bool) -> Int? {
+        let start = run[from].time, stop = run[to].time, before = sides(at:start), after = sides(at:stop)
+        var best: (score: Double, index: Int)?
+        for i in from+1..<max(from+1,to) {
+            let t = run[i].time
+            guard t-start >= 0.3, stop-t >= 0.3 else { continue }
+            var a = i-1, b = i+1
+            while a > from && t-run[a].time < 0.09 { a -= 1 }
+            while b < to && run[b].time-t < 0.09 { b += 1 }
+            let turn = simd_length((run[b].image-run[i].image)*scale/(run[b].time-t)-(run[i].image-run[a].image)*scale/(t-run[a].time))
+            guard t-run[a].time < 0.45, run[b].time-t < 0.45, turn > 90 else { continue }
+            let now = sides(at:t)
+            guard let reach = reach(run[i],near ? now.near : now.far,near:near), reach < 2 else { continue }
+            func cost(_ flight: (sign: Double, misfit: Double)?, _ near: Bool) -> Double {
+                flight.map { Self.cost($0,near:near)+0.3*min(4,$0.misfit) } ?? 1
+            }
+            let total = cost(direction(run,from,i,before,now),!near)+cost(direction(run,i,to,now,after),near)+reach
+            guard total < 3 else { continue }
+            let score = min(3,turn*0.004)-total
+            if score > best?.score ?? -.infinity { best = (score,i) }
+        }
+        return best?.index
     }
 
     /// Le règlement place le serveur près de la ligne centrale et le receveur à l'écart.

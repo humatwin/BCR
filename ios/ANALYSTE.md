@@ -38,6 +38,43 @@ Volant seul, F1 à 12 pixels sur huit extraits de raw_data2 : tremblée 43,6 →
 
 **Limites.** Les déformations d’essai simulent un mouvement de caméra, pas un vrai changement de position ni le flou de bougé. Caméra au ras du sol, ou coin à plus de 15 % hors du cadre : placement impossible. Environ un coup sur quatre manque encore même sur un bon plan, surtout du côté éloigné, et beaucoup de coups trouvés restent sans type. Sur Mac, une vidéo tremblée demande nettement plus de calcul qu’un plan fixe. Durée sur iPhone réel non mesurée.
 
+## Bon joueur en simple · 30 décembre 2026
+
+Demande de JN : environ un coup sur quatre était encore donné au mauvais joueur. Moteur de l’app seulement (`LowCamera`, `ShuttleAnalysis`). Aucun réseau, donnée, dépendance ou coût ajouté.
+
+**Cause.** Le frappeur était choisi coup par coup, en alternant. Dès qu’un coup était manqué, tous les suivants passaient au mauvais joueur. Sur Bianchini – Agustino, 113 paires de coups consécutifs étaient données au même joueur, ce qui n’arrive pas en simple.
+
+**Correction.** `LowCamera.sides` reprend les frappeurs sur l’échange entier, en simple, quelle que soit la hauteur de la caméra : sens de vol déjà appris pour la caméra basse, portée des joueurs, serveur connu, et un coût pour deux coups de suite du même joueur. `LowCamera.missing` cherche ensuite le coup adverse oublié entre deux coups du même joueur. En caméra basse, la place du joueur proche au départ désigne aussi le serveur, et un smash qui passe tout près de l’objectif ne coupe plus l’échange.
+
+**Contrôle à l’aveugle.** 19 passages tirés au hasard, 106 coups relevés à l’œil après le gel du moteur et enregistrés avant toute mesure, puis mesurés une seule fois, à ±0,5 s :
+
+| Contrôle du 30 décembre | Avant | Après |
+|---|---:|---:|
+| **Caméra haute, 69 coups : trouvés / inventés** | 52 / 0 | **58 / 0** |
+| **Caméra haute : bon joueur parmi les trouvés** | 42 sur 52 (81 %) | **54 sur 58 (93 %)** |
+| Caméra basse, 37 coups : trouvés / inventés | 34 / 5 | 34 / 6 |
+| Caméra basse : bon joueur parmi les trouvés | 28 sur 34 (82 %) | 29 sur 34 (85 %) |
+
+Entre les points, sur deux pauses de DeRaj – Bianchini, le moteur compte encore quatre coups qui n’en sont pas, avant comme après.
+
+Après ce contrôle, un seul changement : la tolérance élargie aux coins mal placés a été retirée, faute d’annotations pour la vérifier. Les résultats de ces deux matchs sont restés identiques.
+
+**Anciens relevés**, regardés pendant le réglage, donc moins probants :
+
+| | Avant | Après |
+|---|---:|---:|
+| Bianchini – Agustino, 49 coups : trouvés / inventés | 40 / 1 | 41 / 1 |
+| Bianchini – Agustino : bon joueur | 28 sur 40 | 39 sur 41 |
+| Bianchini – Agustino : gagnants justes / faux | 93 / 0 | 93 / 0 |
+| Bianchini – Agustino : premier coup donné au serveur du tableau | 113 sur 118 | 112 sur 118 |
+| DeRaj – Bianchini, ancien contrôle, 61 coups : trouvés / inventés | 45 / 3 | 44 / 4 |
+| DeRaj – Bianchini, ancien contrôle : bon joueur | 33 sur 45 | 34 sur 44 |
+| DeRaj – Bianchini : gagnants justes / faux / points absents | 56 / 2 / 11 | 60 / 2 / 12 |
+| DeRaj – Bianchini : premier coup donné au serveur du tableau | 68 sur 103 | 84 sur 102 |
+| Autre vidéo basse, 22 coups : trouvés, bon joueur | 20, 19 | 20, 19 |
+
+**Limites.** Le gain est net en caméra haute, presque nul en caméra basse : le joueur éloigné y est masqué et quelques échanges restent inversés. Un seul match de chaque sorte dans le contrôle, tous deux avec Bianchini. Les vidéos 0013 et 0018 donnent des frappeurs différents, mieux alternés, mais les 333 coups annotés n’ont pas été remesurés : leurs fichiers ont disparu avec les dossiers temporaires du Mac. La vidéo 0016 est inchangée : ses coins ne donnent pas une perspective exploitable, l’ancien choix coup par coup y reste. Double inchangé. Rien d’essayé sur iPhone. Tests : `LowCameraTests`.
+
 ## Caméra basse · 28 décembre 2026
 
 Demande de JN après DeRaj – Bianchini (YouTube `pXJW1UW96nc`), filmé derrière le terrain à hauteur d’épaule. `LowCamera.swift` prend le relais en simple quand la caméra est à moins de 3 m du sol. Aucun réseau, donnée ou coût ajouté.
@@ -70,7 +107,7 @@ Frappes relevées à l’œil, à ±0,5 s. Le contrôle vient de points tirés a
 
 **Rapport réduit.** Au fond du terrain, 2 m de profondeur tiennent en 9 pixels. Types de coups, style, pourcentages, zones, distances, vitesses et conseils ne sont donc ni calculés ni affichés (`ShuttleReview.lowCamera`). Restent les échanges, les frappes par joueur, le rythme et la vidéo. L’avertissement « Caméra trop basse » apparaît dès que le terrain est placé, avant le calcul, et le rapport demande une confirmation avant tout débit.
 
-**Limites.** Sur le contrôle, une frappe trouvée sur quatre est donnée au mauvais joueur : le nombre de frappes par joueur est une estimation. Le double en caméra basse garde l’ancien moteur, avec le même avertissement. Tests : `LowCameraTests`.
+**Limites.** Sur ce contrôle, une frappe trouvée sur quatre est donnée au mauvais joueur (mesure du 30 décembre ci-dessus) : le nombre de frappes par joueur est une estimation. Le double en caméra basse garde l’ancien moteur, avec le même avertissement. Tests : `LowCameraTests`.
 
 ## Présentation du rapport · 21 décembre 2026
 

@@ -24,6 +24,12 @@ final class LowCameraTests: XCTestCase {
         return setup
     }
 
+    /// Même échelle que `ShuttleAnalysis` : elle fixe le seuil des cassures de trajectoire.
+    private func scale(_ view: View) -> FloorPoint {
+        let c = view.corners, across = 1080/(c[1].x-c[0].x+c[2].x-c[3].x)
+        return FloorPoint(across,min(760/(c[2].y+c[3].y-c[0].y-c[1].y),LowCamera.stretch*across/aspect))
+    }
+
     private struct Shot { let time: Double, near: Bool, x: Double }
 
     /// Volant tenu avant le service, puis un vol par frappe. Le joueur éloigné n'est jamais visible.
@@ -69,6 +75,43 @@ final class LowCameraTests: XCTestCase {
         let map = try XCTUnwrap(CourtMap(setup.corners))
         return try ShuttleAnalysis(map:map,setup:setup,players:scene.players,classifier:.load(),aspect:aspect)
             .review(scene.dots,sampled:scene.dots.count)
+    }
+
+    /// Caméra haute : un coup manqué ne doit plus inverser les joueurs jusqu'à la fin de l'échange.
+    func testMissedShotDoesNotSwapTheFollowingPlayers() throws {
+        let view = View(height:6,depth:24,focal:1.4,aspect:aspect)
+        for serverNear in [true,false] {
+            let shots = rally(at:3,serverNear:serverNear), scene = scene([shots],view:view)
+            let camera = try XCTUnwrap(CourtCamera(map:XCTUnwrap(CourtMap(view.corners)),aspect:aspect))
+            XCTAssertFalse(camera.isLow)
+            // Le joueur éloigné est visible et se place, lui aussi, sur ses frappes.
+            let players = scene.players.map { frame in
+                PlayerFrame(time:frame.time,feet:frame.feet+[FloorPoint(shots.first { !$0.near && $0.time >= frame.time }?.x ?? 3.05,3.2)])
+            }
+            let flights = LowCamera(camera:camera,aspect:aspect,scale:scale(view),players:players)
+            let hits = shots.dropLast().map { shot in
+                scene.dots.indices.min { abs(scene.dots[$0].time-shot.time) < abs(scene.dots[$1].time-shot.time) }!
+            }
+            // Le troisième coup est manqué : l'ancien moteur aurait continué d'alterner.
+            let kept = hits.indices.filter { $0 != 2 }, guess = kept.indices.map { $0.isMultiple(of:2) == serverNear }
+            let near = flights.sides(scene.dots,hits:kept.map { hits[$0] },guess:guess,server:serverNear)
+            XCTAssertEqual(near,kept.map { shots[$0].near })
+            XCTAssertNotEqual(near,guess)
+            let found = try XCTUnwrap(flights.missing(scene.dots,from:hits[1],to:hits[3],near:serverNear))
+            XCTAssertEqual(scene.dots[found].time,shots[2].time,accuracy:0.1)
+        }
+    }
+
+    /// Sans coup manqué, la recherche n'invente rien au milieu d'un vol.
+    func testNoShotIsAddedInsideASingleFlight() throws {
+        let view = View(height:6,depth:24,focal:1.4,aspect:aspect)
+        let shots = rally(at:3,serverNear:true), scene = scene([shots],view:view)
+        let camera = try XCTUnwrap(CourtCamera(map:XCTUnwrap(CourtMap(view.corners)),aspect:aspect))
+        let flights = LowCamera(camera:camera,aspect:aspect,scale:scale(view),players:scene.players)
+        let from = try XCTUnwrap(scene.dots.firstIndex { $0.time > shots[1].time+0.02 })
+        let to = try XCTUnwrap(scene.dots.lastIndex { $0.time < shots[2].time-0.02 })
+        XCTAssertNil(flights.missing(scene.dots,from:from,to:to,near:true))
+        XCTAssertNil(flights.missing(scene.dots,from:from,to:to,near:false))
     }
 
     func testCameraHeightComesFromTheCourtLines() throws {

@@ -68,6 +68,8 @@ struct ShuttleAnalysis {
     private let projection: simd_double3x3
     /// Présent en simple quand la caméra est posée près du sol.
     private let low: LowCamera?
+    /// Vols en trois dimensions, en simple, quand la perspective est exploitable.
+    private let flights: LowCamera?
 
     init(map: CourtMap, setup: AnalystSetup, players: [PlayerFrame], classifier: StrokeClassifier, aspect: Double? = nil) {
         camera = aspect.flatMap { CourtCamera(map:map,aspect:$0) }
@@ -81,9 +83,10 @@ struct ShuttleAnalysis {
         let limit = aspect.flatMap { $0 > 0 ? LowCamera.stretch*across/$0 : nil } ?? down
         let scale = FloorPoint(across,min(down,limit))
         self.scale = scale
-        low = setup.doubles ? nil : camera.flatMap { view in
-            view.isLow ? aspect.map { LowCamera(camera:view,aspect:$0,scale:scale,players:players) } : nil
+        flights = setup.doubles ? nil : camera.flatMap { view in
+            aspect.map { LowCamera(camera:view,aspect:$0,scale:scale,players:players) }
         }
+        low = camera?.isLow == true ? flights : nil
         projection = map.inverse.inverse
     }
 
@@ -900,6 +903,7 @@ struct ShuttleAnalysis {
             pending = detection
             lastFlight = run.last?.time
         }
+        let speed = low == nil ? 3300 : LowCamera.speed
         for i in dots.indices {
             if i.isMultiple(of:512) { try Task.checkCancellation() }
             let dot = dots[i]
@@ -915,7 +919,7 @@ struct ShuttleAnalysis {
                 let flying = dt > 0.30 && dt <= 1.60 && run.count >= 4 &&
                     run.suffix(8).contains { simd_length(($0.image-last.image)*scale) > 30 } &&
                     landingIndex(run,atBreak:true) == nil
-                if (dt > 0.30 && !highArc && !serving && !flying) || gap > 3300*dt+30 ||
+                if (dt > 0.30 && !highArc && !serving && !flying) || gap > speed*dt+30 ||
                     setup.isNear(at:last.time) != setup.isNear(at:dot.time) { finish() }
             }
             run.append(dot)
@@ -1030,6 +1034,7 @@ struct ShuttleAnalysis {
                 if best.strength > prior.strength { contacts[contacts.count-1] = best }
             } else { contacts.append(best) }
         }
+        if let flights { contacts = attributed(contacts,run:run,flights:flights,server:start.map(\.near)) }
         guard let last = contacts.last else { return nil }
         let finish = landing == nil ? AutoRally.Finish.unknown : outcome(run,hit:last.index,end:end,near:last.near)
         let strokes = contacts.indices.map { i -> AutoStroke in
@@ -1071,6 +1076,26 @@ struct ShuttleAnalysis {
             ? outcome(run,hit:last.index,end:end,near:last.near,withServe:true) : .unknown
         return Detection(rally:AutoRally(strokes:strokes,end:run[end].time,finish:finish),
                          serve:serve,tentativeFinish:tentative)
+    }
+
+    /// Reprendre les frappeurs sur l'échange entier, puis chercher les coups adverses oubliés.
+    private func attributed(_ contacts: [Contact], run: [ShuttleDot], flights: LowCamera, server: Bool?) -> [Contact] {
+        guard contacts.count > 1 else { return contacts }
+        let near = flights.sides(run,hits:contacts.map(\.index),guess:contacts.map(\.near),server:server)
+        var result = [Contact]()
+        for (hit,near) in zip(contacts,near) {
+            var hit = hit
+            if hit.near != near && !hit.receiverOnly {
+                hit = Contact(index:hit.index,foot:flights.foot(at:run[hit.index].time,near:near),
+                              strength:hit.strength,service:hit.service)
+            }
+            if let last = result.last, last.near == hit.near,
+               let i = flights.missing(run,from:last.index,to:hit.index,near:!hit.near) {
+                result.append(Contact(index:i,foot:flights.foot(at:run[i].time,near:!hit.near),strength:0,service:false))
+            }
+            result.append(hit)
+        }
+        return result
     }
 
     /// Un simple premier contact ne suffit pas. Vérifier le départ à l'arrêt,
