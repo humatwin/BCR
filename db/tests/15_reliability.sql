@@ -85,7 +85,7 @@ select set_config('bcr.s',public.bcr_event_status_v1(pg_temp.ev())::text,true);
 select pg_temp.check_ok(current_setting('bcr.s')::jsonb#>>'{event,title}'='Tournoi Fiabilité','titre');
 select pg_temp.check_ok(jsonb_array_length(current_setting('bcr.s')::jsonb->'days')=4,'quatre journées');
 select pg_temp.check_ok(current_setting('bcr.s')::jsonb#>'{days,0,counts}'=
-  '{"validated":1,"correction_pending":1,"pending":1,"no_result":1,"special":1}'::jsonb,'compte du 2 janvier');
+  '{"validated":1,"correction_pending":1,"pending":1,"no_result":0,"special":1}'::jsonb,'compte du 2 janvier');
 select pg_temp.check_ok(current_setting('bcr.s')::jsonb#>>'{days,0,collection,state}'='ok'
   and current_setting('bcr.s')::jsonb#>>'{days,1,collection,state}'='error'
   and current_setting('bcr.s')::jsonb#>>'{days,2,collection,state}'='stopped'
@@ -95,17 +95,16 @@ select pg_temp.check_ok(position('HTTP' in current_setting('bcr.s'))=0 and posit
 select pg_temp.check_ok(current_setting('bcr.s')::jsonb#>'{days,1,counts}'=
   '{"validated":1,"correction_pending":0,"pending":0,"no_result":0,"special":0}'::jsonb,'compte du 3 janvier');
 select set_config('bcr.d',public.bcr_event_day_v1(pg_temp.ev(),'2025-01-02')::text,true);
-select pg_temp.check_ok(jsonb_array_length(current_setting('bcr.d')::jsonb->'items')=5
-  and current_setting('bcr.d')::jsonb->'next_offset'='null'::jsonb,'cinq rencontres');
+select pg_temp.check_ok(jsonb_array_length(current_setting('bcr.d')::jsonb->'items')=4
+  and current_setting('bcr.d')::jsonb->'next_offset'='null'::jsonb,'quatre rencontres (66 : horaire passé non listé)');
 select pg_temp.check_ok(current_setting('bcr.d')::jsonb->'items' @> '[{"match":"off-ts-a","status":"correction_pending","kind":"singles"},
   {"match":"off-ts-b","status":"validated","kind":"doubles","gender":"men"},
-  {"match":"off-ts-d","status":"no_result","kind":"singles","gender":"women","round":"QF","slot":"10:00"},
   {"match":"off-ts-e","status":"special"},{"match":"off-ts-f","status":"pending","kind":null}]'::jsonb,'états par rencontre');
 select pg_temp.check_ok(position('QC300' in current_setting('bcr.d'))=0 and position('Same Name' in current_setting('bcr.d'))=0
   and position('QC9999' in current_setting('bcr.d'))=0,'aucun nom ni numéro de la source');
 select pg_temp.check_ok(jsonb_array_length(public.bcr_event_day_v1(pg_temp.ev(),'2025-01-02','pending')->'items')=1,'filtre par état');
 select pg_temp.check_ok(public.bcr_event_day_v1(pg_temp.ev(),'2025-01-02',null,2,0)->>'next_offset'='2'
-  and public.bcr_event_day_v1(pg_temp.ev(),'2025-01-02',null,2,4)#>>'{items,0,match}'='off-ts-f','pagination');
+  and public.bcr_event_day_v1(pg_temp.ev(),'2025-01-02',null,2,3)#>>'{items,0,match}'='off-ts-f','pagination');
 select pg_temp.check_ok(public.bcr_event_day_v1(pg_temp.ev(),'2025-01-05')->'items'='[]'::jsonb
   and public.bcr_event_day_v1(pg_temp.ev(),'2025-01-05')#>>'{collection,state}'='not_read','journée vide mais suivie');
 select pg_temp.check_ok(public.bcr_event_day_v1(pg_temp.ev(),'2025-01-09')->>'code'='event_unavailable','journée inconnue');
