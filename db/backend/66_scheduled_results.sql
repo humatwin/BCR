@@ -112,7 +112,8 @@ with candidates as (
       )
       -- 66 : deux joueurs dans un tableau de double sont une équipe lue sans son adversaire, pas un match.
       and (jsonb_array_length(r.joueurs)=4
-        or (coalesce(bcr_app.discipline_rule(r.discipline)->>'kind','singles')='singles'
+        or (r.discipline not in (select d.l from (select distinct q.discipline l from bcr_actif.resultats q
+                       where jsonb_array_length(q.joueurs)=2) d where bcr_app.discipline_rule(d.l)->>'kind' in ('doubles','mixed'))
           and (r.tournoi,r.discipline) not in (select q.tournoi,q.discipline from bcr_actif.resultats q
                        where jsonb_array_length(q.joueurs)=4)))
       and (r.tournoi,r.jour) not in (select h.tournoi,h.jour from bcr_actif.participations h
