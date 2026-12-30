@@ -31,6 +31,8 @@ Aucune ligne de `bcr_actif` ou `bcr_stats` n'est modifiée. Deux tables privées
 | `no_result` | Aucun gagnant à la source pour l'instant. Peut être un match à venir ou en cours : **ne jamais afficher « en direct »**. | « Pas encore de résultat. » |
 | `special` | Forfait, abandon, annulation ou exempt. | « Statut particulier. » |
 
+Depuis la migration 66, une journée passée ne liste plus les cases d'horaire jamais jouées sous cette forme (« à déterminer », horaire modifié, équipe incomplète). `no_result` ne concerne donc que la journée en cours et les suivantes.
+
 Seuls les matchs `validated` ou `correction_pending` encore publiés ont une fiche (`bcr_match_v1`) avec des joueurs. Les autres n'exposent ni nom ni numéro de la source.
 
 ## Lectures publiques (anon et authenticated)

@@ -12,6 +12,8 @@
 - [x] Pas de courriel pour une erreur isolée (migration 65). En production depuis le 2026-12-27.
 - [x] Recherche légère en mémoire (migration 63) et `bcr-monitor` version 2 — [récit](docs/alertes-pannes.md). En production depuis le 2026-12-26.
 - [x] Recalcul des statistiques sans relecture du registre (migration 64) — en production depuis le 2026-12-27, sur accord de JN.
+- [x] Migration 66, résultats bloqués par leur horaire : en production depuis le 2026-12-30, sur accord de JN.
+- [ ] Matchs encore en attente après 66 (105 lectures depuis le 13 décembre, surtout BC Junior B #3) : même nom avec deux numéros, ou l'inverse. Jamais de fusion sur le nom seul.
 - [ ] Ensuite, si JN le veut : ne recalculer que les semaines de cotes touchées (essai annulé sur staging : 1,5 s au lieu de 10 s pour la v2). Traiter les corrections de vieux matchs.
 - [ ] Sauvegarde — copie hors du Mac (perte ou panne) et fichiers du stockage ; répéter une restauration dans un nouveau projet Supabase.
 - [ ] Examiner les 615 rencontres du premier import sans correspondance exacte (12 tournois reconnus).

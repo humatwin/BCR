@@ -18,6 +18,8 @@
 
 **2026-12-27, migration 65** (`bcr_isolated_errors_v1`) : plus de courriel pour une erreur isolée de l'app, toujours visible dans le site admin. Demandé par JN après un 502 passager de Supabase à 13 h 17. Suite 65 et parties 4 à 6 de la suite 62 réussies sur staging (annulées). Installée ensuite en production avec l'accord de JN (`bcr_prod_65_erreurs_isolees`), empreinte égale au dépôt ([règle](docs/alertes-pannes.md)).
 
+**2026-12-30, migration 66** (`bcr_scheduled_results_v1`) : un match lu à l'horaire avant son résultat n'est plus bloqué. Signalé par JN : 278 des 400 lignes de l'ABC 4 du 19 décembre sans résultat. Suite 66 réussie sur staging (annulée), suites 61 et 64 (partie 1) réussies avec sa première version, retrait et réinstallation vérifiés. La suite 15 est adaptée mais n'a pas été relancée (elle exige un staging vide). Installée ensuite en production avec l'accord de JN (`bcr_prod_66_resultats_apres_horaire`), empreintes égales au staging, puis `rapprocher_historique('2026-12-13')` : 1 260 lectures traitées, 314 fiches créées, 105 en attente. Statistiques refaites : 22 574 matchs retenus contre 21 223, en 55 s (49,6 s le 27 décembre). ABC 4 du 19 décembre : 315 matchs publiés contre 52, 6 en attente, 12 statuts particuliers. Contrôlé par l'API publique, pas dans l'app iPhone.
+
 **Backend branch** `dev/backend`. Production is read-only. Staging uses disposable fixtures only. Never replay the historical import in production.
 
 ## Inscriptions bloquées • 2026-12-25
