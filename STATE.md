@@ -18,6 +18,8 @@
 
 **2026-12-27, migration 65** (`bcr_isolated_errors_v1`) : plus de courriel pour une erreur isolée de l'app, toujours visible dans le site admin. Demandé par JN après un 502 passager de Supabase à 13 h 17. Suite 65 et parties 4 à 6 de la suite 62 réussies sur staging (annulées). Installée ensuite en production avec l'accord de JN (`bcr_prod_65_erreurs_isolees`), empreinte égale au dépôt ([règle](docs/alertes-pannes.md)).
 
+**2026-12-30, migration 66** (`bcr_scheduled_results_v1`, staging) : un match lu à l'horaire avant son résultat n'est plus bloqué. Signalé par JN : 278 des 400 lignes de l'ABC 4 du 19 décembre sans résultat. Six tournois touchés depuis le 18 décembre. Suite 66 réussie (annulée), suites 61 et 64 (partie 1) réussies avec 66, retrait vérifié dans une transaction annulée ; aucun match du staging ajouté ou perdu. Même règle lue sur les données de production, sans écriture : ABC 4 du 19 décembre, 52 matchs publiés deviennent 259, aucun perdu. **Pas encore en production**, en attente de l'accord de JN. À installer avant le 2027-01-01 (UTC) : `rapprocher()` ne regarde que 14 jours ; après, lancer `bcr_actif.rapprocher_historique('2026-12-13')`. La suite 15 est adaptée mais n'a pas été relancée (elle exige un staging vide).
+
 **Backend branch** `dev/backend`. Production is read-only. Staging uses disposable fixtures only. Never replay the historical import in production.
 
 ## Inscriptions bloquées • 2026-12-25

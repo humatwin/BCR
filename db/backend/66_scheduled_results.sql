@@ -38,7 +38,8 @@ $$;
 create function bcr_actif.equipe_seule(p_tid uuid, p_tableau text, p_joueurs integer) returns boolean
 language sql stable set search_path=pg_catalog as $$
   select case when p_joueurs is distinct from 2 then false
-    when bcr_app.discipline_rule(p_tableau)->>'kind' in ('doubles','mixed') then true
+    when bcr_app.discipline_rule(p_tableau) is not null then bcr_app.discipline_rule(p_tableau)->>'kind'<>'singles'
+    -- Nom de tableau inconnu : un double s'il contient au moins un match à quatre.
     else exists(select from bcr_actif.observations o where o.tid=p_tid and o.detail->>'tableau'=p_tableau
       and jsonb_typeof(o.detail->'membres')='array' and jsonb_array_length(o.detail->'membres')=4) end
 $$;

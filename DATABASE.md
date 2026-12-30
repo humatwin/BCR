@@ -289,3 +289,7 @@ player_claims accepte linked et withdrawn sans preuve. approved et revoked exige
 ## Erreurs isolées 65
 
 [Migration](db/backend/65_isolated_errors.sql), [retrait](db/rollback/65_isolated_errors.down.sql) et [tests](db/tests/65_isolated_errors.sql). Seule `bcr_app.incident_apply` change : le courriel de début d'une erreur de l'app n'est créé que si elle est importante, répétée, ou accompagnée d'une autre erreur ouverte. Aucune table ni RPC modifiée.
+
+## Résultats précédés de leur horaire 66
+
+[Migration](db/backend/66_scheduled_results.sql), [retrait](db/rollback/66_scheduled_results.down.sql) et [tests](db/tests/66_scheduled_results.sql). `bcr_actif.observations` garde chaque version lue d'un match : l'horaire (`sans gagnant`), puis le résultat. `bcr_stats.eligible_v1` ignore l'horaire lu avant le résultat ; une version lue après, un autre score ou un statut spécial bloque toujours. `bcr_actif.version_contraire(o,b)` porte la même règle pour `rapprocher()` et `rapprocher_historique()`, et accepte deux versions du même résultat (durée, étiquette de nom). `bcr_actif.equipe_seule(tid,tableau,joueurs)` reconnaît deux coéquipiers lus sans leur adversaire : `publier()` ne les intègre plus comme un simple, la vue les écarte. `bcr_app.day_items` ne liste plus, une fois la journée passée, les cases d'horaire jamais jouées. Fonctions privées, aucune table ni signature modifiée. Installée le 2026-12-30 sur staging (`bcr_scheduled_results_v1`).
