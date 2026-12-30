@@ -99,10 +99,11 @@ insert into bcr_actif.observations(tid,j,ref,version,detail,etat,recu)
 update bcr_actif.observations set detail=jsonb_set(detail,'{noms}',(select jsonb_agg(translate(x,'1234','abcd')) from jsonb_array_elements_text(detail->'noms') x))
   where tid=pg_temp.ev() and ref like 't66-%';
 drop table if exists pg_temp.bcr_choices_01;
-savepoint avant;
-select bcr_actif.rapprocher();
-select pg_temp.ok((select string_agg(ref,',' order by ref)='t66-d' from bcr_actif.observations where tid=pg_temp.ev() and ref like 't66-%' and etat='intégré'),'seul l''horaire antérieur est ignoré');
-rollback to avant;
+do $$ declare r text; begin
+  perform bcr_actif.rapprocher();
+  select string_agg(ref,',' order by ref) into r from bcr_actif.observations where tid=pg_temp.ev() and ref like 't66-%' and etat='intégré';
+  raise exception using errcode='ZZ066',message=coalesce(r,'');
+exception when sqlstate 'ZZ066' then perform pg_temp.ok(sqlerrm='t66-d','seul l''horaire antérieur est ignoré : '||sqlerrm); end $$;
 select bcr_actif.rapprocher_historique(pg_temp.hier());
 select pg_temp.ok((select string_agg(ref,',' order by ref)='t66-d' from bcr_actif.observations where tid=pg_temp.ev() and ref like 't66-%' and etat='intégré'),'même règle, historique');
 delete from bcr_actif.observations where tid=pg_temp.ev() and ref like 't66-%' and etat<>'intégré' and ref<>'t66-d';
