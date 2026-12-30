@@ -100,6 +100,7 @@
 - Relevé en lecture seule sur la production : les 42 fonctions appelées par l’app existent, avec les mêmes paramètres et les mêmes droits que sur staging. Les fonctions Edge `bcr-web` et `bcr-media` y sont actives.
 - Compilée sur le Mac au commit `49c7087` : App Bundle de 8,6 Mo et APK de 4,0 Mo, sans avertissement. 176 tests unitaires réussis, 0 échec. L’APK ne contient que le serveur de production, aucun secret ni permission d’achat.
 - Essai en invité sur émulateurs Android 8 et Android 17, avec les vraies données : accueil, classements, une fiche, calendrier, un tournoi, Journal et Réglages. Aucun plantage. La copie essayée était signée par le certificat de débogage.
+- Ensuite, l’annonce « Analyse IA » a été masquée sur Android (commit `542a188`). 178 tests unitaires réussis, App Bundle refait, absence vérifiée sur l’émulateur Android 17.
 - Pas essayé sur cette version : inscription, connexion, notifications, anglais, vrai téléphone, installation par Google Play. Les tests sur appareil n’ont pas été relancés.
 - Limites : aucun moment fort ni photo n’est publié en production, donc leur affichage réel n’est pas essayé. Aucun compte n’a été ouvert ni utilisé.
 - Aucune modification du serveur, de l’app iPhone ou de `main`.
