@@ -1009,7 +1009,7 @@
 "h2h.frequent" = "Les plus fréquents";
 "h2h.total %lld" = "%lld adversaires au total. Cherche les autres par leur nom.";
 "h2h.none.title" = "Aucun adversaire trouvé";
-"h2h.none.message" = "Vérifie le nom. Seuls les adversaires de simple apparaissent ici.";
+"h2h.none.message" = "Vérifie le nom. Seuls les adversaires de simple qui ont une fiche BCR apparaissent ici. Les autres sont dans l’onglet Matchs, saison par saison.";
 "history.search" = "Adversaire, partenaire ou tournoi";
 "history.season %@" = "Saison %@";
 "history.tournamentDay %@" = "tournoi du %@";

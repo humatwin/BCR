@@ -958,7 +958,7 @@
 "h2h.frequent" = "交手最多";
 "h2h.total %lld" = "共 %lld 位对手。可按姓名搜索其他对手。";
 "h2h.none.title" = "未找到对手";
-"h2h.none.message" = "请检查姓名。这里只显示单打对手。";
+"h2h.none.message" = "请检查姓名。这里只显示有 BCR 资料的单打对手。其他对手可在比赛标签中按赛季查找。";
 "history.search" = "对手、搭档或赛事";
 "history.season %@" = "%@ 赛季";
 "history.tournamentDay %@" = "赛事日期 %@";

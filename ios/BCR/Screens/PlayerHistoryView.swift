@@ -102,7 +102,7 @@ private struct HistoryRow: View {
                     Text("history.partner \(name(partner))").captionLine()
                 }
                 Text(verbatim: line(BCRFormat.discipline(kind: match.kind, gender: match.gender, age: match.age,
-                                                         raw: match.discipline), match.round))
+                                                         raw: match.discipline), match.drawDetail, match.round))
                     .captionLine()
                 Text(verbatim: match.dayText).captionLine()
             }

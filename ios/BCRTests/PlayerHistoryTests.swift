@@ -11,13 +11,14 @@ final class PlayerHistoryTests: XCTestCase {
 
     private func match(_ id: String, event: String, title: String, side: String = "A", won: String = "true",
                        special: Bool = false, exact: Bool = true, page: Bool = false,
+                       hour: String = "null", draw: String = "SD A",
                        a: [String] = ["Moi"], b: [String]) -> String {
         func players(_ names: [String]) -> String {
             names.map { #"{"id_bcr":"\#($0)","name":"\#($0)"}"# }.joined(separator: ",")
         }
         return """
-        {"tournament":"\(event)","title":"\(title)","city":"Regina","day":"2019-01-12","day_exact":\(exact),"hour":null,
-         "match":"\(id)","discipline":"SD A","round":"Final","place":null,"side":"\(side)","won":\(won),"special":\(special),
+        {"tournament":"\(event)","title":"\(title)","city":"Regina","day":"2019-01-12","day_exact":\(exact),"hour":\(hour),
+         "match":"\(id)","discipline":"\(draw)","round":"Final","place":null,"side":"\(side)","won":\(won),"special":\(special),
          "games":[[21,15],[18,21],[21,19]],"together":false,"page":\(page),"kind":"singles","gender":"women","age":null,
          "sides":{"A":[\(players(a))],"B":[\(players(b))]}}
         """
@@ -80,6 +81,23 @@ final class PlayerHistoryTests: XCTestCase {
         XCTAssertEqual(doubles.opponents.compactMap(\.name), ["Lia Wu", "Ana Sol"])
         XCTAssertEqual(doubles.ownGames.first, [15, 21])
         XCTAssertNotEqual(all[0].matches[2].dayText, all[0].matches[0].dayText)
+    }
+
+    func testSameDayMatchesFollowTheClock() throws {
+        let json = [("demie", #""11:55 AM""#), ("midi", #""12:10 PM""#), ("finale", #""7:00 PM""#), ("sans", "null"), ("16e", #""9:25 AM""#)]
+            .map { match($0.0, event: "E1", title: "Open", hour: $0.1, b: ["Rival"]) }.joined(separator: ",")
+        let matches = try decode([ArchiveMatch].self, "[\(json)]")
+        let shown = PlayerHistory.tournaments(matches, query: "", player: "Moi")
+        XCTAssertEqual(shown.first?.matches.map(\.match), ["finale", "midi", "demie", "16e", "sans"])
+    }
+
+    func testDrawDetailNamesFlightsAndConsolations() throws {
+        func detail(_ draw: String) throws -> String? {
+            try decode(ArchiveMatch.self, match("1", event: "E1", title: "Open", draw: draw, b: ["Rival"])).drawDetail
+        }
+        XCTAssertEqual(try detail("XD - C Flight"), "C Flight")
+        XCTAssertEqual(try detail("Conso SMB"), "Conso SMB")
+        XCTAssertNil(try detail("XD"))
     }
 
     /// Les réponses des fonctions actuelles n'ont pas `recent` : elles ne passent jamais pour l'archive.

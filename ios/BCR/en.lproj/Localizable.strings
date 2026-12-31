@@ -1009,7 +1009,7 @@
 "h2h.frequent" = "Most frequent";
 "h2h.total %lld" = "%lld opponents in total. Search the others by name.";
 "h2h.none.title" = "No opponent found";
-"h2h.none.message" = "Check the name. Only singles opponents appear here.";
+"h2h.none.message" = "Check the name. Only singles opponents with a BCR profile appear here. The others are in the Matches tab, season by season.";
 "history.search" = "Opponent, partner or tournament";
 "history.season %@" = "Season %@";
 "history.tournamentDay %@" = "tournament of %@";
