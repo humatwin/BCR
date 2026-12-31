@@ -138,9 +138,9 @@ player_claims accepte linked et withdrawn sans preuve. approved et revoked exige
 
 [69](db/backend/69_season_divisions.sql) : tables privées bcr_stats.division_shares (part des cotes sous chaque palier) et division_seasons (seuils enregistrés par saison), fonctions privées division_season_v1, division_mins_v1 et fix_division_seasons_v1, nouveaux corps de refresh_divisions_v1 et bcr_app.division_card. Version active divisions-v2 ; division_tiers porte les seuils de la saison en cours. Contrats publics inchangés. Voir [divisions](docs/divisions.md).
 
-### 70 à 72, archive compacte des matchs (staging seulement)
+### 70 à 73, archive compacte des matchs (staging seulement)
 
-[70](db/backend/70_match_archive.sql), [71](db/backend/71_archive_reader.sql), [72](db/backend/72_archive_draws.sql) : schéma privé bcr_archive, fermé à tous les rôles clients. Tables people, days, presence, tournaments et queue. Fonctions store_day (range et relit une journée), day_matches, matches_of, profile_matches, duel (simple, double et mixte), plan, apply, step (lecture lente du site), read_draw et close_draws (matchs publiés seulement dans les tableaux). Aucune table existante modifiée. Voir [archive](docs/archive-matchs.md).
+[70](db/backend/70_match_archive.sql), [71](db/backend/71_archive_reader.sql), [72](db/backend/72_archive_draws.sql) : schéma privé bcr_archive, fermé à tous les rôles clients. Tables people, days, presence, tournaments et queue. Fonctions store_day (range et relit une journée), day_matches, matches_of, profile_matches, duel (simple, double et mixte), plan, apply, step (lecture lente du site), read_draw et close_draws (matchs publiés seulement dans les tableaux). [73](db/backend/73_archive_api.sql) : RPC publiques bcr_history_v1 et bcr_head_to_head_v2 (anon, authenticated). Aucune table ni fonction existante modifiée. Voir [archive](docs/archive-matchs.md).
 
 ## Classements 17
 

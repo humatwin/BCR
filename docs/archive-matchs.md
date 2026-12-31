@@ -1,6 +1,6 @@
 # Archive compacte des matchs
 
-Demande de JN, 2026-12-31 : garder tous les matchs publiés, de toutes les saisons, sans plan payant et sans moins d'information qu'aujourd'hui. Migrations [70](../db/backend/70_match_archive.sql), [71](../db/backend/71_archive_reader.sql) et [72](../db/backend/72_archive_draws.sql). **Staging seulement.** Aucune page de l'app ne lit encore l'archive.
+Demande de JN, 2026-12-31 : garder tous les matchs publiés, de toutes les saisons, sans plan payant et sans moins d'information qu'aujourd'hui. Migrations [70](../db/backend/70_match_archive.sql), [71](../db/backend/71_archive_reader.sql), [72](../db/backend/72_archive_draws.sql) et [73](../db/backend/73_archive_api.sql). **Staging seulement.** Aucune page de l'app ne lit encore l'archive.
 
 ## Ce qui est gardé
 
@@ -49,6 +49,21 @@ Saison 2018-2019 : 53 recherches, 313 tournois, 494 journées, 30 minutes, aucun
 - Vérifié sur deux tournois qui ont les deux : 168 matchs retrouvés, mêmes joueurs, numéros, scores et gagnants. Le terrain n'est pas publié dans les tableaux. Les pages par jour contiennent déjà tous les matchs avec un score (trois tournois vérifiés, dont un en partie), donc les tableaux ne sont lus que s'il n'y a pas de page par jour.
 - Jour non publié : le match est rangé au premier jour du tournoi et `bloc` vaut `null`. L'app devra écrire « date du tournoi », pas une date exacte.
 
+## Fonctions pour l'app (73)
+
+[73](../db/backend/73_archive_api.sql) ajoute deux fonctions publiques. Aucune fonction existante ne change, l'app actuelle n'appelle donc rien de nouveau.
+
+| Fonction | Rend |
+|---|---|
+| `bcr_history_v1(p_player, p_season)` | la liste des saisons, puis tous les matchs d'une saison (la plus récente par défaut) : tournoi, ville, jour, heure, tour, terrain et durée, manches, têtes de série, forfait |
+| `bcr_head_to_head_v2(p_player, p_opponent, p_together, p_limit, p_offset)` | sans adversaire : adversaires (ou partenaires avec `p_together`), simple et double séparés ; avec adversaire : bilan simple, double et ensemble, et tous les matchs |
+
+- `day_exact:false` : la source ne donne que les dates du tournoi. Une saison est nommée par son année de départ (2018 : du 1er septembre 2018 au 31 août 2019).
+- Forfaits et matchs sans gagnant : montrés, jamais comptés dans un bilan.
+- Fiche cachée : ni nom ni identifiant, même sous une autre orthographe du même numéro. Personne sans fiche BCR : nom publié, sans lien.
+- Comparé à `bcr_head_to_head_v1` sur 300 paires de simple : aucune n'a moins de matchs ou de victoires, 2 en ont plus.
+- Fiche la plus chargée, sur deux saisons : une saison en 250 à 400 ms, adversaires en 245 ms, duel en 85 ms. La limite pour un visiteur est de 3 s. La liste des adversaires grandit avec le nombre de saisons : à mesurer de nouveau quand toutes seront lues.
+
 ## Relier un match à une fiche
 
 Même règle que `publier` : même numéro de membre **et** même nom. Un numéro sous un autre nom n'est jamais relié tout seul. 118 fiches ont ainsi 655 journées à vérifier : souvent un deuxième prénom en plus ou en moins, mais aussi deux personnes de la même famille sous un seul numéro. Il faudra une liste à confirmer dans l'admin.
@@ -56,6 +71,6 @@ Même règle que `publier` : même numéro de membre **et** même nom. Un numér
 ## Reste à faire
 
 1. Finir la lecture des saisons depuis 2009-2010, puis de septembre à décembre 2026 (tournois hors cote compris).
-2. Lire l'archive dans les fiches et le face-à-face (simple, double, mixte), avec le même contrat public ou un contrat additif.
+2. Brancher l'app sur `bcr_history_v1` et `bcr_head_to_head_v2` (travail du frontend, sur demande de JN).
 3. Décider si les matchs des tableaux de la saison en cours comptent pour la cote.
 4. Production : après accord de JN sur une carte de décision.
