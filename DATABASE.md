@@ -130,7 +130,7 @@ player_claims accepte linked et withdrawn sans preuve. approved et revoked exige
 
 [Migration](db/backend/16_ratings_v2.sql), [retrait protégé](db/rollback/16_ratings_v2.down.sql), [tests](db/tests/16_ratings_v2.sql) et [contrats](docs/etape-10-cotes.md). Installée sur staging le 2026-12-15 (`bcr_ratings_v2` et correctif `bcr_ratings_v2_path_fix`). Table bcr_stats.ratings_v2 (clé joueur, discipline singles/doubles/mixed, lundi) et table privée bcr_app.rating_events (décision de l'administrateur par tournoi) sous RLS. bcr_stats.refresh_v1() reste le seul point d'entrée : l'ancienne fonction devient refresh_core_v1() (places et v1), suivie de refresh_ratings_v2() dans la même transaction et sous le même verrou. Fonctions privées rating_body_rule, rating_event_v2, rated_seats_v2 et provisional_v2. Vues rating_history et ratings basculées sur la v2 avec une colonne provisional. bcr_profile_timeline_v1 remplacée à signature constante. Nouvelles RPC bcr_ratings_v2, bcr_admin_rating_events_v1 et bcr_admin_set_rating_event_v1 (authenticated). Le retrait refuse des décisions présentes et restaure l'actualisation, les vues et la chronologie de 14.
 
-### 67 et 68, non installées
+### 67 (staging seulement) et 68 (non installée)
 
 [67](db/backend/67_provincial_events.sql) : `rating_body_rule` reconnaît les fédérations provinciales, organisme `provincial` accepté dans rating_events. [68](db/backend/68_draw_starts.sql) : tables privées bcr_stats.rating_levels_v2 (niveau connu par joueur et discipline) et rating_calibration_v2 (une ligne, lundi de la dernière calibration), fonction privée rate_weeks_v2 et nouveau corps de refresh_ratings_v2. ratings_v2 garde sa structure. Voir [étape 10](docs/etape-10-cotes.md).
 

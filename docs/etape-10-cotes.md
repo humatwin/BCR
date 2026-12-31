@@ -89,7 +89,7 @@ Réponse `{"ok":true,"event":"…","action":"include","applies_at_next_refresh":
 - La fiche publique ne porte pas de champ `provisional` explicite (seulement `matches`) pour ne pas réécrire `bcr_profile_v1` ; la règle est `matches < 15`.
 - Aucun test HTTP réel.
 
-## Équité entre provinces • 2026-12-31 (migrations 67 et 68, non installées)
+## Équité entre provinces • 2026-12-31 (67 sur le staging seulement, 68 non installée)
 
 Question de JN : les ABC n'existent qu'au Québec, la cote est-elle juste partout ? **Non.** Mesures sur le staging (20 351 matchs reconnus, du 13 septembre 2025 au 20 décembre 2026), dans un schéma d'essai privé. Rejouer la formule actuelle redonne exactement les 25 648 lignes publiées.
 
@@ -143,5 +143,69 @@ Au Québec, les cotes de 1850 et plus perdent 14 points en moyenne, celles sous 
 - Suites 67 et 68, secondes installations refusées, retraits et réinstallations : réussis sur PostgreSQL 16 local avec un simulacre des dépendances. La suite 68 refait le calcul à la main.
 - Une fois par semaine, la cote d'un joueur qui n'a pas joué peut bouger un peu : 2 points en moyenne, 32 au plus entre deux semaines, mesuré avec une variante presque identique. Les cotes passées sont recalculées aussi.
 - La suite 16 suppose un départ à 1500 et l'égalité avec la v1 en simple : elle décrit l'état d'avant 68.
-- Effet de 67 non mesuré : le staging n'a aucun match de ces tournois. Les jalons de rang des semaines terminées (53) ne sont pas réécrits.
-- Schéma d'essai `bcr_essai_cote` sur le staging : privé, à supprimer après la décision de JN.
+- Les jalons de rang des semaines terminées (53) ne sont pas réécrits.
+- Schéma d'essai `bcr_essai_cote` supprimé du staging le 2026-12-31 : les simulations ci-dessous sont à refaire à partir des observations si on veut les revoir.
+
+### Avec toutes les provinces (67 et 68 ensemble)
+
+251 tournois provinciaux de septembre 2025 à décembre 2026 lus sur le staging ([collecte](historique-ts.md)). Les identités ont été reliées dans le schéma d'essai seulement, avec les règles de `rapprocher_historique` : 54 978 matchs cotés au lieu de 20 351. Niveaux calibrés avant le 1er septembre 2026, mesures sur les matchs suivants.
+
+| 6 276 matchs de Badminton Canada et du Québec | Aujourd'hui | 67 | 67 et 68 |
+| --- | ---: | ---: | ---: |
+| Erreur (plus bas est mieux) | 0,5466 | 0,5349 | **0,5165** |
+| Bon gagnant prédit | 70,6 % | 72,3 % | **74,0 %** |
+| Écart Québec, mêmes 231 matchs entre joueurs établis | −93 | −19 | **+1** |
+
+Écart de chaque province dans la même échelle, joueurs d'au moins 8 matchs. Positif : sous-évaluée.
+
+| | Québec | Ontario | C.-B. | Alberta | Autres |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Simple, aujourd'hui | −76 | +21 | +53 | +20 | −18 |
+| Simple, 67 et 68 | +35 | +29 | +14 | −1 | −95 |
+| Double, aujourd'hui | 0 | +18 | +55 | −85 | +12 |
+| Double, 67 et 68 | +127 | +55 | −15 | −38 | −131 |
+| Mixte, aujourd'hui | −77 | +38 | +36 | −7 | +10 |
+| Mixte, 67 et 68 | +7 | +26 | +23 | +23 | −80 |
+
+Au moins 15 matchs : 1 873 joueurs au lieu de 625. Moyennes de l'Alberta 1505, du Québec 1512, de l'Ontario 1527 et de la C.-B. 1533, au lieu de 1559 au Québec contre 1661 à 1717 ailleurs. Québécois dans le top 20 : 4 en simple, 3 en double, 3 en mixte (5, 12, 9 aujourd'hui).
+
+**Ce qui reste injuste :**
+
+- Tous les matchs entre le Québec et les autres comptés, joueurs récents compris, le Québec devient un peu sous-évalué : +67 (663 matchs), contre +7 aujourd'hui, où deux erreurs opposées s'annulaient (−93 entre joueurs établis, +70 pour les autres).
+- Adultes du Québec : +314 contre les autres provinces, contre +102 aujourd'hui. 90 matchs seulement, donc peu de joueurs.
+- Double : le Québec reste sous-évalué. Petites provinces (Manitoba, Atlantique, Saskatchewan) : surévaluées d'environ 100 points, trop peu de matchs avec le reste du pays.
+- U11 : aucune version ne prédit mieux que le hasard (538 matchs).
+
+### Correction annuelle : essayée, non retenue
+
+Mesures sur les 17 175 matchs depuis le 1er septembre 2026.
+
+| Variante | Erreur | U11 | U13 | U17 et U19 | Adultes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 67 et 68 | 0,5766 | 0,7516 | 0,6018 | 0,5684 | 0,5521 |
+| Décalage par âge au 1er septembre | 0,5722 | 0,9620 | 0,6642 | 0,5386 | 0,5328 |
+| Demi-décalage | 0,5677 | 0,8467 | 0,6262 | 0,5483 | 0,5387 |
+| Incertitude des juniors relevée à 200 | 0,5734 | non mesurée | non mesurée | 0,5633 | 0,5518 |
+| Âge dans le calcul des départs, sans saut annuel | **0,5621** | 0,8599 | 0,6075 | 0,5449 | 0,5421 |
+| Le même, plus un demi-décalage annuel | 0,5626 | 0,9007 | 0,6214 | 0,5405 | 0,5370 |
+
+Un saut annuel aide les plus vieux et nuit aux plus jeunes. Tenir compte de l'âge dès le départ prédit mieux, sans rien changer d'une saison à l'autre, et rend alors le saut inutile. Cette variante ne réduit presque pas les écarts entre provinces (+51 au lieu de +59 pour le Québec) et nuit aux U11 : gardée comme amélioration possible, 68 reste telle quelle.
+
+### Divisions en pourcentage : seuils refaits une fois par saison
+
+Parts essayées : Élite 2 %, Diamant 8 %, Platine 20 %, Or 30 %, Argent 25 %, Bronze 15 %, par discipline. Cotes de 67 et 68, du 24 août à la fin de décembre 2026.
+
+| | Seuils actuels | Rang de la semaine | Seuils de la saison |
+| --- | ---: | ---: | ---: |
+| Élite / Diamant / Platine | 160 / 274 / 501 | 75 / 294 / 733 | 65 / 231 / 638 |
+| Or / Argent / Bronze | 755 / 867 / 1 115 | 1 101 / 917 / 552 | 957 / 895 / 886 |
+| Changements de division | 818 | 1 918 | 785 |
+| dont sans avoir joué | 0 | 746 | 0 |
+
+Conseil : seuils de la saison, calculés au début de septembre et fixes ensuite. En simple, au début de septembre 2026 : 1351, 1508, 1690, 1923, 2131 (double et mixte à moins de 50 points). Non écrit : il faut une nouvelle version dans `bcr_stats.division_versions`.
+
+### Avant toute installation en production
+
+- **Place.** Un match complet prend environ 10 Ko (283 Mo pour 22 574 matchs en production). Les 34 600 matchs provinciaux en ajouteraient environ 350 Mo. Le plan gratuit permet 500 Mo en moyenne par mois pour toute l'organisation, et le staging en utilise déjà 543. Il faut un stockage compact réservé au calcul, ou un plan payant.
+- **Durée.** L'actualisation complète a pris 116 s sur le staging avec 29 473 matchs, pour une limite de 120 s. Elle doit être allégée avant d'ajouter 34 600 matchs, surtout avec la calibration hebdomadaire de 68.
+- La même collecte provinciale est à faire en production, et le post Instagram sur la cote est à corriger.
