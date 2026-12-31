@@ -124,11 +124,11 @@ Tâches ajoutées par 76 : `archive` (lecture, une page par seconde, seulement s
 
 ## Reste à faire
 
-État au 2026-12-31, 18 h 40 UTC. Tout est sur le staging (67 à 79), rien en production.
+État au 2026-12-31, 19 h 45 UTC. 67 à 81 sont en production et sur le staging ([journal](mise-en-production.md)). La production a les saisons depuis septembre 2018.
 
 1. **Lecture des saisons.** Elle tourne seule dans la base (`bcr-staging-archive`, `bcr-staging-archive-saison`) et finit à 2009-2010. 480 905 matchs lus, 2017-2018 en cours. Une file `failed` ou `blocked` l'arrête : ne pas insister auprès du site. À la fin : retirer `-saison`, lire septembre à décembre 2026 pour tous les organisateurs, vérifier que chaque saison est complète et s'ouvre dans la fiche et les face-à-face, prévenir le fil de l'app iPhone.
 2. Suites 71 à 73 sur le staging, dans une transaction annulée, quand la file est vide.
-3. **Production**, avec l'accord de JN : sauvegarde, 67 à 79, copie de l'archive et de `rating_seeds_v2` depuis le staging (les numéros sont les mêmes, pas les fiches), actualisation complète, contrôles, puis 76 (efface les copies lourdes, seulement si l'archive porte exactement les mêmes résultats). Les saisons lues ensuite sont copiées de la même façon. Ne pas publier le site admin de cette branche avant 67. Post Instagram sur la cote à corriger.
-4. **Place.** Staging 327 Mo, production 283 Mo. Les pages de Supabase se contredisent (500 Mo par projet, ou pour toute l'organisation) : une deuxième organisation gratuite pour le staging évite la question.
+3. **Production** : copier les saisons d'avant septembre 2018 une fois lues. Post Instagram sur la cote à corriger. Site admin de cette branche : 67 est maintenant en production.
+4. **Place.** Production 356 Mo au repos, staging 322 Mo. La page d'utilisation de Supabase applique 500 Mo par projet : séparer le staging ne change rien.
 5. Recherche des anciens tournois (`bcr_find_events_v4`) et leurs pages, pour l'app iPhone.
 6. Liste, pour l'administrateur, des fiches dont le numéro porte un autre nom dans l'archive.

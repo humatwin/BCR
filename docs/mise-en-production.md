@@ -81,6 +81,20 @@ Adresse : `https://bcr-media-prod-471983012835.northamerica-northeast1.run.app` 
 
 Vérifié : demande vide 400 `invalid_input` ; `bcr_media_process_v1` appelé depuis la base de production 200 `{"ok":true}` ; `bcr-web/bcr_media_url_v1` avec une photo inconnue 403 `role_denied` (refus venu de la base par le service, et non plus 503 `media_unavailable`). Non testé : parcours complet avec une vraie photo (aucune photo en production) et compilation de l'app.
 
+## Cote par saisons et historique complet • 2026-12-31
+
+Accord de JN le 2026-12-31 18:40 UTC (carte « Oui, installer maintenant »). 67 à 81 installées par `bcr_deploy.install_at(commit, chemin, sha256)`, archive copiée depuis le staging depuis septembre 2018 (437 114 matchs, empreintes égales), état de départ des cotes copié (12 837).
+
+- **Résultat** : 340 tournois reconnus, 184 082 places, 2 060 joueurs classés (615 avant), seuils 2026 : 1210, 1450, 1680, 1910, 2170. Aucune notification. API publiques essayées : profil, carte, matchs, historique, face-à-face, classements, divisions, tournoi.
+- **Taille** : 356 Mo au repos. La base a atteint 442 Mo pendant l'installation (deux alertes à JN) : les tables temporaires comptent dans la taille. 80 et 81 réduisent ce travail. Nettoyage par `vacuum full` et `reindex`, une table à la fois.
+- **Compactage (76)** : 34 vieux tournois, 63 584 lignes effacées après contrôle ; 8 tournois du premier import gardés.
+- **Sauvegarde** `bcr_sauvegarde_20261231` : tables `bcr_stats`, registre, définitions des fonctions, vues, tâches. `places_compactes` (places d'avant, une ligne de texte par place) et `lignes_compactes` (`participations`, `resultats`, `reception`, `observations` d'avant le compactage). Relecture vérifiée identique :
+  `select x.* from bcr_sauvegarde_20261231.lignes_compactes c cross join lateral jsonb_populate_recordset(null::bcr_actif.resultats,c.lignes::jsonb) x where c.source='resultats';`
+- **Retour arrière** : remettre ces lignes (`on conflict do nothing`), puis `db/rollback` de 81 à 67, puis les tables de la sauvegarde.
+- **Garde-fou** : `bcr_deploy.etape(sql, max_mo)` annule une étape qui dépasse la taille et l'inscrit dans `bcr_deploy.journal`, sans tâche en échec.
+- **Tâches** : `bcr-archive-semaine` lit les tournois terminés (celle du staging est arrêtée, pour ne pas lire deux fois). `bcr-cotes-v1` reste arrêtée : l'ancienne cote prendrait environ 20 Mo de plus et aucun écran ne la lit.
+- **À faire** : saisons d'avant septembre 2018 (par `bcr_archive.store_day`, car les identifiants de l'archive divergent maintenant), retrait des sauvegardes (57 Mo) une fois validées, places plus compactes avant l'été 2027 (environ 700 octets par place, 2,8 Ko par match de double).
+
 ## Retour arrière
 
 Les tables d'origine sont copiées dans `bcr_sauvegarde_20261221`. Les fichiers `db/rollback/*.down.sql` retirent chaque migration. Les fonctions Edge peuvent être supprimées sans effet sur les données.

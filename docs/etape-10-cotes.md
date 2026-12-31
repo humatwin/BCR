@@ -255,3 +255,7 @@ Une dizaine de variantes comparées sur la même période : le gain exact est un
 **À surveiller.** La moyenne baisse d'environ 70 à 120 points par saison, parce que les nouveaux sont plus faibles : les seuils de division suivent (saison 2026 : 1220, 1450, 1680, 1920, 2170). Actualisation complète avec calibration : 292 s au repos relatif, limite de 600 s ; sans nouveau match : 54 s. En septembre 2027, avancer l'état de départ d'une saison pour garder cette durée.
 
 Classés : 2 123 joueurs sur le staging, 615 en production. Québécois dans le top 20 canadien, production puis staging : simple hommes 7 → 5, simple femmes 7 → 3, double hommes 11 → 2, double femmes 14 → 4, mixte 11 → 3.
+
+### Calcul plus léger (80, 81)
+
+[80](../db/backend/80_calibration_space.sql) vide les niveaux de calibration au lieu de les effacer ; [81](../db/backend/81_rating_space.sql) remplace les identifiants de 40 caractères par des rangs dans la table de travail. Staging : mêmes empreintes de cotes et de niveaux, calcul complet en 85 s au lieu de 274 s, 46 Mo de travail. Retraits dans `db/rollback`, [suite](../db/tests/80_calibration_space.sql).
