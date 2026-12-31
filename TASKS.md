@@ -4,8 +4,9 @@
 
 - [x] Chercher les projets et jeux de données existants, avec leur licence.
 - [x] Apprendre à repérer les frappes et à nommer les coups, mesuré sur des matchs non vus.
-- [ ] Accord de JN avant la fusion dans `dev/frontend`.
-- [ ] Avant toute vente avec ces réseaux : éclaircir les droits sur les vidéos télévisées qui ont servi à l’apprentissage (voir ANALYSTE.md).
+- [x] Fusion dans `dev/frontend` avec l’accord de JN, pour essais seulement.
+- [ ] Sur iPhone physique : analyser un simple filmé de haut et comparer quelques échanges à la vidéo.
+- [ ] Avant tout envoi à Apple ou toute vente avec ces réseaux : éclaircir les droits sur les vidéos télévisées qui ont servi à l’apprentissage (voir ANALYSTE.md).
 - [ ] Apprendre sur des matchs filmés par BCR, avec l’accord des joueurs, puis réduire les coups en trop après la fin de l’échange.
 - [ ] Relever à l’œil les types de coups d’un match de club, pour les contrôler hors des vidéos télévisées.
 
