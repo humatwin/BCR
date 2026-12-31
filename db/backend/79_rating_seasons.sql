@@ -78,4 +78,6 @@ $q$),
 end $do$;
 -- Prochaine actualisation : calibration et cotes refaites en entier.
 update bcr_stats.rating_calibration_v2 set before_week='1900-01-01' where singleton;
+-- Seuils de saison (69) : refaits avec les cotes de cette version.
+delete from bcr_stats.division_seasons;
 revoke all on function bcr_stats.rating_season_v2(date),bcr_stats.seed_ratings_v2(),bcr_stats.rate_weeks_v2(date,date),bcr_stats.refresh_ratings_v2() from public,anon,authenticated,service_role;

@@ -16,7 +16,7 @@ language sql stable set search_path=pg_catalog as $$
  select o.v::int,s.c=2,(o.n*2<=s.c)=(s.seat*2<=s.c),count(*)::int,count(*) filter(where (s.g='A')=(s.seat*2<=s.c))::int,max(s.day)
  from s cross join lateral jsonb_array_elements(s.p) with ordinality o(v,n) where o.n<>s.seat group by 1,2,3
 $$;
-drop function bcr_archive.keep_faced(int);
+drop function bcr_archive.keep_faced(int,int);
 drop function bcr_archive.faced_stamp(int);
 drop function bcr_archive.faced_live(int[]);
 drop table bcr_archive.faced_sums;

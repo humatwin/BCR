@@ -229,3 +229,29 @@ Conseil : seuils de la saison, calculés au début de septembre et fixes ensuite
 - **Place.** Un match complet prend environ 10 Ko (283 Mo pour 22 574 matchs en production). Les 34 600 matchs provinciaux en ajouteraient environ 350 Mo. Le plan gratuit permet 500 Mo en moyenne par mois pour toute l'organisation, et le staging en utilise déjà 543. JN a choisi le stockage compact, à 0 $, pour garder tous les matchs publiés, anciennes saisons comprises (scores et numéros lisibles sur trois tournois de 2010, 2015 et 2019). À prouver sur le staging.
 - **Durée.** L'actualisation complète a pris 116 s sur le staging avec 29 473 matchs, pour une limite de 120 s. Elle doit être allégée avant d'ajouter 34 600 matchs, surtout avec la calibration hebdomadaire de 68.
 - La même collecte provinciale est à faire en production, et le post Instagram sur la cote est à corriger.
+
+### Saisons et règles françaises : essais et version retenue (79) • staging, 2026-12-31
+
+JN : « fais comme la France » (la cote continue d'une saison à l'autre) et les anciennes saisons doivent servir à la cote. Mêmes 20 423 matchs depuis le 31 août 2026, niveaux calibrés avant cette date. Erreur / bon gagnant prédit.
+
+| Version | Tous | Badminton Canada et Québec (6 378) | Entre provinces (1 577) | Adultes (4 049) |
+| --- | ---: | ---: | ---: | ---: |
+| 67, 68, 74 à 76 | 0,5727 / 69,1 % | 0,5165 / 74,4 % | 0,5313 / 73,7 % | 0,5508 / 72,3 % |
+| Malus français (moins de 5 matchs) | 0,5694 / 69,3 % | 0,5145 / 74,5 % | 0,5295 / 73,7 % | 0,5488 / 72,3 % |
+| Ajustement annuel français | 0,5650 / 69,9 % | 0,5097 / 75,1 % | 0,5274 / 74,2 % | 0,5452 / 72,9 % |
+| Les deux | 0,5642 / 70,0 % | 0,5090 / 75,2 % | 0,5263 / 74,3 % | 0,5444 / 72,9 % |
+| 2024-2025 en plus | 0,5488 / 70,7 % | 0,4847 / 75,9 % | 0,4919 / 75,7 % | 0,5135 / 74,5 % |
+| Depuis 2022 | 0,5650 / 69,8 % | 0,5013 / 74,8 % | 0,5422 / 72,1 % | 0,5039 / 74,6 % |
+| 2024-2025 et les deux règles | 0,5394 / 71,6 % | 0,4743 / 77,1 % | 0,4804 / 76,3 % | 0,5072 / 75,4 % |
+| Depuis 2022, règles, incertitude d'au moins 150 | 0,5445 / 71,2 % | 0,4799 / 76,1 % | 0,5008 / 74,2 % | 0,4973 / 75,4 % |
+| **79 installée** | **0,5383 / 71,6 %** | **0,4765 / 76,7 %** | **0,4856 / 76,4 %** | **0,5089 / 75,0 %** |
+
+Une dizaine de variantes comparées sur la même période : le gain exact est un peu flatté.
+
+**79** ([migration](../db/backend/79_rating_seasons.sql), [retrait](../db/rollback/79_rating_seasons.down.sql), [suite](../db/tests/79_rating_seasons.sql), [état de départ](../db/replay/etat_de_depart.sql)) : chacun part de sa cote de la fin d'août 2025 (12 837 états) ; un nouveau est ramené vers la moyenne de la saison finie, ce qui remplace l'ajustement annuel sans déplacer personne. Le malus est laissé de côté : 0,1 à 0,2 point, et il pénalise un joueur blessé.
+
+**Ce qui reste injuste** (joueurs d'au moins 8 matchs, positif : sous-évalué) : Québec en double +134 (76 matchs), adultes du Québec +284 (58), Québec en tout +68 (423), petites provinces −188 (186). U11 : pas mieux que le hasard.
+
+**À surveiller.** La moyenne baisse d'environ 70 à 120 points par saison, parce que les nouveaux sont plus faibles : les seuils de division suivent (saison 2026 : 1220, 1450, 1680, 1920, 2170). Actualisation complète avec calibration : 292 s au repos relatif, limite de 600 s ; sans nouveau match : 54 s. En septembre 2027, avancer l'état de départ d'une saison pour garder cette durée.
+
+Classés : 2 123 joueurs sur le staging, 615 en production. Québécois dans le top 20 canadien, production puis staging : simple hommes 7 → 5, simple femmes 7 → 3, double hommes 11 → 2, double femmes 14 → 4, mixte 11 → 3.

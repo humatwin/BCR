@@ -120,17 +120,15 @@ Tâches ajoutées par 76 : `archive` (lecture, une page par seconde, seulement s
 
 ### Bilans gardés d'avance (78)
 
-[78](../db/backend/78_faced_sums.sql), [retrait](../db/rollback/78_faced_sums.down.sql), [tests](../db/tests/78_faced_sums.sql). Une fiche de 40 journées et plus garde son bilan par adversaire, refait chaque nuit (`keep_faced`). Un bilan dépassé n'est jamais servi : calcul direct. Fiche la plus chargée, serveur occupé : liste des adversaires de 2 108 à 443 ms. À remesurer au repos, quand tous les bilans sont écrits et toutes les saisons lues.
+[78](../db/backend/78_faced_sums.sql), [retrait](../db/rollback/78_faced_sums.down.sql), [tests](../db/tests/78_faced_sums.sql). Une fiche de 40 journées et plus garde son bilan par adversaire, refait chaque nuit (`keep_faced`). Un bilan dépassé n'est jamais servi : calcul direct. Bilans écrits par lots de 150 en 7 s. Fiche la plus chargée, lecture arrêtée, neuf saisons : liste des adversaires 372 ms, duel 445 ms, une saison 70 ms.
 
 ## Reste à faire
 
-État au 2026-12-31, 15 h 45 UTC. Tout est sur le staging, rien en production.
+État au 2026-12-31, 18 h 40 UTC. Tout est sur le staging (67 à 79), rien en production.
 
-1. **Lecture des saisons.** Elle tourne seule dans la base (tâches `bcr-staging-archive` et `bcr-staging-archive-saison`), sans session ouverte. 395 381 matchs lus, 0 échec ; saisons 2018-2019 et 2021-2022 à 2026-2027 présentes, 2021-2022 en cours. Elle finit à 2009-2010. Suivi : `select kind,state,count(*) from bcr_archive.queue group by 1,2` (échecs : `failed` ou `blocked`). La tâche `-saison` s'arrête si la base dépasse 700 Mo, et une file `blocked` l'arrête aussi : ne pas insister auprès du site. Une fois finie, retirer `bcr-staging-archive-saison`.
-2. Ensuite, lire septembre à décembre 2026 pour tous les organisateurs (tournois hors cote compris) et remesurer `bcr_head_to_head_v2` (limite de 3 s pour un visiteur).
-3. **Durée.** Une actualisation complète avec 490 nouvelles places (190 214 en tout) : 97 s sur le staging, crédit de calcul épuisé par les essais. Rien de nouveau : moins d'une seconde. À remesurer au repos, et regarder la première calibration du lundi (cinq passes, dix minutes permises).
-4. **Taille.** `vacuum full` par une tâche pg_cron unique après un gros rangement : la place effacée n'est pas rendue toute seule. Les deux bases ensemble dépassent 500 Mo : une deuxième organisation gratuite pour le staging garde le coût à 0 $.
-5. Suites 71 à 73 sur le staging, dans une transaction annulée, quand la file est vide.
-6. Liste, pour l'administrateur, des fiches dont le numéro porte un autre nom dans l'archive. 6 765 matchs attendent encore une identité.
-7. Brancher l'app sur `bcr_history_v1` et `bcr_head_to_head_v2` (travail du frontend, sur demande de JN).
-8. **Production** : une seule carte de décision pour JN (67 à 76, lecture des saisons, rangement). 76 efface des lignes. Ne pas publier le site admin de cette branche avant 67. Post Instagram sur la cote à corriger.
+1. **Lecture des saisons.** Elle tourne seule dans la base (`bcr-staging-archive`, `bcr-staging-archive-saison`) et finit à 2009-2010. 480 905 matchs lus, 2017-2018 en cours. Une file `failed` ou `blocked` l'arrête : ne pas insister auprès du site. À la fin : retirer `-saison`, lire septembre à décembre 2026 pour tous les organisateurs, vérifier que chaque saison est complète et s'ouvre dans la fiche et les face-à-face, prévenir le fil de l'app iPhone.
+2. Suites 71 à 73 sur le staging, dans une transaction annulée, quand la file est vide.
+3. **Production**, avec l'accord de JN : sauvegarde, 67 à 79, copie de l'archive et de `rating_seeds_v2` depuis le staging (les numéros sont les mêmes, pas les fiches), actualisation complète, contrôles, puis 76 (efface les copies lourdes, seulement si l'archive porte exactement les mêmes résultats). Les saisons lues ensuite sont copiées de la même façon. Ne pas publier le site admin de cette branche avant 67. Post Instagram sur la cote à corriger.
+4. **Place.** Staging 327 Mo, production 283 Mo. Les pages de Supabase se contredisent (500 Mo par projet, ou pour toute l'organisation) : une deuxième organisation gratuite pour le staging évite la question.
+5. Recherche des anciens tournois (`bcr_find_events_v4`) et leurs pages, pour l'app iPhone.
+6. Liste, pour l'administrateur, des fiches dont le numéro porte un autre nom dans l'archive.

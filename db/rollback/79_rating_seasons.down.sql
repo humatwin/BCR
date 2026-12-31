@@ -24,3 +24,5 @@ drop function bcr_stats.seed_ratings_v2();
 drop function bcr_stats.rating_season_v2(date);
 drop table bcr_stats.rating_seeds_v2,bcr_stats.rating_anchors_v2;
 update bcr_stats.rating_calibration_v2 set before_week='1900-01-01' where singleton;
+-- Seuils de saison (69) : refaits avec les cotes de cette version.
+delete from bcr_stats.division_seasons;
