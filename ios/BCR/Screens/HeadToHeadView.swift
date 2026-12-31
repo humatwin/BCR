@@ -1,12 +1,17 @@
 import SwiftUI
 
-/// Onglet H2H de la fiche : tous les adversaires rencontrés en simple, du plus fréquent au moins fréquent,
-/// avec le bilan du joueur contre chacun. Toucher un adversaire ouvre le face-à-face.
+/// Onglet H2H de la fiche : les adversaires de simple les plus fréquents, avec le bilan du joueur contre
+/// chacun, et une recherche par nom pour tous les autres. Toucher un adversaire ouvre le face-à-face.
 struct H2HOpponentsList: View {
     @StateObject private var store: H2HListStore
+    @State private var query = ""
 
     init(playerID: String) {
         _store = StateObject(wrappedValue: H2HListStore(playerID: playerID))
+    }
+
+    private var searching: Bool {
+        query.trimmingCharacters(in: .whitespacesAndNewlines).count >= 2
     }
 
     var body: some View {
@@ -16,24 +21,61 @@ struct H2HOpponentsList: View {
                 BCRSkeletonList(rows: 5)
             case .failed(let message):
                 BCRErrorState(message: message) { Task { await store.load() } }
-            case .loaded where store.items.isEmpty:
+            case .loaded where store.frequent.isEmpty:
                 BCREmptyState(icon: "person.2", title: "h2h.empty.title", message: "h2h.empty.message")
             case .loaded:
-                LazyVStack(alignment: .leading, spacing: 0) {
-                    ForEach(store.items) { opponent in
-                        NavigationLink(value: Route.headToHead(player: store.playerID, opponent: opponent.idBcr)) {
-                            H2HOpponentRow(opponent: opponent)
+                VStack(alignment: .leading, spacing: Brand.Space.md) {
+                    if store.searchable { BCRSearchField(hint: "h2h.search", text: $query) }
+                    if searching {
+                        searchResults
+                    } else {
+                        BCRSectionHeader(title: "h2h.frequent")
+                        rows(store.frequent)
+                        if store.searchable {
+                            Text("h2h.total \(store.total)")
+                                .font(Brand.TypeStyle.caption)
+                                .foregroundStyle(Brand.soft)
                         }
-                        .buttonStyle(.plain)
-                        Divider().overlay(Brand.hairline)
                     }
-                    if store.nextOffset != nil {
-                        BCRLoadMore(loading: store.loadingMore) { Task { await store.loadMore() } }
-                    }
+                }
+                .task(id: query) {
+                    // Petite pause pour ne pas interroger le serveur à chaque lettre.
+                    if searching { try? await Task.sleep(nanoseconds: 300_000_000) }
+                    guard !Task.isCancelled else { return }
+                    await store.search(query)
                 }
             }
         }
         .task { await store.loadIfNeeded() }
+    }
+
+    @ViewBuilder
+    private var searchResults: some View {
+        switch store.searchPhase {
+        case .idle, .loading:
+            BCRSkeletonList(rows: 3)
+        case .failed(let message):
+            BCRErrorState(message: message) { Task { await store.search(query) } }
+        case .loaded where store.results.isEmpty:
+            BCREmptyState(icon: "magnifyingglass", title: "h2h.none.title", message: "h2h.none.message")
+        case .loaded:
+            rows(store.results)
+            if store.nextOffset != nil {
+                BCRLoadMore(loading: store.loadingMore) { Task { await store.loadMore() } }
+            }
+        }
+    }
+
+    private func rows(_ opponents: [H2HOpponent]) -> some View {
+        LazyVStack(alignment: .leading, spacing: 0) {
+            ForEach(opponents) { opponent in
+                NavigationLink(value: Route.headToHead(player: store.playerID, opponent: opponent.idBcr)) {
+                    H2HOpponentRow(opponent: opponent)
+                }
+                .buttonStyle(.plain)
+                Divider().overlay(Brand.hairline)
+            }
+        }
     }
 }
 
@@ -77,6 +119,8 @@ private struct H2HOpponentRow: View {
 /// carrière, puis tous leurs matchs l'un contre l'autre, chiffres des manches gagnées en rouge.
 struct HeadToHeadView: View {
     @StateObject private var store: H2HDetailStore
+    /// Matchs affichés : dix d'abord, puis dix de plus à chaque « Voir plus ».
+    @State private var shown = 10
 
     init(player: String, opponent: String) {
         _store = StateObject(wrappedValue: H2HDetailStore(playerID: player, opponentID: opponent))
@@ -148,8 +192,8 @@ struct HeadToHeadView: View {
                 .font(Brand.TypeStyle.sectionDisplay)
                 .textCase(.uppercase)
                 .accessibilityAddTraits(.isHeader)
-            ForEach(detail.matches) { match in
-                if let event = match.tournament {
+            ForEach(detail.matches.prefix(shown)) { match in
+                if let event = match.tournament, match.page != false {
                     NavigationLink(value: Route.match(event: event, day: match.day, match: match.match)) {
                         H2HMatchCard(match: match)
                     }
@@ -157,6 +201,9 @@ struct HeadToHeadView: View {
                 } else {
                     H2HMatchCard(match: match)
                 }
+            }
+            if detail.matches.count > shown {
+                BCRLoadMore(loading: false) { shown += 10 }
             }
         }
     }
@@ -262,7 +309,8 @@ private struct H2HMatchCard: View {
                 .lineLimit(2)
                 Text(verbatim: [BCRFormat.discipline(kind: match.kind, gender: match.gender, age: match.age,
                                                      raw: match.discipline),
-                                BCRFormat.mediumDay(match.day)]
+                                match.round, match.dayText,
+                                match.special == true ? AppLanguage.string("history.forfeit") : nil]
                     .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
                     .font(Brand.TypeStyle.caption)
                     .foregroundStyle(Brand.soft)

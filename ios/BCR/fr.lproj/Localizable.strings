@@ -1002,3 +1002,17 @@
 "h2h.story.wins" = "Victoires en simple";
 "h2h.share.challenge %@ %@" = "On remet ça ? En simple : %1$@. Tous nos matchs sont dans BCR : %2$@";
 "h2h.share.neutral %@ %@" = "Face-à-face en simple : %1$@. Tous leurs matchs sont dans BCR : %2$@";
+
+/* Historique complet */
+"h2h.search" = "Chercher un adversaire";
+"h2h.frequent" = "Les plus fréquents";
+"h2h.total %lld" = "%lld adversaires au total. Cherche les autres par leur nom.";
+"h2h.none.title" = "Aucun adversaire trouvé";
+"h2h.none.message" = "Vérifie le nom. Seuls les adversaires de simple apparaissent ici.";
+"history.search" = "Adversaire, partenaire ou tournoi";
+"history.season %@" = "Saison %@";
+"history.tournamentDay %@" = "tournoi du %@";
+"history.partner %@" = "Avec %@";
+"history.forfeit" = "Forfait";
+"history.none.title" = "Aucun match trouvé";
+"history.none.message" = "Essaie un autre nom ou une autre saison.";

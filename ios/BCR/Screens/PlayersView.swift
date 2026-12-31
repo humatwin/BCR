@@ -304,12 +304,18 @@ struct PlayerProfileView: View {
                 }
             }
         case .timeline:
-            timeline
+            PlayerHistoryView(playerID: store.playerID, points: ratingPoints) { timeline }
         case .h2h:
             H2HOpponentsList(playerID: store.playerID)
         case .photos:
             ProfilePhotos(store: store)
         }
+    }
+
+    private var ratingPoints: [String: [RatingPoint]] {
+        Dictionary(uniqueKeysWithValues: RatingPool.allCases.map {
+            ($0.rawValue, store.ratingPoints(pool: $0.rawValue))
+        })
     }
 
     @ViewBuilder
@@ -321,12 +327,15 @@ struct PlayerProfileView: View {
             LazyVStack(alignment: .leading, spacing: 0) {
                 // Matchs regroupés par tournoi, du plus récent au plus ancien. Les périodes de cote
                 // restent dans l'onglet Classement.
-                let points = Dictionary(uniqueKeysWithValues: RatingPool.allCases.map {
-                    ($0.rawValue, store.ratingPoints(pool: $0.rawValue))
-                })
+                let points = ratingPoints
                 ForEach(TournamentGroup.make(from: store.timeline), id: \.key) { group in
                     TournamentGroupView(group: group, title: group.id.flatMap { store.eventTitles[$0] },
-                                        effects: group.effects(points: points))
+                                        effects: group.effects(points: points)) {
+                        ForEach(Array(group.matches.enumerated()), id: \.offset) { _, match in
+                            TimelineRow(entry: .match(match))
+                            Divider().overlay(Brand.hairline)
+                        }
+                    }
                 }
                 if store.nextOffset != nil {
                     BCRLoadMore(loading: store.loadingMore) { Task { await store.loadMore() } }
@@ -1086,14 +1095,19 @@ struct WeekEffect: Hashable {
 }
 
 /// Un tournoi de la chronologie : nom, dates et bilan, l'effet de sa semaine sur la cote, puis ses matchs.
-private struct TournamentGroupView: View {
+struct TournamentGroupView<Rows: View>: View {
     let group: TournamentGroup
     let title: String?
     var effects: [WeekEffect] = []
+    /// Faux pour un ancien tournoi sans page dans l'app.
+    var linked = true
+    @ViewBuilder let rows: () -> Rows
+
+    private var destination: Route? { linked ? group.destination : nil }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let destination = group.destination {
+            if let destination {
                 NavigationLink(value: destination) { header }
                     .buttonStyle(.plain)
                     .accessibilityHint(Text("timeline.openTournament"))
@@ -1103,10 +1117,7 @@ private struct TournamentGroupView: View {
             ForEach(effects, id: \.self) { effect in
                 WeekEffectLine(effect: effect)
             }
-            ForEach(Array(group.matches.enumerated()), id: \.offset) { _, match in
-                TimelineRow(entry: .match(match))
-                Divider().overlay(Brand.hairline)
-            }
+            rows()
         }
     }
 
@@ -1128,7 +1139,7 @@ private struct TournamentGroupView: View {
             Text("timeline.record \(group.wins) \(group.losses)")
                 .font(Brand.TypeStyle.caption.monospacedDigit())
                 .foregroundStyle(Brand.soft)
-            if group.destination != nil {
+            if destination != nil {
                 Image(systemName: "chevron.right")
                     .font(.caption.bold())
                     .foregroundStyle(Brand.action)

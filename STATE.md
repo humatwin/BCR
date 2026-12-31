@@ -1,5 +1,15 @@
 # BCR handoff • 2026-12-20
 
+## iPhone · Prêt pour l'historique complet · 2026-12-31
+
+Demande de JN, avant la mise en production de tous les matchs depuis 2010.
+
+- H2H : les dix adversaires de simple les plus fréquents, puis une recherche par nom pour tous les autres. Sans la version 2 du serveur, l'app lit une fois toute la liste actuelle et cherche dedans.
+- Matchs : une saison à la fois, avec recherche par adversaire, partenaire ou tournoi. Forfaits montrés, jamais comptés. Jour non publié : « tournoi du … ».
+- Face-à-face : dix matchs d'abord, puis « Voir plus ».
+- `Archive.swift` : une fonction absente (404) ou sans `recent:true` laisse l'écran actuel. L'archive est lue environ une semaine après un tournoi ; `recent` confirme que le serveur y ajoute les derniers matchs.
+- Reste : tournois par saison et pages des anciens tournois (`bcr_find_events_v4`, à créer côté serveur), application Android.
+
 ## Version 2.0.2 soumise à la revue d’Apple · 30 décembre 2026
 
 Demande de JN. Version 2.0.2, build 20261231 : partage avec code QR, défi du face-à-face, demande de note, nouvel Analyste, caméra basse, appels groupés et photos d’annonces gardées. Une première archive (build 20261230) gardait l’ancien Analyste à cause des droits sur les vidéos de l’apprentissage. JN a demandé le même jour d’inclure le nouveau, en disant avoir vérifié. 255 tests réussis sur simulateur, archive Release signée et vérifiée, rangée dans Xcode → Organizer. Soumise le 30 décembre à 21 h 12, à la demande de JN. Sortie manuelle : après l’approbation, il faut publier la version dans App Store Connect. Build pas essayé par Claude sur iPhone physique. Notes de mise à jour : [README](ios/README.md).

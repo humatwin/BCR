@@ -951,3 +951,17 @@
 "h2h.story.wins" = "单打胜场";
 "h2h.share.challenge %@ %@" = "再战一场？单打战绩：%1$@。我们的所有比赛都在 BCR：%2$@";
 "h2h.share.neutral %@ %@" = "单打交锋：%1$@。他们的所有比赛都在 BCR：%2$@";
+
+/* Historique complet */
+"h2h.search" = "搜索对手";
+"h2h.frequent" = "交手最多";
+"h2h.total %lld" = "共 %lld 位对手。可按姓名搜索其他对手。";
+"h2h.none.title" = "未找到对手";
+"h2h.none.message" = "请检查姓名。这里只显示单打对手。";
+"history.search" = "对手、搭档或赛事";
+"history.season %@" = "%@ 赛季";
+"history.tournamentDay %@" = "赛事日期 %@";
+"history.partner %@" = "搭档 %@";
+"history.forfeit" = "弃权";
+"history.none.title" = "未找到比赛";
+"history.none.message" = "请尝试其他姓名或赛季。";

@@ -1002,3 +1002,17 @@
 "h2h.story.wins" = "Singles wins";
 "h2h.share.challenge %@ %@" = "Rematch? In singles: %1$@. All our matches are on BCR: %2$@";
 "h2h.share.neutral %@ %@" = "Singles head-to-head: %1$@. All their matches are on BCR: %2$@";
+
+/* Historique complet */
+"h2h.search" = "Search opponents";
+"h2h.frequent" = "Most frequent";
+"h2h.total %lld" = "%lld opponents in total. Search the others by name.";
+"h2h.none.title" = "No opponent found";
+"h2h.none.message" = "Check the name. Only singles opponents appear here.";
+"history.search" = "Opponent, partner or tournament";
+"history.season %@" = "Season %@";
+"history.tournamentDay %@" = "tournament of %@";
+"history.partner %@" = "With %@";
+"history.forfeit" = "Walkover";
+"history.none.title" = "No match found";
+"history.none.message" = "Try another name or another season.";
