@@ -2,10 +2,10 @@
 
 ## Version 2.0.2 · 30 décembre 2026
 
-- [x] Numéro de version, notes en trois langues, tests et archive signée avec l’Analyste précédent.
+- [x] Numéro de version, notes en trois langues, tests et archive signée avec le nouvel Analyste (build 20261231).
 - [ ] Sur iPhone physique, avec cette version : partage vers Instagram et Messages, face-à-face, analyse d’un simple.
 - [ ] Envoi à App Store Connect et soumission à la revue, par JN.
-- [ ] Après l’envoi : reporter le numéro de version dans `dev/frontend`, sans le retour à l’ancien Analyste.
+- [ ] Reporter le numéro de version dans `dev/frontend`.
 
 ## Analyste IA · frappes et coups appris · 30 décembre 2026
 
@@ -13,7 +13,8 @@
 - [x] Apprendre à repérer les frappes et à nommer les coups, mesuré sur des matchs non vus.
 - [x] Fusion dans `dev/frontend` avec l’accord de JN, pour essais seulement.
 - [ ] Sur iPhone physique : analyser un simple filmé de haut et comparer quelques échanges à la vidéo.
-- [ ] Avant tout envoi à Apple ou toute vente avec ces réseaux : éclaircir les droits sur les vidéos télévisées qui ont servi à l’apprentissage (voir ANALYSTE.md).
+- [x] Inclure ces réseaux dans la 2.0.2 : décision de JN, 30 décembre 2026.
+- [ ] Conseillé : avis juridique sur les vidéos télévisées qui ont servi à l’apprentissage (voir ANALYSTE.md).
 - [ ] Apprendre sur des matchs filmés par BCR, avec l’accord des joueurs, puis réduire les coups en trop après la fin de l’échange.
 - [ ] Relever à l’œil les types de coups d’un match de club, pour les contrôler hors des vidéos télévisées.
 

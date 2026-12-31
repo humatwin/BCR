@@ -38,7 +38,7 @@ Dans un `.xcconfig`, `//` ouvre un commentaire : écrire les adresses `https:/$(
 
 ### Archiver pour l’App Store
 
-Utiliser le projet **BCR.xcodeproj** et le schéma **BCR**. Sa configuration Release conserve `com.badmintoncanada.bcr` pour la [fiche Apple existante](https://appstoreconnect.apple.com/apps/6758222166/distribution/info) et lit `BCR-Production.xcconfig` pour l’app et le widget : version 2.0.2, build `20261230`, à augmenter à chaque envoi. Le projet BCR-Staging reste en préproduction dans les deux configurations. Les produits Analyste conservent leurs identifiants. Le serveur des achats vérifie cet identifiant et l’app Apple 6758222166 ; l’adresse des notifications App Store est dans `docs/abonnements-analyste.md` (branche `dev/backend`).
+Utiliser le projet **BCR.xcodeproj** et le schéma **BCR**. Sa configuration Release conserve `com.badmintoncanada.bcr` pour la [fiche Apple existante](https://appstoreconnect.apple.com/apps/6758222166/distribution/info) et lit `BCR-Production.xcconfig` pour l’app et le widget : version 2.0.2, build `20261231`, à augmenter à chaque envoi. Le projet BCR-Staging reste en préproduction dans les deux configurations. Les produits Analyste conservent leurs identifiants. Le serveur des achats vérifie cet identifiant et l’app Apple 6758222166 ; l’adresse des notifications App Store est dans `docs/abonnements-analyste.md` (branche `dev/backend`).
 
 L’extrait vidéo de l’exemple Analyste n’entre jamais dans l’archive : dossier `BCR/Analyst/Demo` ignoré par Git, `EXCLUDED_SOURCE_FILE_NAMES` en Release et `AnalystDemo.load()` vide hors Debug. L’app déclare `ITSAppUsesNonExemptEncryption = NO` (HTTPS du système seulement) et un manifeste de confidentialité `BCR/PrivacyInfo.xcprivacy` (aucun pistage, UserDefaults pour ses propres réglages).
 
@@ -53,7 +53,7 @@ Français :
 ```
 • Partage ta fiche avec un code QR et un lien vers l’app.
 • Défie un rival : partage l’image de votre face-à-face.
-• Analyste : en simple, les coups sont mieux attribués au bon joueur.
+• Analyste : en simple filmé de haut, les coups sont mieux repérés, mieux nommés et attribués plus souvent au bon joueur.
 • Analyste : une vidéo filmée de trop bas donne un rapport réduit, et tu le sais avant d’utiliser une analyse.
 • L’accueil et les fiches se chargent avec moins de données.
 • Corrections et améliorations de la stabilité.
@@ -64,7 +64,7 @@ Anglais :
 ```
 • Share your profile with a QR code and a link to the app.
 • Challenge a rival: share an image of your head-to-head.
-• Analyst: in singles, shots are matched to the right player more often.
+• Analyst: in singles filmed from above, shots are detected and named better, and matched to the right player more often.
 • Analyst: a video filmed from too low gives a shorter report, and you know before using an analysis.
 • The home screen and profiles load with less data.
 • Fixes and stability improvements.
@@ -75,7 +75,7 @@ Chinois simplifié :
 ```
 • 分享你的球员主页，附带二维码和 App 链接。
 • 向对手发起挑战：分享你们的交手记录图片。
-• 分析师：单打中，击球归属的判断更准确。
+• 分析师：从高处拍摄的单打视频中，击球的识别、命名和球员归属更准确。
 • 分析师：机位过低的视频会生成精简报告，并在使用分析次数之前提示你。
 • 首页和球员主页加载时使用更少的数据。
 • 修复问题并提升稳定性。
