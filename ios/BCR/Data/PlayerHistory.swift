@@ -124,7 +124,8 @@ final class PlayerHistoryStore: ObservableObject {
             ])
             guard current == generation else { return }
             guard let page else {
-                available = false
+                // Une saison trop lente se réessaie ; sans aucune saison lue, la chronologie prend la place.
+                if seasons.isEmpty { available = false } else { phase = .failed(AppLanguage.string("error.generic")) }
                 return
             }
             seasons = page.seasons

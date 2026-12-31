@@ -13,7 +13,7 @@ enum Archive {
     /// Fonctions déjà trouvées absentes : on ne les redemande pas avant la prochaine ouverture de l'app.
     private static var missing: Set<String> = []
 
-    /// Nil si le serveur n'a pas encore cette fonction. Les autres erreurs remontent normalement.
+    /// Nil si le serveur n'a pas encore cette fonction ou n'a pas pu répondre à temps. Les autres erreurs remontent normalement.
     static func call<T: Decodable & Sendable & ArchiveReply>(_ function: String,
                                                              _ params: [String: JSONValue]) async throws -> T? {
         guard !missing.contains(function) else { return nil }
@@ -22,6 +22,9 @@ enum Archive {
             if reply.recent == true { return reply }
         } catch BCRError.http(404) {
             // PostgREST répond 404 pour une fonction absente ou sans ces paramètres.
+        } catch BCRError.http(let status) where status >= 500 {
+            // Délai du serveur dépassé (3 s) : la fonction actuelle répond cette fois, on réessaiera ensuite.
+            return nil
         }
         missing.insert(function)
         return nil
