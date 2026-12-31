@@ -1,4 +1,4 @@
--- Suite 80, sur une base déjà calculée : une calibration forcée redonne exactement les mêmes cotes. Annulée à la fin.
+-- Suite 80 et 81, sur une base déjà calculée : une calibration forcée redonne exactement les mêmes cotes. Annulée à la fin.
 -- Environ 5 minutes et 90 Mo de travail : à lancer par une tâche pg_cron ou psql, jamais près de la limite de taille.
 begin;
 set local statement_timeout='15min';
