@@ -89,12 +89,59 @@ Réponse `{"ok":true,"event":"…","action":"include","applies_at_next_refresh":
 - La fiche publique ne porte pas de champ `provisional` explicite (seulement `matches`) pour ne pas réécrire `bcr_profile_v1` ; la règle est `matches < 15`.
 - Aucun test HTTP réel.
 
-## Équité entre provinces • 2026-12-31 (migration 67, non installée)
+## Équité entre provinces • 2026-12-31 (migrations 67 et 68, non installées)
 
-Question de JN : les ABC n'existent qu'au Québec, la cote est-elle juste partout ? Lecture de la production, sans écriture :
+Question de JN : les ABC n'existent qu'au Québec, la cote est-elle juste partout ? **Non.** Mesures sur le staging (20 351 matchs reconnus, du 13 septembre 2025 au 20 décembre 2026), dans un schéma d'essai privé. Rejouer la formule actuelle redonne exactement les 25 648 lignes publiées.
 
-- Règle : Badminton Québec compte (ABC et Junior), aucune autre fédération provinciale. Dix tournois de l'Ontario, de la C.-B., de l'Alberta, du Manitoba et de l'Î.-P.-É. (décembre 2026, environ 2 000 matchs) restent en attente. Ceux de la saison 2025-2026 n'ont jamais été lus : la reprise de l'historique ne lit que les tournois reconnus.
-- Simple, matchs Québec contre hors Québec entre joueurs d'au moins 8 matchs cotés (340 matchs) : 46,5 % de victoires pour le Québec, contre environ 58 % attendues par la cote, sans tenir compte de l'incertitude des cotes. À confirmer avec un groupe témoin.
-- Joueurs cotés en simple ayant 15 matchs : Québec 33 %, Ontario 22 %, C.-B. 10 %, Alberta 8 %.
+### Constat
 
-La [migration 67](../db/backend/67_provincial_events.sql) ([retrait](../db/rollback/67_provincial_events.down.sql), [suite](../db/tests/67_provincial_events.sql)) reconnaît chaque fédération par son nom exact, organisme `provincial`. Clubs, circuits privés et échelles restent en attente partout. Elle ne corrige pas à elle seule l'écart mesuré : le départ de tous à 1500, quel que soit le niveau du tableau, est à simuler.
+« Écart » : points à ajouter à la cote du Québec pour que l'attendu, incertitudes comprises, égale le réel. Joueurs d'au moins 8 matchs cotés dans la discipline.
+
+| Simple, toute la période | Matchs | Réel | Attendu | Écart |
+| --- | ---: | ---: | ---: | ---: |
+| Québec contre hors Québec | 376 | 46,8 % | 58,5 % | −117 (z = −5,1) |
+| Témoin : favori, Québec contre Québec | 2 407 | 75,7 % | 70,5 % | +53 |
+| Témoin : favori, hors Québec entre eux | 671 | 74,1 % | 69,8 % | +43 |
+
+- Ce n'est pas l'effet des favoris : à l'intérieur de chaque groupe, ils gagnent plus que prévu, pas moins.
+- Toutes disciplines, l'écart vient des tournois de Badminton Canada (−149) et des catégories juniors. Il est nul dans les tournois du Québec (+7) et chez les adultes (38 matchs seulement).
+- Cause : tout nouveau joueur partait à 1500, en classe C comme dans un championnat national. Les deux circuits se croisent trop peu pour se corriger ensuite.
+- Couverture : Badminton Québec compte, aucune autre fédération provinciale. En production, dix tournois de l'Ontario, de la C.-B., de l'Alberta, du Manitoba et de l'Î.-P.-É. (décembre 2026, environ 2 000 matchs) sont en attente. Ceux de 2025-2026 n'ont jamais été lus, sauf ceux affichés sous Badminton Canada. En simple, 33 % des joueurs cotés du Québec ont 15 matchs, contre 22 % en Ontario, 10 % en C.-B. et 8 % en Alberta.
+
+### Corrections
+
+- [67](../db/backend/67_provincial_events.sql) ([retrait](../db/rollback/67_provincial_events.down.sql), [suite](../db/tests/67_provincial_events.sql)) : chaque fédération provinciale est reconnue par son nom exact, organisme `provincial`. Clubs, circuits privés et échelles restent en attente partout.
+- [68](../db/backend/68_draw_starts.sql) ([retrait](../db/rollback/68_draw_starts.down.sql), [suite](../db/tests/68_draw_starts.sql)) : le départ d'un joueur est le niveau des autres inscrits de ses premiers tableaux, ramené vers 1500 par un inscrit fictif. Les niveaux viennent de quatre passes complètes sur les semaines terminées, refaites une fois par semaine. La province n'est jamais lue.
+
+Contrôle sur des matchs que le calcul des niveaux n'avait pas vus (calibration avant le 1er septembre 2026, 6 262 matchs ensuite) :
+
+| Variante | Erreur, tous les matchs | Erreur, Québec contre hors Québec | Écart Québec, 8 matchs et plus (231) |
+| --- | ---: | ---: | ---: |
+| Actuelle | 0,5465 | 0,5617 | −93 (z = −3,2) |
+| Niveau du tableau sans calibration | 0,5352 | 0,5500 | −89 |
+| Cote finale du joueur comme départ, 8 passes | 0,5983 | 0,5802 | −63 |
+| **Retenue (68)** | **0,5303** | **0,5200** | **−48 (z = −1,6)** |
+
+Erreur : perte logarithmique, plus bas est mieux. Une vingtaine de variantes ont été comparées sur cette même période : le gain exact est donc un peu flatté. Second contrôle, calibration avant le 1er février 2026 puis matchs de février à août, avec une variante presque identique : écart de −175 à −105, erreur de 0,5670 à 0,5505. **La correction réduit l'écart de moitié environ, elle ne le supprime pas.**
+
+### Effet de 68 seule sur le staging, cotes d'au moins 15 matchs
+
+| | Avant | Après |
+| --- | ---: | ---: |
+| Cote moyenne, Québec (916 cotes) | | −82 |
+| Ontario (271), Alberta (52), C.-B. (57) | | +71, +83, +68 |
+| Bronze / Argent / Or | 214 / 303 / 396 | 364 / 254 / 306 |
+| Platine / Diamant / Élite | 265 / 98 / 28 | 191 / 120 / 69 |
+| Québécois dans le top 20 : simple, double, mixte | 5, 12, 9 | 5, 8, 5 |
+| Québécois dans le top 100 : simple, double, mixte | 51, 61, 51 | 29, 44, 35 |
+
+Au Québec, les cotes de 1850 et plus perdent 14 points en moyenne, celles sous 1550 en perdent 104. L'ordre entre Québécois change peu (corrélation de 0,91 à 0,94). Les seuils de divisions ne sont pas modifiés ; Élite plus que double, à revoir si 68 est installée.
+
+### Vérifications et limites
+
+- 68 essayée sur le staging dans une transaction annulée : mêmes cotes que la simulation indépendante (écart maximal 2·10⁻⁹ sur 25 648 lignes). Durée : 7 s aujourd'hui, 11,5 s ensuite, 28 s à la première actualisation de la semaine.
+- Suites 67 et 68, secondes installations refusées, retraits et réinstallations : réussis sur PostgreSQL 16 local avec un simulacre des dépendances. La suite 68 refait le calcul à la main.
+- Une fois par semaine, la cote d'un joueur qui n'a pas joué peut bouger un peu : 2 points en moyenne, 32 au plus entre deux semaines, mesuré avec une variante presque identique. Les cotes passées sont recalculées aussi.
+- La suite 16 suppose un départ à 1500 et l'égalité avec la v1 en simple : elle décrit l'état d'avant 68.
+- Effet de 67 non mesuré : le staging n'a aucun match de ces tournois. Les jalons de rang des semaines terminées (53) ne sont pas réécrits.
+- Schéma d'essai `bcr_essai_cote` sur le staging : privé, à supprimer après la décision de JN.
