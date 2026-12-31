@@ -133,9 +133,9 @@ private class PhoneFootage(
                 val shuttle = async { networks.shuttle().kept() }
                 val readers = async { List(Readers) { PoseReader(networks.people().kept(), networks.body().kept()) } }
                 val reference = video.at(setup.reference) ?: throw AnalystFailure(Trouble.Unreadable)
-                detector.background(reference, 9) { i ->
+                detector.background(reference, Stills) { i ->
                     ensureActive()
-                    video.at(duration * (i + 0.5) / 9)
+                    video.at(duration * (i + 0.5) / Stills)
                 }
                 shuttle.await()
                 readers.await()
@@ -237,6 +237,12 @@ private class PhoneFootage(
     }
 
     private companion object {
+        /**
+         * Images du fond. Avec les neuf de l’iPhone, une joueuse restée au même endroit assombrissait une
+         * lettre peinte au sol, ensuite prise pour le volant.
+         */
+        const val Stills = 25
+
         /** Deux lectures de zones à la fois, deux fils chacune : le meilleur réglage mesuré. */
         const val Readers = 2
     }

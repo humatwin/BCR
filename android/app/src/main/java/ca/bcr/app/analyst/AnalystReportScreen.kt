@@ -53,6 +53,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.SeekParameters
@@ -74,6 +75,7 @@ import ca.bcr.app.design.BcrSegmented
 import ca.bcr.app.design.BcrSpace
 import ca.bcr.app.design.currentLocale
 import ca.bcr.app.design.largeText
+import ca.bcr.app.reels.Decoders
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -146,10 +148,16 @@ private fun profile(report: AnalystReport, opponent: Boolean) =
 private fun rememberPlayer(uri: String): Player {
     val context = LocalContext.current
     val player = remember(uri) {
-        ExoPlayer.Builder(context.applicationContext)
+        val decoders = Decoders(context.applicationContext)
+        ExoPlayer.Builder(context.applicationContext, decoders.renderers)
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
             .setHandleAudioBecomingNoisy(true).setSeekParameters(SeekParameters.EXACT)
             .build().apply {
+                addListener(object : Player.Listener {
+                    override fun onPlayerError(error: PlaybackException) {
+                        if (decoders.recovers(error)) prepare()
+                    }
+                })
                 setMediaItem(MediaItem.fromUri(uri))
                 prepare()
             }

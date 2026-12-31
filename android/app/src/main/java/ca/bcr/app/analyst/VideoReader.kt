@@ -27,6 +27,12 @@ internal class VideoReader(context: Context, uri: Uri) : AutoCloseable {
     /** En secondes. */
     val duration: Double
 
+    /**
+     * Instant de la première image, en microsecondes. Avant Android 10, la lecture ignore le décalage que
+     * beaucoup de fichiers MP4 notent à part : chaque image paraîtrait en retard sur le lecteur du rapport.
+     */
+    private val origin: Long
+
     /** Quarts de tour à droite pour voir la vidéo à l’endroit. */
     private val quarter: Int
 
@@ -38,6 +44,7 @@ internal class VideoReader(context: Context, uri: Uri) : AutoCloseable {
             extractor.selectTrack(track)
             format = extractor.getTrackFormat(track)
             duration = (if (format.containsKey(MediaFormat.KEY_DURATION)) format.getLong(MediaFormat.KEY_DURATION) else 0) / 1e6
+            origin = if (Build.VERSION.SDK_INT < 29) first() else 0
             quarter = Math.floorMod(number(format, MediaFormat.KEY_ROTATION) / 90, 4)
             format.setInteger(MediaFormat.KEY_COLOR_FORMAT, CodecCapabilities.COLOR_FormatYUV420Flexible)
             // Calcul hors temps réel : sinon le téléphone peut se régler comme pour une simple lecture.
@@ -46,6 +53,17 @@ internal class VideoReader(context: Context, uri: Uri) : AutoCloseable {
             extractor.release()
             throw if (failure is AnalystFailure) failure else unreadable(failure)
         }
+    }
+
+    /** Les images d’un fichier ne sont pas rangées dans l’ordre d’affichage : la première est parmi les suivantes. */
+    private fun first(): Long {
+        var least = Long.MAX_VALUE
+        repeat(32) {
+            if (extractor.sampleTime >= 0) least = minOf(least, extractor.sampleTime)
+            extractor.advance()
+        }
+        // Au-delà, ce n’est plus un simple décalage d’images.
+        return least.takeIf { it < 500_000 } ?: 0
     }
 
     /** Première image à partir de [time], ou la dernière de la vidéo. */
@@ -73,7 +91,7 @@ internal class VideoReader(context: Context, uri: Uri) : AutoCloseable {
     /** [use] rend faux pour arrêter. */
     private inline fun run(from: Long, wanted: (Double) -> Boolean, use: (Image, Double) -> Boolean) {
         try {
-            extractor.seekTo(from, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+            extractor.seekTo(from + origin, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
             val codec = codec?.also { it.flush() } ?: open().also { codec = it }
             val info = MediaCodec.BufferInfo()
             var sent = false
@@ -87,7 +105,7 @@ internal class VideoReader(context: Context, uri: Uri) : AutoCloseable {
                         codec.queueInputBuffer(slot, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
                         sent = true
                     } else {
-                        codec.queueInputBuffer(slot, 0, size, extractor.sampleTime, 0)
+                        codec.queueInputBuffer(slot, 0, size, extractor.sampleTime - origin, 0)
                         extractor.advance()
                     }
                 }

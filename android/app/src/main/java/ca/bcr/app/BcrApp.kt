@@ -1,6 +1,7 @@
 package ca.bcr.app
 
 import android.app.Application
+import android.os.Build
 import android.webkit.CookieManager
 import android.webkit.WebStorage
 import ca.bcr.app.account.AccountStore
@@ -139,7 +140,7 @@ class BcrApp : Application(), SingletonImageLoader.Factory {
             clips = { ClipStore(this, it, File(noBackupFilesDir, "clips")) },
             device = PhoneAlerts(this), widgets = PhoneWidgets(this), market = market(this),
             tracks = File(noBackupFilesDir, "analyste"),
-            footage = PhoneFootageSource(this, LiteRtNetworks(assets, slow = BuildConfig.BCR_ENVIRONMENT == "staging")),
+            footage = PhoneFootageSource(this, LiteRtNetworks(assets, slow = BuildConfig.BCR_ENVIRONMENT == "staging" && Build.HARDWARE in setOf("ranchu", "goldfish"))),
             example = { withContext(Dispatchers.IO) { assets.open("analyst/sample.json").use { it.readBytes().decodeToString() } } },
         )
     }

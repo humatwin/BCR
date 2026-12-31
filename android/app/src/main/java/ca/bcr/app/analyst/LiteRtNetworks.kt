@@ -9,7 +9,7 @@ import com.google.ai.edge.litert.LiteRtException
 /** Réseaux embarqués dans l’app, calculés sur le téléphone. */
 internal class LiteRtNetworks(
     private val assets: AssetManager,
-    /** Essais sur émulateur seulement : sans carte graphique, une analyse durerait des heures. */
+    /** Émulateur seulement : sa carte graphique simulée est encore plus lente que le processeur. */
     private val slow: Boolean,
 ) : Networks {
     /**
@@ -17,12 +17,8 @@ internal class LiteRtNetworks(
      * beaucoup trop lent pour un match. À revoir à chaque nouvelle version de LiteRT.
      */
     @SuppressLint("RestrictedApi")
-    override fun shuttle(): Network = try {
-        open("analyst/shuttle.tflite", CompiledModel.Options(Accelerator.GPU).disableAutoFallbackToCpu())
-    } catch (failure: AnalystFailure) {
-        if (!slow) throw failure
-        open("analyst/shuttle.tflite", processor(4))
-    }
+    override fun shuttle(): Network =
+        open("analyst/shuttle.tflite", if (slow) processor(4) else CompiledModel.Options(Accelerator.GPU).disableAutoFallbackToCpu())
 
     override fun people() = open("analyst/person.tflite", processor(2))
     override fun body() = open("analyst/pose.tflite", processor(2))
