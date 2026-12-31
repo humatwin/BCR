@@ -68,6 +68,13 @@ struct H2HDetail: Decodable, Sendable {
         var page: Bool? = nil
 
         var id: String { "\(tournament ?? "")-\(day)-\(match)" }
+
+        /// Identifiant attendu par la fiche du match ; nil si elle n'existe pas. L'archive (`page` présent)
+        /// donne la référence sans son préfixe « off- », `bcr_head_to_head_v1` l'identifiant complet.
+        var pageID: String? {
+            guard let page else { return match }
+            return page ? MatchStore.officialPrefix + match : nil
+        }
     }
 
     let career: CareerRecord?

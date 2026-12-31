@@ -42,7 +42,9 @@ final class PlayerHistoryTests: XCTestCase {
         XCTAssertEqual(reply.singles.matches.map(\.match), ["1"])
         XCTAssertEqual(reply.singles.summary.wins, 1)
         XCTAssertEqual(reply.singles.career?.winRate, 75)
-        XCTAssertEqual(reply.singles.matches.first?.page, false)
+        XCTAssertNil(reply.singles.matches.first?.pageID)
+        let opened = try decode(ArchiveMatch.self, match("ts-1", event: "E1", title: "Open", page: true, b: ["Rival"]))
+        XCTAssertEqual(opened.pageID, "off-ts-1")
     }
 
     func testHistoryGroupsByTournamentAndSearches() throws {

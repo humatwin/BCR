@@ -193,8 +193,8 @@ struct HeadToHeadView: View {
                 .textCase(.uppercase)
                 .accessibilityAddTraits(.isHeader)
             ForEach(detail.matches.prefix(shown)) { match in
-                if let event = match.tournament, match.page != false {
-                    NavigationLink(value: Route.match(event: event, day: match.day, match: match.match)) {
+                if let event = match.tournament, let page = match.pageID {
+                    NavigationLink(value: Route.match(event: event, day: match.day, match: page)) {
                         H2HMatchCard(match: match)
                     }
                     .buttonStyle(.plain)
