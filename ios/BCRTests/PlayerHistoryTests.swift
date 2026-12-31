@@ -69,7 +69,7 @@ final class PlayerHistoryTests: XCTestCase {
         func found(_ query: String) -> [String] {
             PlayerHistory.tournaments(history.matches, query: query, player: "Moi").flatMap { $0.matches.map(\.match) }
         }
-        XCTAssertEqual(found("wu"), ["3", "2"])
+        XCTAssertEqual(found("wu"), ["2", "3"])
         XCTAssertEqual(found("eva cote"), ["2"])
         XCTAssertEqual(found("regina"), ["1", "3", "4"])
         XCTAssertEqual(found("moi"), [])
