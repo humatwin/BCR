@@ -14,6 +14,8 @@ begin
  else
   select array_agg(x order by o) into ids from (select x,md5(h::text||x) o from generate_series(base+1,base+60) x where x%2=case when lab ~ '^(SM|DM)' then 1 else 0 end order by 2 limit cnt) q;
  end if;
+ -- Beaucoup de tableaux différents (set bcr.tableaux='beaucoup') : comme sur les vraies données, environ 1 250 noms.
+ if current_setting('bcr.tableaux',true)='beaucoup' then lab:=left(lab,2)||' U'||(11+2*((h/10)%5))||' - '||((h/50)%50); end if;
  w:=(h/1000)%3>0; g:=case when w then case when h%5=0 then '[[21,18],[17,21],[21,15]]' else '[[21,15],[21,17]]' end else '[[18,21],[19,21]]' end::jsonb;
  insert into reception(source,tournoi,jour,ref,discipline,joueurs,manches) values('Tournamentsoftware',md5('ev'||ev)::uuid,date '2025-09-01'+ev*7+(h%3)::int,p_seed||k,lab,
   (select jsonb_agg('BCR-'||md5('p'||x)::uuid order by n) from unnest(ids) with ordinality a(x,n)),g);

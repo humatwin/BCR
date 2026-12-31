@@ -4,6 +4,7 @@ do $$ begin
   if to_regclass('bcr_stats.rating_weeks_v2') is null then raise exception '74 n''est pas installée' using errcode='55000'; end if;
   if to_regclass('cron.job') is not null then
     perform cron.unschedule(jobname) from cron.job where jobname in ('bcr-staging-cotes-v1','bcr-cotes-v1');
+    perform cron.schedule(jobname,schedule,'select bcr_stats.refresh_if_new_v1();') from cron.job where command like 'set statement_timeout=%refresh_if_new_v1();';
   end if;
 end $$;
 drop function bcr_stats.rate_weeks_v2(date,date);
@@ -357,6 +358,71 @@ begin
  end if;
  return n;
 end $function$;
+
+CREATE OR REPLACE FUNCTION bcr_stats.rankings_at_v1(p_day date)
+ RETURNS TABLE(board text, scope text, area text, age text, rank integer, player text, partner text, rating double precision, rd double precision, matches integer, last_week date)
+ LANGUAGE sql
+ STABLE
+ SET search_path TO 'pg_catalog', 'bcr_stats'
+AS $function$
+ with cur as (
+  select distinct on(player,pool) player,pool,rating,rd,total,period_start
+  from ratings_v2 where period_start<=p_day order by player,pool,period_start desc
+ ), listed as materialized (
+  select ranking_board_v1(c.pool,p.gender) board,c.*,p.province,p.gender
+  from cur c join ranking_players_v1 p using(player)
+  where c.total>=15 and ranking_active_v1(c.period_start,p_day)
+    and exists(select from bcr_app.directory d where d.id_bcr=c.player)
+ ), ages as materialized (
+  select distinct s.player,l.age from seats_v1 s
+  join (select discipline,per_side,bcr_app.discipline_v1(discipline,per_side)->>'age' age
+        from (select distinct discipline,jsonb_array_length(roster)/2 per_side from seats_v1
+              where jour between (p_day-interval '12 months')::date and p_day offset 0) x offset 0) l
+    on l.discipline=s.discipline and l.per_side=jsonb_array_length(s.roster)/2
+  where s.jour between (p_day-interval '12 months')::date and p_day and l.age ~ '^[UO][0-9]{1,2}$'
+ ), overall as (
+  select case gender when 'men' then 'OM' else 'OW' end board,player,province,
+    avg(rating) rating,avg(rd) rd,sum(total)::int total,max(period_start) period_start
+  from listed where gender is not null and board is not null group by player,gender,province
+ ), solo as (
+  select board,player,province,rating,rd,total,period_start from listed where board in ('MS','WS')
+  union all select board,player,province,rating,rd,total,period_start from overall
+ ), together as (
+  select pool,player,partner,sum(matches)::int total,max(week) period_start
+  from ranking_pairs_v1 where week<=p_day group by pool,player,partner
+ ), pairs as (
+  select case when t.pool='mixed' then 'XD' when a.gender='men' and b.gender='men' then 'MD'
+           when a.gender='women' and b.gender='women' then 'WD' end board,
+    t.player,t.partner,a.province pa,b.province pb,(a.rating+b.rating)/2 rating,
+    sqrt(a.rd^2+b.rd^2)/2 rd,t.total,t.period_start
+  from together t
+  join listed a on a.player=t.player and a.pool=t.pool
+  join listed b on b.player=t.partner and b.pool=t.pool
+  where ranking_active_v1(t.period_start,p_day)
+ ), expanded as (
+  select l.board,g.scope,g.area,a.age,l.player,null::text partner,l.rating,l.rd,l.total,l.period_start
+  from solo l
+  cross join lateral (values ('canada',''),('province',l.province)) g(scope,area)
+  cross join lateral (select '' age union all select x.age from ages x where x.player=l.player) a
+  where l.board is not null and g.area is not null
+  union all
+  select p.board,g.scope,g.area,a.age,p.player,p.partner,p.rating,p.rd,p.total,p.period_start
+  from pairs p
+  cross join lateral (select 'canada' scope,'' area union select 'province',x from unnest(array[p.pa,p.pb]) x
+                      where x is not null) g
+  cross join lateral (select '' age union all select x.age from ages x join ages y on y.age=x.age and y.player=p.partner
+                      where x.player=p.player) a
+  where p.board is not null
+ )
+ select board,scope,area,age,
+   (row_number() over(partition by board,scope,area,age
+     order by rating desc,rd,total desc,player collate "C",partner collate "C"))::int,
+   player,partner,rating,rd,total,period_start
+ from expanded
+$function$;
+alter function bcr_stats.rated_seats_v2() reset enable_mergejoin;
+alter function bcr_stats.rated_seats_v2() reset work_mem;
+alter function bcr_stats.refresh_v1() reset work_mem;
 
 drop function bcr_stats.sync_rows_v1(regclass,regclass,text);
 revoke all on function bcr_stats.rate_weeks_v2(date) from public,anon,authenticated,service_role;

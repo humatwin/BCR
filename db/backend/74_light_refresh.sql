@@ -21,7 +21,7 @@ do $$ begin
      ('refresh_seats_v1','da029a9503f522a0720ccfac0d4e5af7'),('refresh_core_v1','b70f3dca3bf1aeb780c653fe015074b0'),
      ('refresh_ratings_v2','4c4830fad7bf3a5448416042e5ba95d8'),('refresh_rankings_v1','45b40addaf5a0620b8980da29d503dc5'),
      ('refresh_ranking_players_v1','a31e22312fce093ee8662ca779a518e1'),('refresh_ranking_pairs_v1','5155a9e6c7ece8d3990b1bedd135946d'),
-     ('refresh_divisions_v1','58dac2b82136c44e64d31ac5bc135a6d')) v(f,h)
+     ('refresh_divisions_v1','58dac2b82136c44e64d31ac5bc135a6d'),('rankings_at_v1','d58ecea3358f24f1e6f664e8748358c0')) v(f,h)
     left join pg_proc p on p.proname=v.f and p.pronamespace='bcr_stats'::regnamespace where md5(p.prosrc) is distinct from v.h)
   then raise exception 'Une fonction d''actualisation a changé. Vérifier la version avant migration.' using errcode='55000'; end if;
 end $$;
@@ -260,6 +260,27 @@ begin
  end loop;
 end $$;
 
+-- 6. Avec toutes les provinces, 1 450 noms de tableaux et 8 000 joueurs : les âges d'un joueur sont regroupés au lieu d'être
+-- relus pour chaque ligne, et les tris tiennent en mémoire au lieu d'écrire sur le disque. Mêmes lignes, mêmes rangs.
+do $$
+declare x record; def text:=pg_get_functiondef('bcr_stats.rankings_at_v1(date)'::regprocedure);
+begin
+ for x in select * from (values
+  (E' and l.age ~ ''^[UO][0-9]{1,2}$''\n ), overall as (',
+   E' and l.age ~ ''^[UO][0-9]{1,2}$''\n ), age_sets as materialized (select player,array_agg(age) ages from ages group by player), overall as ('),
+  (E'  cross join lateral (select '''' age union all select x.age from ages x where x.player=l.player) a\n',
+   E'  left join age_sets x on x.player=l.player\n  cross join lateral unnest(''''::text||coalesce(x.ages,''{}'')) a(age)\n'),
+  (E'  cross join lateral (select '''' age union all select x.age from ages x join ages y on y.age=x.age and y.player=p.partner\n                      where x.player=p.player) a\n',
+   E'  left join age_sets x on x.player=p.player left join age_sets y on y.player=p.partner\n  cross join lateral (select '''' age union all (select unnest(x.ages) intersect select unnest(y.ages))) a\n')) v(o,n) loop
+  if length(def)-length(replace(def,x.o,''))<>length(x.o) then raise exception 'Repère introuvable ou répété dans rankings_at_v1.' using errcode='55000'; end if;
+  def:=replace(def,x.o,x.n);
+ end loop;
+ execute def;
+end $$;
+alter function bcr_stats.rated_seats_v2() set enable_mergejoin=off;
+alter function bcr_stats.rated_seats_v2() set work_mem='16MB';
+alter function bcr_stats.refresh_v1() set work_mem='16MB';
+
 revoke all on function bcr_stats.sync_rows_v1(regclass,regclass,text),bcr_stats.refresh_ratings_v1(),bcr_stats.rate_weeks_v2(date,date),
  bcr_stats.refresh_seats_v1(),bcr_stats.refresh_core_v1(),bcr_stats.refresh_ratings_v2() from public,anon,authenticated,service_role;
 
@@ -268,4 +289,12 @@ do $$ begin
  if to_regclass('cron.job') is null then return; end if;
  perform cron.schedule(case when exists(select from cron.job where jobname='bcr-staging-monitor') then 'bcr-staging-' else 'bcr-' end||'cotes-v1',
   '50 8 * * *','select bcr_stats.refresh_ratings_v1();');
+end $$;
+
+-- La calibration du lundi refait cinq passes. La limite habituelle de 2 minutes par requête laisserait les statistiques
+-- figées toute la semaine : cette tâche a droit à 10 minutes. Les autres tâches gardent leur limite.
+do $$ begin
+ if to_regclass('cron.job') is null then return; end if;
+ perform cron.schedule(jobname,schedule,'set statement_timeout=''10min''; select bcr_stats.refresh_if_new_v1();')
+  from cron.job where command ~ '^\s*select bcr_stats\.refresh_if_new_v1\(\);?\s*$';
 end $$;
