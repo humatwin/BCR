@@ -69,6 +69,18 @@ Entre les points, sur deux pauses de DeRaj – Bianchini, le moteur compte encor
 
 En contrepartie, sur le plan d’origine, les coups en trop passent de 19 à 32. Sur les matchs entiers, les gagnants justes passent de 34 à 33 (0016) et de 24 à 23 (0018), toujours sans aucun faux : deux points de plus restent sans réponse.
 
+**Coups en trop, ce qu’ils sont vraiment.** À 0,2 s près, 18 des 32 coups en trop sont de vrais coups, placés un peu trop tôt ou trop tard. À 0,5 s près, le bilan par échange est le suivant. La seconde colonne regroupe les échanges annotés de 0016 et 0018 absents des extraits, jamais utilisés pour régler cette correction :
+
+| À 0,5 s près, plan d’origine | Extraits, 333 coups : avant | après | Autres échanges, 486 coups : avant | après |
+|---|---:|---:|---:|---:|
+| Coups trouvés | 263 | 294 | 340 | 370 |
+| Donnés au bon joueur | 223 (85 %) | 278 (95 %) | 285 (84 %) | 337 (91 %) |
+| Coups en trop | 6 | 11 | 22 | 31 |
+
+Au total, 107 coups de plus au bon joueur pour 14 coups en trop de plus.
+
+**Essai non retenu.** Exiger 0,45 s au lieu de 0,30 s entre un coup retrouvé et ses voisins ramenait les coups en trop de 32 à 25 sur les extraits, à 0,2 s près. Sur les 486 autres coups, 3 coups en trop de moins mais aussi 3 coups de moins au bon joueur, et un de moins sur le contrôle à l’aveugle. Le gain ne tient pas hors des extraits : le moteur reste inchangé.
+
 **Coins un peu de travers.** Sur 0016, les coins placés à la main ne forment pas un angle assez droit pour mesurer une hauteur. L’écart admis passe de 0,12 à 0,5 pour le sens des vols seulement (`CourtCamera`, `tolerance`) ; la détection d’une caméra basse garde 0,12. Bon joueur sur 0016, cinq cadrages réunis : 70 % → 90 %. Cet écart a été choisi pour que 0016 en profite : le gain sur 0016 n’est donc pas une preuve indépendante, contrairement aux 106 coups ci-dessus.
 
 **Anciens relevés**, regardés pendant le réglage, donc moins probants :

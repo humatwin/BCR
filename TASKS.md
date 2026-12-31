@@ -4,7 +4,7 @@
 
 - [x] Résoudre les frappeurs sur l’échange entier et retrouver le coup oublié, avec un contrôle à l’aveugle avant et après.
 - [x] Remesurer les 333 coups annotés (FineBadminton 0013, 0016, 0018), fichiers retéléchargés avec l’accord de JN.
-- [ ] Réduire les coups en trop, passés de 19 à 32 sur ces vidéos.
+- [x] Coups en trop, passés de 19 à 32 sur ces vidéos : cause mesurée, un réglage essayé et non retenu, car son gain ne tient pas sur d’autres échanges.
 - [ ] Sur iPhone physique : analyser un simple filmé de haut et comparer quelques échanges à la vidéo.
 - [ ] Caméra basse : réduire les échanges encore inversés, puis mesurer sur un autre match.
 
