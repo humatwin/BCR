@@ -5,7 +5,8 @@
 - [x] Numéro de version, notes en trois langues, tests et archive signée avec le nouvel Analyste (build 20261231).
 - [ ] Sur iPhone physique, avec cette version : partage vers Instagram et Messages, face-à-face, analyse d’un simple.
 - [x] Envoi du build 20261231 à App Store Connect.
-- [ ] Créer la version 2.0.2 dans App Store Connect et la soumettre à la revue.
+- [x] Version 2.0.2 créée dans App Store Connect et soumise à la revue.
+- [ ] Après l’approbation : publier la version (sortie manuelle), avec l’accord de JN.
 - [x] Reporter le numéro de version dans `dev/frontend`.
 
 ## Analyste IA · frappes et coups appris · 30 décembre 2026
