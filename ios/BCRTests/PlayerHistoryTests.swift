@@ -47,6 +47,7 @@ final class PlayerHistoryTests: XCTestCase {
         XCTAssertEqual(opened.pageID, "off-ts-1")
     }
 
+    @MainActor
     func testHistoryGroupsByTournamentAndSearches() throws {
         let history = try decode(PlayerHistory.self, """
         {"ok":true,"recent":true,"id_bcr":"Moi","season":2018,
