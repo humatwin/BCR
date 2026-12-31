@@ -109,6 +109,15 @@ Sur le staging, le 2026-12-31 : 201 tournois sur 201 rangés (24 373 matchs, 187
 
 Tâches ajoutées par 76 : `archive` (lecture, une page par seconde, seulement s'il y a de quoi lire), `archive-semaine` (mardi, tournois finis la semaine d'avant), `archive-compactage` (nuit).
 
+### Matchs récents, recherche et simple ou double (77)
+
+[77](../db/backend/77_h2h_filters.sql), [retrait](../db/rollback/77_h2h_filters.down.sql), [tests](../db/tests/77_h2h_filters.sql). L'archive ne lit un tournoi qu'une à deux semaines après sa fin.
+
+- Les deux fonctions ajoutent les matchs publiés par le circuit actuel dont la journée manque à l'archive, sans doublon, et répondent `recent:true`. `hour`, `place` et `round` y sont null.
+- `bcr_head_to_head_v2` : `p_query` (mêmes règles que `bcr_find_profiles_v1`) et `p_kind` (`singles`, `doubles`) filtrent la liste, total et suite compris. Avec un adversaire, `p_kind` filtre aussi les matchs, pas `summary`.
+- `career` et `opponent_career` : simples de toutes les saisons. `page` : `bcr_match_v1` ouvre ce match, avec `off-` devant `match` (sans, pour le premier import).
+- Pas encore fait : recherche des anciens tournois par saison (`bcr_find_events_v4`) et leurs pages, demandées pour l'app iPhone.
+
 ## Reste à faire
 
 État au 2026-12-31, 15 h 45 UTC. Tout est sur le staging, rien en production.

@@ -86,7 +86,7 @@ declare ids int[]; others int[]; items jsonb; career jsonb; words text[]; total 
   from (values('singles'),('doubles'),('together')) k(k) left join lateral (select v from jsonb_array_elements(items) v
    where v->>'won' is not null and v->>'special'='false' and k.k=case when (v->>'together')::boolean then 'together' when jsonb_array_length(v#>'{sides,A}')=1 then 'singles' else 'doubles' end) x on true group by 1) z;
  -- page : bcr_match_v1(tournament, day, 'off-' || match) sait ouvrir ce match. Un match du premier import n'a pas « off- ».
- select coalesce(jsonb_agg(v||jsonb_build_object('page',exists(select from bcr_stats.seats_v1 s where s.tournoi=(v->>'tournament')::uuid and s.jour=(v->>'day')::date and s.rencontre in ('off-'||(v->>'match'),v->>'match'))) order by n),'[]')
+ select coalesce(jsonb_agg(v||jsonb_build_object('page',v->>'special'='false' and exists(select from bcr_stats.seats_v1 s where s.tournoi=(v->>'tournament')::uuid and s.jour=(v->>'day')::date and s.rencontre in ('off-'||(v->>'match'),v->>'match'))) order by n),'[]')
   into items from jsonb_array_elements(items) with ordinality x(v,n) where p_kind is null or (jsonb_array_length(v#>'{sides,A}')=1)=(p_kind='singles');
  return jsonb_build_object('ok',true,'id_bcr',p_player,'opponent',p_opponent,'recent',true,
   'career',bcr_archive.singles_career(p_player,ids),
