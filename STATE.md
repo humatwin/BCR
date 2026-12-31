@@ -1,8 +1,8 @@
 # BCR handoff • 2026-12-20
 
-## Version 2.0.2 préparée, pas envoyée · 30 décembre 2026
+## Version 2.0.2 envoyée à App Store Connect, pas encore soumise · 30 décembre 2026
 
-Demande de JN. Version 2.0.2, build 20261231 : partage avec code QR, défi du face-à-face, demande de note, nouvel Analyste, caméra basse, appels groupés et photos d’annonces gardées. Une première archive (build 20261230) gardait l’ancien Analyste à cause des droits sur les vidéos de l’apprentissage. JN a demandé le même jour d’inclure le nouveau, en disant avoir vérifié. 255 tests réussis sur simulateur, archive Release signée et vérifiée, rangée dans Xcode → Organizer. Rien d’envoyé à Apple. Notes de mise à jour : [README](ios/README.md).
+Demande de JN. Version 2.0.2, build 20261231 : partage avec code QR, défi du face-à-face, demande de note, nouvel Analyste, caméra basse, appels groupés et photos d’annonces gardées. Une première archive (build 20261230) gardait l’ancien Analyste à cause des droits sur les vidéos de l’apprentissage. JN a demandé le même jour d’inclure le nouveau, en disant avoir vérifié. 255 tests réussis sur simulateur, archive Release signée et vérifiée, rangée dans Xcode → Organizer. Build envoyé à App Store Connect le 30 décembre à 21 h 03, à la demande de JN ; version à créer et à soumettre à la revue. Notes de mise à jour : [README](ios/README.md).
 
 ## Analyste IA · frappes et coups appris · 30 décembre 2026
 
