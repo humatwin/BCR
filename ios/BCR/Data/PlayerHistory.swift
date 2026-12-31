@@ -28,6 +28,7 @@ extension H2HDetail.Match {
     }
 
     /// « 12 janv. 2019 », ou « tournoi du 12 janv. 2019 » si le jour du match n'est pas publié.
+    @MainActor
     var dayText: String {
         let text = BCRFormat.mediumDay(day)
         return dayExact == false ? AppLanguage.string("history.tournamentDay \(text)") : text

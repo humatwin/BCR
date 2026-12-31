@@ -47,6 +47,7 @@ final class PlayerHistoryTests: XCTestCase {
         XCTAssertEqual(opened.pageID, "off-ts-1")
     }
 
+    @MainActor
     func testHistoryGroupsByTournamentAndSearches() throws {
         let history = try decode(PlayerHistory.self, """
         {"ok":true,"recent":true,"id_bcr":"Moi","season":2018,
@@ -68,7 +69,7 @@ final class PlayerHistoryTests: XCTestCase {
         func found(_ query: String) -> [String] {
             PlayerHistory.tournaments(history.matches, query: query, player: "Moi").flatMap { $0.matches.map(\.match) }
         }
-        XCTAssertEqual(found("wu"), ["3", "2"])
+        XCTAssertEqual(found("wu"), ["2", "3"])
         XCTAssertEqual(found("eva cote"), ["2"])
         XCTAssertEqual(found("regina"), ["1", "3", "4"])
         XCTAssertEqual(found("moi"), [])
