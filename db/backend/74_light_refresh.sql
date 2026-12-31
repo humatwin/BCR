@@ -148,25 +148,25 @@ declare wk date;
 begin
  truncate rating_prior;
  for wk in select distinct week from rated_v2 where week>=p_from and week<p_before order by 1 loop
+  -- Départs calculés avec des fenêtres : des jointures entre listes non estimées prenaient l'essentiel du temps.
   insert into rating_prior
-  select wk,a.player,a.pool,h.rating,coalesce(h.sigma,0.06),
-   coalesce(idle_rd_v1(h.rd,h.sigma,(wk-h.period_start)/7-1),350),coalesce(h.total,0)
-  from (select distinct player,pool from rated_v2 where week=wk) a
-  left join lateral (
-   select * from ratings_run h where h.player=a.player and h.pool=a.pool order by h.period_start desc limit 1
-  ) h on true;
-  with entries as materialized (
-   select e.*,coalesce(l.level,p.r) known
-   from (select distinct player,pool,tournoi,discipline from rated_v2 where week=wk) e
-   join rating_prior p on p.week=wk and p.player=e.player and p.pool=e.pool
-   left join rating_levels_v2 l on l.player=e.player and l.pool=e.pool
+  with entered as materialized (select distinct player,pool,tournoi,discipline from rated_v2 where week=wk),
+  prior as materialized (
+   select a.player,a.pool,h.rating r,coalesce(h.sigma,0.06) vol,
+    coalesce(idle_rd_v1(h.rd,h.sigma,(wk-h.period_start)/7-1),350) dev,coalesce(h.total,0) n
+   from (select distinct player,pool from entered) a
+   left join lateral (
+    select * from ratings_run h where h.player=a.player and h.pool=a.pool order by h.period_start desc limit 1
+   ) h on true
+  ), entries as materialized (
+   select e.*,coalesce(l.level,p.r) known from entered e join prior p using(player,pool) left join rating_levels_v2 l using(player,pool)
   ), draws as materialized (
-   select pool,tournoi,discipline,coalesce(sum(known order by player collate "C"),0) s,count(known) n from entries group by pool,tournoi,discipline
+   select *,coalesce(sum(known) over w,0) s,count(known) over w n from entries
+   window w as (partition by pool,tournoi,discipline order by player collate "C" rows between unbounded preceding and unbounded following)
   ), starts as materialized (
-   select e.player,e.pool,avg((d.s-coalesce(e.known,0)+1500)/(d.n-(e.known is not null)::int+1) order by e.tournoi,e.discipline collate "C") r
-   from entries e join draws d using(pool,tournoi,discipline) group by e.player,e.pool
+   select player,pool,avg((s-coalesce(known,0)+1500)/(n-(known is not null)::int+1) order by tournoi,discipline collate "C") r from draws group by player,pool
   )
-  update rating_prior p set r=s.r from starts s where p.r is null and p.week=wk and s.player=p.player and s.pool=p.pool;
+  select wk,p.player,p.pool,coalesce(p.r,s.r),p.vol,p.dev,p.n from prior p left join starts s using(player,pool);
   -- Double et mixte : moyenne d'équipe (16). Le rival équivalent vaut ma cote plus l'écart entre les deux moyennes.
   insert into ratings_run
   with opponents as (

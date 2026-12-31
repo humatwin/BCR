@@ -82,9 +82,39 @@ AS $function$
     else 'pending' end
 $function$;
 
+CREATE OR REPLACE FUNCTION bcr_archive.profile_people(p_bcr text)
+ RETURNS integer[]
+ LANGUAGE sql
+ STABLE
+ SET search_path TO 'pg_catalog'
+AS $function$
+ select coalesce(array_agg(o.id),'{}') from bcr_actif.registre r join bcr_archive.people o on o.num=substr(r.cle_interne,8)
+ where r.id_bcr=p_bcr and r.cle_interne like 'member|_%' and replace(bcr_sync.norm(o.nom),' ','')=replace(bcr_sync.norm(r.nom),' ','')
+$function$;
+
+CREATE OR REPLACE FUNCTION bcr_archive.person_cards(p_ids integer[])
+ RETURNS TABLE(person integer, id_bcr text, card jsonb)
+ LANGUAGE sql
+ STABLE
+ SET search_path TO 'pg_catalog'
+AS $function$
+ with hidden as materialized (select replace(bcr_sync.norm(r.nom),' ','') k from bcr_actif.registre r where not exists(select from bcr_app.directory d where d.id_bcr=r.id_bcr))
+ select o.id,d.id_bcr,
+  case when d.id_bcr is not null then jsonb_build_object('id_bcr',d.id_bcr,'name',d.nom)
+   when r.id_bcr is not null and not exists(select from bcr_app.directory x where x.id_bcr=r.id_bcr) or (o.num='' and n.k in(select k from hidden))
+    then jsonb_build_object('id_bcr',null,'name',null,'hidden',true)
+   else jsonb_build_object('id_bcr',null,'name',o.nom) end
+ from bcr_archive.people o cross join lateral (select replace(bcr_sync.norm(o.nom),' ','') k) n
+ left join bcr_actif.registre r on o.num<>'' and r.cle_interne='member|'||o.num
+ left join bcr_app.directory d on d.id_bcr=r.id_bcr and replace(bcr_sync.norm(d.nom),' ','')=n.k
+ where o.id=any(p_ids)
+$function$;
+
 drop function bcr_archive.add_seat_matches(int);
 drop function bcr_archive.create_profiles(int[]);
 drop function bcr_archive.linked(int[]);
+drop function bcr_archive.same_member(text,text,text);
+drop function bcr_archive.same_name(text[],text[]);
 drop function bcr_archive.valid_matches(uuid[]);
 drop function bcr_archive.stats_since();
 drop table bcr_archive.seated;

@@ -1,4 +1,4 @@
--- 75 • Les matchs de l'archive comptent dans les statistiques et la cote. Une transaction après 72 et 74.
+-- 75 • Les matchs de l'archive comptent dans les statistiques et la cote. Une transaction après 73 et 74.
 -- Demande de JN (2026-12-31) : une cote juste pour tout le monde, sans frais. La cote n'est juste entre provinces que si les
 -- matchs de toutes les fédérations comptent (67). Par le circuit actuel (observations, reception, resultats, participations),
 -- chacun prend environ 6 500 octets avant même ses places. Depuis l'archive, il n'en prend que 21, plus ses places.
@@ -8,6 +8,7 @@
 --  • Deux ou quatre joueurs différents, tous avec un numéro de membre et une fiche. Score complet et valide, gagnant
 --    cohérent, aucun statut spécial (publier, integrer, eligible_v1). Une équipe seule n'est pas un simple.
 --  • Fiche existante : même numéro ET même nom (publier). Nouvelle fiche : règles de rapprocher_historique. Le reste attend.
+--    Un seul assouplissement, avec le même numéro provincial : un second prénom en plus ou l'ordre des mots (same_name).
 --  • Un résultat déjà intégré par le circuit actuel n'est jamais repris de l'archive, même retiré pour contradiction.
 -- Un match dont le jour n'est pas publié (72) compte au premier jour de son tournoi.
 -- Par tournoi : relu seulement si une de ses journées a changé, si un joueur en attente a maintenant une fiche, ou si le
@@ -15,8 +16,8 @@
 -- Retrait : db/rollback/75_archive_seats.down.sql, puis select bcr_stats.refresh_v1();
 set local search_path=pg_catalog;
 do $$ begin
-  if to_regclass('bcr_stats.rating_weeks_v2') is null or to_regprocedure('bcr_archive.close_draws(uuid)') is null
-  then raise exception '72 et 74 doivent être installées avant 75' using errcode='55000'; end if;
+  if to_regclass('bcr_stats.rating_weeks_v2') is null or to_regprocedure('bcr_archive.person_cards(int[])') is null
+  then raise exception '73 et 74 doivent être installées avant 75' using errcode='55000'; end if;
   if to_regclass('bcr_archive.seated') is not null then raise exception '75 est déjà installée' using errcode='55000'; end if;
   if (select md5(prosrc) from pg_proc where oid='bcr_stats.refresh_seats_v1()'::regprocedure)<>'dbacd602e716b6b67763c22a0d1126c3'
     or (select md5(prosrc) from pg_proc where oid='bcr_stats.refresh_if_new_v1()'::regprocedure)<>'0ea430f594a30ff45427720e5bf362ab'
@@ -64,12 +65,38 @@ language sql stable set search_path=pg_catalog as $$
    and not exists(select from quads q where q.tid=o.tid and q.tableau=o.tableau)))
 $$;
 
--- Personne de l'archive → fiche : même numéro et même nom, comme publier.
+-- Deux écritures d'un nom sont la même personne si l'une contient tous les mots de l'autre (deux au moins) : second prénom,
+-- ordre des mots, chiffre ajouté. À n'utiliser qu'avec le même numéro provincial, jamais sur le nom seul.
+create function bcr_archive.same_name(a text[],b text[]) returns boolean language sql immutable parallel safe set search_path=pg_catalog as $$
+ select least(cardinality(a),cardinality(b))>=2 and (a<@b or b<@a)
+$$;
+create function bcr_archive.same_member(num text,a text,b text) returns boolean language sql stable set search_path=pg_catalog as $$
+ select num ~ '^(AB|BC|MB|NB|NL|NS|NT|NU|ON|PE|QC|SK|YT)[0-9]{3,10}$' and bcr_archive.same_name(
+  string_to_array(bcr_sync.norm(regexp_replace(a,'( *\[[^]]*\])+$','')),' '),string_to_array(bcr_sync.norm(regexp_replace(b,'( *\[[^]]*\])+$','')),' '))
+$$;
+
+-- Personne de l'archive → fiche : même numéro et même nom, comme publier. Avec un numéro provincial, un second prénom de plus
+-- ou de moins ne bloque pas : surtout en Alberta et dans les Maritimes, la même carte est inscrite des deux façons.
 create function bcr_archive.linked(p_people int[]) returns table(person int,id_bcr text)
 language sql stable set search_path=pg_catalog as $$
  select o.id,r.id_bcr from bcr_archive.people o join bcr_actif.registre r on r.cle_interne='member|'||o.num
- where o.id=any(p_people) and o.num<>'' and bcr_actif.nom_cle(o.nom)=bcr_actif.nom_cle(r.nom)
+ where o.id=any(p_people) and o.num<>'' and (bcr_actif.nom_cle(o.nom)=bcr_actif.nom_cle(r.nom)
+  or bcr_archive.same_member(o.num,o.nom,r.nom))
 $$;
+
+-- Même règle pour l'historique et les face-à-face (71 et 73) : la fiche retrouve ses matchs écrits de l'autre façon.
+do $$
+declare x record; def text;
+begin
+ for x in select * from (values
+  ('bcr_archive.profile_people(text)',$o$replace(bcr_sync.norm(o.nom),' ','')=replace(bcr_sync.norm(r.nom),' ','')$o$,
+   $o$(replace(bcr_sync.norm(o.nom),' ','')=replace(bcr_sync.norm(r.nom),' ','') or bcr_archive.same_member(o.num,o.nom,r.nom))$o$),
+  ('bcr_archive.person_cards(int[])',$o$replace(bcr_sync.norm(d.nom),' ','')=n.k$o$,$o$(replace(bcr_sync.norm(d.nom),' ','')=n.k or bcr_archive.same_member(o.num,o.nom,d.nom))$o$)) v(f,o,n) loop
+  def:=pg_get_functiondef(x.f::regprocedure);
+  if length(def)-length(replace(def,x.o,''))<>length(x.o) then raise exception 'Repère introuvable ou répété dans %.',x.f using errcode='55000'; end if;
+  execute replace(def,x.o,x.n);
+ end loop;
+end $$;
 
 -- Crée les fiches permises par les règles de rapprocher_historique, jugées sur toutes les personnes vues depuis stats_since().
 -- p_people : personnes qui jouent un match valide à compter. Renvoie le nombre de fiches créées.
@@ -82,26 +109,32 @@ begin
  with days as materialized (select d.id from bcr_archive.days d where d.day>=bcr_archive.stats_since()),
  attended as materialized (select s.person,unnest(s.days) id from bcr_archive.presence s),
  c as materialized (
-  select o.id,o.num,o.nom,bcr_actif.nom_cle(o.nom) cle from bcr_archive.people o
+  select o.id,o.num,o.nom,bcr_actif.nom_cle(o.nom) cle,string_to_array(bcr_sync.norm(o.nom),' ') mots from bcr_archive.people o
   where o.id in (select unnest(p_people) union select a.person from attended a join days using(id))),
  r as materialized (select x.cle_interne,bcr_actif.nom_cle(x.nom) cle from bcr_actif.registre x),
  ab as materialized (select member_no,bcr_actif.nom_cle(split_part(full_name,',',2)||' '||split_part(full_name,',',1)) cle from bcr_sync.current_abc where full_name like '%,%'),
- k as materialized (select distinct num,cle,num ~ '^(AB|BC|MB|NB|NL|NS|NT|NU|ON|PE|QC|SK|YT)[0-9]{3,10}$' off from c where num<>''),
- bad_num as materialized (select num from k group by num having count(distinct cle)>1),
+ k as materialized (select num,cle,num ~ '^(AB|BC|MB|NB|NL|NS|NT|NU|ON|PE|QC|SK|YT)[0-9]{3,10}$' off,min(mots) mots from c where num<>'' group by num,cle),
+ -- Deux noms pour un numéro : refusé, sauf écritures compatibles d'un numéro provincial (same_name).
+ bad_num as materialized (select a.num from k a join k b on b.num=a.num where b.cle>a.cle and not (a.off and bcr_archive.same_name(a.mots,b.mots)) group by a.num),
  bad_cle as materialized (select cle,off from k group by cle,off having count(distinct num)>1),
  official as materialized (select cle from k where off union select cle from r where cle_interne ~ '^member[|](AB|BC|MB|NB|NL|NS|NT|NU|ON|PE|QC|SK|YT)[0-9]{3,10}$'
-   union select cle from ab)
- insert into bcr_actif.registre(nom,cle_interne)
- select min(x.nom),'member|'||x.num from c x join k on k.num=x.num and k.cle=x.cle
- where x.id=any(p_people) and x.num ~ '^[A-Z]{2,3}[0-9]{1,12}$' and length(x.cle)>=4 and x.nom like '% %' and x.nom !~ '[<>#]'
+   union select cle from ab),
+ often as materialized (select a.person,count(*) n from attended a join days using(id) group by a.person),
+ fit as materialized (
+  select x.id,x.num,x.nom,x.cle from c x join k on k.num=x.num and k.cle=x.cle
+  where x.num ~ '^[A-Z]{2,3}[0-9]{1,12}$' and length(x.cle)>=4 and x.nom like '% %' and x.nom !~ '[<>#]'
    and not exists(select from bad_num z where z.num=x.num) and not exists(select from bad_cle z where z.cle=x.cle and z.off=k.off)
    and not exists(select from official o where o.cle=x.cle and not k.off)
    and not exists(select from r where r.cle=x.cle and r.cle_interne<>'member|'||x.num
                   and (not k.off or r.cle_interne ~ '^member[|](AB|BC|MB|NB|NL|NS|NT|NU|ON|PE|QC|SK|YT)[0-9]{3,10}$'))
    and not exists(select from r where r.cle_interne='member|'||x.num)
    and not exists(select from ab where ab.member_no=x.num and ab.cle<>x.cle)
-   and not exists(select from ab where ab.cle=x.cle and ab.member_no<>x.num)
- group by x.num,x.cle;
+   and not exists(select from ab where ab.cle=x.cle and ab.member_no<>x.num))
+ -- Toutes les écritures du numéro doivent passer. La plus fréquente nomme la fiche.
+ insert into bcr_actif.registre(nom,cle_interne)
+ select distinct on(x.num) x.nom,'member|'||x.num from fit x left join often o on o.person=x.id
+ where exists(select from fit y where y.num=x.num and y.id=any(p_people)) and not exists(select from k where k.num=x.num and not exists(select from fit y where y.num=k.num and y.cle=k.cle))
+ order by x.num,o.n desc nulls last,x.nom collate "C";
  get diagnostics c=row_count; return c;
 end $$;
 

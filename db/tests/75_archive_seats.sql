@@ -13,7 +13,8 @@ create function pg_temp.seats(i int) returns bigint language sql as $$ select co
 create function pg_temp.fiche(n text) returns text language sql as $$ select id_bcr from bcr_actif.registre where cle_interne='member|'||n $$;
 insert into bcr_archive.tournaments(tid,title,organizer,starts_on,ends_on,date_raw) values
  (pg_temp.ev(1),'Ontario Open','Badminton Ontario','2026-01-05','2026-01-06','t'),(pg_temp.ev(2),'Club Night','Club Z','2026-01-05','2026-01-05','t'),
- (pg_temp.ev(3),'BC Open','Badminton BC','2026-02-02','2026-02-03','t'),(pg_temp.ev(4),'Old Ontario','Badminton Ontario','2019-01-05','2019-01-05','t');
+ (pg_temp.ev(3),'BC Open','Badminton BC','2026-02-02','2026-02-03','t'),(pg_temp.ev(4),'Old Ontario','Badminton Ontario','2019-01-05','2019-01-05','t'),
+ (pg_temp.ev(5),'Alberta Open','Badminton Alberta','2026-03-02','2026-03-03','t');
 insert into bcr_actif.registre(nom,cle_interne) values('Zoé Tremblay','member|QC100');
 
 select bcr_archive.store_day(pg_temp.ev(1),'2026-01-05',jsonb_build_array(
@@ -62,6 +63,23 @@ update bcr_actif.registre set nom='Guy Kim' where cle_interne='member|ON4000';
 select bcr_stats.refresh_v1();
 select pg_temp.check_ok(pg_temp.seats(3)=2 and (select held=0 from bcr_archive.seated where tid=pg_temp.ev(3)),'identité confirmée : compté');
 
+-- Même numéro provincial, nom avec ou sans second prénom ou dans un autre ordre : une seule fiche, nommée comme le plus souvent.
+-- Prénoms différents, numéro de club, ou une écriture qui est aussi le nom d'un autre numéro : en attente.
+select bcr_archive.store_day(pg_temp.ev(5),'2026-03-02',jsonb_build_array(
+ pg_temp.m('SMA','A',array['AB8000 Amy Li Wong','ON1000 Ann Lee'],'[[21,10],[21,11]]','A'),pg_temp.m('SMA','B',array['AB8000 Wong Amy','ON1000 Ann Lee'],'[[21,10],[21,12]]','A'),
+ pg_temp.m('SMA','C',array['AB8100 Tim Hall','ON1000 Ann Lee'],'[[21,10],[21,13]]','A'),pg_temp.m('SMA','D',array['AB8100 Tom Hall','ON1000 Ann Lee'],'[[21,10],[21,14]]','A'),
+ pg_temp.m('SMA','E',array['CSF82 Kim Roy','ON1000 Ann Lee'],'[[21,10],[21,15]]','A'),pg_temp.m('SMA','F',array['CSF82 Kim Jo Roy','ON1000 Ann Lee'],'[[21,10],[21,16]]','A'),
+ pg_temp.m('SMA','G',array['AB8300 Sam Poe','ON1000 Ann Lee'],'[[21,10],[21,17]]','A'),pg_temp.m('SMA','H',array['AB8300 Sam Ray Poe','AB8400 Sam Poe'],'[[21,10],[21,18]]','A')));
+select bcr_archive.store_day(pg_temp.ev(5),'2026-03-03',jsonb_build_array(pg_temp.m('SMA','I',array['AB8000 Amy Li Wong','ON2000 Bo Roy'],'[[21,10],[21,11]]','A'),
+ pg_temp.m('SMA','J',array['ON2000 Bo Max Roy','AB3000 Cy Fox'],'[[21,10],[21,11]]','A')));
+select bcr_stats.refresh_v1();
+select pg_temp.check_ok((select array_agg(nom order by nom collate "C")=array['Amy Li Wong'] from bcr_actif.registre where cle_interne ~ 'AB8|CSF82'),'une fiche, écriture la plus fréquente ; les autres attendent');
+select pg_temp.check_ok((select count(*)=3 from bcr_stats.seats_v1 where player=pg_temp.fiche('AB8000')) and (select count(*)=2 from bcr_stats.seats_v1 where player=pg_temp.fiche('ON2000') and tournoi=pg_temp.ev(5))
+ and (select matches=4 and held=6 from bcr_archive.seated where tid=pg_temp.ev(5)),'second prénom : compté ; prénoms différents, club et nom partagé : en attente');
+
+select pg_temp.check_ok((select count(*)=2 from bcr_archive.people where id=any(bcr_archive.profile_people(pg_temp.fiche('AB8000'))))
+ and (select count(*)=2 and count(distinct card)=1 and bool_and(id_bcr=pg_temp.fiche('AB8000')) from bcr_archive.person_cards(bcr_archive.profile_people(pg_temp.fiche('AB8000')))),'historique : les deux écritures, une seule carte');
+
 -- L'administrateur exclut un tournoi, puis revient ; il inclut un club.
 set local session_replication_role=replica;
 insert into bcr_app.rating_events(event_id,included,body,decided_by) values(pg_temp.ev(3),false,null,pg_temp.ev(9)),(pg_temp.ev(2),true,'provincial',pg_temp.ev(9));
@@ -91,7 +109,7 @@ select pg_temp.check_ok(pg_temp.seats(3)=2 and (select min(rencontre)='off-ts-au
 select pg_temp.check_ok(bcr_app.source_status(true,false,'identités à rapprocher')='validated' and bcr_app.source_status(true,true,'identités à rapprocher')='correction_pending'
  and bcr_app.source_status(false,false,'identités à rapprocher')='pending' and bcr_app.source_status(true,true,'intégré')='validated','état affiché');
 select pg_temp.check_ok(not exists(select from pg_proc p cross join (values('anon'),('authenticated'),('service_role')) r(r) where p.pronamespace in('bcr_archive'::regnamespace,'bcr_stats'::regnamespace) and p.proname in
-  ('stats_since','valid_matches','linked','create_profiles','add_seat_matches','refresh_seats_v1','refresh_if_new_v1') and has_function_privilege(r.r,p.oid,'execute'))
+  ('stats_since','valid_matches','same_name','same_member','linked','create_profiles','add_seat_matches','refresh_seats_v1','refresh_if_new_v1') and has_function_privilege(r.r,p.oid,'execute'))
  and not has_table_privilege('anon','bcr_archive.seated','select') and not has_table_privilege('authenticated','bcr_archive.seated','select'),'fermé aux clients');
 select 'bcr_archive_seats_75 = OK' resultat;
 rollback;
