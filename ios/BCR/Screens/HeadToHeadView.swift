@@ -3,12 +3,8 @@ import SwiftUI
 /// Onglet H2H de la fiche : les adversaires de simple les plus fréquents, avec le bilan du joueur contre
 /// chacun, et une recherche par nom pour tous les autres. Toucher un adversaire ouvre le face-à-face.
 struct H2HOpponentsList: View {
-    @StateObject private var store: H2HListStore
+    @ObservedObject var store: H2HListStore
     @State private var query = ""
-
-    init(playerID: String) {
-        _store = StateObject(wrappedValue: H2HListStore(playerID: playerID))
-    }
 
     private var searching: Bool {
         query.trimmingCharacters(in: .whitespacesAndNewlines).count >= 2
@@ -92,7 +88,7 @@ private struct H2HOpponentRow: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                     .bcrPlayerHighlight(opponent.idBcr)
-                Text("h2h.matches \(opponent.matches)")
+                (opponent.matches == 1 ? Text("h2h.matches.one") : Text("h2h.matches \(opponent.matches)"))
                     .font(Brand.TypeStyle.caption)
                     .foregroundStyle(Brand.soft)
             }

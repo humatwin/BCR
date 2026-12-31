@@ -453,6 +453,7 @@
 "h2h.screen" = "Head to head";
 "h2h.empty.title" = "No opponents yet";
 "h2h.empty.message" = "Singles opponents appear here as soon as a validated match is published.";
+"h2h.matches.one" = "1 match against each other";
 "h2h.matches %lld" = "%lld matches against each other";
 "h2h.record.a11y %lld %lld" = "%1$lld wins, %2$lld losses";
 "h2h.vs" = "VS";

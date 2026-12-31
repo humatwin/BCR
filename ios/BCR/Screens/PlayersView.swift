@@ -134,6 +134,9 @@ struct PlayerRow: View {
 /// par défaut. Le bouton de partage est en haut à droite, sur la ligne de la flèche de retour.
 struct PlayerProfileView: View {
     @StateObject private var store: ProfileStore
+    /// Gardés par la fiche : changer d'onglet ne relit rien.
+    @StateObject private var opponents: H2HListStore
+    @StateObject private var matchHistory: PlayerHistoryStore
     @ObservedObject private var account = AccountStore.shared
     /// Les photos s'ouvrent d'abord : c'est ce qu'on regarde en premier sur une fiche.
     @State private var tab: ProfileTab = .photos
@@ -145,6 +148,8 @@ struct PlayerProfileView: View {
     init(playerID: String, personal: Bool = false) {
         self.personal = personal
         _store = StateObject(wrappedValue: ProfileStore(playerID: playerID))
+        _opponents = StateObject(wrappedValue: H2HListStore(playerID: playerID))
+        _matchHistory = StateObject(wrappedValue: PlayerHistoryStore(playerID: playerID))
         #if DEBUG
         // Captures de contrôle : `-BCRProfileTab timeline`, `h2h`, `position` ou `photos` ouvre cet onglet.
         if let raw = UserDefaults.standard.string(forKey: "BCRProfileTab"), let initial = ProfileTab(rawValue: raw) {
@@ -203,7 +208,10 @@ struct PlayerProfileView: View {
             }
         }
         .scrollIndicators(.hidden)
+        .scrollDismissesKeyboard(.immediately)
         .refreshable {
+            opponents.reset()
+            matchHistory.reset()
             if personal { await account.refreshMe() }
             await store.load()
         }
@@ -304,9 +312,9 @@ struct PlayerProfileView: View {
                 }
             }
         case .timeline:
-            PlayerHistoryView(playerID: store.playerID, points: ratingPoints) { timeline }
+            PlayerHistoryView(store: matchHistory, points: ratingPoints) { timeline }
         case .h2h:
-            H2HOpponentsList(playerID: store.playerID)
+            H2HOpponentsList(store: opponents)
         case .photos:
             ProfilePhotos(store: store)
         }

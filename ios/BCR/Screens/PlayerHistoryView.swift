@@ -3,13 +3,13 @@ import SwiftUI
 /// Onglet Matchs de la fiche : une saison à la fois, choisie dans un menu, avec une recherche par
 /// adversaire, partenaire ou tournoi. Sans archive sur le serveur, `fallback` (la chronologie) s'affiche.
 struct PlayerHistoryView<Fallback: View>: View {
-    @StateObject private var store: PlayerHistoryStore
+    @ObservedObject private var store: PlayerHistoryStore
     @State private var query = ""
     private let points: [String: [RatingPoint]]
     private let fallback: Fallback
 
-    init(playerID: String, points: [String: [RatingPoint]], @ViewBuilder fallback: () -> Fallback) {
-        _store = StateObject(wrappedValue: PlayerHistoryStore(playerID: playerID))
+    init(store: PlayerHistoryStore, points: [String: [RatingPoint]], @ViewBuilder fallback: () -> Fallback) {
+        _store = ObservedObject(wrappedValue: store)
         self.points = points
         self.fallback = fallback()
     }

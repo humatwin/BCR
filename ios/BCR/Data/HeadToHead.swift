@@ -136,9 +136,13 @@ final class H2HListStore: ObservableObject {
     /// La recherche n'apparaît que s'il reste des adversaires hors de la liste.
     var searchable: Bool { total > frequent.count }
 
+    /// La lecture continue si on change d'onglet : la liste est prête au retour.
     func loadIfNeeded() async {
-        if phase == .idle { await load() }
+        if phase == .idle { await Task { await load() }.value }
     }
+
+    /// Fiche tirée pour actualiser : la liste est relue à son prochain affichage.
+    func reset() { phase = .idle }
 
     func load() async {
         phase = .loading

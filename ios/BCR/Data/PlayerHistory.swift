@@ -104,8 +104,16 @@ final class PlayerHistoryStore: ObservableObject {
 
     init(playerID: String) { self.playerID = playerID }
 
+    /// La lecture continue si on change d'onglet : la saison est prête au retour.
     func loadIfNeeded() async {
-        if phase == .idle, available { await load(season) }
+        if phase == .idle, available { await Task { await load(season) }.value }
+    }
+
+    /// Fiche tirée pour actualiser : la saison choisie est relue à son prochain affichage.
+    func reset() {
+        read = [:]
+        available = true
+        phase = .idle
     }
 
     /// Sans saison, le serveur rend la plus récente.

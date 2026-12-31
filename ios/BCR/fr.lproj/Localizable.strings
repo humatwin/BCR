@@ -453,6 +453,7 @@
 "h2h.screen" = "Face-à-face";
 "h2h.empty.title" = "Aucun adversaire";
 "h2h.empty.message" = "Les adversaires de simple apparaissent ici dès qu'un match validé est publié.";
+"h2h.matches.one" = "1 match ensemble";
 "h2h.matches %lld" = "%lld matchs ensemble";
 "h2h.record.a11y %lld %lld" = "%1$lld victoires, %2$lld défaites";
 "h2h.vs" = "VS";
