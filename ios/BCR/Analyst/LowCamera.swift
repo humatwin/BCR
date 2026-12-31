@@ -4,7 +4,7 @@ import simd
 /// Caméra posée près du sol, derrière le terrain. Le regard est à hauteur des frappes :
 /// ni la hauteur du volant ni les pieds ne disent qui frappe, et le joueur éloigné est
 /// souvent caché. L'échange est donc résolu en entier, à partir de vols plausibles.
-/// Sur une caméra haute, en simple, le même calcul des vols complète le réseau des frappes (`rally`).
+/// Le même calcul des vols départage les frappeurs en simple sur une caméra haute (`sides`, `missing`).
 struct LowCamera {
     /// En dessous, le terrain est trop écrasé pour mesurer une profondeur.
     static let height = 3.0
@@ -12,8 +12,6 @@ struct LowCamera {
     static let stretch = 1.6
     /// Saut maximal entre deux images. Un smash du joueur proche passe tout près de l'objectif.
     static let speed = 9000.0
-    /// Équilibre entre coups oubliés et coups en trop (`rally`). Plus haut : moins d'oublis, plus d'ajouts.
-    private static let boldness = 2.0
 
     struct Hit {
         let index: Int
@@ -110,7 +108,7 @@ struct LowCamera {
         return (sign,best.x*best.x+best.h*best.h/(1+total*total))
     }
 
-    private func nodes(_ run: [ShuttleDot], end: Int, rested: Bool, turn least: Double = 155, exit: Double = 75) -> [Node] {
+    private func nodes(_ run: [ShuttleDot], end: Int, rested: Bool) -> [Node] {
         var nodes = [Node]()
         for i in 1..<end {
             let dot = run[i], t = dot.time
@@ -127,7 +125,7 @@ struct LowCamera {
             if after >= 0.22 && !hiddenLaunch { continue }
             let launch = rested && i >= 3 && t-run[0].time >= 0.095 &&
                 (hiddenLaunch || (simd_length(v) < 60 && simd_length(w) > 80 && w.y < -12))
-            guard turn > least || launch, simd_length(w) > exit || hiddenLaunch, t < run[end].time-0.15 else { continue }
+            guard turn > 155 || launch, simd_length(w) > 75 || hiddenLaunch, t < run[end].time-0.15 else { continue }
             let sides = Sides(near:player(at:t,near:true),far:player(at:t,near:false))
             func reach(_ foot: FloorPoint?, _ depth: Double) -> Double {
                 guard let s = camera.section(dot.image,depth:foot?.y ?? depth) else { return 9 }
@@ -199,114 +197,75 @@ struct LowCamera {
         min(8,log(1+exp(near ? -flight.sign : flight.sign)))
     }
 
-    /// Place habituelle d'un joueur dont on ne voit pas la frappe.
-    func foot(near: Bool) -> FloorPoint { FloorPoint(3.05,near ? Self.nearDepth : Self.farDepth) }
-
-    /// Description d'une cassure pour le réseau. Les vitesses latérales sont retournées dans le
-    /// sens de la cassure : une frappe vers la gauche et son reflet donnent la même entrée.
-    private func features(_ run: [ShuttleDot], end: Int, _ nodes: [Node], _ j: Int) -> [Double] {
-        let n = nodes[j], i = n.index, dot = run[i], t = dot.time
-        func squash(_ v: Double) -> Double { (v < 0 ? -1 : 1)*log(1+abs(v)/60) }
-        var f = [n.launch ? 1 : 0,Double(dot.confidence),dot.image.y]
-        for window in [0.06,0.09,0.2,0.4] {
-            var a = i, b = i
-            while a > 0 && t-run[a].time < window { a -= 1 }
-            while b < end && run[b].time-t < window { b += 1 }
-            let before = t-run[a].time, after = run[b].time-t
-            let v = before > 0 ? (dot.image-run[a].image)*scale/before : .zero
-            let w = after > 0 ? (run[b].image-dot.image)*scale/after : .zero
-            let flip = w.x-v.x < 0 ? -1.0 : 1, sv = simd_length(v), sw = simd_length(w)
-            f += [squash(v.x)*flip,squash(v.y),squash(w.x)*flip,squash(w.y),log(1+simd_length(w-v)/60),
-                  simd_dot(v,w)/(sv*sw+100),log((sw+60)/(sv+60)),min(before,1),min(after,1)]
-        }
-        for (foot,depth) in [(n.sides.near,Self.nearDepth),(n.sides.far,Self.farDepth)] {
-            let y = foot?.y ?? depth, s = camera.section(dot.image,depth:y)
-            let x = s.map { abs($0.x-(foot?.x ?? 3.05)) } ?? 9, h = s?.height ?? 9
-            f += [foot == nil ? 0 : 1,min(x,4),min(max(h,-2),6),max(0,x-1.3),max(0,-h),max(0,min(h,8)-3),abs(y-6.7)]
-        }
-        // Une cassure isolée est plus sûre que la voisine d'une cassure plus nette.
-        let rival = nodes.indices.filter { $0 != j && abs(run[nodes[$0].index].time-t) < 0.35 }.map { nodes[$0].turn }.max() ?? 0
-        f += [j > 0 ? min(2,t-run[nodes[j-1].index].time) : 2,
-              j+1 < nodes.count ? min(2,run[nodes[j+1].index].time-t) : 2,log((n.turn+60)/(rival+60))]
-        return f
+    /// Mètres hors de portée du joueur, au carré. Sans joueur visible, un léger doute.
+    private func reach(_ dot: ShuttleDot, _ foot: FloorPoint?, near: Bool) -> Double? {
+        guard let p = camera.section(dot.image,depth:foot?.y ?? (near ? Self.nearDepth : Self.farDepth)) else { return nil }
+        let x = foot.map { max(0,abs(p.x-$0.x)-1) } ?? 0.4, h = max(0,-p.height,p.height-3)/0.4
+        return 4*x*x+h*h
     }
 
-    /// Vol entre deux frappes, mesuré en mètres entre les deux joueurs : hauteurs à 0, 10, 25, 50, 75
-    /// et 100 % du temps, sommet, montées et vitesses au départ et à l'arrivée, écart latéral, trous.
-    func shape(_ run: [ShuttleDot], from a: Int, to b: Int, _ p: FloorPoint, _ q: FloorPoint) -> [Double] {
-        guard b > a else { return Array(repeating:0,count:17) }
-        let begin = run[a].time, total = max(0.01,run[b].time-begin)
-        func cap(_ v: Double, _ low: Double, _ high: Double) -> Double { max(low,min(high,v)) }
-        func at(_ i: Int) -> (x: Double, height: Double) {
-            let u = (run[i].time-begin)/total, along = (1-exp(-1.2*u))/(1-exp(-1.2))
-            return camera.section(run[i].image,depth:p.y+(q.y-p.y)*along) ?? (3.05,1.5)
-        }
-        func closest(_ t: Double) -> Int { (a...b).min { abs(run[$0].time-t) < abs(run[$1].time-t) } ?? a }
-        func speed(_ i: Int, _ j: Int, depth: Double) -> Double {
-            guard let u = camera.section(run[i].image,depth:depth), let v = camera.section(run[j].image,depth:depth) else { return 0 }
-            return cap(simd_length(FloorPoint(u.x-v.x,u.height-v.height))/max(0.03,abs(run[i].time-run[j].time)),0,80)
-        }
-        var f = [0,0.1,0.25,0.5,0.75,1].map { cap(at(closest(begin+$0*total)).height,-2,9) }
-        f.append(cap((a...b).map { at($0).height }.max() ?? 0,-2,10))
-        let first = at(a), last = at(b)
-        for window in [0.1,0.2] {
-            let i = closest(begin+window), j = closest(begin+total-window)
-            f += [cap((at(i).height-first.height)/max(0.03,run[i].time-begin),-40,40),
-                  cap((last.height-at(j).height)/max(0.03,run[b].time-run[j].time),-40,40),
-                  speed(a,i,depth:p.y),speed(j,b,depth:q.y)]
-        }
-        f += [abs(cap(last.x-first.x,-7,7)),Double((a..<b).filter { run[$0+1].time-run[$0].time > 0.11 }.count)]
-        return f
+    private func sides(at time: Double) -> Sides { Sides(near:player(at:time,near:true),far:player(at:time,near:false)) }
+
+    /// Position supposée du frappeur, même masqué.
+    func foot(at time: Double, near: Bool) -> FloorPoint {
+        player(at:time,near:near) ?? FloorPoint(3.05,near ? Self.nearDepth : Self.farDepth)
     }
 
-    /// Caméra haute : meilleure suite de frappes de l'échange. Le réseau note chaque cassure,
-    /// les vols entre deux frappes départagent les joueurs. Avec un service reconnu, l'échange
-    /// part de lui (`server`). Un coup perdu reste possible : il n'inverse pas les suivants.
-    func rally(_ run: [ShuttleDot], end: Int, rested: Bool, server: Bool?, net: StrokeClassifier) -> [Hit] {
-        guard end > 1 else { return [] }
-        var nodes = nodes(run,end:end,rested:rested,turn:70,exit:40)
-        if server != nil {
-            nodes.removeAll { run[$0.index].time-run[0].time < 0.28 }
-            let now = Sides(near:player(at:run[0].time,near:true),far:player(at:run[0].time,near:false))
-            nodes.insert(Node(index:0,turn:0,launch:true,sides:now,reach:[0,0]),at:0)
-        }
-        var score = [[Double]](), from = [[(node: Int, side: Int)]]()
-        for j in nodes.indices {
-            let t = run[nodes[j].index].time, open = server == nil || j == 0 ? 0 : -60.0
-            var gain = [0.0,0.0], best = [open,open], back = [(node:-1,side:0),(node:-1,side:0)]
-            if j == 0, let server { gain[server ? 1 : 0] = -40 }
-            else {
-                let odds = net.contact(features(run,end:end,nodes,j))
-                gain = [odds.near+Self.boldness,odds.far+Self.boldness]
-            }
-            for i in nodes.indices.prefix(j).reversed() {
-                let dt = t-run[nodes[i].index].time
-                if dt < 0.28 { continue }
-                if dt > 6 { break }
-                let flight = dt <= 2.8 ? direction(run,nodes[i].index,nodes[j].index,nodes[i].sides,nodes[j].sides) : nil
+    /// Frappeur de chaque contact déjà repéré, résolu sur tout l'échange. Choisis un par un,
+    /// un coup manqué inverse les joueurs jusqu'à la fin. Ici, deux coups de suite du même
+    /// joueur restent possibles, avec un coût, si les vols montrent qu'il en manque un.
+    func sides(_ run: [ShuttleDot], hits: [Int], guess: [Bool], server: Bool?) -> [Bool] {
+        var score = [[Double]](), from = [[Int]](), seen = [Sides]()
+        for (j,k) in hits.enumerated() {
+            let now = sides(at:run[k].time)
+            var cost = [min(4,reach(run[k],now.near,near:true) ?? 4),min(4,reach(run[k],now.far,near:false) ?? 4)]
+            cost[guess[j] ? 1 : 0] += 0.5
+            if j == 0, let server { cost[server ? 1 : 0] += 6 }
+            var back = [0,0]
+            if j > 0 {
+                let dt = run[k].time-run[hits[j-1]].time
+                let flight = dt < 2.8 ? direction(run,hits[j-1],k,seen[j-1],now) : nil
                 for side in 0...1 {
-                    for prior in 0...1 {
-                        let cost = side == prior ? (dt < 1 ? 5 : 2.5)
-                            : flight.map { 0.5*Self.cost($0,near:prior == 0)+0.3*min(4,$0.misfit) } ?? 1
-                        if score[i][prior]-cost > best[side] { best[side] = score[i][prior]-cost; back[side] = (i,prior) }
+                    let paths = (0...1).map { prior in
+                        score[j-1][prior]+(side == prior ? (dt < 1 ? 4 : 2)
+                            : flight.map { Self.cost($0,near:prior == 0)+0.3*min(4,$0.misfit) } ?? 1)
                     }
+                    back[side] = paths[0] <= paths[1] ? 0 : 1
+                    cost[side] += paths[back[side]]
                 }
             }
-            score.append([best[0]+gain[0],best[1]+gain[1]])
-            from.append(back)
+            score.append(cost); from.append(back); seen.append(now)
         }
-        var node = -1, side = 0, top = server == nil ? 0 : -Double.infinity
-        for j in nodes.indices {
-            for s in 0...1 where score[j][s] > top { top = score[j][s]; node = j; side = s }
+        guard let last = score.last else { return [] }
+        var side = last[0] <= last[1] ? 0 : 1, near = [Bool]()
+        for back in from.reversed() { near.append(side == 0); side = back[side] }
+        return near.reversed()
+    }
+
+    /// Coup adverse oublié entre deux coups du même joueur : une cassure à portée de
+    /// l'adversaire, qui sépare un aller et un retour plausibles.
+    func missing(_ run: [ShuttleDot], from: Int, to: Int, near: Bool) -> Int? {
+        let start = run[from].time, stop = run[to].time, before = sides(at:start), after = sides(at:stop)
+        var best: (score: Double, index: Int)?
+        for i in from+1..<max(from+1,to) {
+            let t = run[i].time
+            guard t-start >= 0.3, stop-t >= 0.3 else { continue }
+            var a = i-1, b = i+1
+            while a > from && t-run[a].time < 0.09 { a -= 1 }
+            while b < to && run[b].time-t < 0.09 { b += 1 }
+            let turn = simd_length((run[b].image-run[i].image)*scale/(run[b].time-t)-(run[i].image-run[a].image)*scale/(t-run[a].time))
+            guard t-run[a].time < 0.45, run[b].time-t < 0.45, turn > 90 else { continue }
+            let now = sides(at:t)
+            guard let reach = reach(run[i],near ? now.near : now.far,near:near), reach < 2 else { continue }
+            func cost(_ flight: (sign: Double, misfit: Double)?, _ near: Bool) -> Double {
+                flight.map { Self.cost($0,near:near)+0.3*min(4,$0.misfit) } ?? 1
+            }
+            let total = cost(direction(run,from,i,before,now),!near)+cost(direction(run,i,to,now,after),near)+reach
+            guard total < 3 else { continue }
+            let score = min(3,turn*0.004)-total
+            if score > best?.score ?? -.infinity { best = (score,i) }
         }
-        var result = [Hit]()
-        while node >= 0 {
-            let n = nodes[node], prior = from[node][side]
-            let foot = (side == 0 ? n.sides.near : n.sides.far) ?? FloorPoint(3.05,side == 0 ? Self.nearDepth : Self.farDepth)
-            result.append(Hit(index:n.index,near:side == 0,foot:foot,service:prior.node < 0 && n.launch))
-            (node,side) = prior
-        }
-        return result.reversed()
+        return best?.index
     }
 
     /// Le règlement place le serveur près de la ligne centrale et le receveur à l'écart.
