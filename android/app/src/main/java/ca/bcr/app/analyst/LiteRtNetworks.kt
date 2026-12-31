@@ -1,5 +1,6 @@
 package ca.bcr.app.analyst
 
+import android.annotation.SuppressLint
 import android.content.res.AssetManager
 import com.google.ai.edge.litert.Accelerator
 import com.google.ai.edge.litert.CompiledModel
@@ -11,6 +12,11 @@ internal class LiteRtNetworks(
     /** Essais sur émulateur seulement : sans carte graphique, une analyse durerait des heures. */
     private val slow: Boolean,
 ) : Networks {
+    /**
+     * LiteRT réserve cette option aux essais, mais sans elle il passerait en silence au processeur,
+     * beaucoup trop lent pour un match. À revoir à chaque nouvelle version de LiteRT.
+     */
+    @SuppressLint("RestrictedApi")
     override fun shuttle(): Network = try {
         open("analyst/shuttle.tflite", CompiledModel.Options(Accelerator.GPU).disableAutoFallbackToCpu())
     } catch (failure: AnalystFailure) {

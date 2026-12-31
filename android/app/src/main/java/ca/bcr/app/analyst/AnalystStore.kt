@@ -69,6 +69,11 @@ internal class AnalystStore(
     @Serializable
     private data class Archive(val reports: List<AnalystReport> = emptyList(), val pending: AnalystReport? = null)
 
+    /** Vidéo du dernier rapport calculé, pour le relire tout de suite. Jamais écrite sur l’appareil. */
+    class Replay(val user: String, val report: String, val uri: String)
+
+    @Volatile var replay: Replay? = null
+
     private val current = MutableStateFlow(AnalystState())
     val state = current.asStateFlow()
 

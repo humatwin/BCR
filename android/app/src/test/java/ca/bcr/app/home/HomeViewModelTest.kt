@@ -40,20 +40,6 @@ class HomeViewModelTest {
         loop.until { locales().size == 3 && server.count("bcr_journal_home_v1") == 2 }
     }
 
-    @Test fun anAnnouncementForAMissingFeatureStaysHidden() {
-        server.before = {
-            if (it.name == "bcr_home_announcements_v1") {
-                200 to """{"items":[{"id":"${Announcement.Analyst}","title":"Analyse IA"},{"id":"a2","title":"Autre"}]}"""
-            } else {
-                null
-            }
-        }
-        val model = model()
-        model.show("fr")
-        loop.until { model.state.value.announcements.isNotEmpty() }
-        assertEquals(listOf("a2"), model.state.value.announcements.map { it.id })
-    }
-
     @Test fun aLostReplyKeepsWhatIsKnown() {
         val model = model()
         model.show("fr")

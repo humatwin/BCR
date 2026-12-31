@@ -289,4 +289,51 @@ class AnalystStoreTest {
         loop.until { step == Step.Choose }
         assertTrue(video.closed)
     }
+
+    // Rapport
+
+    private fun view(id: String) = AnalystReportViewModel(store, { video }, id) { java.io.File("src/main/assets/analyst/sample.json").readText() }
+
+    @Test fun aNewReportKeepsItsVideoAndTrail() {
+        wallet.free = true
+        signIn()
+        toCourt()
+        model.analyze()
+        loop.until { model.opened.value != null }
+        val report = view(video.report.id)
+        loop.until { report.state.value.dots.isNotEmpty() }
+        assertEquals(video.uri, report.state.value.video)
+        assertEquals(video.report, report.state.value.report)
+        store.remove(video.report.id)
+        loop.until { report.state.value.missing }
+    }
+
+    @Test fun onlyTheSameVideoCanBeAttached() {
+        wallet.credits = 1
+        val user = signIn()
+        val kept = report().copy(duration = 61.0)
+        unlock(user, kept)
+        val report = view(kept.id)
+        loop.until { report.state.value.report != null }
+        assertNull(report.state.value.video)
+        report.attach("content://essai/2")
+        loop.until { report.state.value.mismatch }
+        assertNull(report.state.value.video)
+        assertEquals("Relire ne débite rien.", 0, wallet.credits)
+    }
+
+    @Test fun theSampleOpensWithoutAnAccount() {
+        val report = view(AnalystReportViewModel.Sample)
+        loop.until { report.state.value.report != null }
+        assertEquals(Fixtures.sample, report.state.value.report)
+        assertEquals(0, server.count("bcr_analyst_wallet_v1"))
+    }
+
+    @Test fun theTrailStopsWhenTheShuttleIsLost() {
+        val track = listOf(0.0, 0.03, 0.06, 0.09, 0.30, 0.33).map { ShuttleDot(it, FloorPoint(it, 0.0), 1.0) }
+        assertEquals(listOf(0.09, 0.06, 0.03, 0.0), trail(track, 0.1).map { it.time })
+        assertTrue("Plus vu depuis trop longtemps.", trail(track, 0.2).isEmpty())
+        assertEquals(listOf(0.33, 0.30), trail(track, 0.34).map { it.time })
+        assertTrue(trail(emptyList(), 1.0).isEmpty())
+    }
 }

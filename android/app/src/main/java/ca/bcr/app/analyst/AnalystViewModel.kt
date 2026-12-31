@@ -57,10 +57,6 @@ internal class AnalystViewModel(
     private var job: Job? = null
     private var stills: Job? = null
 
-    /** Vidéo du dernier rapport ouvert, pour le relire sans la choisir de nouveau. */
-    var replay: Pair<String, String?>? = null
-        private set
-
     init {
         viewModelScope.launch {
             var first = true
@@ -194,7 +190,7 @@ internal class AnalystViewModel(
         current.value = Step.Saving
         val kept = store.unlock(user, report, dots)
         if (kept) {
-            replay = report.id to footage?.uri
+            footage?.let { store.replay = AnalystStore.Replay(user, report.id, it.uri) }
             ready.value = report.id
         }
         clear()

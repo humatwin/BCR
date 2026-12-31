@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -54,6 +55,7 @@ internal fun MoreScreen(
     mine: Mine,
     onMine: () -> Unit,
     onPlayers: () -> Unit,
+    onAnalyst: () -> Unit,
     onSettings: () -> Unit,
 ) {
     LifecycleStartEffect(mine.player) {
@@ -80,9 +82,12 @@ internal fun MoreScreen(
             searchResults(results, stars, model)
         } else {
             item("tiles") {
-                Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(BcrSpace.Md)) {
-                    Tile(R.drawable.bcr_people, stringResource(R.string.more_players), Modifier.weight(1f), onPlayers)
-                    Tile(R.drawable.bcr_gear, stringResource(R.string.account_more_settings), Modifier.weight(1f), onSettings)
+                Column(verticalArrangement = Arrangement.spacedBy(BcrSpace.Md)) {
+                    Tile(R.drawable.bcr_chart, stringResource(R.string.analyst_title), Modifier.fillMaxWidth(), onAnalyst)
+                    Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(BcrSpace.Md)) {
+                        Tile(R.drawable.bcr_people, stringResource(R.string.more_players), Modifier.weight(1f), onPlayers)
+                        Tile(R.drawable.bcr_gear, stringResource(R.string.account_more_settings), Modifier.weight(1f), onSettings)
+                    }
                 }
             }
             mine.nearby?.takeIf { it.items.isNotEmpty() }?.let { nearby ->

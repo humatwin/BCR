@@ -204,6 +204,7 @@
     <string name="coach_advice_split">Travaille ton pas d’appel</string>
     <string name="coach_advice_split_drill">Un petit saut d’appui au moment où l’adversaire frappe te fait partir plus vite. Exercice : shadow avec un pas d’appel à chaque frappe imaginaire, 5 séries de 45 secondes.</string>
     <string name="analyst_unsupported">Ce téléphone ne peut pas analyser une vidéo. Aucun crédit utilisé.</string>
+    <string name="analyst_remove_change">Retirer le changement à %1$s</string>
     <string name="analyst_storage">Impossible d’enregistrer sur cet appareil. Libère de l’espace et réessaie. Aucun crédit perdu.</string>
     <string name="analyst_missing">Ce rapport n’est plus sur cet appareil.</string>
     <string name="analyst_time_left">Environ %1$s restantes</string>

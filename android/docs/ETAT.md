@@ -1,8 +1,8 @@
 # BCR Android · Reprise du travail
 
-**Étapes 0 à 12 réalisées, l’étape 12 en code et tests seulement. L’ouverture des achats, l’Analyste et toute publication attendent l’accord du propriétaire.**
+**Étapes 0 à 12 réalisées, l’étape 12 en code et tests seulement. L’Analyste IA est construit, à essayer sur un vrai téléphone. L’ouverture des achats et toute publication attendent l’accord du propriétaire.**
 
-30 décembre 2026 · `/Users/jeen.nico/BCR-android` · branche `android`
+31 décembre 2026 · `/Users/jeen.nico/BCR-android` · branche `android`
 
 [Plan](PLAN.md) · [Tableau des écrans](AUDIT.md) · [Vérifications de l’étape 0](VERIFICATIONS.md) · [Vérifications de l’étape 2](VERIFICATIONS-ETAPE2.md) · [Vérifications de l’étape 3](VERIFICATIONS-ETAPE3.md) · [Vérifications de l’étape 4](VERIFICATIONS-ETAPE4.md) · [Vérifications de l’étape 5](VERIFICATIONS-ETAPE5.md) · [Vérifications de l’étape 6](VERIFICATIONS-ETAPE6.md) · [Vérifications de l’étape 7](VERIFICATIONS-ETAPE7.md) · [Vérifications de l’étape 8](VERIFICATIONS-ETAPE8.md) · [Vérifications de l’étape 9](VERIFICATIONS-ETAPE9.md) · [Vérifications de l’étape 10](VERIFICATIONS-ETAPE10.md) · [Vérifications de l’étape 12](VERIFICATIONS-ETAPE12.md) · [Guide Google Play](play/GUIDE.md) · [Bibliothèques](DEPENDANCES.md) · [Textes FR/EN](TEXTES-FR-EN.md) · [Appels serveur](CONTRATS.md) · [Besoins serveur](BESOINS-SERVEUR.md) · [Décisions](DECISIONS.md)
 
@@ -107,7 +107,12 @@
 
 ## En cours
 
-Rien. Les étapes autorisées sont terminées.
+**Analyste IA**, construit le 31 décembre 2026 à la demande du propriétaire. Voir l’[étude](ETUDE-ANALYSTE.md) et les [modèles](DEPENDANCES.md).
+
+- 266 tests unitaires réussis, 0 échec. Lint sans erreur. APK de production compilé : 65 Mo pour tous les processeurs.
+- Parcours complet dans `AnalystFlowTest` : 3 réussis sur ordinateur, avec un écran Android simulé. À relancer sur émulateurs avec les autres tests d’appareil.
+- Reste : l’essai sur le téléphone du propriétaire avec de vraies vidéos, puis les tests sur émulateurs Android 8 et 17.
+- Aucune modification du serveur, de la production, de l’app iPhone ou de `main`.
 
 ## Bloqué ou à confirmer
 
@@ -117,7 +122,7 @@ Rien. Les étapes autorisées sont terminées.
 - **Une demande par page** n’est pas atteinte pour les listes de joueurs, faute d’une [réponse serveur plus complète](BESOINS-SERVEUR.md).
 - **Google Play.** Numéro D-U-N-S, compte d’organisation et clé d’envoi : voir le [guide](play/GUIDE.md).
 - Les [dépendances de staging](BESOINS-SERVEUR.md) et le périmètre à confirmer (photographe, mentions Apple, direct généralisé) restent inchangés.
-- **Achats.** Il manque la vérification côté serveur, les produits Google Play, les conditions d’utilisation et surtout l’Analyste, seul avantage vendu. Le vrai paiement reste à essayer.
+- **Achats.** Il manque la vérification côté serveur, les produits Google Play, et les conditions d’utilisation. L’Analyste, seul avantage vendu, est à essayer sur un vrai téléphone. Le vrai paiement reste à essayer.
 
 ## Organisation locale
 

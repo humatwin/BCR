@@ -24,6 +24,7 @@ Tout est facultatif : l’app s’utilise en invité.
 | Photos | Photo de profil choisie | Fonction de l’app |
 | Autre contenu créé | Réponses « À propos » | Fonction de l’app |
 | Autres actions | Tournois marqués « J’y participe » | Fonction de l’app |
+| Autres actions | Analyste IA : identifiant du rapport et type de droit utilisé, pour compter les analyses | Fonction de l’app |
 | Recherches dans l’app | Nom de joueur ou de tournoi cherché, envoyé pour répondre à la demande | Fonction de l’app, traitement éphémère à confirmer avec le serveur |
 
 ## Données transmises à un tiers
@@ -34,7 +35,7 @@ Supabase et Google Cloud traitent les données pour BCR. Google les considère c
 
 ## Données qui restent sur l’appareil
 
-Favoris, choix d’alertes, dernier résumé des widgets, langue et mode. Elles n’ont pas à être déclarées. L’app n’a ni mesure d’usage, ni rapport de plantage, ni identifiant publicitaire.
+Favoris, choix d’alertes, dernier résumé des widgets, langue et mode. Analyste IA : la vidéo choisie est lue sur place, jamais copiée ni envoyée. Les rapports et les trajectoires restent sur le téléphone, hors des sauvegardes, et disparaissent avec le compte. Elles n’ont pas à être déclarées. L’app n’a ni mesure d’usage, ni rapport de plantage, ni identifiant publicitaire.
 
 ## Si les achats ouvrent un jour
 

@@ -18,6 +18,10 @@ import ca.bcr.app.account.AccountState
 import ca.bcr.app.account.Me
 import ca.bcr.app.alerts.AlertsScreen
 import ca.bcr.app.alerts.Target
+import ca.bcr.app.analyst.AnalystReportScreen
+import ca.bcr.app.analyst.AnalystReportViewModel
+import ca.bcr.app.analyst.AnalystScreen
+import ca.bcr.app.analyst.AnalystViewModel
 import ca.bcr.app.design.BcrBar
 import ca.bcr.app.design.LocalFaces
 import ca.bcr.app.design.LocalOpenPlayer
@@ -79,6 +83,9 @@ internal sealed interface Route : NavKey {
     @Serializable data object Settings : Route
     @Serializable data object Alerts : Route
     @Serializable data object Shop : Route
+    @Serializable data object Analyst : Route
+    /** Rapport de l’Analyste gardé sur l’appareil, ou l’exemple. */
+    @Serializable data class Report(val id: String) : Route
     @Serializable data class Journal(val month: String) : Route
     @Serializable data object Archive : Route
     @Serializable data class Player(val id: String) : Route
@@ -163,7 +170,7 @@ internal fun BcrMain(
                         Space.Tournaments -> EventsScreen(viewModel { EventsViewModel(services.client) }, events)
                         Space.More -> MoreScreen(
                             viewModel { PlayersViewModel(services.client, services.people) }, stars, mine,
-                            { mineModel.show(own, places = true) }, { push(Route.Players) }, { push(Route.Settings) },
+                            { mineModel.show(own, places = true) }, { push(Route.Players) }, { push(Route.Analyst) }, { push(Route.Settings) },
                         )
                     }
                     Route.Players -> PlayersScreen(viewModel { PlayersViewModel(services.client, services.people) }, stars, leave)
@@ -178,6 +185,14 @@ internal fun BcrMain(
                         AlertsScreen(services.alerts, services.device, own != null, mine.nearby?.board, leave)
                     }
                     Route.Shop -> ShopScreen(services.shop, leave)
+                    Route.Analyst -> AnalystScreen(
+                        viewModel { AnalystViewModel(services.analyst, services.account.state, services.footage) }, account.signedIn,
+                        onSignIn = settings::welcome, onShop = { push(Route.Shop) }, onReport = { push(Route.Report(it)) }, onBack = leave,
+                    )
+                    is Route.Report -> AnalystReportScreen(
+                        // Un autre compte n’ouvre jamais ce rapport.
+                        viewModel(key = "rapport:${account.user}") { AnalystReportViewModel(services.analyst, services.footage, route.id, services.example) }, leave,
+                    )
                     is Route.Journal -> EditionScreen(
                         viewModel { EditionViewModel(services.client, services.people, route.month) },
                         onArchive = { push(Route.Archive) }, onMine = own?.let { { push(Route.MyMonth(route.month)) } }, onBack = leave,

@@ -204,6 +204,7 @@
     <string name="coach_advice_split">Work on your split step</string>
     <string name="coach_advice_split_drill">A small hop as your opponent hits gets you moving faster. Drill: shadow with a split step on every imaginary shot, 5 sets of 45 seconds.</string>
     <string name="analyst_unsupported">This phone can’t analyze video. No credit used.</string>
+    <string name="analyst_remove_change">Remove the change at %1$s</string>
     <string name="analyst_storage">Couldn’t save on this device. Free up some space and try again. No credit lost.</string>
     <string name="analyst_missing">This report is no longer on this device.</string>
     <string name="analyst_time_left">About %1$s left</string>

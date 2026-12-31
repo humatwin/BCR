@@ -1,6 +1,6 @@
 # Analyste IA sur Android · Étude
 
-31 décembre 2026 · **Étude et essai mesuré. Rien n’est construit dans l’app. Le propriétaire décide de la suite.**
+31 décembre 2026 · **Construit dans l’app à la demande du propriétaire. Reste à essayer sur un vrai téléphone avant toute sortie.**
 
 ## En bref
 
@@ -12,7 +12,34 @@ L’essai (option A) a été autorisé puis fait le 27 décembre 2026, sans dép
 | Les joueurs sont-ils trouvés sans Apple ? | **Oui, avec des zones agrandies.** Joueur proche 160 images sur 160, joueur éloigné 154 sur 160 |
 | Est-ce assez rapide ? | **Oui sur un téléphone puissant**, avec le GPU. Inconnu sur un téléphone moyen |
 
-**Recommandation : un dernier essai sur une vraie vidéo de club de 10 à 15 minutes avant de construire.**
+**Avant la sortie : un essai sur une vraie vidéo de club de 10 à 15 minutes, et sur un téléphone moyen.**
+
+## Ce qui est construit · 31 décembre 2026
+
+Le parcours de l’iPhone : choix de la vidéo, terrain à vérifier, analyse, rapport, relecture avec trajectoire, historique, exemple gratuit. Français et anglais. Code dans `app/src/main/java/ca/bcr/app/analyst/`.
+
+| Partie | Choix |
+|---|---|
+| Volant | Réseau de l’iPhone (TrackNetV3), reconstruit à partir de ses propres poids par `outils/analyste/volant.py`. 22,7 Mo. Calculé sur le GPU |
+| Joueurs | Les deux réseaux « légers » de MediaPipe, lancés directement. **Pas la bibliothèque MediaPipe** : elle exige Android 9, pèse environ 19 Mo et contient des mesures d’usage de Google |
+| Vidéo | Lue sur place par Android. Décodeur logiciel jusqu’à 1 920 × 1 088, décodeur du téléphone au-delà. Choix non mesuré en 1080p et 4K |
+| Coups et conseils | Calculs et réseaux de l’iPhone (`shots.json`), mêmes résultats sur l’exemple de l’iPhone |
+| Droits et débit | `bcr_analyst_wallet_v1`, comme l’iPhone. Une analyse n’est utilisée qu’avec un résultat gardé sur le téléphone. Une réponse perdue se reprend sans second débit |
+| Vente | Aucun prix ni lien d’achat tant que le serveur garde la vente fermée |
+
+**Sans GPU utilisable, l’analyse est refusée** et rien n’est débité : sur processeur, elle serait beaucoup trop longue. Les versions d’essai acceptent le processeur pour les émulateurs.
+
+Absent d’Android : la saisie manuelle des échanges.
+
+| Vérifié ici, sur ordinateur | Résultat |
+|---|---|
+| Réseau du volant face à celui de l’iPhone | Écart maximal de 0,0000007 |
+| Recherche des joueurs face à MediaPipe, 38 images | 37 joueurs contre 36. Écart médian de 0,6 pixel aux chevilles, 12 au maximum |
+| Parcours complet avec fausse vidéo et faux serveur | 3 tests sur 3. Écrans relus, y compris en texte deux fois plus grand |
+
+**Pas encore essayé :** l’app sur un vrai téléphone, le réseau du volant allégé sur GPU, une vraie vidéo du début à la fin, vidéo tournée, HEVC, 1080p, 4K, double, vidéo de club, longue vidéo, téléphone moyen.
+
+Les réserves de l’iPhone sur les [droits des données d’apprentissage](../../ios/ANALYSTE.md) valent aussi ici, avant toute vente.
 
 ## Résultats de l’essai
 
@@ -88,7 +115,7 @@ App d’essai modifiée, hors de Git : `/Users/jeen.nico/BCR-android/android/.lo
 - Vidéo lue et analysée sur le téléphone, jamais envoyée. Comme sur iPhone.
 - Choix de la vidéo par le sélecteur d’Android, sans accès à toute la galerie.
 - Le serveur reçoit seulement l’identifiant du rapport, pour le débit.
-- MediaPipe contient une bibliothèque de mesures d’usage de Google, à couper avant tout ajout.
+- MediaPipe contient une bibliothèque de mesures d’usage de Google. Elle n’est pas dans l’app.
 
 ## Coûts
 
@@ -98,7 +125,7 @@ App d’essai modifiée, hors de Git : `/Users/jeen.nico/BCR-android/android/.lo
 | Bibliothèques et modèles | Gratuits. TrackNetV3 MIT, LiteRT et MediaPipe Apache 2.0, à confirmer pour chaque modèle |
 | Essais | Au moins deux vrais téléphones Android, un moyen et un récent. Un émulateur ne mesure pas la vitesse |
 | Commission de Google | 10 % sur les abonnements selon l’[annonce de Google](https://android-developers.googleblog.com/2026/03/a-new-era-for-choice-and-openness.html). Date et frais de paiement pour le Canada non trouvés, à vérifier avant l’ouverture |
-| Taille de l’app | Environ 30 à 50 Mo de plus, contre 4 Mo aujourd’hui. Téléchargement à la demande possible |
+| Taille de l’app | APK de 65 Mo pour tous les processeurs, contre 4 Mo avant. Google Play n’envoie que la partie utile à chaque téléphone |
 
 À éviter, comme sur iPhone : Ultralytics (AGPL), MonoTrack (non commercial), TrackNetV5 et TennisCourtDetector (sans licence).
 
@@ -118,4 +145,4 @@ Les trois produits ne donnent que des analyses. **Sans Analyste sur Android, la 
 
 ## Décision
 
-**En pause** depuis le 27 décembre 2026, à la demande du propriétaire. Vitesse mesurée le 31 décembre 2026 sur le téléphone du propriétaire. La suite lui est proposée. La construction demande ensuite un accord séparé.
+En pause du 27 au 31 décembre 2026. Le 31 décembre, après la mesure et l’accélération sur son téléphone, le propriétaire a demandé de **le construire maintenant**. La mise en ligne et la vente demandent encore son accord.
