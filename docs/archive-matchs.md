@@ -111,8 +111,13 @@ Tâches ajoutées par 76 : `archive` (lecture, une page par seconde, seulement s
 
 ## Reste à faire
 
-1. Mesurer la durée d'une actualisation sur le staging au repos (68, 74, 75 et 76 y sont installées depuis le 2026-12-31).
-2. Finir la lecture des saisons depuis 2009-2010, puis de septembre à décembre 2026 (tournois hors cote compris).
-3. Liste, pour l'administrateur, des fiches dont le numéro porte un autre nom dans l'archive (118 au premier relevé).
-4. Brancher l'app sur `bcr_history_v1` et `bcr_head_to_head_v2` (travail du frontend, sur demande de JN).
-5. Production : après accord de JN sur une carte de décision.
+État au 2026-12-31, 15 h 45 UTC. Tout est sur le staging, rien en production.
+
+1. **Lecture des saisons.** Elle tourne seule dans la base (tâches `bcr-staging-archive` et `bcr-staging-archive-saison`), sans session ouverte. 395 381 matchs lus, 0 échec ; saisons 2018-2019 et 2021-2022 à 2026-2027 présentes, 2021-2022 en cours. Elle finit à 2009-2010. Suivi : `select kind,state,count(*) from bcr_archive.queue group by 1,2` (échecs : `failed` ou `blocked`). La tâche `-saison` s'arrête si la base dépasse 700 Mo, et une file `blocked` l'arrête aussi : ne pas insister auprès du site. Une fois finie, retirer `bcr-staging-archive-saison`.
+2. Ensuite, lire septembre à décembre 2026 pour tous les organisateurs (tournois hors cote compris) et remesurer `bcr_head_to_head_v2` (limite de 3 s pour un visiteur).
+3. **Durée.** Une actualisation complète sans changement : 97 s sur le staging, crédit de calcul épuisé par les essais. Rien de nouveau : moins d'une seconde. À remesurer au repos, et regarder la première calibration du lundi (cinq passes, dix minutes permises).
+4. **Taille.** `vacuum full` par une tâche pg_cron unique après un gros rangement : la place effacée n'est pas rendue toute seule. Les deux bases ensemble dépassent 500 Mo : une deuxième organisation gratuite pour le staging garde le coût à 0 $.
+5. Suites 71 à 73 sur le staging, dans une transaction annulée, quand la file est vide.
+6. Liste, pour l'administrateur, des fiches dont le numéro porte un autre nom dans l'archive. 6 765 matchs attendent encore une identité.
+7. Brancher l'app sur `bcr_history_v1` et `bcr_head_to_head_v2` (travail du frontend, sur demande de JN).
+8. **Production** : une seule carte de décision pour JN (67 à 76, lecture des saisons, rangement). 76 efface des lignes. Ne pas publier le site admin de cette branche avant 67. Post Instagram sur la cote à corriger.

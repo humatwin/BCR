@@ -176,6 +176,26 @@ Au moins 15 matchs : 1 873 joueurs au lieu de 625. Moyennes de l'Alberta 1505, d
 - Double : le Québec reste sous-évalué. Petites provinces (Manitoba, Atlantique, Saskatchewan) : surévaluées d'environ 100 points, trop peu de matchs avec le reste du pays.
 - U11 : aucune version ne prédit mieux que le hasard (538 matchs).
 
+### Mesure sur la version installée • staging, 2026-12-31
+
+67, 68 et 74 à 76 installées, 340 tournois de toutes les provinces comptés depuis l'archive. Même méthode, sur les matchs depuis le 31 août 2026 ([script](../db/replay/mesure_justesse.sql), annulé à la fin).
+
+| 6 347 matchs de Badminton Canada et du Québec | Formule d'aujourd'hui | Installée |
+| --- | ---: | ---: |
+| Erreur (plus bas est mieux) | 0,5490 | **0,5172** |
+| Bon gagnant prédit | 71,3 % | **74,3 %** |
+
+Écart de chaque province contre les autres, joueurs d'au moins 8 matchs. Positif : sous-évaluée.
+
+| | Québec | Ontario | C.-B. | Alberta | Autres |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Matchs | 228 | 424 | 126 | 142 | 36 |
+| Formule d'aujourd'hui | −78 | +35 | +61 | −14 | −44 |
+| Installée | **+19** | **−6** | **+27** | **−1** | −128 |
+| Installée, tournois provinciaux compris | +68 | +21 | −17 | −18 | −171 |
+
+**Ce qui reste injuste.** Avec les tournois provinciaux (20 322 matchs, 69,0 % de bons gagnants), le Québec reste sous-évalué en double (+184, 76 matchs) et en mixte (+141, 35 matchs). Les petites provinces restent surévaluées (−171, 186 matchs) : leurs joueurs croisent trop peu le reste du pays. Ces deux groupes sont petits, donc les chiffres sont peu précis.
+
 ### Correction annuelle : essayée, non retenue
 
 Mesures sur les 17 175 matchs depuis le 1er septembre 2026.

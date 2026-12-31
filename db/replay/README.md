@@ -9,6 +9,7 @@ bash db/replay/rejouer.sh bcr          # schéma jusqu'à la dernière migration
 bash db/replay/rejouer.sh bcr 73       # schéma jusqu'à 73 comprise
 psql -d bcr -v weeks=68 -v players=160 -v per=40 -f db/replay/matchs_fictifs.sql
 bash db/replay/comparer_74.sh          # 74 : ancienne et nouvelle actualisation, mêmes résultats
+bash db/replay/comparer_75.sh          # 75 : circuit actuel ou archive, mêmes places et mêmes cotes
 ```
 
 - `simulacres.sql` remplace Supabase (auth, storage, vault, cron, http). Aucun appel réseau : `http` renvoie vide.
