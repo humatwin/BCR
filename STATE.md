@@ -2,7 +2,7 @@
 
 ## Analyste IA · frappes et coups appris · 30 décembre 2026
 
-Demande de JN : une analyse beaucoup plus juste. Sur la branche `claude/project-thread-5vn60h`, pas encore dans `dev/frontend`. En simple filmé de haut, deux petits réseaux repèrent les frappes et nomment les coups. Sur 819 coups de matchs non vus à l’apprentissage : bon joueur 619 → 710, bien nommés 299 → 510, coups en trop 36 → 43. Sur un match filmé en direct, jamais utilisé : 93 → 112 coups au bon joueur sur 118, coups inventés 1 → 5, aucun faux gagnant. Caméra basse et double inchangés. Pas encore essayé sur iPhone. Mesures et limites : [ANALYSTE.md](ios/ANALYSTE.md).
+Demande de JN : une analyse beaucoup plus juste. Sur la branche `claude/project-thread-5vn60h`, pas encore dans `dev/frontend`. En simple filmé de haut, deux petits réseaux repèrent les frappes et nomment les coups. Sur 819 coups de matchs non vus à l’apprentissage : bon joueur 619 → 710, bien nommés 299 → 510, coups en trop 36 → 43. Sur un match filmé en direct, jamais utilisé : 93 → 112 coups au bon joueur sur 118, coups inventés 1 → 5, aucun faux gagnant. Caméra basse et double inchangés. Pas encore essayé sur iPhone. Droits sur les vidéos télévisées de l’apprentissage à éclaircir avant la vente. Mesures et limites : [ANALYSTE.md](ios/ANALYSTE.md).
 
 ## Analyste IA · bon joueur en simple · 30 décembre 2026
 

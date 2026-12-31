@@ -55,6 +55,16 @@ Demande de JN : une analyse beaucoup plus juste, en s’appuyant sur les projets
 
 **Apprentissage.** 819 coups annotés de [FineBadminton-20K](https://huggingface.co/datasets/iLearn-Lab/Finebadminton-20K) (Apache 2.0), matchs 0013, 0016 et 0018, avec les cinq cadrages des extraits. Les « push shots » annotés comptent comme des lobs : 1,2 s de vol et 3,2 m de haut en médiane. Aucune image, vidéo ou annotation dans le dépôt. Les vidéos de club n’ont servi à aucun apprentissage.
 
+**Droits sur les données, à éclaircir avant la vente.** Vérifié le 30 décembre 2026, sans avis juridique :
+
+- FineBadminton-20K est publié sous Apache 2.0, sans un mot sur les droits des images. Ses auteurs [disent](https://arxiv.org/html/2508.07554) avoir pris les vidéos sur la chaîne YouTube de la BWF. Ils peuvent donner leurs annotations, pas les images d’un tiers. Rien ne montre un accord de la BWF.
+- Les [conditions de la BWF](https://bwfbadminton.com/terms-conditions/) réservent tous ses contenus multimédias (lues par une recherche : la page refuse la lecture automatique). Celles de [YouTube](https://www.youtube.com/static?template=terms&gl=CA) interdisent le téléchargement sans autorisation.
+- Les deux réseaux livrés ici sont appris des annotations et des trajectoires calculées sur trois de ces vidéos. L’app ne contient que des nombres, aucune image.
+- La même question touche déjà l’app : TrackNetV3 (poids sous MIT) a été entraîné sur [26 vidéos télévisées](https://hackmd.io/@TUIK/rJkRW54cU), et ShuttleSet (MIT) a été annoté sur des matchs télévisés.
+- Au Canada, la loi ne prévoit pas d’exception pour l’apprentissage automatique et la question [n’est pas tranchée](https://www.osler.com/en/insights/reports/2025-legal-outlook/ai-training-on-trial-the-next-legal-frontier-in-copyright-law/).
+
+Piste sans ce doute : réapprendre les deux réseaux sur des matchs filmés par BCR, avec l’accord des joueurs.
+
 **Mesure sur match non vu.** Chaque match est analysé par des réseaux appris sur les deux autres. Coup trouvé à 0,5 s près :
 
 | 819 coups, trois matchs | Avant le 30 décembre | Bon joueur | Appris |
@@ -84,7 +94,7 @@ Les réglages communs (taille des réseaux, équilibre entre oublis et ajouts) o
 
 **Essais non retenus.** Le même réseau en caméra basse (coups du contrôle de DeRaj – Bianchini donnés au bon joueur : 29 → 15) ; des entrées sur la fin de l’échange ; des étiquettes plus serrées dans le temps ; des seuils plus bas sans réseau (742 coups trouvés, mais 211 en trop).
 
-**Limites.** Caméra basse et double inchangés, au coup près pour les quatre vidéos basses. Le type de coup n’a pas de contrôle sur un match de club : aucun n’est annoté. Rien d’essayé sur iPhone. Le jeu complet compte 70 matchs et 20 757 coups : apprendre sur plus de matchs est la suite la plus prometteuse. Tests : `LowCameraTests`.
+**Limites.** Caméra basse et double inchangés, au coup près pour les quatre vidéos basses. Le type de coup n’a pas de contrôle sur un match de club : aucun n’est annoté. Rien d’essayé sur iPhone. Apprendre sur plus de matchs est la suite la plus prometteuse, de préférence sur des vidéos dont BCR a les droits. Tests : `LowCameraTests`.
 
 ## Bon joueur en simple · 30 décembre 2026
 
