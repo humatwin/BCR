@@ -3,7 +3,6 @@ package ca.bcr.app.analyst
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
-import java.util.UUID
 
 /**
  * Trajectoire du volant gardée sur l’appareil avec chaque rapport, pour revoir le match avec le suivi
@@ -11,9 +10,9 @@ import java.util.UUID
  * ni vidéo. Même format que sur iPhone, un fichier par rapport.
  */
 internal class ShuttleTrack(private val folder: File) {
-    private fun file(report: UUID) = File(folder, "$report.track")
+    private fun file(report: String) = File(folder, "$report.track")
 
-    fun save(dots: List<ShuttleDot>, report: UUID) {
+    fun save(dots: List<ShuttleDot>, report: String) {
         if (dots.isEmpty()) return
         folder.mkdirs()
         val draft = File(folder, "$report.part")
@@ -21,9 +20,9 @@ internal class ShuttleTrack(private val folder: File) {
         if (!draft.renameTo(file(report))) draft.delete()
     }
 
-    fun load(report: UUID): List<ShuttleDot> = runCatching { decode(file(report).readBytes()) }.getOrDefault(emptyList())
+    fun load(report: String): List<ShuttleDot> = runCatching { decode(file(report).readBytes()) }.getOrDefault(emptyList())
 
-    fun remove(report: UUID) {
+    fun remove(report: String) {
         file(report).delete()
     }
 

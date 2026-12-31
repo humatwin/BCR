@@ -81,9 +81,13 @@ android {
     }
     androidResources {
         localeFilters += setOf("fr", "en")
-        noCompress += "mp4"
+        noCompress += listOf("mp4", "tflite")
     }
 }
+
+// LiteRT 2.5.0 est compilé avec Kotlin 2.4, plus récent que celui d’Android Gradle Plugin 9.2.1. Son API
+// se lit sans problème ; à retirer dès que le projet passe à Kotlin 2.3 ou plus. Voir `docs/DEPENDANCES.md`.
+kotlin { compilerOptions { freeCompilerArgs.add("-Xskip-metadata-version-check") } }
 
 // Production : version optimisée seulement, jamais avec la boutique ni l’essai de mort du processus.
 androidComponents {
@@ -118,6 +122,9 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer:1.10.2")
     implementation("androidx.media3:media3-ui-compose:1.10.2")
     implementation("androidx.work:work-runtime:2.12.0")
+    // Réseaux de l’Analyste, calculés sur le téléphone.
+    implementation("com.google.ai.edge.litert:litert:2.5.0")
+    implementation("com.google.ai.edge.litert:litert-gpu:2.5.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     if (shop) implementation("com.android.billingclient:billing:9.2.1")
     // Amenée par Media3. Version relevée pour CVE-2026-102554.

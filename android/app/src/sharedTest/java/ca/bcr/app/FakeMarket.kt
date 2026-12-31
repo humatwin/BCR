@@ -69,10 +69,19 @@ internal class FakeWallet {
     @Volatile var refuses = false
     private val seen = mutableSetOf<String>()
 
+    /** Rapports débités : le même identifiant ne coûte jamais deux fois. */
+    val debited: MutableSet<String> = Collections.synchronizedSet(linkedSetOf())
+
     fun token(user: String) = user.replaceRange(0, 8, "aaaaaaaa")
 
     fun reply(call: FakeBcr.Call, user: String): String? = when (call.name) {
-        "bcr_analyst_wallet_v1" -> state(user, emptyList())
+        "bcr_analyst_wallet_v1" -> synchronized(seen) {
+            val report = call.body["p_report"]?.jsonPrimitive?.content
+            if (report == null || report in debited || debit(call.body.getValue("p_source").jsonPrimitive.content)) {
+                report?.let(debited::add)
+                state(user, emptyList())
+            } else """{"ok":false,"code":"exhausted","message":{"fr":"Plus d’analyse.","en":"No analysis left."}}"""
+        }
         "purchases" -> synchronized(seen) {
             val proofs = call.body.getValue("purchases").jsonArray.map { it.jsonObject }
             val accepted = if (refuses) emptyList() else proofs.map { proof ->
@@ -89,6 +98,16 @@ internal class FakeWallet {
             state(user, accepted)
         }
         else -> null
+    }
+
+    /** Même ordre que le serveur : illimité, forfait, essai, puis crédit seulement si l’app l’a annoncé. */
+    private fun debit(source: String): Boolean {
+        if (unlimited || plan == "coach") return true
+        if (plan == "monthly" && remaining > 0) remaining--
+        else if (free) free = false
+        else if (source == "credit" && credits > 0) credits--
+        else return false
+        return true
     }
 
     private fun state(user: String, accepted: List<String>) =

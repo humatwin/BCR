@@ -75,12 +75,12 @@ class ShuttleReaderTest {
     @Test fun theTrajectorySurvivesSavingAndIsErased() {
         val folder = Files.createTempDirectory("volant").toFile()
         val track = ShuttleTrack(folder)
-        val report = UUID.randomUUID()
+        val report = UUID.randomUUID().toString()
         val dots = List(5) { ShuttleDot(it / 4.0, FloorPoint(0.25, 0.5 + it / 16.0), 1.0) }
         track.save(dots, report)
         assertEquals(dots, track.load(report))
         assertEquals(60, ShuttleTrack.encode(dots).size)
-        assertTrue(track.load(UUID.randomUUID()).isEmpty())
+        assertTrue(track.load(UUID.randomUUID().toString()).isEmpty())
         // Fichier tronqué, point hors de l’image et retour en arrière : rien de faux n’est tracé.
         assertTrue(ShuttleTrack.decode(ShuttleTrack.encode(dots).copyOf(59)).isEmpty())
         val wrong = dots.take(2) + ShuttleDot(1.0, FloorPoint(1.5, 0.5), 1.0) + dots[0] + dots[4]

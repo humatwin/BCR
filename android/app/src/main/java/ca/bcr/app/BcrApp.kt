@@ -7,6 +7,8 @@ import ca.bcr.app.account.AccountStore
 import ca.bcr.app.alerts.AlertDevice
 import ca.bcr.app.alerts.AlertStore
 import ca.bcr.app.alerts.PhoneAlerts
+import ca.bcr.app.analyst.AnalystStore
+import ca.bcr.app.analyst.ShuttleTrack
 import ca.bcr.app.data.AuthApi
 import ca.bcr.app.data.AuthVault
 import ca.bcr.app.data.BcrClient
@@ -64,6 +66,8 @@ internal class Services(
     widgets: WidgetDevice = WidgetDevice.None,
     /** Boutique du téléphone, absente tant que la vente n’est pas ouverte. */
     market: Market? = null,
+    /** Trajectoires du volant gardées avec les rapports de l’Analyste. */
+    tracks: File = File(System.getProperty("java.io.tmpdir").orEmpty(), "bcr-analyste"),
 ) {
     val auth = AuthApi(transport, now)
     val vault = AuthVault(secrets, auth, scope, now)
@@ -77,6 +81,7 @@ internal class Services(
     val summary = SummaryStore(secrets, account.state, scope, now, disk, widgets)
     val alerts = AlertStore(client, account, secrets, summary, device, scope, now, disk)
     val shop = Shop(client, account.state, market, scope)
+    val analyst = AnalystStore(client, account.state, secrets, { ShuttleTrack(File(tracks, it)) }, scope, disk)
     val clips by lazy { clips(ClipLink(client, base, now)) }
 
     init {
@@ -84,6 +89,7 @@ internal class Services(
             favorites.erase(user)
             events.erase(user)
             alerts.erase(user)
+            analyst.erase(user)
             summary.save(null)
             withContext(disk) {
                 secrets.delete(HomeViewModel.Opened)
@@ -123,6 +129,7 @@ class BcrApp : Application(), SingletonImageLoader.Factory {
             },
             clips = { ClipStore(this, it, File(noBackupFilesDir, "clips")) },
             device = PhoneAlerts(this), widgets = PhoneWidgets(this), market = market(this),
+            tracks = File(noBackupFilesDir, "analyste"),
         )
     }
 
