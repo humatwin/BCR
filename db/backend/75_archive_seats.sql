@@ -73,27 +73,29 @@ $$;
 
 -- Crée les fiches permises par les règles de rapprocher_historique, jugées sur toutes les personnes vues depuis stats_since().
 -- p_people : personnes qui jouent un match valide à compter. Renvoie le nombre de fiches créées.
+-- Sans boucle imbriquée : PostgreSQL ne sait pas estimer ces listes, et une boucle prenait plusieurs minutes pour 53 000 personnes.
 create function bcr_archive.create_profiles(p_people int[]) returns int
-language plpgsql set search_path=pg_catalog as $$
+language plpgsql set search_path=pg_catalog set enable_nestloop=off as $$
 declare c int;
 begin
  perform pg_advisory_xact_lock(63982571);
  with days as materialized (select d.id from bcr_archive.days d where d.day>=bcr_archive.stats_since()),
+ attended as materialized (select s.person,unnest(s.days) id from bcr_archive.presence s),
  c as materialized (
   select o.id,o.num,o.nom,bcr_actif.nom_cle(o.nom) cle from bcr_archive.people o
-  where o.id=any(p_people) or o.id in (select s.person from bcr_archive.presence s cross join lateral unnest(s.days) x(id) join days using(id))),
+  where o.id in (select unnest(p_people) union select a.person from attended a join days using(id))),
  r as materialized (select x.cle_interne,bcr_actif.nom_cle(x.nom) cle from bcr_actif.registre x),
  ab as materialized (select member_no,bcr_actif.nom_cle(split_part(full_name,',',2)||' '||split_part(full_name,',',1)) cle from bcr_sync.current_abc where full_name like '%,%'),
  k as materialized (select distinct num,cle,num ~ '^(AB|BC|MB|NB|NL|NS|NT|NU|ON|PE|QC|SK|YT)[0-9]{3,10}$' off from c where num<>''),
- bad_num as (select num from k group by num having count(distinct cle)>1),
- bad_cle as (select cle,off from k group by cle,off having count(distinct num)>1),
+ bad_num as materialized (select num from k group by num having count(distinct cle)>1),
+ bad_cle as materialized (select cle,off from k group by cle,off having count(distinct num)>1),
  official as materialized (select cle from k where off union select cle from r where cle_interne ~ '^member[|](AB|BC|MB|NB|NL|NS|NT|NU|ON|PE|QC|SK|YT)[0-9]{3,10}$'
    union select cle from ab)
  insert into bcr_actif.registre(nom,cle_interne)
  select min(x.nom),'member|'||x.num from c x join k on k.num=x.num and k.cle=x.cle
  where x.id=any(p_people) and x.num ~ '^[A-Z]{2,3}[0-9]{1,12}$' and length(x.cle)>=4 and x.nom like '% %' and x.nom !~ '[<>#]'
    and not exists(select from bad_num z where z.num=x.num) and not exists(select from bad_cle z where z.cle=x.cle and z.off=k.off)
-   and (k.off or not exists(select from official o where o.cle=x.cle))
+   and not exists(select from official o where o.cle=x.cle and not k.off)
    and not exists(select from r where r.cle=x.cle and r.cle_interne<>'member|'||x.num
                   and (not k.off or r.cle_interne ~ '^member[|](AB|BC|MB|NB|NL|NS|NT|NU|ON|PE|QC|SK|YT)[0-9]{3,10}$'))
    and not exists(select from r where r.cle_interne='member|'||x.num)
@@ -149,7 +151,7 @@ begin
  with m as materialized (
   select x.*,(select jsonb_agg(p.id_bcr order by u.n) from unnest(x.people) with ordinality u(v,n) join pg_temp.seat_people p on p.person=u.v) joueurs from pg_temp.seat_archive x),
  -- Même match déjà intégré sous une autre référence (tour renommé depuis) : l'archive ne le compte pas une seconde fois.
- twice as (select m.tid,m.ref from m join bcr_actif.resultats r on r.tournoi=m.tid and r.jour=m.day and r.discipline=m.discipline and r.joueurs @> m.joueurs and m.joueurs @> r.joueurs
+ twice as materialized (select m.tid,m.ref from m join bcr_actif.resultats r on r.tournoi=m.tid and r.jour=m.day and r.discipline=m.discipline and r.joueurs @> m.joueurs and m.joueurs @> r.joueurs
   where not exists(select from bcr_archive.days d cross join lateral bcr_archive.day_matches(d.id) o where d.tid=m.tid and d.day=m.day and o.ref=r.ref)),
  sent as (
   insert into pg_temp.seat_matches(tournoi,jour,rencontre,discipline,origine,joueurs,manches,vainqueur)
