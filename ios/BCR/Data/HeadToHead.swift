@@ -60,6 +60,8 @@ struct H2HDetail: Decodable, Sendable {
         let sides: MatchSheet.Sides
         /// Champs de l'archive, absents de `bcr_head_to_head_v1`.
         var round: String? = nil
+        /// Heure publiée par la source, par exemple « 7:00 PM ».
+        var hour: String? = nil
         /// Forfait ou abandon : montré, jamais compté dans un bilan.
         var special: Bool? = nil
         /// Faux quand la source ne publie que les dates du tournoi.

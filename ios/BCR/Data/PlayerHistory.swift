@@ -21,6 +21,29 @@ extension H2HDetail.Match {
     /// Victoire ou défaite comptée dans un bilan. Nil pour un forfait ou un match sans gagnant.
     var counted: Bool? { special == true ? nil : won }
 
+    /// Tableau précisé par la source quand l'épreuve seule ne suffit pas : « C Flight » pour
+    /// « XD - C Flight », « Conso SMB » pour une consolation.
+    var drawDetail: String? {
+        guard let raw = discipline?.trimmingCharacters(in: .whitespaces) else { return nil }
+        if let dash = raw.range(of: " - ") {
+            let detail = raw[dash.upperBound...].trimmingCharacters(in: .whitespaces)
+            return detail.isEmpty ? nil : detail
+        }
+        return raw.lowercased().contains("conso") ? raw : nil
+    }
+
+    /// Minutes depuis minuit, ou nil si l'heure manque ou n'est pas lisible.
+    var minutes: Int? {
+        let parts = (hour ?? "").uppercased().split(separator: " ")
+        let clock = (parts.first ?? "").split(separator: ":").compactMap { Int($0) }
+        guard clock.count == 2, (0..<24).contains(clock[0]), (0..<60).contains(clock[1]) else { return nil }
+        switch parts.dropFirst().first {
+        case "PM": return (clock[0] % 12 + 12) * 60 + clock[1]
+        case "AM": return clock[0] % 12 * 60 + clock[1]
+        default: return clock[0] * 60 + clock[1]
+        }
+    }
+
     /// Même match dans la forme de la chronologie, pour le bilan d'un tournoi et l'effet sur la cote.
     var timeline: TimelineMatch {
         TimelineMatch(day: day, tournament: tournament, match: match, discipline: discipline, kind: kind,
@@ -71,7 +94,10 @@ struct PlayerHistory: Decodable, Sendable, ArchiveReply {
             byKey[key, default: []].append(match)
         }
         return order.enumerated().map { index, key in
-            let list = byKey[key] ?? []
+            // Dans un tournoi, du dernier match joué au premier ; sans heure, l'ordre du serveur.
+            let list = (byKey[key] ?? []).enumerated().sorted { a, b in
+                (a.element.day, a.element.minutes ?? -1, -a.offset) > (b.element.day, b.element.minutes ?? -1, -b.offset)
+            }.map(\.element)
             return Tournament(title: list.first?.title, matches: list,
                               group: TournamentGroup(id: list.first?.tournament, index: index,
                                                      matches: list.map(\.timeline)))
