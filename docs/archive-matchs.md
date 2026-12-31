@@ -49,6 +49,16 @@ Saison 2018-2019 : 53 recherches, 313 tournois, 494 journées, 30 minutes, aucun
 - Vérifié sur deux tournois qui ont les deux : 168 matchs retrouvés, mêmes joueurs, numéros, scores et gagnants. Le terrain n'est pas publié dans les tableaux. Les pages par jour contiennent déjà tous les matchs avec un score (trois tournois vérifiés, dont un en partie), donc les tableaux ne sont lus que s'il n'y a pas de page par jour.
 - Jour non publié : le match est rangé au premier jour du tournoi et `bloc` vaut `null`. L'app devra écrire « date du tournoi », pas une date exacte.
 
+**Lecture finie le 2026-12-31** pour 2018-2019, 2025-2026 et 2026-2027 : 2 587 tableaux de 215 tournois, aucun échec. 59 tournois n'ont aucun tableau publié. Environ 19 000 matchs n'existaient que là. L'archive contient alors 144 707 matchs en 17 Mo, index compris :
+
+| Saison | Tournois avec matchs | Matchs |
+| --- | ---: | ---: |
+| 2018-2019 | 241 | 49 687 |
+| 2025-2026 | 224 | 64 663 |
+| 2026-2027 (jusqu'à fin décembre) | 98 | 30 357 |
+
+Il manque encore les tournois hors cote de ces deux dernières saisons, en cours de lecture. Les suites 71 à 73 n'ont pas été lancées sur le staging : elles demandent une file vide.
+
 ## Fonctions pour l'app (73)
 
 [73](../db/backend/73_archive_api.sql) ajoute deux fonctions publiques. Aucune fonction existante ne change, l'app actuelle n'appelle donc rien de nouveau.
