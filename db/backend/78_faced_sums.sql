@@ -1,0 +1,67 @@
+-- 78 • Bilans par adversaire gardés d'avance pour les fiches très chargées : la liste et le duel ne relisent plus toutes leurs journées.
+-- Une fiche de 40 journées et plus. Le bilan gardé ne sert que s'il couvre exactement les journées d'aujourd'hui, sinon calcul direct.
+-- Rien n'est arrondi ni perdu : faced rend les mêmes lignes. Après 77. Retrait : db/rollback/78_faced_sums.down.sql.
+set local search_path=pg_catalog;
+do $$ begin
+  if to_regprocedure('bcr_archive.recent_seats(text)') is null then raise exception '77 doit être installée avant 78' using errcode='55000'; end if;
+  if to_regclass('bcr_archive.faced_sums') is not null then raise exception '78 est déjà installée' using errcode='55000'; end if;
+end $$;
+-- kinds : 1 simple, 2 même équipe (les deux s'ajoutent).
+create table bcr_archive.faced_sums (
+  person int primary key references bcr_archive.people, days int not null, read_at timestamptz not null,
+  others int[] not null, kinds smallint[] not null, matches smallint[] not null, wins smallint[] not null, last_days date[] not null
+);
+alter table bcr_archive.faced_sums enable row level security;
+revoke all on bcr_archive.faced_sums from public,anon,authenticated,service_role;
+
+create function bcr_archive.faced_live(p_ids int[])
+returns table(person int,singles boolean,together boolean,matches int,wins int,last_day date)
+language sql stable set search_path=pg_catalog as $$
+ with dd as materialized (select distinct x.id,s.person from bcr_archive.presence s cross join lateral unnest(s.days) x(id) where s.person=any(p_ids)),
+ -- Chaque journée est décompressée une seule fois.
+ j as materialized (select d.id,d.day,d.data::jsonb j from bcr_archive.days d where d.id in(select id from dd)),
+ l as materialized (select id,day,j->'p' p,j->>'g' g,j->>'x' x from j),
+ k as materialized (
+  select l.day,substr(l.g,z.i::int,1) g,dd.person me,z.p,jsonb_array_length(z.p) c
+  from dd join l using(id) cross join lateral jsonb_array_elements(l.p) with ordinality z(p,i)
+  where z.p @> to_jsonb(dd.person) and substr(l.g,z.i::int,1)<>'-' and substr(l.x,z.i::int,1)='0' and jsonb_array_length(z.p) in(2,4)),
+ s as (select k.*,(select min(n) from jsonb_array_elements(k.p) with ordinality u(v,n) where v=to_jsonb(k.me)) seat from k)
+ select o.v::int,s.c=2,(o.n*2<=s.c)=(s.seat*2<=s.c),count(*)::int,count(*) filter(where (s.g='A')=(s.seat*2<=s.c))::int,max(s.day)
+ from s cross join lateral jsonb_array_elements(s.p) with ordinality o(v,n) where o.n<>s.seat group by 1,2,3
+$$;
+create function bcr_archive.faced_stamp(p_person int) returns table(n int,read_at timestamptz)
+language sql stable set search_path=pg_catalog as $$
+ select count(*)::int,max(d.read_at) from bcr_archive.presence s cross join lateral unnest(s.days) x(id) join bcr_archive.days d on d.id=x.id where s.person=p_person
+$$;
+create or replace function bcr_archive.faced(p_ids int[])
+returns table(person int,singles boolean,together boolean,matches int,wins int,last_day date)
+language sql stable set search_path=pg_catalog as $$
+ with kept as materialized (select f.* from bcr_archive.faced_sums f cross join lateral bcr_archive.faced_stamp(f.person) t where f.person=any(p_ids) and t.n=f.days and t.read_at=f.read_at),
+ r as (
+  select u.o,(u.k&1)=1 s,(u.k&2)=2 t,u.m::int m,u.w::int w,u.l from kept f cross join lateral unnest(f.others,f.kinds,f.matches,f.wins,f.last_days) u(o,k,m,w,l)
+  union all select l.* from bcr_archive.faced_live(array(select v from unnest(p_ids) v where v not in(select k.person from kept k))) l)
+ select r.o,r.s,r.t,sum(r.m)::int,sum(r.w)::int,max(r.l) from r group by 1,2,3
+$$;
+-- Bilans absents ou dépassés, les fiches les plus chargées d'abord, pendant p_seconds au plus. Renvoie le nombre de bilans écrits.
+create function bcr_archive.keep_faced(p_seconds int default 30) returns int
+language plpgsql set search_path=pg_catalog as $$
+declare p record; c int:=0; begin
+ for p in select s.person,t.* from bcr_archive.presence s cross join lateral bcr_archive.faced_stamp(s.person) t left join bcr_archive.faced_sums f using(person)
+   where cardinality(s.days)>=40 and (f.days,f.read_at) is distinct from (t.n,t.read_at) order by t.n desc,s.person loop
+  exit when clock_timestamp()>now()+make_interval(secs=>p_seconds);
+  insert into bcr_archive.faced_sums
+   select p.person,p.n,p.read_at,coalesce(array_agg(l.person order by l.person,k),'{}'),coalesce(array_agg(k order by l.person,k),'{}'),coalesce(array_agg(l.matches::smallint order by l.person,k),'{}'),
+    coalesce(array_agg(l.wins::smallint order by l.person,k),'{}'),coalesce(array_agg(l.last_day order by l.person,k),'{}')
+   from bcr_archive.faced_live(array[p.person]) l cross join lateral (select (l.singles::int+2*l.together::int)::smallint k) y
+  on conflict(person) do update set (days,read_at,others,kinds,matches,wins,last_days)=(excluded.days,excluded.read_at,excluded.others,excluded.kinds,excluded.matches,excluded.wins,excluded.last_days);
+  c:=c+1;
+ end loop;
+ return c;
+end $$;
+revoke all on all functions in schema bcr_archive from public,anon,authenticated,service_role;
+-- Chaque nuit, à la suite du rangement. Un tournoi lu depuis est calculé directement d'ici là.
+do $$ declare j text; begin
+ if to_regclass('cron.job') is null then return; end if;
+ select replace(jobname,'compactage','adversaires') into j from cron.job where jobname like '%-archive-compactage';
+ if j is not null then perform cron.schedule(j,'30 9 * * *','select bcr_archive.keep_faced(100)'); end if;
+end $$;
