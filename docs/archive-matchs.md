@@ -34,6 +34,12 @@ select cron.unschedule('bcr-staging-archive');           -- quand il ne reste au
 
 Une page à la fois, une seconde entre deux pages, jamais en même temps que `historique.sql` (même verrou). Un refus du site (401, 403, 429) met la file en état `blocked` : plus aucune page n'est demandée tant qu'une personne n'a pas compris pourquoi.
 
+**En cours depuis le 2026-12-31 (staging).** Deux tâches temporaires : `bcr-staging-archive` lit les pages, `bcr-staging-archive-saison` planifie la saison suivante, de 2025-2026 à 2009-2010, dès que la file est vide. Elle s'arrête si la base dépasse 700 Mo (disque de 2 Go) ou si le site refuse une page. Retirer les deux à la fin :
+
+```sql
+select cron.unschedule('bcr-staging-archive'),cron.unschedule('bcr-staging-archive-saison');
+```
+
 Saison 2018-2019 : 53 recherches, 313 tournois, 494 journées, 30 minutes, aucun échec.
 
 ## Matchs publiés seulement dans les tableaux (72)
@@ -49,7 +55,7 @@ Même règle que `publier` : même numéro de membre **et** même nom. Un numér
 
 ## Reste à faire
 
-1. Lire les saisons depuis 2010, après l'accord de JN.
+1. Finir la lecture des saisons depuis 2009-2010, puis de septembre à décembre 2026 (tournois hors cote compris).
 2. Lire l'archive dans les fiches et le face-à-face (simple, double, mixte), avec le même contrat public ou un contrat additif.
 3. Décider si les matchs des tableaux de la saison en cours comptent pour la cote.
 4. Production : après accord de JN sur une carte de décision.
