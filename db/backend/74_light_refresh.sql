@@ -260,23 +260,74 @@ begin
  end loop;
 end $$;
 
--- 6. Avec toutes les provinces, 1 450 noms de tableaux et 8 000 joueurs : les âges d'un joueur sont regroupés au lieu d'être
--- relus pour chaque ligne, et les tris tiennent en mémoire au lieu d'écrire sur le disque. Mêmes lignes, mêmes rangs.
-do $$
-declare x record; def text:=pg_get_functiondef('bcr_stats.rankings_at_v1(date)'::regprocedure);
-begin
- for x in select * from (values
-  (E' and l.age ~ ''^[UO][0-9]{1,2}$''\n ), overall as (',
-   E' and l.age ~ ''^[UO][0-9]{1,2}$''\n ), age_sets as materialized (select player,array_agg(age) ages from ages group by player), overall as ('),
-  (E'  cross join lateral (select '''' age union all select x.age from ages x where x.player=l.player) a\n',
-   E'  left join age_sets x on x.player=l.player\n  cross join lateral unnest(''''::text||coalesce(x.ages,''{}'')) a(age)\n'),
-  (E'  cross join lateral (select '''' age union all select x.age from ages x join ages y on y.age=x.age and y.player=p.partner\n                      where x.player=p.player) a\n',
-   E'  left join age_sets x on x.player=p.player left join age_sets y on y.player=p.partner\n  cross join lateral (select '''' age union all (select unnest(x.ages) intersect select unnest(y.ages))) a\n')) v(o,n) loop
-  if length(def)-length(replace(def,x.o,''))<>length(x.o) then raise exception 'Repère introuvable ou répété dans rankings_at_v1.' using errcode='55000'; end if;
-  def:=replace(def,x.o,x.n);
- end loop;
- execute def;
-end $$;
+-- 6. Avec toutes les provinces, 1 450 noms de tableaux et 8 000 joueurs : chaque place n'est lue qu'une fois pour les âges,
+-- les âges d'un joueur sont regroupés et les paires se joignent en deux étapes (6,6 millions de lignes intermédiaires avant).
+-- Les tris tiennent en mémoire au lieu d'écrire sur le disque. Mêmes lignes, mêmes rangs.
+CREATE OR REPLACE FUNCTION bcr_stats.rankings_at_v1(p_day date)
+ RETURNS TABLE(board text, scope text, area text, age text, rank integer, player text, partner text, rating double precision, rd double precision, matches integer, last_week date)
+ LANGUAGE sql
+ STABLE
+ SET search_path TO 'pg_catalog', 'bcr_stats'
+AS $function$
+ with cur as (
+  select distinct on(player,pool) player,pool,rating,rd,total,period_start
+  from ratings_v2 where period_start<=p_day order by player,pool,period_start desc
+ ), listed as materialized (
+  select ranking_board_v1(c.pool,p.gender) board,c.*,p.province,p.gender
+  from cur c join ranking_players_v1 p using(player)
+  where c.total>=15 and ranking_active_v1(c.period_start,p_day)
+    and exists(select from bcr_app.directory d where d.id_bcr=c.player)
+ ), played as materialized (
+  select distinct player,discipline,jsonb_array_length(roster)/2 per_side from seats_v1
+  where jour between (p_day-interval '12 months')::date and p_day
+ ), ages as materialized (
+  select distinct s.player,l.age from played s
+  join (select discipline,per_side,bcr_app.discipline_v1(discipline,per_side)->>'age' age
+        from (select distinct discipline,per_side from played offset 0) x offset 0) l
+    on l.discipline=s.discipline and l.per_side=s.per_side
+  where l.age ~ '^[UO][0-9]{1,2}$'
+ ), age_sets as materialized (select player,array_agg(age) ages from ages group by player), overall as (
+  select case gender when 'men' then 'OM' else 'OW' end board,player,province,
+    avg(rating) rating,avg(rd) rd,sum(total)::int total,max(period_start) period_start
+  from listed where gender is not null and board is not null group by player,gender,province
+ ), solo as (
+  select board,player,province,rating,rd,total,period_start from listed where board in ('MS','WS')
+  union all select board,player,province,rating,rd,total,period_start from overall
+ ), together as (
+  select pool,player,partner,sum(matches)::int total,max(week) period_start
+  from ranking_pairs_v1 where week<=p_day group by pool,player,partner
+ ), sided as materialized (
+  select t.pool,t.player,t.partner,t.total,t.period_start,a.gender,a.province,a.rating,a.rd
+  from together t join listed a on a.player=t.player and a.pool=t.pool
+  where ranking_active_v1(t.period_start,p_day)
+ ), pairs as (
+  select case when a.pool='mixed' then 'XD' when a.gender='men' and b.gender='men' then 'MD'
+           when a.gender='women' and b.gender='women' then 'WD' end board,
+    a.player,a.partner,a.province pa,b.province pb,(a.rating+b.rating)/2 rating,
+    sqrt(a.rd^2+b.rd^2)/2 rd,a.total,a.period_start
+  from sided a join listed b on b.player=a.partner and b.pool=a.pool
+ ), expanded as (
+  select l.board,g.scope,g.area,a.age,l.player,null::text partner,l.rating,l.rd,l.total,l.period_start
+  from solo l
+  cross join lateral (values ('canada',''),('province',l.province)) g(scope,area)
+  left join age_sets x on x.player=l.player
+  cross join lateral unnest(''::text||coalesce(x.ages,'{}')) a(age)
+  where l.board is not null and g.area is not null
+  union all
+  select p.board,g.scope,g.area,a.age,p.player,p.partner,p.rating,p.rd,p.total,p.period_start
+  from pairs p
+  cross join lateral (select 'canada' scope,'' area union select 'province',x from unnest(array[p.pa,p.pb]) x
+                      where x is not null) g
+  left join age_sets x on x.player=p.player left join age_sets y on y.player=p.partner
+  cross join lateral (select '' age union all (select unnest(x.ages) intersect select unnest(y.ages))) a
+  where p.board is not null
+ )
+ select board,scope,area,age,
+   (row_number() over(partition by board,scope,area,age
+     order by rating desc,rd,total desc,player collate "C",partner collate "C"))::int,
+   player,partner,rating,rd,total,period_start
+ from expanded
+$function$;
 alter function bcr_stats.rated_seats_v2() set enable_mergejoin=off;
 alter function bcr_stats.rated_seats_v2() set work_mem='16MB';
 alter function bcr_stats.refresh_v1() set work_mem='16MB';
