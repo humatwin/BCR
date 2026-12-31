@@ -146,6 +146,10 @@ player_claims accepte linked et withdrawn sans preuve. approved et revoked exige
 
 [74](db/backend/74_light_refresh.sql), [retrait](db/rollback/74_light_refresh.down.sql), [tests](db/tests/74_light_refresh.sql), [comparaison avec l'ancienne actualisation](db/replay/comparer_74.sh). Requiert 68 et 69. L'actualisation n'écrit plus que les lignes différentes (`bcr_stats.sync_rows_v1`), et les cotes repartent de la première semaine modifiée (empreinte par semaine dans `rating_weeks_v2`). Mêmes résultats que 68 dans 18 comparaisons sur 2 700 matchs fictifs. L'ancienne cote v1, lue par aucun écran, se refait la nuit (tâche `cotes-v1`, `refresh_ratings_v1`). Après un changement de formule : `truncate bcr_stats.rating_weeks_v2`, puis `refresh_v1()`.
 
+### 75 et 76, archive dans la cote et vieux tournois compactés (pas encore installées)
+
+[75](db/backend/75_archive_seats.sql) : `refresh_seats_v1` ajoute les places des matchs que seule l'archive porte (tournois reconnus depuis le 2025-09-01), table `bcr_archive.seated`. [76](db/backend/76_compact_results.sql) : `bcr_archive.compact` vide `observations`, `reception`, `resultats` et `participations` des tournois finis depuis 60 jours et identiques dans l'archive, table `bcr_archive.compacted`, trois tâches. Guide, règles et essais : [docs/archive-matchs.md](docs/archive-matchs.md).
+
 **Base locale** : [db/replay](db/replay/README.md) rejoue tout le schéma en trois secondes sur un PostgreSQL jetable.
 
 ## Classements 17

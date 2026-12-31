@@ -68,9 +68,36 @@ Saison 2018-2019 : 53 recherches, 313 tournois, 494 journées, 30 minutes, aucun
 
 Même règle que `publier` : même numéro de membre **et** même nom. Un numéro sous un autre nom n'est jamais relié tout seul. 118 fiches ont ainsi 655 journées à vérifier : souvent un deuxième prénom en plus ou en moins, mais aussi deux personnes de la même famille sous un seul numéro. Il faudra une liste à confirmer dans l'admin.
 
+## Compter les matchs de l'archive dans la cote (75)
+
+[75](../db/backend/75_archive_seats.sql), [retrait](../db/rollback/75_archive_seats.down.sql), [tests](../db/tests/75_archive_seats.sql). Requiert [74](../db/backend/74_light_refresh.sql).
+
+La cote n'est juste entre provinces que si les matchs de toutes les fédérations comptent ([mesures](etape-10-cotes.md)). Par le circuit actuel (`observations`, `reception`, `resultats`, `participations`), chaque match prend environ 6 500 octets, plus ses places. Depuis l'archive, il ne prend que ses places.
+
+- Mêmes règles que le circuit actuel : tournoi reconnu, deux ou quatre joueurs avec un numéro de membre et une fiche, score complet et valide, aucun forfait.
+- Une nouvelle fiche suit les règles de `rapprocher_historique`. Deux noms pour un numéro, ou deux numéros provinciaux pour un nom : le match attend. Le compte est dans `bcr_archive.seated` (`held`).
+- Un match déjà intégré par le circuit actuel n'est jamais compté deux fois. Une contradiction relevée par ce circuit reste respectée.
+- Un match sans jour publié (72) compte au premier jour de son tournoi.
+- Un tournoi n'est relu que s'il a changé.
+
+Vérifié en local : les mêmes 2 719 matchs fictifs, par le circuit actuel, par l'archive seule ou moitié-moitié, donnent des places, cotes, classements, divisions et jalons identiques ([comparer_75.sh](../db/replay/comparer_75.sh)).
+
+## Vider les copies lourdes des vieux tournois (76)
+
+[76](../db/backend/76_compact_results.sql), [retrait](../db/rollback/76_compact_results.down.sql), [tests](../db/tests/76_compact_results.sql).
+
+Chaque nuit, `bcr_archive.compact(40)` vide les tables lourdes des tournois finis depuis plus de 60 jours, mais seulement si l'archive porte exactement les mêmes résultats, les mêmes fiches et tous les autres matchs vus. Au moindre écart, le tournoi reste tel quel et la raison est notée dans `bcr_archive.compacted`.
+
+Les écrans lisent ensuite l'archive pour les matchs non publiés et les tours. Vérifié en local : journées, tableaux, état du tournoi, matchs du mois, page d'un match, places et cotes identiques avant et après.
+
+**Le compactage efface des lignes.** L'archive permet de tout relire, mais pas de recréer les anciennes versions d'une observation (une étiquette de tour ou une durée corrigée ensuite).
+
+Tâches ajoutées par 76 : `archive` (lecture, une page par seconde, seulement s'il y a de quoi lire), `archive-semaine` (mardi, tournois finis la semaine d'avant), `archive-compactage` (nuit).
+
 ## Reste à faire
 
-1. Finir la lecture des saisons depuis 2009-2010, puis de septembre à décembre 2026 (tournois hors cote compris).
-2. Brancher l'app sur `bcr_history_v1` et `bcr_head_to_head_v2` (travail du frontend, sur demande de JN).
-3. Décider si les matchs des tableaux de la saison en cours comptent pour la cote.
-4. Production : après accord de JN sur une carte de décision.
+1. Installer 68, 74, 75 et 76 sur le staging, puis refaire les mesures de justesse, de durée et de taille.
+2. Finir la lecture des saisons depuis 2009-2010, puis de septembre à décembre 2026 (tournois hors cote compris).
+3. Liste, pour l'administrateur, des fiches dont le numéro porte un autre nom dans l'archive (118 au premier relevé).
+4. Brancher l'app sur `bcr_history_v1` et `bcr_head_to_head_v2` (travail du frontend, sur demande de JN).
+5. Production : après accord de JN sur une carte de décision.

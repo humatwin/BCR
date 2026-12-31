@@ -24,6 +24,8 @@
 
 **2026-12-31, migration 74** (actualisation allégée) : écrite et testée en local, pas encore installée (Supabase attend la confirmation de JN pour 68, requise avant). Mesures sur le staging avant 74 : 190 s par actualisation, dont 86 s à réécrire toutes les places. Tables du staging compactées le même jour (`vacuum full`, sans perte) : 560 Mo à 273 Mo. Les tableaux des saisons 2018-2019, 2025-2026 et 2026-2027 sont lus : 144 707 matchs dans l'archive, aucun échec.
 
+**2026-12-31, migrations 75 et 76** : écrites et testées en local, pas encore installées. 75 compte les matchs de toutes les provinces depuis l'archive ; 76 vide les copies lourdes des vieux tournois. Suites, retraits et réinstallations réussis sur la base locale rejouée ([guide](docs/archive-matchs.md)).
+
 **Backend branch** `dev/backend`. Production is read-only. Staging uses disposable fixtures only. Never replay the historical import in production.
 
 ## Inscriptions bloquées • 2026-12-25
