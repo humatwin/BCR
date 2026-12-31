@@ -77,41 +77,76 @@ final class LowCameraTests: XCTestCase {
             .review(scene.dots,sampled:scene.dots.count)
     }
 
-    /// Caméra haute : un coup manqué ne doit plus inverser les joueurs jusqu'à la fin de l'échange.
-    func testMissedShotDoesNotSwapTheFollowingPlayers() throws {
+    /// Caméra haute, joueurs visibles des deux côtés. `hidden` : coup dont le volant n'est pas suivi.
+    private func highRally(serverNear: Bool, hidden: Int? = nil) throws -> (shots: [Shot], hits: [(time: Double, near: Bool)]) {
         let view = View(height:6,depth:24,focal:1.4,aspect:aspect)
+        let shots = rally(at:3,serverNear:serverNear), scene = scene([shots],view:view)
+        let camera = try XCTUnwrap(CourtCamera(map:XCTUnwrap(CourtMap(view.corners)),aspect:aspect))
+        XCTAssertFalse(camera.isLow)
+        let players = scene.players.map { frame in
+            PlayerFrame(time:frame.time,feet:frame.feet+[FloorPoint(shots.first { !$0.near && $0.time >= frame.time }?.x ?? 3.05,3.2)])
+        }
+        let dots = scene.dots.filter { dot in hidden.map { abs(dot.time-shots[$0].time) > 0.24 } ?? true }
+        let flights = LowCamera(camera:camera,aspect:aspect,scale:scale(view),players:players)
+        let hits = flights.rally(dots,end:dots.count-1,rested:true,server:nil,net:try .load())
+        return (shots,hits.map { (dots[$0.index].time,$0.near) })
+    }
+
+    /// Chaque frappe visible est trouvée, au bon joueur, sans ajout au milieu d'un vol.
+    func testLearnedContactsFollowTheRally() throws {
         for serverNear in [true,false] {
-            let shots = rally(at:3,serverNear:serverNear), scene = scene([shots],view:view)
-            let camera = try XCTUnwrap(CourtCamera(map:XCTUnwrap(CourtMap(view.corners)),aspect:aspect))
-            XCTAssertFalse(camera.isLow)
-            // Le joueur éloigné est visible et se place, lui aussi, sur ses frappes.
-            let players = scene.players.map { frame in
-                PlayerFrame(time:frame.time,feet:frame.feet+[FloorPoint(shots.first { !$0.near && $0.time >= frame.time }?.x ?? 3.05,3.2)])
+            let (shots,hits) = try highRally(serverNear:serverNear)
+            for hit in hits {
+                let shot = try XCTUnwrap(shots.min { abs($0.time-hit.time) < abs($1.time-hit.time) })
+                XCTAssertEqual(hit.time,shot.time,accuracy:0.2)
+                XCTAssertEqual(hit.near,shot.near,"\(shot.time)")
             }
-            let flights = LowCamera(camera:camera,aspect:aspect,scale:scale(view),players:players)
-            let hits = shots.dropLast().map { shot in
-                scene.dots.indices.min { abs(scene.dots[$0].time-shot.time) < abs(scene.dots[$1].time-shot.time) }!
-            }
-            // Le troisième coup est manqué : l'ancien moteur aurait continué d'alterner.
-            let kept = hits.indices.filter { $0 != 2 }, guess = kept.indices.map { $0.isMultiple(of:2) == serverNear }
-            let near = flights.sides(scene.dots,hits:kept.map { hits[$0] },guess:guess,server:serverNear)
-            XCTAssertEqual(near,kept.map { shots[$0].near })
-            XCTAssertNotEqual(near,guess)
-            let found = try XCTUnwrap(flights.missing(scene.dots,from:hits[1],to:hits[3],near:serverNear))
-            XCTAssertEqual(scene.dots[found].time,shots[2].time,accuracy:0.1)
+            XCTAssertGreaterThanOrEqual(hits.count,shots.count-2)
+            XCTAssertLessThanOrEqual(hits.count,shots.count)
         }
     }
 
-    /// Sans coup manqué, la recherche n'invente rien au milieu d'un vol.
-    func testNoShotIsAddedInsideASingleFlight() throws {
-        let view = View(height:6,depth:24,focal:1.4,aspect:aspect)
-        let shots = rally(at:3,serverNear:true), scene = scene([shots],view:view)
+    /// Un coup caché ne doit pas inverser les joueurs jusqu'à la fin de l'échange.
+    func testMissedShotDoesNotSwapTheFollowingPlayers() throws {
+        for serverNear in [true,false] {
+            let (shots,hits) = try highRally(serverNear:serverNear,hidden:2)
+            for shot in shots[3...4] {
+                let hit = try XCTUnwrap(hits.first { abs($0.time-shot.time) < 0.2 },"\(shot.time)")
+                XCTAssertEqual(hit.near,shot.near,"\(shot.time)")
+            }
+        }
+    }
+
+    /// Après le même lob adverse, la forme du vol distingue un dégagé, un smash et un amorti.
+    func testFlightShapeNamesTheShot() throws {
+        let view = View(height:6,depth:24,focal:1.4,aspect:aspect), classifier = try StrokeClassifier.load()
         let camera = try XCTUnwrap(CourtCamera(map:XCTUnwrap(CourtMap(view.corners)),aspect:aspect))
-        let flights = LowCamera(camera:camera,aspect:aspect,scale:scale(view),players:scene.players)
-        let from = try XCTUnwrap(scene.dots.firstIndex { $0.time > shots[1].time+0.02 })
-        let to = try XCTUnwrap(scene.dots.lastIndex { $0.time < shots[2].time-0.02 })
-        XCTAssertNil(flights.missing(scene.dots,from:from,to:to,near:true))
-        XCTAssertNil(flights.missing(scene.dots,from:from,to:to,near:false))
+        let flights = LowCamera(camera:camera,aspect:aspect,scale:scale(view),players:[])
+        func shot(_ total: Double, to: FloorPoint, from high: Double, down low: Double, near: Bool) -> RallyTag.Shot {
+            let hitter = FloorPoint(3,near ? 11.8 : 1.6), opponent = FloorPoint(3.6,near ? 4.6 : 8.8)
+            var run = [ShuttleDot]()
+            func fly(at start: Double, for t: Double, _ a: FloorPoint, _ b: FloorPoint, _ ha: Double, _ hb: Double) {
+                let frames = Int(t*30)
+                for k in 0..<frames {
+                    let u = Double(k)/Double(frames), p = a+(b-a)*(1-exp(-1.2*u))/(1-exp(-1.2))
+                    run.append(ShuttleDot(time:start+u*t,image:view.image(p.x,p.y,ha+(hb-ha)*u+4*t*t*u*(1-u)),confidence:0.9))
+                }
+            }
+            fly(at:0,for:1.4,opponent,hitter,0.5,high)
+            let hit = run.count
+            fly(at:1.4,for:total,hitter,to,high,low)
+            run.append(ShuttleDot(time:1.4+total,image:view.image(to.x,to.y,low),confidence:0.9))
+            let shape = flights.shape(run,from:hit,to:run.count-1,hitter,to)
+            XCTAssertEqual(shape[0],high,accuracy:0.05)
+            return classifier.predict(flight:total,from:hitter,to:to,incoming:1.4,previous:opponent,receiver:true,last:false,
+                                      shape:shape,before:flights.shape(run,from:0,to:hit,opponent,hitter))
+        }
+        for near in [true,false] {
+            func depth(_ y: Double) -> Double { near ? y : 13.4-y }
+            XCTAssertEqual(shot(1.4,to:FloorPoint(2,depth(1)),from:2.5,down:2.3,near:near),.clear)
+            XCTAssertEqual(shot(0.45,to:FloorPoint(1.8,depth(3.2)),from:2.7,down:0.8,near:near),.smash)
+            XCTAssertEqual(shot(0.9,to:FloorPoint(2,depth(4.8)),from:2.5,down:0.8,near:near),.drop)
+        }
     }
 
     /// Coins placés à la main, un peu de travers : assez pour le sens des vols, pas pour mesurer une hauteur.

@@ -1,5 +1,9 @@
 # BCR handoff • 2026-12-20
 
+## Analyste IA · frappes et coups appris · 30 décembre 2026
+
+Demande de JN : une analyse beaucoup plus juste. Sur la branche `claude/project-thread-5vn60h`, pas encore dans `dev/frontend`. En simple filmé de haut, deux petits réseaux repèrent les frappes et nomment les coups. Sur 819 coups de matchs non vus à l’apprentissage : bon joueur 619 → 710, bien nommés 299 → 510, coups en trop 36 → 43. Sur un match filmé en direct, jamais utilisé : 93 → 112 coups au bon joueur sur 118, coups inventés 1 → 5, aucun faux gagnant. Caméra basse et double inchangés. Pas encore essayé sur iPhone. Mesures et limites : [ANALYSTE.md](ios/ANALYSTE.md).
+
 ## Analyste IA · bon joueur en simple · 30 décembre 2026
 
 Demande de JN : trop de coups donnés au mauvais joueur. Cause : un coup manqué inversait les joueurs jusqu’à la fin de l’échange. L’échange est maintenant résolu en entier, puis le coup oublié est recherché. Contrôle à l’aveugle, 106 coups d’échanges tirés au hasard : caméra haute, bon joueur 42 sur 52 → 54 sur 58 ; caméra basse, 28 sur 34 → 29 sur 34, avec une frappe inventée de plus. 93 gagnants justes et aucun faux, inchangé, sur le match en caméra haute. Sur les 333 coups annotés de trois autres vidéos, bon joueur 85 % → 95 %, F1 83,1 → 85,6, mais coups en trop 19 → 32 et deux gagnants de moins, sans aucun faux. Plus de la moitié de ces coups en trop sont de vrais coups mal datés : à 0,5 s près, 6 → 11. Sur 486 autres coups, jamais utilisés pour régler, bon joueur 84 % → 91 %, coups en trop 22 → 31. JN a choisi de garder la correction après avoir vu ce recul. 254 tests réussis sur simulateur, compilation Release réussie ; rien d’essayé sur iPhone. Fusionné dans `dev/frontend` le 30 décembre avec l’accord de JN ; pas encore dans une build. Voir `ios/ANALYSTE.md`, « Bon joueur en simple ».

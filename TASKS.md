@@ -1,5 +1,13 @@
 # Work queue
 
+## Analyste IA · frappes et coups appris · 30 décembre 2026
+
+- [x] Chercher les projets et jeux de données existants, avec leur licence.
+- [x] Apprendre à repérer les frappes et à nommer les coups, mesuré sur des matchs non vus.
+- [ ] Accord de JN avant la fusion dans `dev/frontend`.
+- [ ] Apprendre sur d’autres matchs de FineBadminton-20K (téléchargement à autoriser par JN), puis réduire les coups en trop après la fin de l’échange.
+- [ ] Relever à l’œil les types de coups d’un match de club, pour les contrôler hors des vidéos télévisées.
+
 ## Analyste IA · bon joueur en simple · 30 décembre 2026
 
 - [x] Résoudre les frappeurs sur l’échange entier et retrouver le coup oublié, avec un contrôle à l’aveugle avant et après.

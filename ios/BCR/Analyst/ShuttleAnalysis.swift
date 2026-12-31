@@ -726,13 +726,19 @@ struct ShuttleAnalysis {
                 if let pending { sequences.append(resolved(pending,before:nil)) }
                 pending = nil
             }
-            if (!regular && !gap.isEmpty) || (i > 0 && interveningPlay(gap)) {
+            if (!regular && !gap.isEmpty) || interveningPlay(gap) {
                 let next = start.map { AutoStroke(time:$0.time,mine:$0.near == setup.isNear(at:$0.time),shot:.serve) }
                 let fragments = try reviewFlights(gap,sampled:gap.count,following:next).sequences
                 // En match continu, une remise isolée ou un ramassage
                 // ne justifie pas un point. Un vol soutenu non résolu
                 // interdit néanmoins la liaison au service suivant.
-                let games = fragments.filter { !regular || $0.strokes.count >= 3 || $0.strokes.first?.shot == .serve }
+                // Avant le premier service reconnu, écarter l'échauffement : garder les
+                // seuls échanges soutenus qui le précèdent de peu.
+                let games = fragments.filter { game in
+                    if !regular { return true }
+                    if i == 0, let start { return game.strokes.count >= 4 && start.time-game.end < 90 }
+                    return game.strokes.count >= 3 || game.strokes.first?.shot == .serve
+                }
                 if !regular || !games.isEmpty || flight(gap) >= 1.2 {
                     if let pending { sequences.append(resolved(pending,before:nil)) }
                     pending = nil
@@ -969,6 +975,67 @@ struct ShuttleAnalysis {
             guard !strokes.isEmpty else { return nil }
             return Detection(rally:AutoRally(strokes:strokes,end:run[end].time,finish:.unknown),serve:nil,tentativeFinish:.unknown)
         }
+        let contacts = flights.map { flights in
+            flights.rally(run,end:end,rested:rested,server:start.map(\.near),net:classifier).map { hit in
+                if let start, hit.index == 0 {
+                    return Contact(index:0,foot:start.foot,strength:0,service:true,receiverOnly:start.receiverOnly)
+                }
+                return Contact(index:hit.index,foot:hit.foot,strength:0,service:hit.service)
+            }
+        } ?? contacts(run,end:end,start:start,rested:rested,continuous:continuous)
+        guard let last = contacts.last else { return nil }
+        let finish = landing == nil ? AutoRally.Finish.unknown : outcome(run,hit:last.index,end:end,near:last.near)
+        let strokes = contacts.indices.map { i -> AutoStroke in
+            let hit = contacts[i]
+            let time = i == 0 ? start?.time ?? run[hit.index].time : run[hit.index].time
+            let next = i+1 < contacts.count ? contacts[i+1] : nil
+            let prev = i > 0 && !contacts[i-1].receiverOnly ? contacts[i-1] : nil
+            let until = next?.index ?? end
+            var shot: RallyTag.Shot = .unknown
+            if hit.service { shot = .serve }
+            else if let flights {
+                let to = next?.foot ?? flights.foot(near:!hit.near)
+                shot = classifier.predict(flight:run[until].time-time,from:hit.foot,to:to,
+                                          incoming:prev.map { time-run[$0.index].time },previous:prev?.foot,
+                                          receiver:next.map { $0.near != hit.near } ?? false,last:next == nil,
+                                          shape:flights.shape(run,from:hit.index,to:until,hit.foot,to),
+                                          before:flights.shape(run,from:prev?.index ?? hit.index,to:hit.index,prev?.foot ?? hit.foot,hit.foot))
+            }
+            else if let next, next.near != hit.near {
+                let dt = run[until].time-time
+                let incoming = prev.map { time-run[$0.index].time }
+                let rise = (run[hit.index].image.y-(run[hit.index...until].map(\.image.y).min() ?? 0))*scale.y
+                if rise > 160 && dt > 1.08 && abs(next.foot.y-6.7) > 3.8 {
+                    shot = abs(hit.foot.y-6.7) > 4.6 ? .clear : .lift
+                } else {
+                    shot = classifier.predict(flight:dt,from:hit.foot,to:next.foot,
+                                              incoming:incoming,previous:prev?.foot)
+                }
+            } else if next == nil && finish != .unknown {
+                // Dernier coup sans receveur. Seules les signatures franches sont classées.
+                let dt = run[until].time-time
+                let depth = abs(hit.foot.y-6.7)
+                let rise = (run[hit.index].image.y-(run[hit.index...until].map(\.image.y).min() ?? 0))*scale.y
+                if rise > 145 && dt > 1.05 { shot = depth > 4.4 ? .clear : .lift }
+                else if depth < 2.6 && dt < 1 && rise < 95 { shot = .net }
+                else if depth > 4 && rise < 80 {
+                    let first = run[hit.index+1]
+                    let speed = simd_length((first.image-run[hit.index].image)*scale)/(first.time-time)
+                    if dt < 0.72 || (finish == .net && speed > 1250) { shot = .smash }
+                }
+            }
+            return AutoStroke(time:time,mine:hit.near == setup.isNear(at:time),shot:shot)
+        }
+        let serve = start != nil || reliableServe(contacts,run:run,landing:landing) ? strokes.first : nil
+        guard contacts.count > 1 || finish != .unknown || serve != nil else { return nil }
+        let tentative = landing != nil && finish == .unknown
+            ? outcome(run,hit:last.index,end:end,near:last.near,withServe:true) : .unknown
+        return Detection(rally:AutoRally(strokes:strokes,end:run[end].time,finish:finish),
+                         serve:serve,tentativeFinish:tentative)
+    }
+
+    /// Contacts choisis un par un, en double ou sans perspective exploitable.
+    private func contacts(_ run: [ShuttleDot], end: Int, start: ServiceStart?, rested: Bool, continuous: Bool) -> [Contact] {
         var contacts: [Contact] = []
         if let start {
             contacts.append(Contact(index:0,foot:start.foot,strength:0,service:true,receiverOnly:start.receiverOnly))
@@ -1036,68 +1103,7 @@ struct ShuttleAnalysis {
                 if best.strength > prior.strength { contacts[contacts.count-1] = best }
             } else { contacts.append(best) }
         }
-        if let flights { contacts = attributed(contacts,run:run,flights:flights,server:start.map(\.near)) }
-        guard let last = contacts.last else { return nil }
-        let finish = landing == nil ? AutoRally.Finish.unknown : outcome(run,hit:last.index,end:end,near:last.near)
-        let strokes = contacts.indices.map { i -> AutoStroke in
-            let hit = contacts[i]
-            let time = i == 0 ? start?.time ?? run[hit.index].time : run[hit.index].time
-            let next = i+1 < contacts.count ? contacts[i+1] : nil
-            let prev = i > 0 && !contacts[i-1].receiverOnly ? contacts[i-1] : nil
-            let until = next?.index ?? end
-            var shot: RallyTag.Shot = .unknown
-            if hit.service { shot = .serve }
-            else if let next, next.near != hit.near {
-                let dt = run[until].time-time
-                let incoming = prev.map { time-run[$0.index].time }
-                let rise = (run[hit.index].image.y-(run[hit.index...until].map(\.image.y).min() ?? 0))*scale.y
-                if rise > 160 && dt > 1.08 && abs(next.foot.y-6.7) > 3.8 {
-                    shot = abs(hit.foot.y-6.7) > 4.6 ? .clear : .lift
-                } else {
-                    shot = classifier.predict(flight:dt,from:hit.foot,to:next.foot,
-                                              incoming:incoming,previous:prev?.foot)
-                }
-            } else if next == nil && finish != .unknown {
-                // Dernier coup sans receveur. Seules les signatures franches sont classées.
-                let dt = run[until].time-time
-                let depth = abs(hit.foot.y-6.7)
-                let rise = (run[hit.index].image.y-(run[hit.index...until].map(\.image.y).min() ?? 0))*scale.y
-                if rise > 145 && dt > 1.05 { shot = depth > 4.4 ? .clear : .lift }
-                else if depth < 2.6 && dt < 1 && rise < 95 { shot = .net }
-                else if depth > 4 && rise < 80 {
-                    let first = run[hit.index+1]
-                    let speed = simd_length((first.image-run[hit.index].image)*scale)/(first.time-time)
-                    if dt < 0.72 || (finish == .net && speed > 1250) { shot = .smash }
-                }
-            }
-            return AutoStroke(time:time,mine:hit.near == setup.isNear(at:time),shot:shot)
-        }
-        let serve = start != nil || reliableServe(contacts,run:run,landing:landing) ? strokes.first : nil
-        guard contacts.count > 1 || finish != .unknown || serve != nil else { return nil }
-        let tentative = landing != nil && finish == .unknown
-            ? outcome(run,hit:last.index,end:end,near:last.near,withServe:true) : .unknown
-        return Detection(rally:AutoRally(strokes:strokes,end:run[end].time,finish:finish),
-                         serve:serve,tentativeFinish:tentative)
-    }
-
-    /// Reprendre les frappeurs sur l'échange entier, puis chercher les coups adverses oubliés.
-    private func attributed(_ contacts: [Contact], run: [ShuttleDot], flights: LowCamera, server: Bool?) -> [Contact] {
-        guard contacts.count > 1 else { return contacts }
-        let near = flights.sides(run,hits:contacts.map(\.index),guess:contacts.map(\.near),server:server)
-        var result = [Contact]()
-        for (hit,near) in zip(contacts,near) {
-            var hit = hit
-            if hit.near != near && !hit.receiverOnly {
-                hit = Contact(index:hit.index,foot:flights.foot(at:run[hit.index].time,near:near),
-                              strength:hit.strength,service:hit.service)
-            }
-            if let last = result.last, last.near == hit.near,
-               let i = flights.missing(run,from:last.index,to:hit.index,near:!hit.near) {
-                result.append(Contact(index:i,foot:flights.foot(at:run[i].time,near:!hit.near),strength:0,service:false))
-            }
-            result.append(hit)
-        }
-        return result
+        return contacts
     }
 
     /// Un simple premier contact ne suffit pas. Vérifier le départ à l'arrêt,

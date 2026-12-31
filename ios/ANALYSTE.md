@@ -38,6 +38,54 @@ Volant seul, F1 à 12 pixels sur huit extraits de raw_data2 : tremblée 43,6 →
 
 **Limites.** Les déformations d’essai simulent un mouvement de caméra, pas un vrai changement de position ni le flou de bougé. Caméra au ras du sol, ou coin à plus de 15 % hors du cadre : placement impossible. Environ un coup sur quatre manque encore même sur un bon plan, surtout du côté éloigné, et beaucoup de coups trouvés restent sans type. Sur Mac, une vidéo tremblée demande nettement plus de calcul qu’un plan fixe. Durée sur iPhone réel non mesurée.
 
+## Frappes et coups appris · 30 décembre 2026
+
+Demande de JN : une analyse beaucoup plus juste, en s’appuyant sur les projets existants ou en améliorant l’outil. Simple filmé de haut seulement (caméra à 3 m ou plus). Aucune dépendance ni coût ajouté, tout reste sur l’iPhone. Remplace `sides` et `missing` de la section suivante.
+
+**Projets regardés.** [BST](https://github.com/Va6lue/BST-Badminton-Stroke-type-Transformer) (MIT, nomme le coup mais suppose la frappe déjà repérée et demande le squelette complet des joueurs), [E2E-Spot](https://github.com/jhong93/spot) (BSD, à réentraîner sur la vidéo), [T-DEED](https://github.com/arturxe2/T-DEED) (GPL, écarté), [F3Set](https://github.com/F3Set/F3Set) (sans licence, écarté), [Good-Badminton](https://github.com/dybtom/Good-Badminton) (Apache 2.0) et [ShuttleSense](https://github.com/Mist10148/ShuttleSense) (MIT), non essayés. Aucun ne s’intègre tel quel. Idée retenue : apprendre à reconnaître la frappe dans la trajectoire au lieu de la chercher par seuils.
+
+**Ce qui faisait perdre des coups.** Le volant était vu, mais la cassure ne passait pas un seuil fixe, ou le choix fait coup par coup l’écartait. Les cassures possibles contiennent 89 à 96 % des vrais coups. De plus, tout échange joué avant le premier service reconnu était ignoré.
+
+**Correction.**
+
+- `LowCamera.rally` : un petit réseau note chaque cassure (rien, joueur proche, joueur éloigné) d’après les vitesses avant et après, la hauteur du volant et la portée des joueurs. La meilleure suite de frappes est ensuite choisie sur l’échange entier, avec le sens des vols.
+- `LowCamera.shape` et `StrokeClassifier` : un second réseau nomme le coup d’après la hauteur et la vitesse du volant en mètres, en plus des six mesures d’avant. Sous 50 % de confiance, le coup reste sans nom.
+- `reviewMatch` : un échange d’au moins quatre frappes, joué moins de 90 s avant le premier service reconnu, est gardé.
+- Les deux réseaux sont dans `AnalystShots.json` (`contacts`, `flights`) : 141 Ko au lieu de 30.
+
+**Apprentissage.** 819 coups annotés de [FineBadminton-20K](https://huggingface.co/datasets/iLearn-Lab/Finebadminton-20K) (Apache 2.0), matchs 0013, 0016 et 0018, avec les cinq cadrages des extraits. Les « push shots » annotés comptent comme des lobs : 1,2 s de vol et 3,2 m de haut en médiane. Aucune image, vidéo ou annotation dans le dépôt. Les vidéos de club n’ont servi à aucun apprentissage.
+
+**Mesure sur match non vu.** Chaque match est analysé par des réseaux appris sur les deux autres. Coup trouvé à 0,5 s près :
+
+| 819 coups, trois matchs | Avant le 30 décembre | Bon joueur | Appris |
+|---|---:|---:|---:|
+| Coups trouvés | 608 | 665 | **736** |
+| Donnés au bon joueur | 514 | 619 | **710** |
+| Coups en trop | 25 | 36 | 43 |
+| Coups bien nommés | n. m. | 299 sur 483 nommés (62 %) | **510 sur 631 nommés (81 %)** |
+| Gagnants justes / faux, 0016 et 0018 | 58 / 0 | 56 / 0 | 58 / 0 |
+
+Les réglages communs (taille des réseaux, équilibre entre oublis et ajouts) ont été choisis sur ces mêmes trois matchs : ces chiffres sont donc un peu favorables. Le contrôle suivant ne l’est pas.
+
+**Match jamais utilisé pour apprendre ni régler** (Bianchini – Agustino, filmé en direct, réseaux livrés) :
+
+| | Bon joueur | Appris |
+|---|---:|---:|
+| Contrôle à l’aveugle, 69 coups : trouvés / inventés | 58 / 0 | **67 / 3** |
+| Contrôle à l’aveugle : bon joueur | 54 | **66** |
+| Ancien contrôle, 49 coups : trouvés / inventés | 41 / 1 | **46 / 2** |
+| Ancien contrôle : bon joueur | 39 | **46** |
+| Gagnants justes / faux | 93 / 0 | 94 / 0 |
+| Points du tableau sans échange trouvé | 2 | 0 |
+| Points coupés en deux échanges ou plus | 5 | 7 |
+| Premier coup donné au serveur du tableau | 112 sur 118 | 116 sur 120 |
+
+**Ce qui recule.** Plus de coups en trop : sur les 333 coups des extraits à 0,2 s près, 32 → 49, dont 29 sont de vrais coups datés trop tôt ou trop tard. Le F1 y passe de 85,6 à 84,5 sur le plan d’origine, et de 86,1 à 83,5 trépied déplacé. Environ la moitié des coups en trop à 0,5 s près arrivent après la dernière frappe de l’échange.
+
+**Essais non retenus.** Le même réseau en caméra basse (coups du contrôle de DeRaj – Bianchini donnés au bon joueur : 29 → 15) ; des entrées sur la fin de l’échange ; des étiquettes plus serrées dans le temps ; des seuils plus bas sans réseau (742 coups trouvés, mais 211 en trop).
+
+**Limites.** Caméra basse et double inchangés, au coup près pour les quatre vidéos basses. Le type de coup n’a pas de contrôle sur un match de club : aucun n’est annoté. Rien d’essayé sur iPhone. Le jeu complet compte 70 matchs et 20 757 coups : apprendre sur plus de matchs est la suite la plus prometteuse. Tests : `LowCameraTests`.
+
 ## Bon joueur en simple · 30 décembre 2026
 
 Demande de JN : environ un coup sur quatre était encore donné au mauvais joueur. Moteur de l’app seulement (`LowCamera`, `ShuttleAnalysis`). Aucun réseau, donnée, dépendance ou coût ajouté.

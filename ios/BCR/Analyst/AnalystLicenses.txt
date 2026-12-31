@@ -356,3 +356,11 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+FineBadminton-20K · https://huggingface.co/datasets/iLearn-Lab/Finebadminton-20K
+Apache License 2.0 · https://www.apache.org/licenses/LICENSE-2.0
+
+He et al., "FineBadminton: A Multi-Level Dataset for Fine-Grained Badminton Video
+Understanding", ACM Multimedia 2025. Hit annotations from three matches were used to
+train the shot detection and shot naming weights in AnalystShots.json. No annotation,
+image or video from the dataset is included.
