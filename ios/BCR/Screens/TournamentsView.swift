@@ -59,8 +59,11 @@ struct TournamentsView: View {
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.interactively)
             .refreshable {
-                await lives.refresh()
-                if !favoritesOnly { await store.load(query: query, scope: scope) }
+                // Tâche à part : SwiftUI annule l'actualisation quand le chargement remplace la liste.
+                await Task {
+                    await lives.refresh()
+                    if !favoritesOnly { await store.load(query: query, scope: scope) }
+                }.value
             }
             .bcrRootScreen()
         }
@@ -287,8 +290,11 @@ struct TournamentDetailView: View {
         }
         .scrollIndicators(.hidden)
         .refreshable {
-            await lives.refresh()
-            await store.load()
+            // Tâche à part : SwiftUI annule l'actualisation quand le chargement remplace la fiche.
+            await Task {
+                await lives.refresh()
+                await store.load()
+            }.value
         }
         .bcrPushedScreen("event.screen")
         .toolbar {
