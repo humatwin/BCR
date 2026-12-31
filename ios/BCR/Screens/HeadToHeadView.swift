@@ -140,7 +140,8 @@ struct HeadToHeadView: View {
             .padding(.vertical, Brand.Space.lg)
         }
         .scrollIndicators(.hidden)
-        .refreshable { await store.load() }
+        // Tâche à part : SwiftUI annule l'actualisation quand le chargement remplace l'écran.
+        .refreshable { await Task { await store.load() }.value }
         .bcrPushedScreen("h2h.screen")
         .task { await store.loadIfNeeded() }
     }

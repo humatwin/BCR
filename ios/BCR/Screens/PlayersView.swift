@@ -210,10 +210,13 @@ struct PlayerProfileView: View {
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.immediately)
         .refreshable {
-            opponents.reset()
-            matchHistory.reset()
-            if personal { await account.refreshMe() }
-            await store.load()
+            // Tâche à part : SwiftUI annule l'actualisation quand le chargement remplace la fiche.
+            await Task {
+                opponents.reset()
+                matchHistory.reset()
+                if personal { await account.refreshMe() }
+                await store.load()
+            }.value
         }
         .bcrPushedScreen(personal ? "tab.me" : "player.screen")
         .toolbar {
