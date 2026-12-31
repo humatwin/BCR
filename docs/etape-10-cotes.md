@@ -88,3 +88,13 @@ Réponse `{"ok":true,"event":"…","action":"include","applies_at_next_refresh":
 - Noms d'organisateurs réels non lus. Un tournoi reconnu à tort par le mot « ABC » peut être exclu par l'administrateur.
 - La fiche publique ne porte pas de champ `provisional` explicite (seulement `matches`) pour ne pas réécrire `bcr_profile_v1` ; la règle est `matches < 15`.
 - Aucun test HTTP réel.
+
+## Équité entre provinces • 2026-12-31 (migration 67, non installée)
+
+Question de JN : les ABC n'existent qu'au Québec, la cote est-elle juste partout ? Lecture de la production, sans écriture :
+
+- Règle : Badminton Québec compte (ABC et Junior), aucune autre fédération provinciale. Dix tournois de l'Ontario, de la C.-B., de l'Alberta, du Manitoba et de l'Î.-P.-É. (décembre 2026, environ 2 000 matchs) restent en attente. Ceux de la saison 2025-2026 n'ont jamais été lus : la reprise de l'historique ne lit que les tournois reconnus.
+- Simple, matchs Québec contre hors Québec entre joueurs d'au moins 8 matchs cotés (340 matchs) : 46,5 % de victoires pour le Québec, contre environ 58 % attendues par la cote, sans tenir compte de l'incertitude des cotes. À confirmer avec un groupe témoin.
+- Joueurs cotés en simple ayant 15 matchs : Québec 33 %, Ontario 22 %, C.-B. 10 %, Alberta 8 %.
+
+La [migration 67](../db/backend/67_provincial_events.sql) ([retrait](../db/rollback/67_provincial_events.down.sql), [suite](../db/tests/67_provincial_events.sql)) reconnaît chaque fédération par son nom exact, organisme `provincial`. Clubs, circuits privés et échelles restent en attente partout. Elle ne corrige pas à elle seule l'écart mesuré : le départ de tous à 1500, quel que soit le niveau du tableau, est à simuler.

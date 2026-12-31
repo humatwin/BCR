@@ -48,8 +48,8 @@ select pg_temp.check_ok(bcr_app.rating_body_rule('2026 YONEX Canadian Internatio
 select pg_temp.check_ok(bcr_app.rating_body_rule('2026 YONEX Manitoba Junior Elite','Badminton Canada')='canada','Badminton Canada');
 select pg_temp.check_ok(bcr_app.rating_body_rule('Junior 4 - Lachine','Badminton Québec')='quebec'
   and bcr_app.rating_body_rule('ABC 1 - Sherbrooke','Québec')='quebec' and bcr_app.rating_body_rule('Escale double','RSEQ-Mauricie')='rseq','Québec et RSEQ');
-select pg_temp.check_ok(bcr_app.rating_body_rule('2026 Island Open','Badminton BC') is null
-  and bcr_app.rating_body_rule('KCBC Ladder','K.C. Badminton Club') is null,'autres organisateurs exclus');
+select pg_temp.check_ok(-- Badminton BC compte depuis la migration 67 (suite 67).
+   bcr_app.rating_body_rule('KCBC Ladder','K.C. Badminton Club') is null,'autres organisateurs exclus');
 
 -- 2. Lecteur de la recherche.
 create temporary table pg_temp.search_html as select
