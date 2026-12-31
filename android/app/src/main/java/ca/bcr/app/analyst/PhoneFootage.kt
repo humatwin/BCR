@@ -241,7 +241,7 @@ private class PhoneFootage(
          * Images du fond. Avec les neuf de l’iPhone, une joueuse restée au même endroit assombrissait une
          * lettre peinte au sol, ensuite prise pour le volant.
          */
-        const val Stills = 25
+        const val Stills = 15
 
         /** Deux lectures de zones à la fois, deux fils chacune : le meilleur réglage mesuré. */
         const val Readers = 2

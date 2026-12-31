@@ -121,6 +121,8 @@ dependencies {
     implementation("io.coil-kt.coil3:coil-network-okhttp:3.3.0")
     implementation("androidx.media3:media3-exoplayer:1.10.2")
     implementation("androidx.media3:media3-ui-compose:1.10.2")
+    // Lit les images d’une vidéo aux mêmes instants que le lecteur.
+    implementation("androidx.media3:media3-inspector:1.10.2")
     implementation("androidx.work:work-runtime:2.12.0")
     // Réseaux de l’Analyste, calculés sur le téléphone.
     implementation("com.google.ai.edge.litert:litert:2.5.0")
