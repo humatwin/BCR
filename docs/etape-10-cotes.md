@@ -202,10 +202,10 @@ Parts essayées : Élite 2 %, Diamant 8 %, Platine 20 %, Or 30 %, Argent 25 %, B
 | Changements de division | 818 | 1 918 | 785 |
 | dont sans avoir joué | 0 | 746 | 0 |
 
-Conseil : seuils de la saison, calculés au début de septembre et fixes ensuite. En simple, au début de septembre 2026 : 1351, 1508, 1690, 1923, 2131 (double et mixte à moins de 50 points). Non écrit : il faut une nouvelle version dans `bcr_stats.division_versions`.
+Conseil : seuils de la saison, calculés au début de septembre et fixes ensuite. En simple, au début de septembre 2026 : 1351, 1508, 1690, 1923, 2131 (double et mixte à moins de 50 points). Accepté par JN le 2026-12-31 et écrit : migration 69, [divisions](divisions.md).
 
 ### Avant toute installation en production
 
-- **Place.** Un match complet prend environ 10 Ko (283 Mo pour 22 574 matchs en production). Les 34 600 matchs provinciaux en ajouteraient environ 350 Mo. Le plan gratuit permet 500 Mo en moyenne par mois pour toute l'organisation, et le staging en utilise déjà 543. Il faut un stockage compact réservé au calcul, ou un plan payant.
+- **Place.** Un match complet prend environ 10 Ko (283 Mo pour 22 574 matchs en production). Les 34 600 matchs provinciaux en ajouteraient environ 350 Mo. Le plan gratuit permet 500 Mo en moyenne par mois pour toute l'organisation, et le staging en utilise déjà 543. JN a choisi le stockage compact, à 0 $, pour garder tous les matchs publiés, anciennes saisons comprises (scores et numéros lisibles sur trois tournois de 2010, 2015 et 2019). À prouver sur le staging.
 - **Durée.** L'actualisation complète a pris 116 s sur le staging avec 29 473 matchs, pour une limite de 120 s. Elle doit être allégée avant d'ajouter 34 600 matchs, surtout avec la calibration hebdomadaire de 68.
 - La même collecte provinciale est à faire en production, et le post Instagram sur la cote est à corriger.
