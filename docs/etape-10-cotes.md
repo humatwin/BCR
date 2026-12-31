@@ -89,7 +89,7 @@ Réponse `{"ok":true,"event":"…","action":"include","applies_at_next_refresh":
 - La fiche publique ne porte pas de champ `provisional` explicite (seulement `matches`) pour ne pas réécrire `bcr_profile_v1` ; la règle est `matches < 15`.
 - Aucun test HTTP réel.
 
-## Équité entre provinces • 2026-12-31 (67 sur le staging seulement, 68 non installée)
+## Équité entre provinces • 2026-12-31 (67 et 68 sur le staging seulement)
 
 Question de JN : les ABC n'existent qu'au Québec, la cote est-elle juste partout ? **Non.** Mesures sur le staging (20 351 matchs reconnus, du 13 septembre 2025 au 20 décembre 2026), dans un schéma d'essai privé. Rejouer la formule actuelle redonne exactement les 25 648 lignes publiées.
 

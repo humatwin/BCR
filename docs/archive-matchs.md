@@ -88,7 +88,8 @@ La cote n'est juste entre provinces que si les matchs de toutes les fédération
 - Une nouvelle fiche suit les règles de `rapprocher_historique`. Deux noms pour un numéro, ou deux numéros provinciaux pour un nom : le match attend. Le compte est dans `bcr_archive.seated` (`held`).
 - Un match déjà intégré par le circuit actuel n'est jamais compté deux fois. Une contradiction relevée par ce circuit reste respectée.
 - Un match sans jour publié (72) compte au premier jour de son tournoi.
-- Un tournoi n'est relu que s'il a changé.
+- Un tournoi n'est relu que s'il a changé, cent tournois au plus par passage.
+- **Même numéro provincial, nom écrit avec ou sans second prénom.** C'est la même personne si le numéro officiel est le même **et** si l'un des deux noms contient tous les mots de l'autre, deux mots au moins (`bcr_archive.same_member`). Sur le staging, 11 555 matchs attendaient, surtout en Alberta et dans les Maritimes ; 6 765 attendent encore. Un numéro porté par un nom vraiment différent n'est toujours jamais relié.
 
 Vérifié en local : les mêmes 2 719 matchs fictifs, par le circuit actuel, par l'archive seule ou moitié-moitié, donnent des places, cotes, classements, divisions et jalons identiques ([comparer_75.sh](../db/replay/comparer_75.sh)).
 
@@ -98,7 +99,11 @@ Vérifié en local : les mêmes 2 719 matchs fictifs, par le circuit actuel, par
 
 Chaque nuit, `bcr_archive.compact(40)` vide les tables lourdes des tournois finis depuis plus de 60 jours, mais seulement si l'archive porte exactement les mêmes résultats, les mêmes fiches et tous les autres matchs vus. Au moindre écart, le tournoi reste tel quel et la raison est notée dans `bcr_archive.compacted`.
 
+Un tournoi rangé garde ses places jusqu'à sa relecture (`seated.read_at = -infinity`). Sans cela, ranger plus de cent tournois d'un coup vidait les places des suivants pendant un passage : vu sur le staging le 2026-12-31, corrigé, et vérifié par la suite 76.
+
 Les écrans lisent ensuite l'archive pour les matchs non publiés et les tours. Vérifié en local : journées, tableaux, état du tournoi, matchs du mois, page d'un match, places et cotes identiques avant et après.
+
+Sur le staging, le 2026-12-31 : 201 tournois sur 201 rangés (24 373 matchs, 187 926 lignes effacées), aucun refusé. Places, cotes, classements et divisions identiques. Journées et tableaux de 19 tournois comparés : identiques, sauf une journée qui montre un match de plus, connu de l'archive seulement. Les tables `observations`, `participations`, `resultats` et `reception` passent de 124 à 24 Mo environ après `vacuum full`.
 
 **Le compactage efface des lignes.** L'archive permet de tout relire, mais pas de recréer les anciennes versions d'une observation (une étiquette de tour ou une durée corrigée ensuite).
 
@@ -106,7 +111,7 @@ Tâches ajoutées par 76 : `archive` (lecture, une page par seconde, seulement s
 
 ## Reste à faire
 
-1. Installer 68, 74, 75 et 76 sur le staging, puis refaire les mesures de justesse, de durée et de taille.
+1. Mesurer la durée d'une actualisation sur le staging au repos (68, 74, 75 et 76 y sont installées depuis le 2026-12-31).
 2. Finir la lecture des saisons depuis 2009-2010, puis de septembre à décembre 2026 (tournois hors cote compris).
 3. Liste, pour l'administrateur, des fiches dont le numéro porte un autre nom dans l'archive (118 au premier relevé).
 4. Brancher l'app sur `bcr_history_v1` et `bcr_head_to_head_v2` (travail du frontend, sur demande de JN).
