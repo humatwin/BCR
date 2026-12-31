@@ -1,0 +1,271 @@
+-- 74 • Actualisation des statistiques : n'écrire que ce qui change, ne recalculer les cotes que depuis la première
+-- semaine modifiée. Mêmes résultats, mêmes tables, mêmes fonctions publiques. Une transaction après 68 et 69.
+-- Constat du 2026-12-31 : toutes les 15 minutes, un seul nouveau match faisait effacer puis réécrire toutes les places,
+-- cotes, classements et divisions. C'était la partie la plus lente (86 s sur 190 sur le staging) et cela doublait la
+-- taille des tables sur le disque.
+--  1. sync_rows_v1 : aligne une table sur son nouveau contenu en ne touchant que les lignes différentes.
+--  2. refresh_seats_v1 : compare match par match ; seuls les matchs nouveaux, corrigés ou retirés sont réécrits.
+--  3. refresh_ratings_v2 : chaque semaine a une empreinte de ses places retenues. Le calcul repart de la première
+--     semaine dont l'empreinte a changé. Une nouvelle calibration (une fois par semaine, 68) refait tout.
+--  4. Classements, paires et divisions : calculés en entier comme avant, écrits avec sync_rows_v1.
+--  5. Ancienne cote v1 : aucun écran ne la lit. Elle sort de l'actualisation et se refait une fois par nuit.
+-- Après une migration qui change le calcul des cotes ou des places, tout refaire :
+--   truncate bcr_stats.rating_weeks_v2; (cotes) ou delete from bcr_stats.seats_v1; (places), puis select bcr_stats.refresh_v1();
+-- Retrait : db/rollback/74_light_refresh.down.sql.
+set local search_path=pg_catalog;
+do $$ begin
+  if to_regclass('bcr_stats.rating_calibration_v2') is null or to_regclass('bcr_stats.division_seasons') is null
+  then raise exception '68 et 69 doivent être installées avant 74' using errcode='55000'; end if;
+  if to_regclass('bcr_stats.rating_weeks_v2') is not null then raise exception '74 est déjà installée' using errcode='55000'; end if;
+  if exists(select from (values
+     ('refresh_seats_v1','da029a9503f522a0720ccfac0d4e5af7'),('refresh_core_v1','b70f3dca3bf1aeb780c653fe015074b0'),
+     ('refresh_ratings_v2','4c4830fad7bf3a5448416042e5ba95d8'),('refresh_rankings_v1','45b40addaf5a0620b8980da29d503dc5'),
+     ('refresh_ranking_players_v1','a31e22312fce093ee8662ca779a518e1'),('refresh_ranking_pairs_v1','5155a9e6c7ece8d3990b1bedd135946d'),
+     ('refresh_divisions_v1','58dac2b82136c44e64d31ac5bc135a6d')) v(f,h)
+    left join pg_proc p on p.proname=v.f and p.pronamespace='bcr_stats'::regnamespace where md5(p.prosrc) is distinct from v.h)
+  then raise exception 'Une fonction d''actualisation a changé. Vérifier la version avant migration.' using errcode='55000'; end if;
+end $$;
+
+-- 1. p_rows : table temporaire faite avec « like p_table ». p_only : limite aux lignes d'une condition (mêmes colonnes).
+create function bcr_stats.sync_rows_v1(p_table regclass, p_rows regclass, p_only text default 'true') returns bigint
+language plpgsql set search_path=pg_catalog,bcr_stats as $$
+declare k text; gone bigint; added bigint;
+begin
+ select string_agg(format('s.%1$I=t.%1$I',a.attname),' and ') into k from pg_index i
+ join pg_attribute a on a.attrelid=i.indrelid and a.attnum=any(i.indkey) where i.indrelid=p_table and i.indisprimary;
+ if k is null then raise exception 'Clé primaire absente : %',p_table using errcode='55000'; end if;
+ execute format('delete from %s t where (%s) and not exists(select from %s s where %s and s::text=t::text)',p_table,p_only,p_rows,k);
+ get diagnostics gone=row_count;
+ execute format('insert into %s select s.* from %s s where (%s) and not exists(select from %s t where %s)',p_table,p_rows,p_only,p_table,k);
+ get diagnostics added=row_count;
+ return gone+added;
+end $$;
+
+-- 2. Une place dépend seulement de son match : roster, manches, gagnant, tableau et origine. Match identique, places identiques.
+create or replace function bcr_stats.refresh_seats_v1() returns bigint language plpgsql
+set search_path=pg_catalog,bcr_stats as $$
+declare n bigint; gone bigint; added bigint;
+begin
+ perform pg_advisory_xact_lock(63982572);
+ create temporary table if not exists seat_matches(tournoi uuid,jour date,rencontre text,discipline text,origine text,
+  joueurs jsonb,manches jsonb,vainqueur text) on commit drop;
+ truncate seat_matches;
+ insert into seat_matches select tournoi,jour,rencontre,discipline,origine,joueurs,manches,vainqueur from eligible_v1;
+ analyze seat_matches;
+ select count(distinct (tournoi,jour,rencontre)) into n from seat_matches;
+ delete from seats_v1 s where not exists(select from seat_matches m
+  where m.tournoi=s.tournoi and m.jour=s.jour and m.rencontre=s.rencontre and m.discipline=s.discipline
+   and m.origine=s.origine and m.joueurs=s.roster and m.manches=s.games and (m.vainqueur='A')=(s.won=(s.side='A')));
+ get diagnostics gone=row_count;
+ with matches as materialized (
+  select m.*,jsonb_array_length(joueurs)/2 k,
+    array(select value from jsonb_array_elements_text(joueurs) with ordinality j(value,pos) order by pos) ids,
+    s.* from seat_matches m
+    cross join lateral (
+     select sum(x)::int px,sum(y)::int py,count(*) filter(where x>y)::int gx,count(*) filter(where y>x)::int gy
+     from (select (g->>0)::int x,(g->>1)::int y from jsonb_array_elements(manches) g) games
+    ) s
+  where not exists(select from seats_v1 e where e.tournoi=m.tournoi and e.jour=m.jour and e.rencontre=m.rencontre)
+ )
+ insert into seats_v1
+ select ids[i],tournoi,jour,rencontre,discipline,origine,
+   case when k=2 then ids[case when i%2=1 then i+1 else i-1 end] end,
+   case when i<=k then ids[k+1:2*k] else ids[1:k] end,
+   (i<=k)=(vainqueur='A'),
+   case when i<=k then px else py end,case when i<=k then py else px end,
+   case when i<=k then gx else gy end,case when i<=k then gy else gx end,
+   joueurs,manches,case when i<=k then 'A' else 'B' end,(i-1)%k+1
+ from matches cross join lateral generate_series(1,k*2) i;
+ get diagnostics added=row_count;
+ if (select count(*) from seats_v1)<>(select coalesce(sum(jsonb_array_length(joueurs)),0) from seat_matches)
+ then raise exception 'incomplete seats'; end if;
+ -- Les petits changements sont suivis par l'analyse automatique de PostgreSQL.
+ if (gone+added)*10>(select count(*) from seats_v1) then analyze seats_v1; end if;
+ insert into snapshot_v1(refreshed_at,matches) values(clock_timestamp(),n)
+ on conflict(singleton) do update set refreshed_at=excluded.refreshed_at,matches=excluded.matches;
+ return n;
+end $$;
+
+-- 5. L'ancienne cote v1 quitte refresh_core_v1. Même calcul, à part.
+create or replace function bcr_stats.refresh_core_v1() returns bigint language sql
+set search_path=pg_catalog,bcr_stats as $$ select refresh_seats_v1() $$;
+
+create function bcr_stats.refresh_ratings_v1() returns bigint language plpgsql
+set search_path=pg_catalog,bcr_stats as $$
+declare wk date; expected bigint;
+begin
+ perform pg_advisory_xact_lock(63982572);
+ create temporary table if not exists ratings_run_v1(like ratings_v1,primary key(player,pool,period_start)) on commit drop;
+ truncate ratings_run_v1;
+ for wk in select distinct date_trunc('week',jour::timestamp)::date from seats_v1 order by 1 loop
+  with games as materialized (
+   select *,case when partner is null then 'singles' else 'doubles' end pool
+   from seats_v1 where date_trunc('week',jour::timestamp)::date=wk
+  ), prior as materialized (
+   select a.player,a.pool,coalesce(h.rating,1500) r,coalesce(h.sigma,0.06) vol,
+    coalesce(idle_rd_v1(h.rd,h.sigma,(wk-h.period_start)/7-1),350) dev,coalesce(h.total,0) n
+   from (select distinct player,pool from games) a
+   left join lateral (
+    select * from ratings_run_v1 h where (h.player,h.pool)=(a.player,a.pool) order by h.period_start desc limit 1
+   ) h on true
+  ), opponents as (
+   select m.*,o.r+coalesce(op.r-part.r,0) opp_r,
+      sqrt(o.dev^2+coalesce(op.dev^2+part.dev^2,0)) opp_dev
+   from games m
+   join prior o on (o.player,o.pool)=(m.opponents[1],m.pool)
+   left join prior op on (op.player,op.pool)=(m.opponents[2],m.pool)
+   left join prior part on (part.player,part.pool)=(m.partner,m.pool)
+  ), periods as (
+   select player,pool,array_agg(opp_r order by jour,tournoi,rencontre collate "C") rs,
+    array_agg(opp_dev order by jour,tournoi,rencontre collate "C") devs,
+    array_agg(won order by jour,tournoi,rencontre collate "C") outcomes
+   from opponents group by player,pool
+  )
+  insert into ratings_run_v1
+  select a.player,a.pool,wk,z.new_r,z.new_rd,z.new_vol,cardinality(p.outcomes),a.n+cardinality(p.outcomes)
+  from periods p join prior a using(player,pool)
+  cross join lateral period_v1(a.r,a.dev,a.vol,p.rs,p.devs,p.outcomes) z;
+ end loop;
+ select count(*) into expected from seats_v1;
+ if (select coalesce(sum(played),0) from ratings_run_v1)<>expected then raise exception 'incomplete rating coverage'; end if;
+ perform sync_rows_v1('ratings_v1','ratings_run_v1');
+ return expected;
+end $$;
+
+-- 3. Empreinte des places retenues d'une semaine, au moment de son dernier calcul.
+create table bcr_stats.rating_weeks_v2 (
+ week date primary key, seats bigint not null check(seats>0), sig numeric not null
+);
+alter table bcr_stats.rating_weeks_v2 enable row level security;
+revoke all on bcr_stats.rating_weeks_v2 from public,anon,authenticated,service_role;
+
+-- Une passe : semaines de p_from (comprise) à p_before (non comprise). ratings_run contient déjà la dernière cote
+-- d'avant p_from de chaque joueur. Calcul de 68, sans vider de table temporaire à chaque semaine.
+drop function bcr_stats.rate_weeks_v2(date);
+create function bcr_stats.rate_weeks_v2(p_from date, p_before date) returns void language plpgsql
+set search_path=pg_catalog,bcr_stats as $$
+declare wk date;
+begin
+ truncate rating_prior;
+ for wk in select distinct week from rated_v2 where week>=p_from and week<p_before order by 1 loop
+  insert into rating_prior
+  select wk,a.player,a.pool,h.rating,coalesce(h.sigma,0.06),
+   coalesce(idle_rd_v1(h.rd,h.sigma,(wk-h.period_start)/7-1),350),coalesce(h.total,0)
+  from (select distinct player,pool from rated_v2 where week=wk) a
+  left join lateral (
+   select * from ratings_run h where h.player=a.player and h.pool=a.pool order by h.period_start desc limit 1
+  ) h on true;
+  with entries as materialized (
+   select e.*,coalesce(l.level,p.r) known
+   from (select distinct player,pool,tournoi,discipline from rated_v2 where week=wk) e
+   join rating_prior p on p.week=wk and p.player=e.player and p.pool=e.pool
+   left join rating_levels_v2 l on l.player=e.player and l.pool=e.pool
+  ), draws as materialized (
+   select pool,tournoi,discipline,coalesce(sum(known order by player collate "C"),0) s,count(known) n from entries group by pool,tournoi,discipline
+  ), starts as materialized (
+   select e.player,e.pool,avg((d.s-coalesce(e.known,0)+1500)/(d.n-(e.known is not null)::int+1) order by e.tournoi,e.discipline collate "C") r
+   from entries e join draws d using(pool,tournoi,discipline) group by e.player,e.pool
+  )
+  update rating_prior p set r=s.r from starts s where p.r is null and p.week=wk and s.player=p.player and s.pool=p.pool;
+  -- Double et mixte : moyenne d'équipe (16). Le rival équivalent vaut ma cote plus l'écart entre les deux moyennes.
+  insert into ratings_run
+  with opponents as (
+   select m.*,
+    case when m.partner is null then o.r else me.r+(o.r+op.r)/2-(me.r+part.r)/2 end opp_r,
+    case when m.partner is null then o.dev else sqrt(o.dev^2+op.dev^2+part.dev^2)/2 end opp_dev
+   from rated_v2 m
+   join rating_prior me on me.week=wk and me.player=m.player and me.pool=m.pool
+   join rating_prior o on o.week=wk and o.player=m.opponents[1] and o.pool=m.pool
+   left join rating_prior op on op.week=wk and op.player=m.opponents[2] and op.pool=m.pool
+   left join rating_prior part on part.week=wk and part.player=m.partner and part.pool=m.pool
+   where m.week=wk
+  ), periods as (
+   select player,pool,array_agg(opp_r order by jour,tournoi,rencontre collate "C") rs,
+    array_agg(opp_dev order by jour,tournoi,rencontre collate "C") devs,
+    array_agg(won order by jour,tournoi,rencontre collate "C") outcomes
+   from opponents group by player,pool
+  )
+  select a.player,a.pool,wk,z.new_r,z.new_rd,z.new_vol,cardinality(p.outcomes),a.n+cardinality(p.outcomes)
+  from periods p join rating_prior a on a.week=wk and a.player=p.player and a.pool=p.pool
+  cross join lateral period_v1(a.r,a.dev,a.vol,p.rs,p.devs,p.outcomes) z;
+ end loop;
+end $$;
+
+create or replace function bcr_stats.refresh_ratings_v2() returns bigint language plpgsql
+set search_path=pg_catalog,bcr_stats as $$
+declare expected bigint; since date; monday date:=date_trunc('week',now() at time zone 'America/Toronto')::date;
+begin
+ perform pg_advisory_xact_lock(63982572);
+ create temporary table if not exists rated_v2(player text,tournoi uuid,jour date,rencontre text,pool text,partner text,
+  opponents text[],won boolean,discipline text,week date) on commit drop;
+ create temporary table if not exists rating_prior(week date,player text,pool text,r float8,vol float8,dev float8,n int,
+  primary key(week,player,pool)) on commit drop;
+ create temporary table if not exists ratings_run(like ratings_v2,primary key(player,pool,period_start)) on commit drop;
+ create temporary table if not exists rating_weeks_run(like rating_weeks_v2) on commit drop;
+ truncate rated_v2,rating_weeks_run,ratings_run;
+ insert into rated_v2 select r.*,s.discipline,date_trunc('week',r.jour::timestamp)::date
+  from rated_seats_v2() r join seats_v1 s using(player,jour,tournoi,rencontre);
+ get diagnostics expected=row_count;
+ insert into rating_weeks_run select week,count(*),sum(hashtextextended(r::text,0)) from rated_v2 r group by week;
+ -- Première semaine différente. Cotes effacées ou incomplètes : tout refaire.
+ select min(week) into since from rating_weeks_run a full join rating_weeks_v2 b using(week)
+  where a.seats is distinct from b.seats or a.sig is distinct from b.sig;
+ if (select coalesce(sum(played),0) from ratings_v2)<>(select coalesce(sum(seats),0) from rating_weeks_v2)
+  or not exists(select from rating_calibration_v2 where before_week=monday) then since:=date '1900-01-01'; end if;
+ if since is null then return expected; end if;
+ create index if not exists rated_v2_week on rated_v2(week);
+ analyze rated_v2;
+ if not exists(select from rating_calibration_v2 where before_week=monday) then
+  delete from rating_levels_v2;
+  for pass in 1..4 loop
+   truncate ratings_run;
+   perform rate_weeks_v2(since,monday);
+   delete from rating_levels_v2;
+   insert into rating_levels_v2
+    select distinct on(player,pool) player,pool,rating from ratings_run order by player,pool,period_start desc;
+   analyze rating_levels_v2;
+  end loop;
+  insert into rating_calibration_v2(before_week,seats)
+   values(monday,(select count(*) from rated_v2 where week<monday))
+   on conflict(singleton) do update set before_week=excluded.before_week,seats=excluded.seats,computed_at=clock_timestamp();
+  truncate ratings_run;
+ end if;
+ insert into ratings_run select distinct on(player,pool) * from ratings_v2 where period_start<since order by player,pool,period_start desc;
+ perform rate_weeks_v2(since,'infinity');
+ perform sync_rows_v1('ratings_v2','ratings_run',format('period_start>=%L',since));
+ perform sync_rows_v1('rating_weeks_v2','rating_weeks_run');
+ if (select coalesce(sum(played),0) from ratings_v2)<>expected
+ then raise exception 'incomplete rating coverage v2'; end if;
+ return expected;
+end $$;
+
+-- 4. Mêmes calculs : seule l'écriture change.
+do $$
+declare x record; def text;
+begin
+ for x in select * from (values
+  ('refresh_ranking_players_v1','ranking_players_v1',' delete from ranking_players_v1;'),
+  ('refresh_ranking_pairs_v1','ranking_pairs_v1',' delete from ranking_pairs_v1;'),
+  ('refresh_rankings_v1','rankings_v1',' delete from rankings_v1;'),
+  ('refresh_divisions_v1','divisions_v1',' delete from divisions_v1;')) v(f,t,gone) loop
+  def:=pg_get_functiondef(format('bcr_stats.%s()',x.f)::regprocedure);
+  if length(def)-length(replace(def,x.gone,''))<>length(x.gone)
+   or length(def)-length(replace(def,' insert into '||x.t,''))<>length(' insert into '||x.t)
+   or (length(def)-length(replace(def,'get diagnostics n=row_count;','')))<>length('get diagnostics n=row_count;')
+  then raise exception 'Repère introuvable ou répété dans %.',x.f using errcode='55000'; end if;
+  def:=replace(def,x.gone,format(E' create temporary table if not exists next_%1$s(like %1$s) on commit drop;\n truncate next_%1$s;',x.t));
+  def:=replace(def,' insert into '||x.t,' insert into next_'||x.t);
+  def:=replace(def,'get diagnostics n=row_count;',format('get diagnostics n=row_count;%s perform sync_rows_v1(%L,%L);',chr(10),x.t,'next_'||x.t));
+  execute def;
+ end loop;
+end $$;
+
+revoke all on function bcr_stats.sync_rows_v1(regclass,regclass,text),bcr_stats.refresh_ratings_v1(),bcr_stats.rate_weeks_v2(date,date),
+ bcr_stats.refresh_seats_v1(),bcr_stats.refresh_core_v1(),bcr_stats.refresh_ratings_v2() from public,anon,authenticated,service_role;
+
+-- Tâche de nuit (3 h 50 à Montréal en hiver) : « bcr-staging-… » sur staging, « bcr-… » en production.
+do $$ begin
+ if to_regclass('cron.job') is null then return; end if;
+ perform cron.schedule(case when exists(select from cron.job where jobname='bcr-staging-monitor') then 'bcr-staging-' else 'bcr-' end||'cotes-v1',
+  '50 8 * * *','select bcr_stats.refresh_ratings_v1();');
+end $$;
