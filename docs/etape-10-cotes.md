@@ -259,3 +259,21 @@ Classés : 2 123 joueurs sur le staging, 615 en production. Québécois dans le 
 ### Calcul plus léger (80, 81)
 
 [80](../db/backend/80_calibration_space.sql) vide les niveaux de calibration au lieu de les effacer ; [81](../db/backend/81_rating_space.sql) remplace les identifiants de 40 caractères par des rangs dans la table de travail. Staging : mêmes empreintes de cotes et de niveaux, calcul complet en 85 s au lieu de 274 s, 46 Mo de travail. Retraits dans `db/rollback`, [suite](../db/tests/80_calibration_space.sql).
+
+### Double et adultes du Québec : pas de correction • staging, 2026-12-31
+
+Demande de JN : réduire l'écart en double et chez les adultes, par une règle identique pour tous. Essai : ajustement global de tous les matchs reconnus depuis 2022 (Bradley-Terry, poids divisé par e après un an, rappel de chaque discipline vers la moyenne du joueur), arrêté fin août, puis prédiction de l'automne. Joueurs d'au moins 8 matchs. Points à ajouter au Québec, ± erreur type.
+
+| | Automne 2024, global | Automne 2025, global | Automne 2026, global | Automne 2026, cote installée |
+| --- | ---: | ---: | ---: | ---: |
+| Québec en tout | +12 ± 16 | +4 ± 15 | +87 ± 19 | +74 ± 20 |
+| Double | +23 ± 38 | −8 ± 39 | +170 ± 41 | +159 ± 45 |
+| Adultes | +78 ± 38 | +1 ± 44 | +220 ± 49 | +251 ± 52 |
+
+- L'écart n'existe pas les deux automnes d'avant avec la même méthode, et aucune des deux méthodes ne pouvait prévoir celui de 2026 : ce n'est pas un défaut de formule mesurable.
+- Adultes : 75 des 79 matchs viennent de deux tournois (Atlantic Junior/Senior Elite, Québec Open). Erreur type par tournoi : ± 180 points.
+- L'autre moitié de l'écart vient des joueurs de l'Atlantique, surévalués : −191 ± 37 (global), −280 ± 38 (installée).
+- Mélange moitié-moitié des deux méthodes, mêmes 10 556 matchs : erreur 0,4983 au lieu de 0,5015, 75,4 % au lieu de 75,2 % ; entre provinces 0,4784 au lieu de 0,4895. L'écart du Québec ne bouge pas (+77). Gain faible, non installé.
+- Non fait : la même mesure par région sur 2024 et 2025, et la cote installée rejouée sur ces deux automnes.
+
+Décision proposée : ne rien corriger, mesurer de nouveau au printemps 2027 avec les championnats nationaux.
