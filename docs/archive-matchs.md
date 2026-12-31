@@ -118,6 +118,10 @@ Tâches ajoutées par 76 : `archive` (lecture, une page par seconde, seulement s
 - `career` et `opponent_career` : simples de toutes les saisons. `page` : `bcr_match_v1` ouvre ce match, avec `off-` devant `match` (sans, pour le premier import).
 - Pas encore fait : recherche des anciens tournois par saison (`bcr_find_events_v4`) et leurs pages, demandées pour l'app iPhone.
 
+### Bilans gardés d'avance (78)
+
+[78](../db/backend/78_faced_sums.sql), [retrait](../db/rollback/78_faced_sums.down.sql), [tests](../db/tests/78_faced_sums.sql). Une fiche de 40 journées et plus garde son bilan par adversaire, refait chaque nuit (`keep_faced`). Un bilan dépassé n'est jamais servi : calcul direct. Fiche la plus chargée, serveur occupé : liste des adversaires de 2 108 à 443 ms. À remesurer au repos, quand tous les bilans sont écrits et toutes les saisons lues.
+
 ## Reste à faire
 
 État au 2026-12-31, 15 h 45 UTC. Tout est sur le staging, rien en production.

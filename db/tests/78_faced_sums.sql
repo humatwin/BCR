@@ -11,7 +11,6 @@ select pg_temp.check_ok(not exists((select f.* from bcr_archive.faced(array(sele
 update bcr_archive.faced_sums set matches=array_fill(9::smallint,array[cardinality(matches)]) where person=(select person from who limit 1);
 select pg_temp.check_ok((select bool_and(matches=9) from bcr_archive.faced(array[(select person from who limit 1)])),'bilan gardé utilisé');
 update bcr_archive.days set read_at=clock_timestamp() where id=(select days[1] from bcr_archive.presence where person=(select person from who limit 1));
-select pg_temp.check_ok(not exists(select from bcr_archive.faced(array[(select person from who limit 1)]) except select from bcr_archive.faced_live(array[(select person from who limit 1)]))
- and (select not bool_and(matches=9) from bcr_archive.faced(array[(select person from who limit 1)])),'bilan périmé ignoré');
+select pg_temp.check_ok(not exists((select f.* from bcr_archive.faced(array[(select person from who limit 1)]) f) except all (select f.* from bcr_archive.faced_live(array[(select person from who limit 1)]) f)),'bilan périmé ignoré');
 select pg_temp.check_ok(not has_table_privilege('anon','bcr_archive.faced_sums','select') and not has_function_privilege('anon','bcr_archive.keep_faced(int)','execute'),'droits');
 rollback;
