@@ -91,7 +91,7 @@ Accord de JN le 2026-12-31 18:40 UTC (carte « Oui, installer maintenant »). 67
 - **Sauvegarde** `bcr_sauvegarde_20261231` : tables `bcr_stats`, registre, définitions des fonctions, vues, tâches. `places_compactes` (places d'avant, une ligne de texte par place) et `lignes_compactes` (`participations`, `resultats`, `reception`, `observations` d'avant le compactage). Relecture vérifiée identique :
   `select x.* from bcr_sauvegarde_20261231.lignes_compactes c cross join lateral jsonb_populate_recordset(null::bcr_actif.resultats,c.lignes::jsonb) x where c.source='resultats';`
 - **Retour arrière** : remettre ces lignes (`on conflict do nothing`), puis `db/rollback` de 81 à 67, puis les tables de la sauvegarde.
-- **Garde-fou** : `bcr_deploy.etape(sql, max_mo)` annule une étape qui dépasse la taille et l'inscrit dans `bcr_deploy.journal`, sans tâche en échec.
+- **Garde-fou** : recalcul complet mesuré en production avec 81 : 3 min 12 s, pointe de 413 Mo pour 356 au repos. `bcr_deploy.etape(sql, max_mo)` annule une étape qui dépasse la taille et l'inscrit dans `bcr_deploy.journal`, sans tâche en échec.
 - **Tâches** : `bcr-archive-semaine` lit les tournois terminés (celle du staging est arrêtée, pour ne pas lire deux fois). `bcr-cotes-v1` reste arrêtée : l'ancienne cote prendrait environ 20 Mo de plus et aucun écran ne la lit.
 - **À faire** : saisons d'avant septembre 2018 (par `bcr_archive.store_day`, car les identifiants de l'archive divergent maintenant), retrait des sauvegardes (57 Mo) une fois validées, places plus compactes avant l'été 2027 (environ 700 octets par place, 2,8 Ko par match de double).
 
