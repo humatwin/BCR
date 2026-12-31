@@ -4,7 +4,7 @@
 
 ## En bref
 
-L’essai (option A) a été autorisé puis fait le 27 décembre 2026, sans dépense. **La justesse est bonne.** La vitesse, mesurée le 31 décembre sur un Galaxy S25 FE, est utilisable : environ 2 minutes de calcul par minute de vidéo. Elle reste inconnue sur un téléphone moyen.
+L’essai (option A) a été autorisé puis fait le 27 décembre 2026, sans dépense. **La justesse est bonne.** La vitesse, mesurée le 31 décembre sur un Galaxy S25 FE, est bonne après accélération : 0,42 minute de calcul par minute de vidéo, environ 0,65 quand le téléphone est chaud. Elle reste inconnue sur un téléphone moyen.
 
 | Question | Réponse |
 |---|---|
@@ -12,7 +12,7 @@ L’essai (option A) a été autorisé puis fait le 27 décembre 2026, sans dép
 | Les joueurs sont-ils trouvés sans Apple ? | **Oui, avec des zones agrandies.** Joueur proche 160 images sur 160, joueur éloigné 154 sur 160 |
 | Est-ce assez rapide ? | **Oui sur un téléphone puissant**, avec le GPU. Inconnu sur un téléphone moyen |
 
-**Recommandation : accélérer d’abord la recherche des joueurs, devenue le frein, puis décider de construire.**
+**Recommandation : un dernier essai sur une vraie vidéo de club de 10 à 15 minutes avant de construire.**
 
 ## Résultats de l’essai
 
@@ -57,6 +57,29 @@ Galaxy S25 FE, Exynos 2400, Android 17, en charge. App d’essai séparée, dés
 - **Endurance de 3 minutes :** 1,98 en moyenne, environ 2,1 après ralentissement. Le volant perd 12 %, les joueurs 53 %. Batterie de 36,0 à 39,6 °C.
 - **Conclusion :** garder la pleine taille sur GPU. La réduire fait gagner peu et perd en justesse. Le frein est la recherche des joueurs : essayer de chercher autour de leur dernière position.
 - **Limites :** un seul téléphone, plutôt puissant. Lecture de la vidéo non mesurée, longue vidéo non essayée, NNAPI non essayé.
+
+### Accélération · 31 décembre 2026
+
+Trois changements : les joueurs sont cherchés autour de leur dernière position, avec une recherche complète toutes les 2 secondes ou dès une perte ; le volant (GPU) et les joueurs (processeur, deux détecteurs) sont calculés en même temps ; la vidéo est lue par le décodeur logiciel. Avec le décodeur matériel, on reste à 0,90, sans cause prouvée.
+
+| Quatre extraits publics, 45 s au total, lecture comprise | Avant | Après |
+|---|---|---|
+| Minutes de calcul par minute de vidéo | 1,85 | **0,42** |
+| Volant, un passage, médiane / 90e centile | 122 / 128 ms | 94 / 100 ms |
+| Joueurs, un relevé, médiane / 90e centile | 212 / 235 ms | 45 / 145 ms |
+
+S’ajoutent environ 5 secondes de préparation par vidéo.
+
+| Justesse sur quatre vidéos non utilisées au réglage, 225 relevés, face à Apple Vision | Douze zones | Suivi |
+|---|---|---|
+| Joueur proche / éloigné trouvé | 225 / 208 | 225 / 209 |
+| Écart médian, proche / éloigné | 18 / 13 cm | 17 / 12 cm |
+| Écarts de plus d’un mètre | 4 | 4 |
+| Joueurs échangés | 0 | 0 |
+
+- **Volant :** F1 de 95,3 sur ces vidéos, avant comme après.
+- **Chaleur, principale réserve :** en 5 min 30 de calcul continu, le ratio passe de 0,43 à 0,65. Batterie de 36,6 à 43,2 °C, alerte « sévère » d’Android après environ 4 minutes.
+- **Pas essayé :** longue vidéo, 1080p ou 4K, double, vidéo de club, téléphone moyen. L’étape finale du rapport n’est pas comptée.
 
 App d’essai modifiée, hors de Git : `/Users/jeen.nico/BCR-android/android/.local/analyste-telephone`.
 
