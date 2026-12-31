@@ -134,6 +134,9 @@ struct PlayerRow: View {
 /// par défaut. Le bouton de partage est en haut à droite, sur la ligne de la flèche de retour.
 struct PlayerProfileView: View {
     @StateObject private var store: ProfileStore
+    /// Gardés par la fiche : changer d'onglet ne relit rien.
+    @StateObject private var opponents: H2HListStore
+    @StateObject private var matchHistory: PlayerHistoryStore
     @ObservedObject private var account = AccountStore.shared
     /// Les photos s'ouvrent d'abord : c'est ce qu'on regarde en premier sur une fiche.
     @State private var tab: ProfileTab = .photos
@@ -145,6 +148,8 @@ struct PlayerProfileView: View {
     init(playerID: String, personal: Bool = false) {
         self.personal = personal
         _store = StateObject(wrappedValue: ProfileStore(playerID: playerID))
+        _opponents = StateObject(wrappedValue: H2HListStore(playerID: playerID))
+        _matchHistory = StateObject(wrappedValue: PlayerHistoryStore(playerID: playerID))
         #if DEBUG
         // Captures de contrôle : `-BCRProfileTab timeline`, `h2h`, `position` ou `photos` ouvre cet onglet.
         if let raw = UserDefaults.standard.string(forKey: "BCRProfileTab"), let initial = ProfileTab(rawValue: raw) {
@@ -203,9 +208,15 @@ struct PlayerProfileView: View {
             }
         }
         .scrollIndicators(.hidden)
+        .scrollDismissesKeyboard(.immediately)
         .refreshable {
-            if personal { await account.refreshMe() }
-            await store.load()
+            // Tâche à part : SwiftUI annule l'actualisation quand le chargement remplace la fiche.
+            await Task {
+                opponents.reset()
+                matchHistory.reset()
+                if personal { await account.refreshMe() }
+                await store.load()
+            }.value
         }
         .bcrPushedScreen(personal ? "tab.me" : "player.screen")
         .toolbar {
@@ -304,12 +315,18 @@ struct PlayerProfileView: View {
                 }
             }
         case .timeline:
-            timeline
+            PlayerHistoryView(store: matchHistory, points: ratingPoints) { timeline }
         case .h2h:
-            H2HOpponentsList(playerID: store.playerID)
+            H2HOpponentsList(store: opponents)
         case .photos:
             ProfilePhotos(store: store)
         }
+    }
+
+    private var ratingPoints: [String: [RatingPoint]] {
+        Dictionary(uniqueKeysWithValues: RatingPool.allCases.map {
+            ($0.rawValue, store.ratingPoints(pool: $0.rawValue))
+        })
     }
 
     @ViewBuilder
@@ -321,12 +338,15 @@ struct PlayerProfileView: View {
             LazyVStack(alignment: .leading, spacing: 0) {
                 // Matchs regroupés par tournoi, du plus récent au plus ancien. Les périodes de cote
                 // restent dans l'onglet Classement.
-                let points = Dictionary(uniqueKeysWithValues: RatingPool.allCases.map {
-                    ($0.rawValue, store.ratingPoints(pool: $0.rawValue))
-                })
+                let points = ratingPoints
                 ForEach(TournamentGroup.make(from: store.timeline), id: \.key) { group in
                     TournamentGroupView(group: group, title: group.id.flatMap { store.eventTitles[$0] },
-                                        effects: group.effects(points: points))
+                                        effects: group.effects(points: points)) {
+                        ForEach(Array(group.matches.enumerated()), id: \.offset) { _, match in
+                            TimelineRow(entry: .match(match))
+                            Divider().overlay(Brand.hairline)
+                        }
+                    }
                 }
                 if store.nextOffset != nil {
                     BCRLoadMore(loading: store.loadingMore) { Task { await store.loadMore() } }
@@ -1086,14 +1106,19 @@ struct WeekEffect: Hashable {
 }
 
 /// Un tournoi de la chronologie : nom, dates et bilan, l'effet de sa semaine sur la cote, puis ses matchs.
-private struct TournamentGroupView: View {
+struct TournamentGroupView<Rows: View>: View {
     let group: TournamentGroup
     let title: String?
     var effects: [WeekEffect] = []
+    /// Faux pour un ancien tournoi sans page dans l'app.
+    var linked = true
+    @ViewBuilder let rows: () -> Rows
+
+    private var destination: Route? { linked ? group.destination : nil }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let destination = group.destination {
+            if let destination {
                 NavigationLink(value: destination) { header }
                     .buttonStyle(.plain)
                     .accessibilityHint(Text("timeline.openTournament"))
@@ -1103,10 +1128,7 @@ private struct TournamentGroupView: View {
             ForEach(effects, id: \.self) { effect in
                 WeekEffectLine(effect: effect)
             }
-            ForEach(Array(group.matches.enumerated()), id: \.offset) { _, match in
-                TimelineRow(entry: .match(match))
-                Divider().overlay(Brand.hairline)
-            }
+            rows()
         }
     }
 
@@ -1128,7 +1150,7 @@ private struct TournamentGroupView: View {
             Text("timeline.record \(group.wins) \(group.losses)")
                 .font(Brand.TypeStyle.caption.monospacedDigit())
                 .foregroundStyle(Brand.soft)
-            if group.destination != nil {
+            if destination != nil {
                 Image(systemName: "chevron.right")
                     .font(.caption.bold())
                     .foregroundStyle(Brand.action)

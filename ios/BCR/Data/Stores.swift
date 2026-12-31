@@ -475,16 +475,27 @@ final class MatchStore: ObservableObject {
     func load() async {
         phase = .loading
         do {
-            let loaded: MatchSheet = try await BCRClient.shared.call("bcr_match_v1", [
-                "p_event": .string(event), "p_day": .string(day), "p_match": .string(match),
-            ])
-            sheet = loaded
+            do {
+                sheet = try await fetch(match)
+            } catch BCRError.refused(code: "match_unavailable", _, _) where match.hasPrefix(Self.officialPrefix) {
+                // Quelques matchs du premier import n'ont pas ce préfixe.
+                sheet = try await fetch(String(match.dropFirst(Self.officialPrefix.count)))
+            }
             phase = .loaded
         } catch is CancellationError {
             return
         } catch {
             phase = .failed(BCRError.from(error).text)
         }
+    }
+
+    /// Préfixe des matchs officiels dans `bcr_match_v1`.
+    nonisolated static let officialPrefix = "off-"
+
+    private func fetch(_ match: String) async throws -> MatchSheet {
+        try await BCRClient.shared.call("bcr_match_v1", [
+            "p_event": .string(event), "p_day": .string(day), "p_match": .string(match),
+        ])
     }
 }
 

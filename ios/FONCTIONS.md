@@ -25,6 +25,8 @@ Mise à jour le 2026-12-16, d'après les droits d'exécution relevés sur le sta
 | `bcr_profile_v1` | Fiche joueur : bandeau, lieu déclaré, bio, trois cotes avec leur division (`division`, `matches_to_division`), prochain palier de la discipline choisie. Aussi « Ta cote » sur l'accueil pour le titulaire connecté | Branchée |
 | `bcr_profile_timeline_v1` | Fiche joueur : chronologie des matchs et des cotes, paginée ; lue par lots de 50 pour le bilan de l'année, la courbe de l'onglet Progression et l'effet de chaque semaine de tournoi | Branchée |
 | `bcr_head_to_head_v1` | Fiche joueur, onglet H2H : adversaires rencontrés et bilan ; écran Face-à-face : victoires, taux de victoire en carrière, matchs l'un contre l'autre (migration 23) | Branchée |
+| `bcr_head_to_head_v2` | Mêmes écrans, sur toutes les saisons depuis 2010 : dix adversaires les plus fréquents, recherche par nom (`p_query`), simple seulement (`p_kind`) | Branchée, pas encore en production : sans elle, ou sans `recent:true`, l'app garde v1 |
+| `bcr_history_v1` | Fiche joueur → Matchs : une saison à la fois, menu des saisons, recherche par adversaire, partenaire ou tournoi | Branchée, pas encore en production : sans elle, ou sans `recent:true`, l'app garde la chronologie |
 | `bcr_avatars_v1` | Photo de profil partout où un avatar s'affiche, lue par lots de 100 (migration 24) | Branchée |
 | `bcr_elite_players_v1` | Noms en cristal des joueurs Élite dans les classements, la recherche et les matchs, lus par lots de 100 (migration 59, en production) | Branchée |
 | `bcr_set_avatar_v1` | Ma fiche : toucher l'avatar, choisir, cadrer ou retirer sa photo de profil (après dépôt direct dans Storage) | Branchée |

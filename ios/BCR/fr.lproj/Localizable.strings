@@ -453,6 +453,7 @@
 "h2h.screen" = "Face-à-face";
 "h2h.empty.title" = "Aucun adversaire";
 "h2h.empty.message" = "Les adversaires de simple apparaissent ici dès qu'un match validé est publié.";
+"h2h.matches.one" = "1 match ensemble";
 "h2h.matches %lld" = "%lld matchs ensemble";
 "h2h.record.a11y %lld %lld" = "%1$lld victoires, %2$lld défaites";
 "h2h.vs" = "VS";
@@ -1002,3 +1003,17 @@
 "h2h.story.wins" = "Victoires en simple";
 "h2h.share.challenge %@ %@" = "On remet ça ? En simple : %1$@. Tous nos matchs sont dans BCR : %2$@";
 "h2h.share.neutral %@ %@" = "Face-à-face en simple : %1$@. Tous leurs matchs sont dans BCR : %2$@";
+
+/* Historique complet */
+"h2h.search" = "Chercher un adversaire";
+"h2h.frequent" = "Les plus fréquents";
+"h2h.total %lld" = "%lld adversaires au total. Cherche les autres par leur nom.";
+"h2h.none.title" = "Aucun adversaire trouvé";
+"h2h.none.message" = "Vérifie le nom. Seuls les adversaires de simple apparaissent ici.";
+"history.search" = "Adversaire, partenaire ou tournoi";
+"history.season %@" = "Saison %@";
+"history.tournamentDay %@" = "tournoi du %@";
+"history.partner %@" = "Avec %@";
+"history.forfeit" = "Forfait";
+"history.none.title" = "Aucun match trouvé";
+"history.none.message" = "Essaie un autre nom ou une autre saison.";
