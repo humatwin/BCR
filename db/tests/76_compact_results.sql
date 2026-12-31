@@ -47,7 +47,13 @@ delete from bcr_actif.observations where ref='ts-perdu';
 select pg_temp.check_ok(bcr_archive.compact(500)->>'compactes'='0','un tournoi gardé attend une nouvelle lecture ou 30 jours');
 delete from bcr_archive.compacted where reason is not null;
 select pg_temp.check_ok((select bcr_archive.compact(500)->>'gardes')='0','tout est compacté ensuite');
-do $$ declare i int:=0; begin loop perform bcr_stats.refresh_v1(); i:=i+1; exit when i>5 or not exists(select from bcr_archive.days d where not exists(select from bcr_archive.seated s where s.tid=d.tid)); end loop; end $$;
+-- Plus de tournois à relire que ne le permet un passage : rien ne disparaît en attendant.
+do $$ begin execute replace(pg_get_functiondef('bcr_archive.add_seat_matches(int)'::regprocedure),'DEFAULT 100','DEFAULT 3'); end $$;
+select bcr_stats.refresh_v1();
+select pg_temp.check_ok((select count(*)>3 from bcr_archive.seated where read_at='-infinity'),'des tournois attendent leur relecture');
+select pg_temp.check_ok(s=pg_temp.sig(),'rien ne disparaît en attendant la relecture') from s0;
+do $$ begin execute replace(pg_get_functiondef('bcr_archive.add_seat_matches(int)'::regprocedure),'DEFAULT 3','DEFAULT 100'); end $$;
+do $$ declare i int:=0; begin loop perform bcr_stats.refresh_v1(); i:=i+1; exit when i>5 or not exists(select from bcr_archive.seated where read_at='-infinity'); end loop; end $$;
 select pg_temp.check_ok(s=pg_temp.sig(),'mêmes places, cotes, classements et divisions') from s0;
 select pg_temp.check_ok(not exists(select c from p0 except select ctid from bcr_stats.seats_v1),'aucune place réécrite');
 create temporary table v1 as select * from pg_temp.shown();

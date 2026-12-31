@@ -129,8 +129,9 @@ begin
    delete from bcr_actif.resultats r where r.tournoi=t.tid; get diagnostics k=row_count; removed:=removed+k;
    delete from bcr_actif.reception r where r.tournoi=t.tid and r.source='Tournamentsoftware'; get diagnostics k=row_count; removed:=removed+k;
    delete from bcr_actif.observations o where o.tid=t.tid; get diagnostics k=row_count; removed:=removed+k;
-   -- La prochaine actualisation redonne les mêmes places depuis l'archive.
-   delete from bcr_archive.seated s where s.tid=t.tid;
+   -- L'actualisation redonne les mêmes places depuis l'archive, cent tournois par passage. D'ici là, seated garde sa ligne,
+   -- à relire : sans elle, les places d'un tournoi en attente disparaîtraient.
+   update bcr_archive.seated s set read_at='-infinity' where s.tid=t.tid;
    done:=done+1; rows_:=rows_+removed;
   else kept:=kept+1; end if;
   insert into bcr_archive.compacted(tid,matches,removed,reason) values(t.tid,n,removed,why)
