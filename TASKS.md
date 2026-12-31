@@ -1,5 +1,12 @@
 # Work queue
 
+## Version 2.0.2 · 30 décembre 2026
+
+- [x] Numéro de version, notes en trois langues, tests et archive signée avec l’Analyste précédent.
+- [ ] Sur iPhone physique, avec cette version : partage vers Instagram et Messages, face-à-face, analyse d’un simple.
+- [ ] Envoi à App Store Connect et soumission à la revue, par JN.
+- [ ] Après l’envoi : reporter le numéro de version dans `dev/frontend`, sans le retour à l’ancien Analyste.
+
 ## Analyste IA · frappes et coups appris · 30 décembre 2026
 
 - [x] Chercher les projets et jeux de données existants, avec leur licence.

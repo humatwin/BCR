@@ -1,5 +1,9 @@
 # BCR handoff • 2026-12-20
 
+## Version 2.0.2 préparée, pas envoyée · 30 décembre 2026
+
+Demande de JN. Version 2.0.2, build 20261230 : partage avec code QR, défi du face-à-face, demande de note, bon joueur en simple, caméra basse, appels groupés et photos d’annonces gardées. **Elle garde l’Analyste d’avant les réseaux appris** (`7567ec2`) tant que les droits sur les vidéos de l’apprentissage ne sont pas éclaircis. Ce retour en arrière n’existe que dans le dernier commit de la branche `claude/project-thread-5vn60h` : ne pas le fusionner dans `dev/frontend`, qui garde le nouvel Analyste pour les essais. Archiver la 2.0.2 depuis `dev/frontend` y mettrait donc les réseaux appris. Notes de mise à jour : [README](ios/README.md). 254 tests réussis sur simulateur, archive Release signée et vérifiée, rangée dans Xcode → Organizer. Rien d’essayé sur iPhone, rien d’envoyé à Apple.
+
 ## Analyste IA · frappes et coups appris · 30 décembre 2026
 
 Demande de JN : une analyse beaucoup plus juste. Fusionné dans `dev/frontend` le 30 décembre 2026 avec l’accord de JN, pour ses essais sur iPhone, sans publication. En simple filmé de haut, deux petits réseaux repèrent les frappes et nomment les coups. Sur 819 coups de matchs non vus à l’apprentissage : bon joueur 619 → 710, bien nommés 299 → 510, coups en trop 36 → 43. Sur un match filmé en direct, jamais utilisé : 93 → 112 coups au bon joueur sur 118, coups inventés 1 → 5, aucun faux gagnant. Caméra basse et double inchangés. Pas encore essayé sur iPhone. **Ne pas envoyer à Apple sans la décision de JN : droits sur les vidéos télévisées de l’apprentissage à éclaircir avant la vente.** Mesures et limites : [ANALYSTE.md](ios/ANALYSTE.md).
