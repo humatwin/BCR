@@ -83,8 +83,10 @@ struct ShuttleAnalysis {
         let limit = aspect.flatMap { $0 > 0 ? LowCamera.stretch*across/$0 : nil } ?? down
         let scale = FloorPoint(across,min(down,limit))
         self.scale = scale
-        flights = setup.doubles ? nil : camera.flatMap { view in
-            aspect.map { LowCamera(camera:view,aspect:$0,scale:scale,players:players) }
+        flights = setup.doubles ? nil : aspect.flatMap { aspect in
+            CourtCamera(map:map,aspect:aspect,tolerance:0.5).map {
+                LowCamera(camera:$0,aspect:aspect,scale:scale,players:players)
+            }
         }
         low = camera?.isLow == true ? flights : nil
         projection = map.inverse.inverse

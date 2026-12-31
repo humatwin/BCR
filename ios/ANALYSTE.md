@@ -57,7 +57,19 @@ Demande de JN : environ un coup sur quatre était encore donné au mauvais joueu
 
 Entre les points, sur deux pauses de DeRaj – Bianchini, le moteur compte encore quatre coups qui n’en sont pas, avant comme après.
 
-Après ce contrôle, un seul changement : la tolérance élargie aux coins mal placés a été retirée, faute d’annotations pour la vérifier. Les résultats de ces deux matchs sont restés identiques.
+**333 coups annotés, vidéos bien cadrées** (FineBadminton-20K, matchs 0013, 0016, 0018, mêmes images et mêmes coins, coup trouvé à 0,2 s près). Fichiers retéléchargés avec l’accord de JN, gardés hors du dépôt. L’ancien moteur y redonne exactement ses chiffres du 25 décembre.
+
+| Cadrage | F1 des coups avant | après | Bon joueur avant | après | Bon type avant | après |
+|---|---:|---:|---:|---:|---:|---:|
+| D’origine | 83,1 | 85,6 | 212 sur 250 (85 %) | 259 sur 273 (95 %) | 92 | 130 |
+| Caméra tremblée | 82,3 | 85,6 | 208 sur 247 | 256 sur 274 | 90 | 130 |
+| Trépied déplacé | 82,5 | 86,1 | 202 sur 247 | 256 sur 273 | 84 | 120 |
+| Vue large | 83,0 | 86,2 | 217 sur 251 | 261 sur 276 | 92 | 130 |
+| Verticale | 82,0 | 85,7 | 214 sur 248 | 261 sur 273 | 85 | 124 |
+
+En contrepartie, sur le plan d’origine, les coups en trop passent de 19 à 32. Sur les matchs entiers, les gagnants justes passent de 34 à 33 (0016) et de 24 à 23 (0018), toujours sans aucun faux : deux points de plus restent sans réponse.
+
+**Coins un peu de travers.** Sur 0016, les coins placés à la main ne forment pas un angle assez droit pour mesurer une hauteur. L’écart admis passe de 0,12 à 0,5 pour le sens des vols seulement (`CourtCamera`, `tolerance`) ; la détection d’une caméra basse garde 0,12. Bon joueur sur 0016, cinq cadrages réunis : 70 % → 90 %. Cet écart a été choisi pour que 0016 en profite : le gain sur 0016 n’est donc pas une preuve indépendante, contrairement aux 106 coups ci-dessus.
 
 **Anciens relevés**, regardés pendant le réglage, donc moins probants :
 
@@ -73,7 +85,7 @@ Après ce contrôle, un seul changement : la tolérance élargie aux coins mal p
 | DeRaj – Bianchini : premier coup donné au serveur du tableau | 68 sur 103 | 84 sur 102 |
 | Autre vidéo basse, 22 coups : trouvés, bon joueur | 20, 19 | 20, 19 |
 
-**Limites.** Le gain est net en caméra haute, presque nul en caméra basse : le joueur éloigné y est masqué et quelques échanges restent inversés. Un seul match de chaque sorte dans le contrôle, tous deux avec Bianchini. Les vidéos 0013 et 0018 donnent des frappeurs différents, mieux alternés, mais les 333 coups annotés n’ont pas été remesurés : leurs fichiers ont disparu avec les dossiers temporaires du Mac. La vidéo 0016 est inchangée : ses coins ne donnent pas une perspective exploitable, l’ancien choix coup par coup y reste. Double inchangé. Rien d’essayé sur iPhone. Tests : `LowCameraTests`.
+**Limites.** Le gain est net en caméra haute, presque nul en caméra basse : le joueur éloigné y est masqué et quelques échanges restent inversés. Un seul match de chaque sorte dans le contrôle, tous deux avec Bianchini. Double inchangé. Rien d’essayé sur iPhone. Tests : `LowCameraTests`.
 
 ## Caméra basse · 28 décembre 2026
 

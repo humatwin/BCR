@@ -268,7 +268,8 @@ struct CourtCamera {
     private let ground: simd_double3x3
     private let vertical: SIMD3<Double>
 
-    init?(map: CourtMap, aspect: Double) {
+    /// `tolerance` : écart admis entre les axes du terrain et un angle droit, dû aux coins placés à la main.
+    init?(map: CourtMap, aspect: Double, tolerance: Double = 0.12) {
         guard aspect.isFinite, aspect > 0 else { return nil }
         let projection = map.inverse.inverse
         func centered(_ v: SIMD3<Double>) -> FloorPoint {
@@ -282,7 +283,7 @@ struct CourtCamera {
         let f = sqrt(f2)
         let a = SIMD3(centered(x), x.z*f), b = SIMD3(centered(y), y.z*f)
         let length = simd_length(a)
-        guard length > 0, abs(simd_dot(a,b)) < 0.12*length*length else { return nil }
+        guard length > 0, abs(simd_dot(a,b)) < tolerance*length*length else { return nil }
         let up = simd_normalize(simd_cross(b,a))*length
         let z = up.z/f
         vertical = SIMD3(up.x/aspect+0.5*z, up.y+0.5*z, z)

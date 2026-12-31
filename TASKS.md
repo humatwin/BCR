@@ -3,7 +3,8 @@
 ## Analyste IA · bon joueur en simple · 30 décembre 2026
 
 - [x] Résoudre les frappeurs sur l’échange entier et retrouver le coup oublié, avec un contrôle à l’aveugle avant et après.
-- [ ] Remesurer les 333 coups annotés (FineBadminton 0013, 0016, 0018), après accord de JN pour retélécharger les trois fichiers.
+- [x] Remesurer les 333 coups annotés (FineBadminton 0013, 0016, 0018), fichiers retéléchargés avec l’accord de JN.
+- [ ] Réduire les coups en trop, passés de 19 à 32 sur ces vidéos.
 - [ ] Sur iPhone physique : analyser un simple filmé de haut et comparer quelques échanges à la vidéo.
 - [ ] Caméra basse : réduire les échanges encore inversés, puis mesurer sur un autre match.
 

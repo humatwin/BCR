@@ -2,7 +2,7 @@
 
 ## Analyste IA · bon joueur en simple · 30 décembre 2026
 
-Demande de JN : trop de coups donnés au mauvais joueur. Cause : un coup manqué inversait les joueurs jusqu’à la fin de l’échange. L’échange est maintenant résolu en entier, puis le coup oublié est recherché. Contrôle à l’aveugle, 106 coups d’échanges tirés au hasard : caméra haute, bon joueur 42 sur 52 → 54 sur 58 ; caméra basse, 28 sur 34 → 29 sur 34, avec une frappe inventée de plus. 93 gagnants justes et aucun faux, inchangé, sur le match en caméra haute. Les 333 coups annotés n’ont pas été remesurés (fichiers effacés du Mac). 253 tests réussis sur simulateur, compilation Release réussie ; rien d’essayé sur iPhone. Sur la branche `claude/project-thread-5vn60h`, non fusionné. Voir `ios/ANALYSTE.md`, « Bon joueur en simple ».
+Demande de JN : trop de coups donnés au mauvais joueur. Cause : un coup manqué inversait les joueurs jusqu’à la fin de l’échange. L’échange est maintenant résolu en entier, puis le coup oublié est recherché. Contrôle à l’aveugle, 106 coups d’échanges tirés au hasard : caméra haute, bon joueur 42 sur 52 → 54 sur 58 ; caméra basse, 28 sur 34 → 29 sur 34, avec une frappe inventée de plus. 93 gagnants justes et aucun faux, inchangé, sur le match en caméra haute. Sur les 333 coups annotés de trois autres vidéos, bon joueur 85 % → 95 %, F1 83,1 → 85,6, mais coups en trop 19 → 32 et deux gagnants de moins, sans aucun faux. 254 tests réussis sur simulateur, compilation Release réussie ; rien d’essayé sur iPhone. Sur la branche `claude/project-thread-5vn60h`, non fusionné. Voir `ios/ANALYSTE.md`, « Bon joueur en simple ».
 
 ## Analyste IA · caméra basse · 28 décembre 2026
 

@@ -114,6 +114,15 @@ final class LowCameraTests: XCTestCase {
         XCTAssertNil(flights.missing(scene.dots,from:from,to:to,near:false))
     }
 
+    /// Coins placés à la main, un peu de travers : assez pour le sens des vols, pas pour mesurer une hauteur.
+    func testSkewedCornersStillGiveFlightDirections() throws {
+        let corners = [FloorPoint(0.2736,0.3547),FloorPoint(0.7278,0.3744),FloorPoint(0.8000,0.8350),FloorPoint(0.1917,0.8399)]
+        let map = try XCTUnwrap(CourtMap(corners))
+        XCTAssertNil(CourtCamera(map:map,aspect:aspect))
+        XCTAssertNotNil(CourtCamera(map:map,aspect:aspect,tolerance:0.5))
+        XCTAssertFalse(LowCamera.applies(corners:corners,aspect:aspect))
+    }
+
     func testCameraHeightComesFromTheCourtLines() throws {
         for height in [1.2,1.6,2.5,5.0,9.0] {
             // Focale plus courte en hauteur, pour garder le terrain près de l'image.
