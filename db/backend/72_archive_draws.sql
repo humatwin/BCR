@@ -12,12 +12,12 @@ alter table bcr_archive.queue drop constraint queue_kind_check,
   add constraint queue_kind_check check(kind in('search','index','day','draws','draw')),
   add column name text, add column page int not null default 1, add column pending jsonb;
 
--- Matchs d'un tableau. day est null si le jour n'est pas publié. Les exemptions et les matchs jamais joués sont laissés.
+-- Matchs d'un tableau. day est null si le jour n'est pas publié. Le terrain n'y est pas publié : lieu donne la durée seule. Les exemptions et les matchs jamais joués sont laissés.
 create function bcr_archive.read_draw(p_html text,p_name text) returns table(day date,detail jsonb)
 language sql stable set search_path=pg_catalog as $$
  with g as (select split_part(split_part(x,'nav-link__value">',2),'<',1) titre,x from regexp_split_to_table(p_html,'module-divider__body') with ordinality s(x,i) where i>1),
  f as (select titre,split_part(m,'match__body',1) entete,split_part(split_part(m,'match__body',2),'match__result',1) corps,
-   split_part(m,'match__footer',1) v,split_part(m,'match__footer',2) pied from g cross join lateral regexp_split_to_table(x,'class="match-group__item"') with ordinality s(m,i) where i>1),
+   split_part(m,'match__footer',1) v,substring(m from 'match__footer.*') pied from g cross join lateral regexp_split_to_table(x,'class="match-group__item"') with ordinality s(m,i) where i>1),
  c as (select f.*,coalesce(substring(pied from '([0-9]{4}-[0-9]{2}-[0-9]{2})')::date,case when titre ~ '^[A-Z][a-z]+ [0-9]{1,2}, [0-9]{4}$' then to_date(titre,'FMMonth FMDD, YYYY') end) jour,
    (select jsonb_agg(jsonb_build_array(a[1]::int,a[2]::int)) from regexp_matches(v,'<ul class="points">[[:space:]]*<li[^>]*>[[:space:]]*([0-9]+)[[:space:]]*</li>[[:space:]]*<li[^>]*>[[:space:]]*([0-9]+)','g') a) score,
    case when corps like '%match__row has-won%' then case when split_part(corps,'match__row has-won',1) like '%data-player-id%' then 'B' else 'A' end end gagnant,

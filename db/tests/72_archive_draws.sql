@@ -11,7 +11,7 @@ create function pg_temp.m(tour text,a text[],b text[],gagnant text,manches text,
  select '<li class="match-group__item" id="match_1"><div class="match"><div class="match__header"><span title="'||tour||'" class="nav-link"><span class="nav-link__value">'||tour||'</span></span><span class="x" title="Duration: 19m"></span></div><div class="match__body"><div class="match__row-wrapper">'
   ||pg_temp.r(a,gagnant='A')||pg_temp.r(b,gagnant='B')||'</div>'||extra||'<div class="match__result">'
   ||coalesce((select string_agg('<ul class="points"> <li class="points__cell "> '||split_part(x,'-',1)||' </li> <li class="points__cell points__cell--won"> '||split_part(x,'-',2)||' </li> </ul>','') from unnest(string_to_array(manches,' ')) x),'')
-  ||'</div><div class="match__btn"><a href="/head-2-head?'||coalesce(mem,'')||'">H2H</a></div></div>'||case when pied is null then '' else '<div class="match__footer"><span class="nav-link__value">'||pied||'</span></div>' end||'</div></li>' $$;
+  ||'</div><div class="match__btn"><a href="/head-2-head?'||coalesce(mem,'')||'">H2H</a></div></div>'||case when pied is null then '' else '<div class="match__footer"><ul class="match__footer-list"><li class="match__footer-list-item"><span class="nav-link__value">'||pied||'</span></div>' end||'</div></li>' $$;
 insert into bcr_archive.tournaments(tid,title,starts_on,ends_on) values(pg_temp.t(),'Tableaux seulement','2001-01-12','2001-01-13');
 insert into bcr_archive.queue(kind,tid) values('index',pg_temp.t());
 select pg_temp.check_ok(bcr_archive.apply(pg_temp.item('index'),200,'/tournament/'||pg_temp.t()||'/Matches')=0,'aucune journée');
