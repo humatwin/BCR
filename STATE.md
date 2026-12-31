@@ -7,7 +7,7 @@ Demande de JN, avant la mise en production de tous les matchs depuis 2010.
 - H2H : les dix adversaires de simple les plus fréquents, puis une recherche par nom pour tous les autres. Sans la version 2 du serveur, l'app lit une fois toute la liste actuelle et cherche dedans.
 - Matchs : une saison à la fois, avec recherche par adversaire, partenaire ou tournoi. Forfaits montrés, jamais comptés. Jour non publié : « tournoi du … ».
 - Face-à-face : dix matchs d'abord, puis « Voir plus ».
-- `Archive.swift` : une fonction absente (404), trop lente (5xx) ou sans `recent:true` laisse l'écran actuel. L'archive est lue environ une semaine après un tournoi ; `recent` confirme que le serveur y ajoute les derniers matchs.
+- `Archive.swift` : une fonction absente (404), trop lente (5xx, après un nouvel essai) ou sans `recent:true` laisse l'écran actuel. L'archive est lue environ une semaine après un tournoi ; `recent` confirme que le serveur y ajoute les derniers matchs.
 - Reste : tournois par saison et pages des anciens tournois (`bcr_find_events_v4`, à créer côté serveur), application Android.
 
 ## Version 2.0.2 soumise à la revue d’Apple · 30 décembre 2026

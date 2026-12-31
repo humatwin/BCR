@@ -17,14 +17,22 @@ enum Archive {
     static func call<T: Decodable & Sendable & ArchiveReply>(_ function: String,
                                                              _ params: [String: JSONValue]) async throws -> T? {
         guard !missing.contains(function) else { return nil }
-        do {
-            let reply: T = try await BCRClient.shared.call(function, params)
-            if reply.recent == true { return reply }
-        } catch BCRError.http(404) {
-            // PostgREST répond 404 pour une fonction absente ou sans ces paramètres.
-        } catch BCRError.http(let status) where status >= 500 {
-            // Délai du serveur dépassé (3 s) : la fonction actuelle répond cette fois, on réessaiera ensuite.
-            return nil
+        var retried = false
+        while true {
+            do {
+                let reply: T = try await BCRClient.shared.call(function, params)
+                if reply.recent == true { return reply }
+                break
+            } catch BCRError.http(404) {
+                // PostgREST répond 404 pour une fonction absente ou sans ces paramètres.
+                break
+            } catch BCRError.http(let status) where status >= 500 {
+                // Délai du serveur dépassé (3 s), surtout pendant le recalcul des statistiques : un seul
+                // nouvel essai, puis la fonction actuelle répond cette fois.
+                if retried { return nil }
+                retried = true
+                try await Task.sleep(for: .milliseconds(500))
+            }
         }
         missing.insert(function)
         return nil
