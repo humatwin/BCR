@@ -145,7 +145,7 @@ private fun profile(report: AnalystReport, opponent: Boolean) =
 /** Lecteur de la vidéo choisie. Il s’arrête quand l’app passe derrière et disparaît avec l’écran. */
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 @Composable
-private fun rememberPlayer(uri: String): Player {
+private fun rememberPlayer(uri: String): ExoPlayer {
     val context = LocalContext.current
     val player = remember(uri) {
         val decoders = Decoders(context.applicationContext)

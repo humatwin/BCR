@@ -4,6 +4,7 @@
 
 | Choix | Usage |
 |---|---|
+| [Media3 Inspector](https://developer.android.com/jetpack/androidx/releases/media3) 1.10.2, `media3-inspector` | Lire les images d’une vidéo aux mêmes instants que le lecteur. Même version et même licence que Media3 |
 | [LiteRT](https://ai.google.dev/edge/litert) 2.5.0, `litert` et `litert-gpu` | Calculer les réseaux sur le téléphone. Apache 2.0. Aucune permission, aucune mesure d’usage |
 
 LiteRT 2.5.0 est compilé avec Kotlin 2.4. Le projet reste en 2.2.10 grâce à `-Xskip-metadata-version-check`, à retirer dès Kotlin 2.3. L’app utilise aussi `disableAutoFallbackToCpu`, une option que LiteRT réserve aux essais : à revoir à chaque nouvelle version.

@@ -25,6 +25,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -43,6 +44,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -56,6 +58,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.video.VideoFrameMetadataListener
 import androidx.media3.ui.compose.PlayerSurface
 import androidx.media3.ui.compose.SURFACE_TYPE_TEXTURE_VIEW
 import androidx.media3.ui.compose.modifiers.resizeWithContentScale
@@ -89,15 +93,44 @@ internal fun trail(dots: List<ShuttleDot>, time: Double): List<ShuttleDot> {
     return shown
 }
 
+/**
+ * Instant de l’image vraiment affichée. La position du lecteur suit le son : en lecture, elle s’écarte de
+ * l’image de quelques dizaines de millisecondes, assez pour décaler le tracé d’un volant rapide.
+ */
+internal class ShownFrame {
+    private val coming = ArrayDeque<Pair<Long, Double>>()
+    private var time = 0.0
+
+    /** Le lecteur annonce une image, montrée à partir de [release], en nanosecondes. */
+    @Synchronized fun announce(release: Long, seconds: Double) {
+        coming.addLast(release to seconds)
+        if (coming.size > 120) coming.removeFirst()
+    }
+
+    /** En secondes, dans la vidéo. */
+    @Synchronized fun at(now: Long): Double {
+        while (coming.isNotEmpty() && coming.first().first <= now) time = coming.removeFirst().second
+        return time
+    }
+}
+
 /** Lecteur du rapport, avec le volant suivi. Un seul lecteur sert aussi au plein écran. */
+@androidx.annotation.OptIn(UnstableApi::class)
 @Composable
-internal fun AnalystStage(player: Player, duration: Double, dots: List<ShuttleDot>, modifier: Modifier = Modifier) {
+internal fun AnalystStage(player: ExoPlayer, duration: Double, dots: List<ShuttleDot>, modifier: Modifier = Modifier) {
     var shown by remember { mutableStateOf(true) }
     var full by remember { mutableStateOf(false) }
     val track = if (shown) dots else emptyList()
+    // Gardé en passant au plein écran, où aucune image nouvelle n’arrive si la vidéo est en pause.
+    val frame = remember(player) { ShownFrame() }
+    DisposableEffect(player) {
+        val listener = VideoFrameMetadataListener { time, release, _, _ -> frame.announce(release, time / 1e6) }
+        player.setVideoFrameMetadataListener(listener)
+        onDispose { player.clearVideoFrameMetadataListener(listener) }
+    }
     Column(modifier.clip(MaterialTheme.shapes.medium).background(BcrColors.Raised)) {
         Box(Modifier.fillMaxWidth().aspectRatio(16f / 9).background(Color.Black)) {
-            if (!full) Replay(player, duration, track, false) { full = true }
+            if (!full) Replay(player, frame, duration, track, false) { full = true }
         }
         Row(Modifier.padding(horizontal = BcrSpace.Md), verticalAlignment = Alignment.CenterVertically) {
             Tools(player)
@@ -114,13 +147,14 @@ internal fun AnalystStage(player: Player, duration: Double, dots: List<ShuttleDo
             }
         }
     }
-    if (full) BcrOverlay({ full = false }, inset = false) { Replay(player, duration, track, true) { full = false } }
+    if (full) BcrOverlay({ full = false }, inset = false) { Replay(player, frame, duration, track, true) { full = false } }
 }
 
 @androidx.annotation.OptIn(UnstableApi::class)
 @Composable
-private fun Replay(player: Player, duration: Double, dots: List<ShuttleDot>, full: Boolean, onResize: () -> Unit) {
+private fun Replay(player: Player, frame: ShownFrame, duration: Double, dots: List<ShuttleDot>, full: Boolean, onResize: () -> Unit) {
     var position by remember { mutableDoubleStateOf(player.currentPosition / 1000.0) }
+    var drawn by remember { mutableDoubleStateOf(frame.at(System.nanoTime())) }
     var playing by remember { mutableStateOf(player.isPlaying) }
     var failed by remember { mutableStateOf(false) }
     var scrubbing by remember { mutableStateOf(false) }
@@ -146,7 +180,11 @@ private fun Replay(player: Player, duration: Double, dots: List<ShuttleDot>, ful
             if (!scrubbing) position = (player.currentPosition / 1000.0).coerceIn(0.0, duration)
             failed = player.playerError != null
             // Le tracé suit chaque image ; à l’arrêt, quelques lectures par seconde suffisent.
-            if (active) withInfiniteAnimationFrameNanos {} else delay(200)
+            if (active) withInfiniteAnimationFrameNanos { drawn = frame.at(it) }
+            else {
+                drawn = frame.at(System.nanoTime())
+                delay(200)
+            }
         }
     }
     LaunchedEffect(touch, playing, scrubbing) {
@@ -158,8 +196,8 @@ private fun Replay(player: Player, duration: Double, dots: List<ShuttleDot>, ful
         val picture = rememberPresentationState(player)
         val size = Modifier.align(Alignment.Center).resizeWithContentScale(ContentScale.Fit, picture.videoSizeDp)
         PlayerSurface(player, size, SURFACE_TYPE_TEXTURE_VIEW)
-        if (dots.isNotEmpty() && picture.videoSizeDp != null) Canvas(size) {
-            val points = trail(dots, position).map { androidx.compose.ui.geometry.Offset((it.image.x * this.size.width).toFloat(), (it.image.y * this.size.height).toFloat()) }
+        if (dots.isNotEmpty() && picture.videoSizeDp != null) Canvas(size.fillMaxSize().testTag("trace")) {
+            val points = trail(dots, drawn).map { androidx.compose.ui.geometry.Offset((it.image.x * this.size.width).toFloat(), (it.image.y * this.size.height).toFloat()) }
             val head = points.firstOrNull() ?: return@Canvas
             val path = Path().apply {
                 moveTo(head.x, head.y)

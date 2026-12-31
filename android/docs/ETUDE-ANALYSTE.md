@@ -1,6 +1,6 @@
 # Analyste IA sur Android · Étude
 
-31 décembre 2026 · **Construit dans l’app à la demande du propriétaire. Reste à essayer sur un vrai téléphone avant toute sortie.**
+31 décembre 2026 · **Construit dans l’app et mesuré sur le téléphone du propriétaire. Reste à essayer sur une vraie vidéo de club avant toute sortie.**
 
 ## En bref
 
@@ -22,7 +22,8 @@ Le parcours de l’iPhone : choix de la vidéo, terrain à vérifier, analyse, r
 |---|---|
 | Volant | Réseau de l’iPhone (TrackNetV3), reconstruit à partir de ses propres poids par `outils/analyste/volant.py`. 22,7 Mo. Calculé sur le GPU |
 | Joueurs | Les deux réseaux « légers » de MediaPipe, lancés directement. **Pas la bibliothèque MediaPipe** : elle exige Android 9, pèse environ 19 Mo et contient des mesures d’usage de Google |
-| Vidéo | Lue sur place par Android. Décodeur logiciel jusqu’à 1 920 × 1 088, décodeur du téléphone au-delà. Choix non mesuré en 1080p et 4K |
+| Vidéo | Fichier lu par Media3, aux mêmes instants que le lecteur du rapport. Décodeur logiciel jusqu’à 1 920 × 1 088, décodeur du téléphone au-delà |
+| Fond | Médiane de 15 images au lieu de 9 : voir les mesures ci-dessous |
 | Coups et conseils | Calculs et réseaux de l’iPhone (`shots.json`), mêmes résultats sur l’exemple de l’iPhone |
 | Droits et débit | `bcr_analyst_wallet_v1`, comme l’iPhone. Une analyse n’est utilisée qu’avec un résultat gardé sur le téléphone. Une réponse perdue se reprend sans second débit |
 | Vente | Aucun prix ni lien d’achat tant que le serveur garde la vente fermée |
@@ -35,9 +36,35 @@ Absent d’Android : la saisie manuelle des échanges.
 |---|---|
 | Réseau du volant face à celui de l’iPhone | Écart maximal de 0,0000007 |
 | Recherche des joueurs face à MediaPipe, 38 images | 37 joueurs contre 36. Écart médian de 0,6 pixel aux chevilles, 12 au maximum |
-| Parcours complet avec fausse vidéo et faux serveur | 3 tests sur 3. Écrans relus, y compris en texte deux fois plus grand |
+| Parcours complet avec fausse vidéo et faux serveur, aussi sur Android 8 et 17 | 3 tests sur 3. Écrans relus, y compris en texte deux fois plus grand |
 
-**Pas encore essayé :** l’app sur un vrai téléphone, le réseau du volant allégé sur GPU, une vraie vidéo du début à la fin, vidéo tournée, HEVC, 1080p, 4K, double, vidéo de club, longue vidéo, téléphone moyen.
+### Mesures dans l’app · Galaxy S25 FE, 31 décembre 2026
+
+Huit extraits publics annotés, 114 secondes. Une position est juste à moins de 12 pixels en 1 280 × 720.
+
+| Volant | 9 images de fond, comme l’iPhone | 25 images |
+|---|---|---|
+| F1 des huit extraits | 93,7 | **96,9** |
+| F1 de l’extrait 00001 | 90,8 | 98,7 |
+| Lettre d’un logo au sol prise pour le volant | 119 fois | 0 |
+
+**Réglage gardé : 15 images.** F1 de 97,0 sur les huit extraits, aucun faux volant sur la lettre, 111 s de calcul pour 114 s de vidéo. Environ 7 s de préparation, puis une demi-seconde par seconde de vidéo.
+
+| Format, à partir du même extrait de 16,7 s | Calcul | F1 |
+|---|---|---|
+| 1080p H.264 | 16 s | 98,3 |
+| 1080p HEVC | 16 à 20 s | 98,1 |
+| 4K HEVC | 27 s | 98,1 |
+| 720p tournée de 90 degrés | 14 s | 98,3 |
+
+Ces vidéos sont agrandies depuis du 720p, ce ne sont pas de vraies prises 1080p ou 4K. En 1080p, aucun avantage net au décodeur logiciel.
+
+- **Vidéo de 10 minutes :** 0,75 minute de calcul par minute de vidéo. Batterie de 31,7 à 39 °C, alerte « légère » au plus. Mémoire : 775 Mo au maximum. Téléphone branché : consommation non mesurée.
+- **Version optimisée par R8 :** mêmes résultats sur deux extraits.
+- **Instants de la vidéo :** l’extracteur d’Android 8 ignore la liste d’édition des MP4. Media3 lit donc le fichier, et donne les mêmes instants que le lecteur sur cinq vidéos vérifiées.
+- **Parcours complet à l’écran** avec une vraie vidéo et le faux serveur : terrain, analyse, rapport et relecture s’enchaînent. Le tracé du volant ne s’affichait pas ; corrigé ensuite, à revoir sur le téléphone.
+
+**Pas encore essayé :** double, vraie vidéo de club, match complet, téléphone moyen, consommation de la batterie. Frappes et échanges comptés, pas comparés à une vérité.
 
 Les réserves de l’iPhone sur les [droits des données d’apprentissage](../../ios/ANALYSTE.md) valent aussi ici, avant toute vente.
 

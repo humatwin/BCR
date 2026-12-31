@@ -1,6 +1,6 @@
 # BCR Android · Reprise du travail
 
-**Étapes 0 à 12 réalisées, l’étape 12 en code et tests seulement. L’Analyste IA est construit, à essayer sur un vrai téléphone. L’ouverture des achats et toute publication attendent l’accord du propriétaire.**
+**Étapes 0 à 12 réalisées, l’étape 12 en code et tests seulement. L’Analyste IA est construit et mesuré sur le téléphone du propriétaire. L’ouverture des achats et toute publication attendent l’accord du propriétaire.**
 
 31 décembre 2026 · `/Users/jeen.nico/BCR-android` · branche `android`
 
@@ -109,9 +109,10 @@
 
 **Analyste IA**, construit le 31 décembre 2026 à la demande du propriétaire. Voir l’[étude](ETUDE-ANALYSTE.md) et les [modèles](DEPENDANCES.md).
 
-- 266 tests unitaires réussis, 0 échec. Lint sans erreur. APK de production compilé : 65 Mo pour tous les processeurs.
-- Parcours complet dans `AnalystFlowTest` : 3 réussis sur ordinateur, avec un écran Android simulé. À relancer sur émulateurs avec les autres tests d’appareil.
-- Reste : l’essai sur le téléphone du propriétaire avec de vraies vidéos, puis les tests sur émulateurs Android 8 et 17.
+- 267 tests unitaires réussis, 0 échec. Lint sans erreur. APK de production compilé : 65 Mo pour tous les processeurs.
+- Tests d’appareil au commit `1ba3071` : 76 réussis, 0 échec, 3 ignorés sur Android 8, et autant sur Android 17.
+- Galaxy S25 FE : huit vraies vidéos analysées, puis 10 minutes, 1080p, 4K et vidéo tournée. Voir les mesures dans l’étude.
+- Reste : revoir le tracé du volant à la relecture, puis essayer un double et une vraie vidéo de club.
 - Aucune modification du serveur, de la production, de l’app iPhone ou de `main`.
 
 ## Bloqué ou à confirmer
@@ -122,7 +123,7 @@
 - **Une demande par page** n’est pas atteinte pour les listes de joueurs, faute d’une [réponse serveur plus complète](BESOINS-SERVEUR.md).
 - **Google Play.** Numéro D-U-N-S, compte d’organisation et clé d’envoi : voir le [guide](play/GUIDE.md).
 - Les [dépendances de staging](BESOINS-SERVEUR.md) et le périmètre à confirmer (photographe, mentions Apple, direct généralisé) restent inchangés.
-- **Achats.** Il manque la vérification côté serveur, les produits Google Play, et les conditions d’utilisation. L’Analyste, seul avantage vendu, est à essayer sur un vrai téléphone. Le vrai paiement reste à essayer.
+- **Achats.** Il manque la vérification côté serveur, les produits Google Play, et les conditions d’utilisation. L’Analyste, seul avantage vendu, est à essayer sur une vraie vidéo de club. Le vrai paiement reste à essayer.
 
 ## Organisation locale
 

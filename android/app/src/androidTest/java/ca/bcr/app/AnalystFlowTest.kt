@@ -6,12 +6,15 @@ import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityOptionsCompat
 import androidx.test.espresso.Espresso
 import ca.bcr.app.analyst.Analysis
@@ -101,6 +104,9 @@ class AnalystFlowTest : FlowTest() {
         wait("VUE D’ENSEMBLE")
         waitName("Lire la vidéo")
         shoot("analyste-rapport")
+        // Le tracé couvre toute l’image : sans taille, il restait caché au centre.
+        rule.waitUntil(8_000) { rule.onAllNodes(hasTestTag("trace")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNode(hasTestTag("trace")).assertHeightIsAtLeast(100.dp)
         rule.onNodeWithContentDescription("Lire la vidéo").performClick()
         waitName("Mettre en pause")
         assertFalse("Une analyse gratuite utilisée.", server.wallet.free)
