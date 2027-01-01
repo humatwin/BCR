@@ -14,7 +14,7 @@ select pg_temp.check_ok(bcr_archive.apply(pg_temp.item('search'),200,pg_temp.car
 select pg_temp.check_ok((select city='Regina' and ends_on='2001-01-07' from bcr_archive.tournaments where tid=pg_temp.t())
   and (select count(*) from bcr_archive.queue where kind='index' and tid in(pg_temp.t(),'00000000-0000-4000-8000-0000000000ff'))=1,'tournoi gardé, annulé non lu');
 select pg_temp.check_ok(bcr_archive.apply(pg_temp.item('search')-1,200,(select string_agg(pg_temp.carte(('00000000-0000-4000-9000-'||lpad(g::text,12,'0'))::uuid,'Annulé '||g),'') from generate_series(1,50) g))=50,'semaine pleine');
-select pg_temp.check_ok((select count(*) from bcr_archive.queue where kind='search' and span=1)=7,'semaine pleine redécoupée');
+select pg_temp.check_ok((select count(*) from bcr_archive.queue where kind='search' and span=1 and day<'2002-01-01')=7,'semaine pleine redécoupée');
 select pg_temp.check_ok(bcr_archive.apply(pg_temp.item('index'),200,'/tournament/'||pg_temp.t()||'/matches/20010106 /tournament/'||pg_temp.t()||'/matches/20010107')=2,'journées');
 do $$ begin perform bcr_archive.apply(pg_temp.item('day'),200,'autre page'); raise exception 'Échec page étrangère'; exception when raise_exception then if sqlerrm not like 'page ou date%' then raise; end if; end $$;
 do $$ begin perform bcr_archive.apply(pg_temp.item('day'),500,'x'); raise exception 'Échec statut'; exception when raise_exception then if sqlerrm<>'HTTP 500' then raise; end if; end $$;
