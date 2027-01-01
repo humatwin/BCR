@@ -1,8 +1,8 @@
 # BCR handoff • 2026-12-20
 
-## Version 2.0.3 préparée · 1er janvier 2027
+## Version 2.0.3 soumise à la revue d'Apple · 31 décembre 2026
 
-Demande de JN : préparer une soumission avec toutes les mises à jour récentes. Version 2.0.3, build 20270101 : historique par saison, recherche H2H, blocages à l'actualisation corrigés (PR 104, 105 et 107). L'App Store montre encore la 2.0.1. Apple a approuvé la 2.0.2, mais JN a choisi de la sauter : la 2.0.3 la remplace et reprend ses nouveautés. Rien n'est envoyé ni soumis sans l'accord de JN. Notes : [README](ios/README.md).
+Demande de JN : préparer une soumission avec toutes les mises à jour récentes. Version 2.0.3, build 20270101 : historique par saison, recherche H2H, blocages à l'actualisation corrigés (PR 104, 105 et 107). L'App Store montre la 2.0.1 jusqu'à la sortie de la 2.0.3. Apple a approuvé la 2.0.2, mais JN a choisi de la sauter : la 2.0.3 la remplace et reprend ses nouveautés. 261 tests réussis, archive Release signée et vérifiée (commit `f61d80e`), essai en lecture avec la production au simulateur. Build envoyé le 31 décembre à 21 h 07 et soumis à 21 h 13, à la demande de JN. Sortie manuelle : après l'approbation, il faut publier la version dans App Store Connect. Fiche en français et en anglais seulement. Pas essayé : iPhone physique, mise à jour par-dessus la 2.0.1, connexion et achats. Notes : [README](ios/README.md).
 
 ## iPhone · Prêt pour l'historique complet · 2026-12-31
 
