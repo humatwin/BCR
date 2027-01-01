@@ -109,7 +109,7 @@
 
 **Analyste IA**, construit le 31 décembre 2026 à la demande du propriétaire. Voir l’[étude](ETUDE-ANALYSTE.md) et les [modèles](DEPENDANCES.md).
 
-- 267 tests unitaires réussis, 0 échec. Lint sans erreur. APK de production compilé : 65 Mo pour tous les processeurs.
+- 266 tests unitaires réussis, 0 échec. Lint sans erreur. APK de production compilé : 65 Mo pour tous les processeurs.
 - Tests d’appareil au commit `1ba3071` : 76 réussis, 0 échec, 3 ignorés sur Android 8, et autant sur Android 17.
 - Galaxy S25 FE : huit vraies vidéos analysées, puis 10 minutes, 1080p, 4K et vidéo tournée. Voir les mesures dans l’étude.
 - Reste : revoir le tracé du volant à la relecture, puis essayer un double et une vraie vidéo de club.

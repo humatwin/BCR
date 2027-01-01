@@ -62,7 +62,7 @@ Ces vidéos sont agrandies depuis du 720p, ce ne sont pas de vraies prises 1080p
 - **Vidéo de 10 minutes :** 0,75 minute de calcul par minute de vidéo. Batterie de 31,7 à 39 °C, alerte « légère » au plus. Mémoire : 775 Mo au maximum. Téléphone branché : consommation non mesurée.
 - **Version optimisée par R8 :** mêmes résultats sur deux extraits.
 - **Instants de la vidéo :** l’extracteur d’Android 8 ignore la liste d’édition des MP4. Media3 lit donc le fichier, et donne les mêmes instants que le lecteur sur cinq vidéos vérifiées.
-- **Parcours complet à l’écran** avec une vraie vidéo et le faux serveur : terrain, analyse, rapport et relecture s’enchaînent. Le tracé du volant ne s’affichait pas ; corrigé ensuite, à revoir sur le téléphone.
+- **Parcours complet à l’écran** avec une vraie vidéo et le faux serveur : terrain, analyse, rapport et relecture s’enchaînent. Le tracé du volant, d’abord invisible, est corrigé et vérifié : juste en pause et après un saut. En lecture, il gardait 1 à 2 images de retard ; corrigé ensuite, à revoir.
 
 **Pas encore essayé :** double, vraie vidéo de club, match complet, téléphone moyen, consommation de la batterie. Frappes et échanges comptés, pas comparés à une vérité.
 

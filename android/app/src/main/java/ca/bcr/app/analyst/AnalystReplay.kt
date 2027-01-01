@@ -94,24 +94,13 @@ internal fun trail(dots: List<ShuttleDot>, time: Double): List<ShuttleDot> {
 }
 
 /**
- * Instant de l’image vraiment affichée. La position du lecteur suit le son : en lecture, elle s’écarte de
- * l’image de quelques dizaines de millisecondes, assez pour décaler le tracé d’un volant rapide.
+ * Instant de l’image affichée, en secondes. La position du lecteur suit le son, pas l’image.
+ *
+ * Une TextureView montre chaque image dès qu’elle la reçoit, sans attendre l’heure prévue par le lecteur :
+ * la dernière image annoncée est donc celle à l’écran. Attendre cette heure retardait le tracé de 37 ms.
  */
 internal class ShownFrame {
-    private val coming = ArrayDeque<Pair<Long, Double>>()
-    private var time = 0.0
-
-    /** Le lecteur annonce une image, montrée à partir de [release], en nanosecondes. */
-    @Synchronized fun announce(release: Long, seconds: Double) {
-        coming.addLast(release to seconds)
-        if (coming.size > 120) coming.removeFirst()
-    }
-
-    /** En secondes, dans la vidéo. */
-    @Synchronized fun at(now: Long): Double {
-        while (coming.isNotEmpty() && coming.first().first <= now) time = coming.removeFirst().second
-        return time
-    }
+    @Volatile var time = 0.0
 }
 
 /** Lecteur du rapport, avec le volant suivi. Un seul lecteur sert aussi au plein écran. */
@@ -124,7 +113,7 @@ internal fun AnalystStage(player: ExoPlayer, duration: Double, dots: List<Shuttl
     // Gardé en passant au plein écran, où aucune image nouvelle n’arrive si la vidéo est en pause.
     val frame = remember(player) { ShownFrame() }
     DisposableEffect(player) {
-        val listener = VideoFrameMetadataListener { time, release, _, _ -> frame.announce(release, time / 1e6) }
+        val listener = VideoFrameMetadataListener { time, _, _, _ -> frame.time = time / 1e6 }
         player.setVideoFrameMetadataListener(listener)
         onDispose { player.clearVideoFrameMetadataListener(listener) }
     }
@@ -154,7 +143,7 @@ internal fun AnalystStage(player: ExoPlayer, duration: Double, dots: List<Shuttl
 @Composable
 private fun Replay(player: Player, frame: ShownFrame, duration: Double, dots: List<ShuttleDot>, full: Boolean, onResize: () -> Unit) {
     var position by remember { mutableDoubleStateOf(player.currentPosition / 1000.0) }
-    var drawn by remember { mutableDoubleStateOf(frame.at(System.nanoTime())) }
+    var drawn by remember { mutableDoubleStateOf(frame.time) }
     var playing by remember { mutableStateOf(player.isPlaying) }
     var failed by remember { mutableStateOf(false) }
     var scrubbing by remember { mutableStateOf(false) }
@@ -180,9 +169,9 @@ private fun Replay(player: Player, frame: ShownFrame, duration: Double, dots: Li
             if (!scrubbing) position = (player.currentPosition / 1000.0).coerceIn(0.0, duration)
             failed = player.playerError != null
             // Le tracé suit chaque image ; à l’arrêt, quelques lectures par seconde suffisent.
-            if (active) withInfiniteAnimationFrameNanos { drawn = frame.at(it) }
+            if (active) withInfiniteAnimationFrameNanos { drawn = frame.time }
             else {
-                drawn = frame.at(System.nanoTime())
+                drawn = frame.time
                 delay(200)
             }
         }

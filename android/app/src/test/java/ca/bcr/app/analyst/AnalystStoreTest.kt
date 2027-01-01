@@ -336,14 +336,4 @@ class AnalystStoreTest {
         assertEquals(listOf(0.33, 0.30), trail(track, 0.34).map { it.time })
         assertTrue(trail(emptyList(), 1.0).isEmpty())
     }
-
-    @Test fun theTrailFollowsTheFrameOnScreen() {
-        val frame = ShownFrame()
-        frame.announce(100, 1.0); frame.announce(200, 1.04); frame.announce(300, 1.08)
-        assertEquals("Annoncée, pas encore montrée.", 0.0, frame.at(50), 0.0)
-        assertEquals(1.04, frame.at(250), 0.0)
-        assertEquals("La dernière image reste à l’écran.", 1.08, frame.at(900), 0.0)
-        frame.announce(1_000, 0.2)
-        assertEquals("Retour en arrière.", 0.2, frame.at(1_000), 0.0)
-    }
 }
