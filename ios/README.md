@@ -54,7 +54,7 @@ Français :
 • Historique : retrouve les matchs d’un joueur saison par saison, depuis 2018-2019, en simple, en double et en mixte.
 • Cherche dans une saison par adversaire, partenaire ou tournoi.
 • H2H : les adversaires de simple les plus fréquents d’abord, et une recherche pour tous les autres.
-• Face-à-face : tous les matchs de simple entre deux joueurs, sur toutes ces saisons.
+• Face-à-face : tous les matchs de simple publiés entre deux joueurs, sur toutes ces saisons.
 • Actualiser une fiche, un face-à-face ou un tournoi ne bloque plus l’écran.
 ```
 
@@ -64,7 +64,7 @@ Anglais :
 • History: browse a player’s matches season by season, back to 2018-2019, in singles, doubles and mixed.
 • Search a season by opponent, partner or tournament.
 • H2H: most frequent singles opponents first, and a search for all the others.
-• Head-to-head: every singles match between two players across all these seasons.
+• Head-to-head: every published singles match between two players across all these seasons.
 • Refreshing a profile, a head-to-head or a tournament no longer freezes the screen.
 ```
 
@@ -74,7 +74,7 @@ Chinois simplifié :
 • 历史记录：按赛季查看球员的单打、双打和混双比赛，最早可查到 2018-2019 赛季。
 • 可在赛季内按对手、搭档或赛事搜索。
 • 交手：优先显示交手最多的单打对手，其他对手可通过搜索找到。
-• 交手记录：显示两位球员在这些赛季中的所有单打比赛。
+• 交手记录：显示两位球员在这些赛季中所有已发布的单打比赛。
 • 刷新球员主页、交手记录或赛事时，屏幕不再卡住。
 ```
 
