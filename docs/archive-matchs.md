@@ -124,11 +124,11 @@ Tâches ajoutées par 76 : `archive` (lecture, une page par seconde, seulement s
 
 ## Reste à faire
 
-État au 2027-01-01, 3 h UTC. 67 à 81 sont en production et sur le staging ([journal](mise-en-production.md)). La production a les saisons depuis septembre 2018.
+État au 2027-01-01, 4 h 30 UTC. 67 à 81 et **toutes les saisons depuis septembre 2009** sont en production et sur le staging : 709 062 matchs, 11 078 journées ([journal](mise-en-production.md)). Nouvelles lectures : la tâche hebdomadaire de production (`bcr-archive-semaine`), à partir du 21 décembre 2026. `bcr-staging-archive-saison` et `bcr-staging-archive-semaine` sont désactivées.
 
-1. **Lecture des saisons.** Septembre 2009 à août 2026 : tout est lu sur le staging, file vide, aucun échec. Avant septembre 2018 : 265 058 matchs, 4 379 journées (2009-2010 : 13 992 ; 2010-2011 : 21 332 ; 2011-2012 : 23 377 ; 2012-2013 : 25 051 ; 2013-2014 : 28 773 ; 2014-2015 : 30 455 ; 2015-2016 : 32 286 ; 2016-2017 : 43 083 ; 2017-2018 : 46 709). `bcr-staging-archive-saison` désactivée. Du 1er septembre au 20 décembre 2026, tous organisateurs : 16 recherches demandées à 2 h 50 UTC ; la tâche hebdomadaire de production prend la suite au 21 décembre.
-2. Suites 71 à 73 sur le staging, dans une transaction annulée, quand la file est vide.
-3. **Production** : copier les saisons d'avant septembre 2018 une fois lues. Post Instagram sur la cote à corriger. Site admin de cette branche : 67 est maintenant en production.
-4. **Place.** Production 356 Mo au repos, staging 322 Mo. La page d'utilisation de Supabase applique 500 Mo par projet : séparer le staging ne change rien.
+1. Suites 71, 72, 73 et 77 réussies sur le staging, file vide, transaction annulée.
+2. Post Instagram sur la cote à corriger. Site admin de cette branche : 67 est maintenant en production.
+3. **Place.** Production 399 Mo (décimaux) au repos, alerte par courriel à 400, environ 55 de plus pendant une actualisation. Retirer les sauvegardes, puis alléger `seats_v1` (130 Mo). La page d'utilisation de Supabase applique 500 Mo par projet : séparer le staging ne change rien.
+4. Retirer les outils de copie : `public.bcr_tmp_copie` et schéma `bcr_tmp` (staging, accès anon déjà retiré), `bcr_deploy.copie`, `lire_staging`, `copie_jours`, `copie_tournois`, `copie_etat` (production).
 5. Recherche des anciens tournois (`bcr_find_events_v4`) et leurs pages, pour l'app iPhone.
 6. Liste, pour l'administrateur, des fiches dont le numéro porte un autre nom dans l'archive.

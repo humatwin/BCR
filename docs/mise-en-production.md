@@ -93,7 +93,10 @@ Accord de JN le 2026-12-31 18:40 UTC (carte « Oui, installer maintenant »). 67
 - **Retour arrière** : remettre ces lignes (`on conflict do nothing`), puis `db/rollback` de 81 à 67, puis les tables de la sauvegarde.
 - **Garde-fou** : recalcul complet mesuré en production avec 81 : 3 min 12 s, pointe de 413 Mo pour 356 au repos. `bcr_deploy.etape(sql, max_mo)` annule une étape qui dépasse la taille et l'inscrit dans `bcr_deploy.journal`, sans tâche en échec.
 - **Tâches** : `bcr-archive-semaine` lit les tournois terminés (celle du staging est arrêtée, pour ne pas lire deux fois). `bcr-cotes-v1` reste arrêtée : l'ancienne cote prendrait environ 20 Mo de plus et aucun écran ne la lit.
-- **À faire** : saisons d'avant septembre 2018 (par `bcr_archive.store_day`, car les identifiants de l'archive divergent maintenant), retrait des sauvegardes (57 Mo) une fois validées, places plus compactes avant l'été 2027 (environ 700 octets par place, 2,8 Ko par match de double).
+- **Saisons 2009-2010 à 2017-2018 et automne 2026, copiées le 2027-01-01** (oui de JN à 2 h 50 UTC) : journée par journée avec `bcr_archive.store_day`, qui relit chaque journée et annule au premier écart. 4 699 journées, 271 810 matchs, 2 062 tournois. Mêmes empreintes que le staging pour chaque saison ; contenu complet comparé pour 2010-2011 et 2026-2027. Six journées de trois tournois reconnus avaient 138 lignes de moins qu'au staging : rangées de nouveau, puis cotes recalculées (1 min 41 s, 69 960 cotes).
+- **Contrôles** : historique, duels et carte ouverts en anonyme sur quatre fiches ayant joué en 2009-2010, 0,3 s au plus pour l'historique et 1,4 s pour les adversaires avant le calcul des bilans. `faced_sums` : 2 779 sur 2 779.
+- **Retour** : `delete` des `days` d'avant le 2018-09-01 et de leurs numéros dans `presence`, sans effet sur la cote.
+- **À faire** : retrait des sauvegardes et des outils de copie, places plus compactes (environ 700 octets par place, 2,8 Ko par match de double).
 
 ## Retour arrière
 
