@@ -8,7 +8,8 @@
 - [x] Sortie de la 2.0.2 annulée et fiche passée en 2.0.3, en français et en anglais.
 - [x] Build envoyé et soumis à la revue le 31 décembre à 21 h 13, avec l'accord de JN.
 - [ ] Sur iPhone physique : mise à jour par-dessus la 2.0.1, connexion, achats, historique et H2H.
-- [ ] Après l'approbation d'Apple : publier la 2.0.3 (sortie manuelle).
+- [x] Sortie réglée sur automatique dès l'approbation, à la demande de JN.
+- [ ] Vérifier que la 2.0.3 est sur l'App Store après l'approbation.
 
 ## Version 2.0.2 · 30 décembre 2026
 
