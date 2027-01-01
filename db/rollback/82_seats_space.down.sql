@@ -10,10 +10,16 @@ create table bcr_stats.seats_old (
  pf int not null, pa int not null, gf int not null, ga int not null, roster jsonb not null, games jsonb not null, side text not null, position_in_side smallint not null
 );
 insert into bcr_stats.seats_old select * from bcr_stats.seats_v1;
-drop view bcr_stats.seats_v1;
+-- recent_seats rend des lignes de seats_v1 : même définition, refaite sur la table.
+do $$ declare f text:=pg_get_functiondef('bcr_archive.recent_seats(text)'::regprocedure); begin
+ drop function bcr_archive.recent_seats(text);
+ drop view bcr_stats.seats_v1;
+ alter table bcr_stats.seats_old rename to seats_v1;
+ execute f;
+ revoke all on function bcr_archive.recent_seats(text) from public,anon,authenticated,service_role;
+end $$;
 drop function bcr_stats.write_seat_v1();
 drop table bcr_stats.places_v1,bcr_stats.matches_v1;
-alter table bcr_stats.seats_old rename to seats_v1;
 alter table bcr_stats.seats_v1 add constraint seats_v1_pkey primary key(player,jour,tournoi,rencontre),
  add constraint seats_v1_player_fkey foreign key(player) references bcr_actif.registre(id_bcr);
 create index seats_day on bcr_stats.seats_v1(jour,player);

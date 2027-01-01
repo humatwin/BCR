@@ -61,8 +61,14 @@ do $$ declare a text; b text; begin
   <>(select array_agg(attname||' '||format_type(atttypid,atttypmod) order by attnum) from pg_attribute where attrelid='bcr_stats.seats_v2'::regclass and attnum>0)
  then raise exception 'colonnes différentes'; end if;
 end $$;
-drop table bcr_stats.seats_v1;
-alter view bcr_stats.seats_v2 rename to seats_v1;
+-- recent_seats rend des lignes de seats_v1 : même définition, refaite sur la vue.
+do $$ declare f text:=pg_get_functiondef('bcr_archive.recent_seats(text)'::regprocedure); begin
+ drop function bcr_archive.recent_seats(text);
+ drop table bcr_stats.seats_v1;
+ alter view bcr_stats.seats_v2 rename to seats_v1;
+ execute f;
+ revoke all on function bcr_archive.recent_seats(text) from public,anon,authenticated,service_role;
+end $$;
 revoke all on bcr_stats.seats_v1,bcr_stats.matches_v1,bcr_stats.places_v1 from public,anon,authenticated,service_role;
 
 -- Écriture place par place à travers la vue, pour les suites d'essais et une correction à la main. Le calcul ne s'en sert pas.
