@@ -46,12 +46,12 @@ Une installation sous l’identifiant App Store remplace la version publiée sur
 
 ### Notes de la 2.0.3 · 1er janvier 2027
 
-Les anciennes saisons sont en production depuis 2018-2019 : ne pas promettre plus loin. La 2.0.2, approuvée par Apple mais jamais publiée, est remplacée par cette version (décision de JN) : ses nouveautés sont reprises ici.
+Les saisons depuis 2009-2010 sont en production (vérifié le 31 décembre 2026). La fiche App Store annonce cette année en français et en anglais ; elle n'existe pas en chinois. La 2.0.2, approuvée par Apple mais jamais publiée, est remplacée par cette version (décision de JN) : ses nouveautés sont reprises ici.
 
 Français :
 
 ```
-• Historique : retrouve les matchs d’un joueur saison par saison, depuis 2018-2019, en simple, en double et en mixte.
+• Historique : retrouve les matchs d’un joueur saison par saison, depuis 2009-2010, en simple, en double et en mixte.
 • Cherche dans une saison par adversaire, partenaire ou tournoi.
 • H2H : les adversaires de simple les plus fréquents d’abord, et une recherche pour tous les autres.
 • Face-à-face : tous les matchs de simple publiés entre deux joueurs, sur toutes ces saisons.
@@ -67,7 +67,7 @@ Français :
 Anglais :
 
 ```
-• History: browse a player’s matches season by season, back to 2018-2019, in singles, doubles and mixed.
+• History: browse a player’s matches season by season, back to 2009-2010, in singles, doubles and mixed.
 • Search a season by opponent, partner or tournament.
 • H2H: most frequent singles opponents first, and a search for all the others.
 • Head-to-head: every published singles match between two players across all these seasons.
@@ -83,7 +83,7 @@ Anglais :
 Chinois simplifié :
 
 ```
-• 历史记录：按赛季查看球员的单打、双打和混双比赛，最早可查到 2018-2019 赛季。
+• 历史记录：按赛季查看球员的单打、双打和混双比赛，最早可查到 2009-2010 赛季。
 • 可在赛季内按对手、搭档或赛事搜索。
 • 交手：优先显示交手最多的单打对手，其他对手可通过搜索找到。
 • 交手记录：显示两位球员在这些赛季中所有已发布的单打比赛。
