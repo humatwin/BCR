@@ -2,6 +2,21 @@
 
 Migration [22](../db/backend/22_divisions.sql), [retrait protégé](../db/rollback/22_divisions.down.sql), [tests](../db/tests/22_divisions.sql). Installée sur staging le 2026-12-16 (`bcr_divisions_v1`), production inchangée. La migration 21 est réservée aux notifications (étape 14). Étape 3 du plan « Repenser l'app iPhone autour de la cote BCR », choix du propriétaire : divisions calculées dans le backend, versionnées.
 
+## Divisions v2 : seuils de la saison (2026-12-31, staging seulement)
+
+Migration [69](../db/backend/69_season_divisions.sql), [retrait](../db/rollback/69_season_divisions.down.sql), [suite](../db/tests/69_season_divisions.sql). Acceptée par JN après [les mesures](etape-10-cotes.md). Installée sur le staging (`bcr_season_divisions_v1`), corps identiques au dépôt. Production : toujours v1.
+
+- **Parts visées**, toutes disciplines ensemble : Bronze 15 %, Argent 25 %, Or 30 %, Platine 20 %, Diamant 8 %, Élite 2 % (`bcr_stats.division_shares`). Tampon de 25 points et minimum de 15 matchs inchangés.
+- **Saison** : à partir du premier lundi de septembre. À la première actualisation qui contient un match de la saison, les seuils sont calculés sur la dernière cote d'avant la saison, arrondis à la dizaine et enregistrés (`bcr_stats.division_seasons`). Ils ne bougent plus : personne ne change de division sans jouer.
+- Un joueur qui n'a pas encore joué dans la nouvelle saison garde son palier et ses anciens seuils, sur sa fiche aussi.
+- La première saison connue reprend les seuils de la suivante. Moins de 200 cotes, ou paliers trop serrés pour le tampon : rien n'est enregistré, les seuils voisins servent.
+- **Aucun changement dans l'app** : mêmes champs, `version` vaut `divisions-v2`. Les jalons de division de v1 sont remplacés par ceux de v2 pour éviter les doublons.
+- **À installer après 67, 68 et la collecte.** Si l'échelle de la cote change après l'installation : `delete from bcr_stats.division_seasons where version='divisions-v2'; select bcr_stats.refresh_v1();`
+
+Seuils du staging pour 2026-2027, avec la formule de départ actuelle : 1390, 1550, 1700, 1840, 2010 (1 404 cotes). 2 050 divisions actuelles, dont 35 Élite (1,7 %). Ils seront refaits quand 68 et les autres provinces seront en place.
+
+Vérifié : suite 69 sur PostgreSQL 16 local avec un simulacre des dépendances, seconde installation refusée, retrait puis réinstallation (divisions, jalons et fiches v1 identiques avant et après).
+
 ## Décisions du propriétaire (2026-12-16)
 
 - **Divisions v1** sur la cote publiée (v2), par discipline (simple, double, mixte) : Bronze < 1400, Argent 1400–1549, Or 1550–1699, Platine 1700–1849, Diamant 1850–1999, Élite ≥ 2000.

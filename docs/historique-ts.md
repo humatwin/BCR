@@ -61,3 +61,12 @@ Sur ces volumes, `bcr_stats.refresh_rankings_v1` dépassait 15 minutes : la list
 - La province n'est connue que pour les membres ABC ou les titulaires majeurs (règle de l'étape 11) : beaucoup de joueurs hors Québec n'ont pas de province. Le préfixe du numéro (`ON…`, `AB…`) pourrait servir, sur décision du propriétaire.
 - Le collecteur en direct (`publier`, `rapprocher`) ne retire pas encore les étiquettes `[Q]` des noms.
 - Calibration de la moyenne d'équipe et du seuil de 15 toujours à faire sur ces données réelles avant d'ouvrir les classements au public.
+
+## Tournois provinciaux • 2026-12-31 (staging)
+
+Pour mesurer la migration 67 ([étape 10](etape-10-cotes.md)) : 251 tournois des autres fédérations provinciales, de septembre 2025 à décembre 2026, ajoutés à `bcr_sync.history_queue` et lus par `history_step(25)` chaque minute, terminé avant 22 h 15. 492 journées lues, aucun refus du site. Tâche planifiée retirée.
+
+- `rapprocher_historique` n'a pas été menée à terme : trois essais avec l'actualisation des statistiques, deux arrêtés par la limite de 120 s, le troisième sans fin enregistrée, pendant l'incident ci-dessous. 41 234 lectures attendent leur rapprochement ; la tâche habituelle `rapprocher()` en a intégré une partie (30 082 observations intégrées en tout).
+- Avant de rapprocher le reste : environ 28 000 matchs de plus, trop pour le disque du staging avec le stockage actuel.
+
+**Incident.** Vers 22 h 22, le disque du staging (2 Go, plan gratuit) a dépassé 95 % : Supabase a passé la base en lecture seule jusque vers 22 h 28. Cause : 471 Mo de simulations dans `bcr_essai_cote`, la collecte et 736 Mo de journaux WAL. Trois tables d'essai vidées avec l'accord de JN (`set transaction read write` dans cette seule transaction), retour automatique à la normale, puis schéma d'essai supprimé : 543 Mo. Aucune donnée perdue, production non touchée. À retenir : tables d'essai en `unlogged`, peu de scénarios gardés, et vérifier `pg_database_size` et `pg_ls_waldir()` avant une collecte.

@@ -13,6 +13,10 @@
 - [x] Recherche légère en mémoire (migration 63) et `bcr-monitor` version 2 — [récit](docs/alertes-pannes.md). En production depuis le 2026-12-26.
 - [x] Recalcul des statistiques sans relecture du registre (migration 64) — en production depuis le 2026-12-27, sur accord de JN.
 - [x] Migration 66, résultats bloqués par leur horaire : en production depuis le 2026-12-30, sur accord de JN.
+- [ ] Cote juste entre provinces (migrations 67, 68 et 69, demande de JN du 2026-12-31) : effet mesuré — [mesures](docs/etape-10-cotes.md). Installées sur le staging. Production : sur accord de JN. Post Instagram sur la cote à corriger.
+- [ ] Actualisation allégée (migration 74) : sur le staging depuis le 2026-12-31, 18 comparaisons identiques en local. Reste : durée au repos, puis accord de JN pour la production
+- [ ] Archive dans la cote (75) et compactage des vieux tournois (76) : sur le staging depuis le 2026-12-31, 201 tournois rangés sans différence. Reste : accord de JN pour la production
+- [ ] Stockage compact et historique complet à 0 $ (choix de JN du 2026-12-31) : archive installée sur le staging (70 à 73), saison 2018-2019 lue, 21 octets par match, 0 différence — [archive](docs/archive-matchs.md). Lecture des saisons 2009-2010 à 2025-2026 en cours sur le staging. Fonctions `bcr_history_v1` et `bcr_head_to_head_v2` prêtes. Reste : les brancher dans l'app. 118 fiches ont un nom publié différent sous le même numéro : liste à confirmer.
 - [ ] Matchs encore en attente après 66 (105 lectures depuis le 13 décembre, surtout BC Junior B #3) : même nom avec deux numéros, ou l'inverse. Jamais de fusion sur le nom seul.
 - [ ] Ensuite, si JN le veut : ne recalculer que les semaines de cotes touchées (essai annulé sur staging : 1,5 s au lieu de 10 s pour la v2). Traiter les corrections de vieux matchs.
 - [ ] Sauvegarde — copie hors du Mac (perte ou panne) et fichiers du stockage ; répéter une restauration dans un nouveau projet Supabase.

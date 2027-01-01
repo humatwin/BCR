@@ -1,6 +1,7 @@
 -- Suite 22, en une transaction annulée, après 22. Fonctionne sur le staging rempli : fiches fictives
 -- isolées, les données réelles recalculées dans la transaction sont restaurées par l'annulation.
 -- Jamais en production (pg_cron y est installé, la garde refuse).
+-- Décrit l'état d'avant 69 (seuils fixes, divisions-v1). Après 69 : suite 69.
 begin;
 set local statement_timeout='120s';
 do $$ begin

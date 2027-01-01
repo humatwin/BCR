@@ -73,7 +73,7 @@ function RatingEvents() {
   return (
     <>
       <Tabs value={status} onChange={(v) => { setStatus(v); setOffset(0); }} options={[['pending', 'En attente'], ['included', 'Comptent'], ['excluded', 'Exclus'], ['all', 'Tous']]} />
-      <p className="small muted">Seuls les tournois de Badminton Canada, Badminton Québec (ABC) et du RSEQ comptent pour la cote.</p>
+      <p className="small muted">Les tournois de Badminton Canada, des fédérations provinciales (dont Badminton Québec et ses ABC) et du RSEQ comptent pour la cote.</p>
       <Loading loading={list.loading} error={list.error} onRetry={list.reload} />
       {list.data && list.data.items.length === 0 && <Empty>Aucun tournoi.</Empty>}
       {list.data && list.data.items.length > 0 && (
@@ -99,7 +99,7 @@ function EventRow({ e, onDone }: { e: RatingEvent; onDone: () => void }) {
       <td>
         <div className="row">
           <select value={body} onChange={(x) => setBody(x.target.value)} style={{ width: 'auto' }}>
-            <option value="canada">Badminton Canada</option><option value="quebec">Badminton Québec</option><option value="rseq">RSEQ</option>
+            <option value="canada">Badminton Canada</option><option value="quebec">Badminton Québec</option><option value="provincial">Autre fédération provinciale</option><option value="rseq">RSEQ</option>
           </select>
           <button disabled={busy !== null} onClick={() => set('include')}>Compte</button>
           <button disabled={busy !== null} onClick={() => set('exclude')}>Exclure</button>

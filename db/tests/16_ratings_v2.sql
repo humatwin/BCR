@@ -1,3 +1,4 @@
+-- État d'avant 68 : départ à 1500 pour tous. Après 68, utiliser la suite 68.
 -- En entier, sur staging vide seulement, après 16. Ni compte, ni joueur, ni décision persistants.
 begin;
 set local statement_timeout='30s';

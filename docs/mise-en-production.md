@@ -81,6 +81,31 @@ Adresse : `https://bcr-media-prod-471983012835.northamerica-northeast1.run.app` 
 
 Vérifié : demande vide 400 `invalid_input` ; `bcr_media_process_v1` appelé depuis la base de production 200 `{"ok":true}` ; `bcr-web/bcr_media_url_v1` avec une photo inconnue 403 `role_denied` (refus venu de la base par le service, et non plus 503 `media_unavailable`). Non testé : parcours complet avec une vraie photo (aucune photo en production) et compilation de l'app.
 
+## Cote par saisons et historique complet • 2026-12-31
+
+Accord de JN le 2026-12-31 18:40 UTC (carte « Oui, installer maintenant »). 67 à 81 installées par `bcr_deploy.install_at(commit, chemin, sha256)`, archive copiée depuis le staging depuis septembre 2018 (437 114 matchs, empreintes égales), état de départ des cotes copié (12 837).
+
+- **Résultat** : 340 tournois reconnus, 184 082 places, 2 060 joueurs classés (615 avant), seuils 2026 : 1210, 1450, 1680, 1910, 2170. Aucune notification. API publiques essayées : profil, carte, matchs, historique, face-à-face, classements, divisions, tournoi.
+- **Taille** : 356 Mo au repos. La base a atteint 442 Mo pendant l'installation (deux alertes à JN) : les tables temporaires comptent dans la taille. 80 et 81 réduisent ce travail. Nettoyage par `vacuum full` et `reindex`, une table à la fois.
+- **Compactage (76)** : 34 vieux tournois, 63 584 lignes effacées après contrôle ; 8 tournois du premier import gardés.
+- **Sauvegarde** `bcr_sauvegarde_20261231` : tables `bcr_stats`, registre, définitions des fonctions, vues, tâches. `places_compactes` (places d'avant, une ligne de texte par place) et `lignes_compactes` (`participations`, `resultats`, `reception`, `observations` d'avant le compactage). Relecture vérifiée identique :
+  `select x.* from bcr_sauvegarde_20261231.lignes_compactes c cross join lateral jsonb_populate_recordset(null::bcr_actif.resultats,c.lignes::jsonb) x where c.source='resultats';`
+- **Retour arrière** : remettre ces lignes (`on conflict do nothing`), puis `db/rollback` de 81 à 67, puis les tables de la sauvegarde.
+- **Garde-fou** : recalcul complet mesuré en production avec 81 : 3 min 12 s, pointe de 413 Mo pour 356 au repos. `bcr_deploy.etape(sql, max_mo)` annule une étape qui dépasse la taille et l'inscrit dans `bcr_deploy.journal`, sans tâche en échec.
+- **Tâches** : `bcr-archive-semaine` lit les tournois terminés (celle du staging est arrêtée, pour ne pas lire deux fois). `bcr-cotes-v1` reste arrêtée : l'ancienne cote prendrait environ 20 Mo de plus et aucun écran ne la lit.
+- **Saisons 2009-2010 à 2017-2018 et automne 2026, copiées le 2027-01-01** (oui de JN à 2 h 50 UTC) : journée par journée avec `bcr_archive.store_day`, qui relit chaque journée et annule au premier écart. 4 699 journées, 271 810 matchs, 2 062 tournois. Mêmes empreintes que le staging pour chaque saison ; contenu complet comparé pour 2010-2011 et 2026-2027. Six journées de trois tournois reconnus avaient 138 lignes de moins qu'au staging : rangées de nouveau, puis cotes recalculées (1 min 41 s, 69 960 cotes).
+- **Contrôles** : historique, duels et carte ouverts en anonyme sur quatre fiches ayant joué en 2009-2010, 0,3 s au plus pour l'historique et 1,4 s pour les adversaires avant le calcul des bilans. `faced_sums` : 2 779 sur 2 779.
+- **Retour** : `delete` des `days` d'avant le 2018-09-01 et de leurs numéros dans `presence`, sans effet sur la cote.
+- **À faire** : retrait de la sauvegarde du 31 décembre une fois validée (celles du 21 et du 22 sont effacées), places plus compactes (environ 700 octets par place, 2,8 Ko par match de double).
+
 ## Retour arrière
 
 Les tables d'origine sont copiées dans `bcr_sauvegarde_20261221`. Les fichiers `db/rollback/*.down.sql` retirent chaque migration. Les fonctions Edge peuvent être supprimées sans effet sur les données.
+
+## Un match par ligne (82) • 2027-01-01
+
+- **Accord** : carte de JN, « Oui, installer », 16 h 32 UTC. Installée à 16 h 38 UTC en 40 s, commit `7264e52`, empreinte vérifiée.
+- **Place** : base de 374 à 300 Mo au repos, 436 au plus fort pendant l'installation.
+- **Contrôles** : mêmes empreintes avant et après pour les matchs, duels, historique et fil de 25 joueurs, pour les matchs et le statut de 10 tournois, et pour les 69 960 cotes.
+- **Calcul complet essayé puis annulé** : 1 min 54 s, places identiques, base à 327 Mo à la fin du calcul, aucune alerte.
+- **Retour** : `db/rollback/82_seats_space.down.sql`, essayé sur le staging.
