@@ -1,5 +1,12 @@
 # Work queue
 
+## Version 2.0.3 · 1er janvier 2027
+
+- [x] Numéro de version et notes en trois langues.
+- [ ] Tests et archive Release signée.
+- [ ] Vérifier l'état de la 2.0.2 dans App Store Connect : la laisser sortir d'abord, ou la remplacer.
+- [ ] Envoi du build, puis soumission à la revue, avec l'accord de JN.
+
 ## Version 2.0.2 · 30 décembre 2026
 
 - [x] Numéro de version, notes en trois langues, tests et archive signée avec le nouvel Analyste (build 20261231).
