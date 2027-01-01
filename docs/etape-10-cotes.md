@@ -278,7 +278,7 @@ Demande de JN : réduire l'écart en double et chez les adultes, par une règle 
 
 Décision proposée : ne rien corriger, mesurer de nouveau au printemps 2027 avec les championnats nationaux.
 
-### 82 • Un match par ligne • staging, 2027-01-01
+### 82 • Un match par ligne • 2027-01-01
 
 `seats_v1` répétait tout le match pour chacun de ses joueurs. [82](../db/backend/82_seats_space.sql) range le match dans `matches_v1` et la place de chacun dans `places_v1` ; `seats_v1` devient une vue de mêmes colonnes et de mêmes valeurs. Seule `refresh_seats_v1` change d'écriture. Le retrait est dans `db/rollback/82_seats_space.down.sql`.
 
@@ -287,4 +287,4 @@ Décision proposée : ne rien corriger, mesurer de nouveau au printemps 2027 ave
 - **Mêmes cotes** : calcul forcé au complet avec l'ancienne table (retrait appliqué) puis la nouvelle : cotes, rangs, divisions et paires identiques. 2 min 52 s puis 2 min 05 s. Un calcul ajoute encore 60 Mo pendant son travail.
 - **Mêmes pages** : 17 fiches et 15 tournois, 15 sortes de lectures, mêmes empreintes. Seule la carte de profil diffère, car sa date « depuis » a changé à minuit entre les deux mesures. Temps hors charge égaux ou plus courts (duels : 603 ms puis 359 ms en moyenne).
 - **Suite** [82](../db/tests/82_seats_space.sql) réussie, retrait essayé, le tout dans des transactions annulées.
-- **Production, non installée** : installation estimée à une minute et 65 Mo de plus pendant ce temps ; base attendue de 374 à environ 300 Mo.
+- **Production** : installée le 2027-01-01 à 16 h 38 UTC (oui de JN par carte), voir le [journal](mise-en-production.md).

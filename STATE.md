@@ -1,6 +1,6 @@
 # BCR handoff • 2026-12-15
 
-**2026-12-31 : cote par saisons et historique en production (67 à 81)** : [journal](docs/mise-en-production.md).
+**2026-12-31 : cote par saisons et historique en production (67 à 82, historique depuis 2009-2010)** : [journal](docs/mise-en-production.md).
 
 **2026-12-21 : le backend complet est installé en production** (`lzqcugneykyvfzttbjdm`) avec l'accord de JN. Détails, sauvegarde et reste à faire : [docs/mise-en-production.md](docs/mise-en-production.md).
 

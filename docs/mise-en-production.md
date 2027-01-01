@@ -101,3 +101,11 @@ Accord de JN le 2026-12-31 18:40 UTC (carte « Oui, installer maintenant »). 67
 ## Retour arrière
 
 Les tables d'origine sont copiées dans `bcr_sauvegarde_20261221`. Les fichiers `db/rollback/*.down.sql` retirent chaque migration. Les fonctions Edge peuvent être supprimées sans effet sur les données.
+
+## Un match par ligne (82) • 2027-01-01
+
+- **Accord** : carte de JN, « Oui, installer », 16 h 32 UTC. Installée à 16 h 38 UTC en 40 s, commit `7264e52`, empreinte vérifiée.
+- **Place** : base de 374 à 300 Mo au repos, 436 au plus fort pendant l'installation.
+- **Contrôles** : mêmes empreintes avant et après pour les matchs, duels, historique et fil de 25 joueurs, pour les matchs et le statut de 10 tournois, et pour les 69 960 cotes.
+- **Calcul complet essayé puis annulé** : 1 min 54 s, places identiques, base à 327 Mo à la fin du calcul, aucune alerte.
+- **Retour** : `db/rollback/82_seats_space.down.sql`, essayé sur le staging.

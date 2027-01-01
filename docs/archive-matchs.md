@@ -128,7 +128,7 @@ Tâches ajoutées par 76 : `archive` (lecture, une page par seconde, seulement s
 
 1. Suites 71, 72, 73 et 77 réussies sur le staging, file vide, transaction annulée.
 2. Post Instagram sur la cote à corriger. Site admin de cette branche : 67 est maintenant en production.
-3. **Place.** Sauvegardes du 21 et du 22 décembre effacées le 2027-01-01 avec l'accord de JN. Alerte par courriel à 400 Mo (décimaux) ; une actualisation prend environ 55 Mo de plus que le repos. Prochaine étape : alléger `seats_v1` (130 Mo). La page d'utilisation de Supabase applique 500 Mo par projet : séparer le staging ne change rien.
+3. **Place.** Production 300 Mo au repos depuis 82 (un match par ligne), 327 à la fin d’une actualisation, alerte par courriel à 400. Un match compté coûte environ 0,9 Ko. La page d'utilisation de Supabase applique 500 Mo par projet : séparer le staging ne change rien.
 4. Outils de copie et tables d'essai retirés des deux bases.
 5. Recherche des anciens tournois (`bcr_find_events_v4`) et leurs pages, pour l'app iPhone.
 6. Liste, pour l'administrateur, des fiches dont le numéro porte un autre nom dans l'archive.
