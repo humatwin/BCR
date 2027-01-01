@@ -1,6 +1,6 @@
 # Google Play · Guide de publication
 
-[État](../ETAT.md) · [Textes](TEXTES.md) · [Sécurité des données](SECURITE-DONNEES.md) · 27 décembre 2026
+[État](../ETAT.md) · [Textes](TEXTES.md) · [Sécurité des données](SECURITE-DONNEES.md) · 30 décembre 2026
 
 **Rien n’a été envoyé à Google.** Publier, payer et ouvrir un compte demandent l’accord du propriétaire.
 
@@ -9,20 +9,20 @@
 | Règle | BCR |
 |---|---|
 | [Cible Android 16 (API 36) ou plus](https://support.google.com/googleplay/android-developer/answer/11926878), depuis le 31 août 2026 | API 37 |
-| [Suppression du compte dans l’app et par une page web](https://support.google.com/googleplay/android-developer/answer/13327111) | App : fait. Web : à faire |
-| [Politique de confidentialité](https://support.google.com/googleplay/android-developer/answer/9859455) dans la fiche et dans l’app | Lien dans Réglages. Texte à compléter |
-| [Compte personnel créé après le 13 novembre 2023](https://support.google.com/googleplay/android-developer/answer/14151465) : test fermé avec 12 personnes pendant 14 jours de suite | À prévoir avant la publication |
+| [Suppression du compte dans l’app et par une page web](https://support.google.com/googleplay/android-developer/answer/13327111) | App : fait. Web : [bcrapp.ca/supprimer-compte](https://bcrapp.ca/supprimer-compte), en ligne |
+| [Politique de confidentialité](https://support.google.com/googleplay/android-developer/answer/9859455) dans la fiche et dans l’app | Lien dans Réglages. Texte complété et en ligne depuis le 30 décembre 2026 |
+| [Compte personnel créé après le 13 novembre 2023](https://support.google.com/googleplay/android-developer/answer/14151465) : test fermé avec 12 personnes pendant 14 jours de suite | Ne vise pas BCR : le propriétaire a choisi un compte d’organisation |
 | Format App Bundle | Produit et vérifié localement |
 
 ## Ce que le propriétaire doit faire ou décider
 
-1. **Page web de suppression.** Par exemple `bcrapp.ca/supprimer-compte`, avec le nom BCR, la marche à suivre et une façon de demander la suppression sans l’app. La page d’assistance actuelle ne parle que de l’app.
-2. **Politique de confidentialité.** Elle parle seulement de l’iPhone et d’Apple. Ajouter Android, YouTube pour les directs et les notifications locales.
-3. **Compte Google Play Console.** Inscription payante, identité vérifiée. Dire s’il existe déjà et de quel type il est.
-4. **Clé d’envoi.** À créer et garder par le propriétaire, hors du dépôt. Google garde la clé finale avec Play App Signing.
-5. **Identifiant.** `ca.bcr.app` devient définitif au premier envoi.
-6. **Production.** Fournir l’adresse et la clé publiable de production, puis autoriser la variante.
-7. **Compte d’essai** pour les évaluateurs de Google, avec une fiche associée.
+1. **Numéro D-U-N-S.** Demandé le 30 décembre 2026, réponse attendue d’ici la mi-février 2027. Google l’exige pour un compte d’organisation.
+2. **Compte Google Play Console**, de type organisation. Inscription payante. Le nom légal et l’adresse doivent être identiques à ceux du dossier D-U-N-S.
+3. **Clé d’envoi.** À créer et garder par le propriétaire, hors du dépôt. Google garde la clé finale avec Play App Signing.
+4. **Identifiant.** `ca.bcr.app` devient définitif au premier envoi.
+5. **Compte d’essai** pour les évaluateurs de Google, avec une fiche associée.
+6. **Essai sur un vrai téléphone Android.** L’Analyste a été essayé sur le téléphone du propriétaire. Le reste de l’app ne l’a été que sur émulateur.
+7. **Annonces.** Les mêmes annonces sont servies à l’iPhone et à Android, « Analyse IA » comprise depuis que l’Analyste existe sur Android.
 8. **Public visé.** Proposition : 13 à 15 ans, 16 et 17 ans, 18 ans et plus. L’app refuse un compte avant 14 ans. Les moins de 13 ans ne sont pas visés.
 9. **Mot de passe oublié**, à essayer pour vrai avant la sortie. Voir [besoins serveur](../BESOINS-SERVEUR.md).
 
@@ -36,12 +36,22 @@
 keytool -genkeypair -v -keystore ~/bcr-envoi.jks -alias bcr-envoi -keyalg RSA -keysize 4096 -validity 10000
 ```
 
+## Produire et signer la version de production
+
+```bash
+./gradlew :app:bundleProductionRelease -PbcrVersion=1
+cp app/build/outputs/bundle/productionRelease/app-production-release.aab ~/bcr-android.aab
+jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore ~/bcr-envoi.jks ~/bcr-android.aab bcr-envoi
+jarsigner -verify ~/bcr-android.aab
+```
+
+Le fichier sort non signé du projet. `jarsigner` demande le mot de passe : il n’est écrit nulle part. La production n’existe qu’en version optimisée et refuse la boutique (`-Pboutique=true`).
+
 ## Ordre conseillé
 
 1. Terminer les points ci-dessus.
 2. Test interne avec quelques personnes, sur de vrais téléphones.
-3. Test fermé : 12 personnes inscrites pendant 14 jours de suite.
-4. Demande d’accès à la production, puis publication progressive.
+3. Publication progressive, avec l’accord du propriétaire.
 
 ## Essais locaux
 

@@ -20,9 +20,7 @@ import androidx.media3.datasource.cache.CacheWriter
 import androidx.media3.datasource.cache.ContentMetadata
 import androidx.media3.datasource.cache.LeastRecentlyUsedCacheEvictor
 import androidx.media3.datasource.cache.SimpleCache
-import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import ca.bcr.app.data.Failure
 import java.io.File
@@ -84,24 +82,13 @@ internal class ClipStore(
         override fun resolveReportedUri(uri: Uri): Uri = uri.buildUpon().clearQuery().build()
     }
 
-    /** Vrai après un échec du décodeur vidéo de l’appareil : celui du système, plus lent mais plus sûr, prend le relais. */
-    @Volatile private var software = false
-
-    private val renderers = DefaultRenderersFactory(context).setEnableDecoderFallback(true)
-        .setMediaCodecSelector { mime, secure, tunneling ->
-            (if (software) MediaCodecSelector.PREFER_SOFTWARE else MediaCodecSelector.DEFAULT).getDecoderInfos(mime, secure, tunneling)
-        }
+    private val decoders = Decoders(context)
 
     /** Vrai si la vidéo mérite un second essai avec l’autre décodeur. */
-    fun recovers(error: PlaybackException): Boolean {
-        val decoder = error.errorCode in PlaybackException.ERROR_CODE_DECODER_INIT_FAILED..PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED
-        if (!decoder || software) return false
-        software = true
-        return true
-    }
+    fun recovers(error: PlaybackException) = decoders.recovers(error)
 
     /** Un seul lecteur par écran, donc un seul son. Il cède la place à un appel ou à une autre app. */
-    fun player(): ExoPlayer = ExoPlayer.Builder(context, renderers)
+    fun player(): ExoPlayer = ExoPlayer.Builder(context, decoders.renderers)
         .setMediaSourceFactory(DefaultMediaSourceFactory(source))
         .setAudioAttributes(
             AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true,

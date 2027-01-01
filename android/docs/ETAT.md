@@ -1,8 +1,8 @@
 # BCR Android · Reprise du travail
 
-**Étapes 0 à 12 réalisées, l’étape 12 en code et tests seulement. L’ouverture des achats, l’Analyste et toute publication attendent l’accord du propriétaire.**
+**Étapes 0 à 12 réalisées, l’étape 12 en code et tests seulement. L’Analyste IA est construit et mesuré sur le téléphone du propriétaire. L’ouverture des achats et toute publication attendent l’accord du propriétaire.**
 
-27 décembre 2026 · `/Users/jeen.nico/BCR-android` · branche `android`
+31 décembre 2026 · `/Users/jeen.nico/BCR-android` · branche `android`
 
 [Plan](PLAN.md) · [Tableau des écrans](AUDIT.md) · [Vérifications de l’étape 0](VERIFICATIONS.md) · [Vérifications de l’étape 2](VERIFICATIONS-ETAPE2.md) · [Vérifications de l’étape 3](VERIFICATIONS-ETAPE3.md) · [Vérifications de l’étape 4](VERIFICATIONS-ETAPE4.md) · [Vérifications de l’étape 5](VERIFICATIONS-ETAPE5.md) · [Vérifications de l’étape 6](VERIFICATIONS-ETAPE6.md) · [Vérifications de l’étape 7](VERIFICATIONS-ETAPE7.md) · [Vérifications de l’étape 8](VERIFICATIONS-ETAPE8.md) · [Vérifications de l’étape 9](VERIFICATIONS-ETAPE9.md) · [Vérifications de l’étape 10](VERIFICATIONS-ETAPE10.md) · [Vérifications de l’étape 12](VERIFICATIONS-ETAPE12.md) · [Guide Google Play](play/GUIDE.md) · [Bibliothèques](DEPENDANCES.md) · [Textes FR/EN](TEXTES-FR-EN.md) · [Appels serveur](CONTRATS.md) · [Besoins serveur](BESOINS-SERVEUR.md) · [Décisions](DECISIONS.md)
 
@@ -94,9 +94,27 @@
 - [Étude et essai mesuré de l’Analyste](ETUDE-ANALYSTE.md) : justesse au niveau de l’iPhone, vitesse à mesurer sur un vrai téléphone. Rien n’est construit dans l’app.
 - Aucun achat réel, aucune dépense, aucune modification du serveur, de l’app iPhone, de `main` ou de la production.
 
+### Version de production · 30 décembre 2026
+
+- Demandée par le propriétaire. Variante `productionRelease` activée avec l’adresse et la clé publiable de l’app iPhone, version 1.0, non signée, sans achats. Rien n’a été envoyé à Google.
+- Relevé en lecture seule sur la production : les 42 fonctions appelées par l’app existent, avec les mêmes paramètres et les mêmes droits que sur staging. Les fonctions Edge `bcr-web` et `bcr-media` y sont actives.
+- Compilée sur le Mac au commit `49c7087` : App Bundle de 8,6 Mo et APK de 4,0 Mo, sans avertissement. 176 tests unitaires réussis, 0 échec. L’APK ne contient que le serveur de production, aucun secret ni permission d’achat.
+- Essai en invité sur émulateurs Android 8 et Android 17, avec les vraies données : accueil, classements, une fiche, calendrier, un tournoi, Journal et Réglages. Aucun plantage. La copie essayée était signée par le certificat de débogage.
+- Ensuite, l’annonce « Analyse IA » a été masquée sur Android (commit `542a188`). 178 tests unitaires réussis, App Bundle refait, absence vérifiée sur l’émulateur Android 17.
+- Pas essayé sur cette version : inscription, connexion, notifications, anglais, vrai téléphone, installation par Google Play. Les tests sur appareil n’ont pas été relancés.
+- Limites : aucun moment fort ni photo n’est publié en production, donc leur affichage réel n’est pas essayé. Aucun compte n’a été ouvert ni utilisé.
+- Aucune modification du serveur, de l’app iPhone ou de `main`.
+
 ## En cours
 
-Rien. Les étapes autorisées sont terminées.
+**Analyste IA**, construit le 31 décembre 2026 à la demande du propriétaire. Voir l’[étude](ETUDE-ANALYSTE.md) et les [modèles](DEPENDANCES.md).
+
+- 266 tests unitaires réussis, 0 échec. Lint sans erreur. APK de production compilé : 65 Mo pour tous les processeurs.
+- Tests d’appareil au commit `0a2cf94` : 76 réussis, 0 échec, 3 ignorés sur Android 17. Sur Android 8, 75 réussis, 3 ignorés et 1 échec, voir ci-dessous.
+- **Défaut trouvé sur Android 8, à corriger :** après un mot de passe refusé puis une connexion immédiate, l’accueil peut rester vide, avec la barre d’onglets en haut (`AccountFlowTest.signInErrorsThenDeletionAreClear`). Il ne vient pas du tracé. Le même test passait plus tôt le même jour : le défaut dépend du moment.
+- Galaxy S25 FE : huit vraies vidéos analysées, puis 10 minutes, 1080p, 4K et vidéo tournée. Voir les mesures dans l’étude.
+- Reste : essayer un double et une vraie vidéo de club.
+- Aucune modification du serveur, de la production, de l’app iPhone ou de `main`.
 
 ## Bloqué ou à confirmer
 
@@ -104,10 +122,9 @@ Rien. Les étapes autorisées sont terminées.
 - **Vignettes de photos.** La grille montre des tuiles numérotées tant que le serveur signe [un seul lien à la fois](BESOINS-SERVEUR.md).
 - **Moments forts réels.** Staging n’en publie aucun. La lecture est prouvée avec un faux serveur et une vidéo locale.
 - **Une demande par page** n’est pas atteinte pour les listes de joueurs, faute d’une [réponse serveur plus complète](BESOINS-SERVEUR.md).
-- La variante production est déclarée avec son propre identifiant, mais désactivée. Elle n’a jamais été compilée. Elle porte déjà le nom « BCR ». Il lui manque l’adresse et la clé publiable de production.
-- **Google Play.** Page web de suppression, politique de confidentialité à compléter, compte et clé d’envoi : voir le [guide](play/GUIDE.md).
+- **Google Play.** Numéro D-U-N-S, compte d’organisation et clé d’envoi : voir le [guide](play/GUIDE.md).
 - Les [dépendances de staging](BESOINS-SERVEUR.md) et le périmètre à confirmer (photographe, mentions Apple, direct généralisé) restent inchangés.
-- **Achats.** Il manque la vérification côté serveur, les produits Google Play, les conditions d’utilisation et surtout l’Analyste, seul avantage vendu. Le vrai paiement reste à essayer.
+- **Achats.** Il manque la vérification côté serveur, les produits Google Play, et les conditions d’utilisation. L’Analyste, seul avantage vendu, est à essayer sur une vraie vidéo de club. Le vrai paiement reste à essayer.
 
 ## Organisation locale
 

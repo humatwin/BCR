@@ -9,6 +9,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,6 +35,9 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.Density
 import androidx.test.espresso.Espresso
 import androidx.test.platform.app.InstrumentationRegistry
+import ca.bcr.app.analyst.AnalystFailure
+import ca.bcr.app.analyst.Footage
+import ca.bcr.app.analyst.Trouble
 import ca.bcr.app.design.BcrTheme
 import ca.bcr.app.reels.ClipLink
 import ca.bcr.app.reels.ClipStore
@@ -55,10 +59,18 @@ abstract class FlowTest internal constructor(internal val market: FakeMarket? = 
     internal val phone = FakePhone()
     /** Partages remis au téléphone. */
     internal val sent: MutableList<Intent> = Collections.synchronizedList(mutableListOf())
-    internal val rig = Rig(server, CoroutineScope(SupervisorJob() + Dispatchers.Default), clips = { clips(it) }, device = phone, widgets = phone, market = market)
+    internal val rig = Rig(server, CoroutineScope(SupervisorJob() + Dispatchers.Default), clips = { clips(it) }, device = phone, widgets = phone, market = market, footage = { video(it) }) {
+        InstrumentationRegistry.getInstrumentation().targetContext.assets.open("analyst/sample.json").use { it.readBytes().decodeToString() }
+    }
 
     /** Seuls les tests vidéo ont un lecteur. */
     internal open fun clips(link: ClipLink): ClipStore? = null
+
+    /** Seul le test de l’Analyste a une vidéo. */
+    internal open fun video(uri: String): Footage = throw AnalystFailure(Trouble.Unreadable)
+
+    /** Remplace le sélecteur d’Android. */
+    protected open val picker: ActivityResultRegistryOwner? = null
 
     internal lateinit var welcome: WelcomeViewModel
     private var tag by mutableStateOf("fr")
@@ -87,7 +99,7 @@ abstract class FlowTest internal constructor(internal val market: FakeMarket? = 
                 LocalContext provides remember(config) { base.createConfigurationContext(config) },
                 LocalConfiguration provides config,
                 LocalSend provides { _, intent -> sent += intent },
-                LocalActivityResultRegistryOwner provides rule.activity,
+                LocalActivityResultRegistryOwner provides (picker ?: rule.activity),
                 LocalActivity provides rule.activity,
                 LocalDensity provides Density(density.density, density.fontScale * scale),
             ) {

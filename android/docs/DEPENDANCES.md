@@ -1,5 +1,21 @@
 # Bibliothèques
 
+## Ajout de l’Analyste IA
+
+| Choix | Usage |
+|---|---|
+| [Media3 Inspector](https://developer.android.com/jetpack/androidx/releases/media3) 1.10.2, `media3-inspector` | Lire les images d’une vidéo aux mêmes instants que le lecteur. Même version et même licence que Media3 |
+| [LiteRT](https://ai.google.dev/edge/litert) 2.5.0, `litert` et `litert-gpu` | Calculer les réseaux sur le téléphone. Apache 2.0. Aucune permission, aucune mesure d’usage |
+
+LiteRT 2.5.0 est compilé avec Kotlin 2.4. Le projet reste en 2.2.10 grâce à `-Xskip-metadata-version-check`, à retirer dès Kotlin 2.3. L’app utilise aussi `disableAutoFallbackToCpu`, une option que LiteRT réserve aux essais : à revoir à chaque nouvelle version.
+
+| Modèle, dans `assets/analyst` | Origine et licence | SHA-256 |
+|---|---|---|
+| `shuttle.tflite` | TrackNetV3, MIT. Poids de l’iPhone, convertis par `outils/analyste/volant.py` | `f22e2579c99303615609b59adb49b7fb669eb21eb4468bc2b1ca33bade6a3f6c` |
+| `person.tflite` et `pose.tflite` | Modèle Pose Landmarker léger de MediaPipe, Apache 2.0 | `46837eb883e6ec75b52c5f5ff6a9b78bd35e66c13f95e8c3566c582d146cb1d9` et `ad6cfd3c903eb31a4ee788b809e45ecf9fa69923b69b9f3f2d9ae616ff433e58` |
+| `licences.txt` | Mentions de l’iPhone, plus MediaPipe et LiteRT | Embarqué dans l’app, comme sur iPhone |
+| `shots.json` et `sample.json` | Réseaux des coups et exemple de l’iPhone | Copies de l’iPhone |
+
 ## Ajout de l’étape 12, hors de l’app normale
 
 | Choix | Usage |

@@ -20,7 +20,7 @@ android {
         targetSdk = 37
         // `-PbcrVersion=2` : essai local d’une mise à jour.
         versionCode = providers.gradleProperty("bcrVersion").orNull?.toInt() ?: 1
-        versionName = "0.1"
+        versionName = "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -39,10 +39,11 @@ android {
         }
         create("production") {
             dimension = "environment"
-            // Volontairement vide : sans réglage autorisé, l’app refuse de démarrer.
+            // Aucune signature ici : la clé d’envoi appartient au propriétaire. Voir `docs/play/GUIDE.md`.
+            // Clé publiable, la même que dans l’app iPhone.
             buildConfigField("String", "BCR_ENVIRONMENT", "\"production\"")
-            buildConfigField("String", "BCR_SUPABASE_URL", "\"\"")
-            buildConfigField("String", "BCR_SUPABASE_KEY", "\"\"")
+            buildConfigField("String", "BCR_SUPABASE_URL", "\"https://lzqcugneykyvfzttbjdm.supabase.co\"")
+            buildConfigField("String", "BCR_SUPABASE_KEY", "\"sb_publishable_5Em7s8uYnPwd5actc9zeOw_UTreCChA\"")
         }
     }
 
@@ -80,14 +81,22 @@ android {
     }
     androidResources {
         localeFilters += setOf("fr", "en")
-        noCompress += "mp4"
+        noCompress += listOf("mp4", "tflite")
     }
 }
 
-// Aucun paramètre externe ne peut activer une autre variante à cette étape.
+// LiteRT 2.5.0 est compilé avec Kotlin 2.4, plus récent que celui d’Android Gradle Plugin 9.2.1. Son API
+// se lit sans problème ; à retirer dès que le projet passe à Kotlin 2.3 ou plus. Voir `docs/DEPENDANCES.md`.
+kotlin { compilerOptions { freeCompilerArgs.add("-Xskip-metadata-version-check") } }
+
+// Production : version optimisée seulement, jamais avec la boutique ni l’essai de mort du processus.
 androidComponents {
     beforeVariants { variant ->
-        variant.enable = variant.productFlavors.singleOrNull() == ("environment" to "staging")
+        variant.enable = when (variant.productFlavors.single().second) {
+            "staging" -> true
+            "production" -> variant.buildType == "release" && !shop && !probe
+            else -> false
+        }
     }
 }
 
@@ -112,7 +121,12 @@ dependencies {
     implementation("io.coil-kt.coil3:coil-network-okhttp:3.3.0")
     implementation("androidx.media3:media3-exoplayer:1.10.2")
     implementation("androidx.media3:media3-ui-compose:1.10.2")
+    // Lit les images d’une vidéo aux mêmes instants que le lecteur.
+    implementation("androidx.media3:media3-inspector:1.10.2")
     implementation("androidx.work:work-runtime:2.12.0")
+    // Réseaux de l’Analyste, calculés sur le téléphone.
+    implementation("com.google.ai.edge.litert:litert:2.5.0")
+    implementation("com.google.ai.edge.litert:litert-gpu:2.5.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     if (shop) implementation("com.android.billingclient:billing:9.2.1")
     // Amenée par Media3. Version relevée pour CVE-2026-102554.

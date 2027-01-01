@@ -2,6 +2,27 @@
 
 [État](ETAT.md) · [Plan](PLAN.md) · [Audit de référence](AUDIT.md)
 
+## 31 décembre 2026 · Analyste IA
+
+| Sujet | Décision | Justification |
+|---|---|---|
+| Construction | Demandée par le propriétaire après la mesure sur son téléphone. | Voir l’[étude](ETUDE-ANALYSTE.md). |
+| Joueurs | Réseaux de MediaPipe sans sa bibliothèque. | Garde Android 8, évite environ 19 Mo et les mesures d’usage de Google. |
+| Téléphone sans GPU utilisable | Analyse refusée, sans débit. L’exemple reste lisible. | Sur processeur, elle serait beaucoup trop longue. |
+| Relecture après fermeture de l’app | La vidéo se choisit de nouveau. | L’app ne garde ni copie ni accès durable à la vidéo. |
+| Annonce « Analyse IA » | De nouveau visible sur Android. | L’Analyste y existe. |
+
+## 30 décembre 2026 · Version de production
+
+| Sujet | Décision | Justification |
+|---|---|---|
+| Variante | `productionRelease` seulement, sans version de débogage ni boutique. | Une version ordinaire d’essai ne doit jamais toucher la production. Les achats restent fermés. |
+| Réglages | Adresse et clé publiable de l’app iPhone, écrites dans le projet. | Elles sont publiques par nature. Aucun secret. |
+| Signature | Hors du projet, avec `jarsigner`. | La clé d’envoi et son mot de passe restent chez le propriétaire. |
+| Version | 1.0, code 1. | Première version publique. Modifiable jusqu’au premier envoi. |
+| Annonce « Analyse IA » | Masquée sur Android seulement, par son identifiant. | L’Analyste n’y existe pas. L’annonce et la production restent inchangées. **Retiré le 31 décembre 2026.** |
+| Compte Google | Organisation, choisi par le propriétaire. | Le test de 12 personnes ne vise que les comptes personnels. |
+
 ## 27 décembre 2026 · Étape 12
 
 | Sujet | Décision | Justification et portée |

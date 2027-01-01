@@ -3,6 +3,9 @@ package ca.bcr.app
 import ca.bcr.app.alerts.AlertDevice
 import ca.bcr.app.alerts.Notice
 import ca.bcr.app.alerts.Topic
+import ca.bcr.app.analyst.AnalystFailure
+import ca.bcr.app.analyst.FootageSource
+import ca.bcr.app.analyst.Trouble
 import ca.bcr.app.data.Failure
 import ca.bcr.app.data.SecretStore
 import ca.bcr.app.data.Transport
@@ -249,12 +252,14 @@ internal class Rig(
     device: AlertDevice = AlertDevice.None,
     widgets: WidgetDevice = WidgetDevice.None,
     market: Market? = null,
+    footage: FootageSource = FootageSource { throw AnalystFailure(Trouble.Unreadable) },
+    example: suspend () -> String = { "" },
 ) {
     private val http = OkHttpClient.Builder().addInterceptor(server).build()
     private val base = "https://essai.supabase.co/".toHttpUrl()
     val services = Services(
         base, Transport(base, "sb_publishable_essai", http), secrets, caches, scope, now, clips = clips, device = device, widgets = widgets,
-        market = market,
+        market = market, footage = footage, example = example,
     )
     val auth = services.auth
     val vault = services.vault
