@@ -1,10 +1,8 @@
 package ca.bcr.app.navigation
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
@@ -20,7 +18,9 @@ import androidx.compose.runtime.saveable.rememberSerializable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavEntry
@@ -89,14 +89,20 @@ fun <T : NavKey> SpaceNavigation(
     val typing by remember(keyboard, density) { derivedStateOf { keyboard.getBottom(density) > 0 } }
     val visible = if (selected == Space.Home) home else home + entries.getValue(selected)
     Box(modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
-        Column(Modifier.widthIn(max = 720.dp).fillMaxSize()) {
-            NavDisplay(
-                entries = visible,
-                modifier = Modifier.weight(1f).fillMaxWidth(),
-                onBack = { state = state.back(current) },
-            )
-            if (!typing) {
-                bar(selected) { space -> state = state.select(space) }
+        // Ni Column ni weight : sur Android 8, leur partage de la hauteur rend parfois zéro pour les
+        // pages, et l’app reste vide. Voir `docs/DECISIONS.md`.
+        Layout(
+            content = {
+                Box { NavDisplay(entries = visible, modifier = Modifier.fillMaxSize(), onBack = { state = state.back(current) }) }
+                Box { if (!typing) bar(selected) { space -> state = state.select(space) } }
+            },
+            modifier = Modifier.widthIn(max = 720.dp).fillMaxSize(),
+        ) { (pages, tabs), space ->
+            val foot = tabs.measure(space.copy(minHeight = 0))
+            val body = pages.measure(Constraints.fixed(space.maxWidth, (space.maxHeight - foot.height).coerceAtLeast(0)))
+            layout(space.maxWidth, space.maxHeight) {
+                body.place(0, 0)
+                foot.place(0, body.height)
             }
         }
     }
