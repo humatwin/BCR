@@ -1,5 +1,15 @@
 # Work queue
 
+## Version 2.0.3 · 1er janvier 2027
+
+- [x] Numéro de version et notes en trois langues.
+- [x] Tests (261 réussis) et archive Release signée.
+- [x] État de la 2.0.2 vérifié : approuvée, jamais publiée. JN a choisi de la remplacer.
+- [x] Sortie de la 2.0.2 annulée et fiche passée en 2.0.3, en français et en anglais.
+- [x] Build envoyé et soumis à la revue le 31 décembre à 21 h 13, avec l'accord de JN.
+- [ ] Sur iPhone physique : mise à jour par-dessus la 2.0.1, connexion, achats, historique et H2H.
+- [ ] Après l'approbation d'Apple : publier la 2.0.3 (sortie manuelle).
+
 ## Version 2.0.2 · 30 décembre 2026
 
 - [x] Numéro de version, notes en trois langues, tests et archive signée avec le nouvel Analyste (build 20261231).

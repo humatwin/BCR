@@ -38,11 +38,63 @@ Dans un `.xcconfig`, `//` ouvre un commentaire : écrire les adresses `https:/$(
 
 ### Archiver pour l’App Store
 
-Utiliser le projet **BCR.xcodeproj** et le schéma **BCR**. Sa configuration Release conserve `com.badmintoncanada.bcr` pour la [fiche Apple existante](https://appstoreconnect.apple.com/apps/6758222166/distribution/info) et lit `BCR-Production.xcconfig` pour l’app et le widget : version 2.0.2, build `20261231`, à augmenter à chaque envoi. Le projet BCR-Staging reste en préproduction dans les deux configurations. Les produits Analyste conservent leurs identifiants. Le serveur des achats vérifie cet identifiant et l’app Apple 6758222166 ; l’adresse des notifications App Store est dans `docs/abonnements-analyste.md` (branche `dev/backend`).
+Utiliser le projet **BCR.xcodeproj** et le schéma **BCR**. Sa configuration Release conserve `com.badmintoncanada.bcr` pour la [fiche Apple existante](https://appstoreconnect.apple.com/apps/6758222166/distribution/info) et lit `BCR-Production.xcconfig` pour l’app et le widget : version 2.0.3, build `20270101`, à augmenter à chaque envoi. Le projet BCR-Staging reste en préproduction dans les deux configurations. Les produits Analyste conservent leurs identifiants. Le serveur des achats vérifie cet identifiant et l’app Apple 6758222166 ; l’adresse des notifications App Store est dans `docs/abonnements-analyste.md` (branche `dev/backend`).
 
 L’extrait vidéo de l’exemple Analyste n’entre jamais dans l’archive : dossier `BCR/Analyst/Demo` ignoré par Git, `EXCLUDED_SOURCE_FILE_NAMES` en Release et `AnalystDemo.load()` vide hors Debug. L’app déclare `ITSAppUsesNonExemptEncryption = NO` (HTTPS du système seulement) et un manifeste de confidentialité `BCR/PrivacyInfo.xcprivacy` (aucun pistage, UserDefaults pour ses propres réglages).
 
 Une installation sous l’identifiant App Store remplace la version publiée sur l’appareil. Avant diffusion, vérifier la signature, la mise à jour depuis la version publiée, les comptes et les données locales, le serveur de production et les achats Sandbox.
+
+### Notes de la 2.0.3 · 1er janvier 2027
+
+Les anciennes saisons sont en production depuis 2018-2019 : ne pas promettre plus loin. La 2.0.2, approuvée par Apple mais jamais publiée, est remplacée par cette version (décision de JN) : ses nouveautés sont reprises ici.
+
+Français :
+
+```
+• Historique : retrouve les matchs d’un joueur saison par saison, depuis 2018-2019, en simple, en double et en mixte.
+• Cherche dans une saison par adversaire, partenaire ou tournoi.
+• H2H : les adversaires de simple les plus fréquents d’abord, et une recherche pour tous les autres.
+• Face-à-face : tous les matchs de simple publiés entre deux joueurs, sur toutes ces saisons.
+• Actualiser une fiche, un face-à-face ou un tournoi ne bloque plus l’écran.
+• Partage ta fiche avec un code QR et un lien vers l’app.
+• Défie un rival : partage l’image de votre face-à-face.
+• Analyste : en simple filmé de haut, les coups sont mieux repérés, mieux nommés et attribués plus souvent au bon joueur.
+• Analyste : une vidéo filmée de trop bas donne un rapport réduit, et tu le sais avant d’utiliser une analyse.
+• L’accueil et les fiches se chargent avec moins de données.
+• Corrections et améliorations de la stabilité.
+```
+
+Anglais :
+
+```
+• History: browse a player’s matches season by season, back to 2018-2019, in singles, doubles and mixed.
+• Search a season by opponent, partner or tournament.
+• H2H: most frequent singles opponents first, and a search for all the others.
+• Head-to-head: every published singles match between two players across all these seasons.
+• Refreshing a profile, a head-to-head or a tournament no longer freezes the screen.
+• Share your profile with a QR code and a link to the app.
+• Challenge a rival: share an image of your head-to-head.
+• Analyst: in singles filmed from above, shots are detected and named better, and matched to the right player more often.
+• Analyst: a video filmed from too low gives a shorter report, and you know before using an analysis.
+• The home screen and profiles load with less data.
+• Fixes and stability improvements.
+```
+
+Chinois simplifié :
+
+```
+• 历史记录：按赛季查看球员的单打、双打和混双比赛，最早可查到 2018-2019 赛季。
+• 可在赛季内按对手、搭档或赛事搜索。
+• 交手：优先显示交手最多的单打对手，其他对手可通过搜索找到。
+• 交手记录：显示两位球员在这些赛季中所有已发布的单打比赛。
+• 刷新球员主页、交手记录或赛事时，屏幕不再卡住。
+• 分享你的球员主页，附带二维码和 App 链接。
+• 向对手发起挑战：分享你们的交手记录图片。
+• 分析师：从高处拍摄的单打视频中，击球的识别、命名和球员归属更准确。
+• 分析师：机位过低的视频会生成精简报告，并在使用分析次数之前提示你。
+• 首页和球员主页加载时使用更少的数据。
+• 修复问题并提升稳定性。
+```
 
 ### Notes de la 2.0.2 · 30 décembre 2026
 
