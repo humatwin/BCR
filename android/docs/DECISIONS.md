@@ -2,6 +2,14 @@
 
 [État](ETAT.md) · [Plan](PLAN.md) · [Audit de référence](AUDIT.md)
 
+## 31 décembre 2026 · Accueil vide sur Android 8
+
+| Sujet | Décision | Justification |
+|---|---|---|
+| Barre d’onglets et pages | La navigation mesure la barre, puis donne le reste de la hauteur aux pages, sans `Column` ni `weight`. | Sur l’émulateur Android 8, `weight` rendait parfois une hauteur de zéro avec des données justes : l’app restait vide après une connexion. Hauteur fausse dans 20 lancements sur 20 avant, 0 sur 20 après. |
+| Cause | Très probablement le compilateur à la volée d’Android 8, non prouvé. | App compilée d’avance : 0 lancement faux sur 12. |
+| Autres écrans | Inchangés. | `weight` y reste utilisé. Aucun autre défaut vu sur Android 8. |
+
 ## 31 décembre 2026 · Analyste IA
 
 | Sujet | Décision | Justification |
