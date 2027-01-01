@@ -46,7 +46,7 @@ Une installation sous l’identifiant App Store remplace la version publiée sur
 
 ### Notes de la 2.0.3 · 1er janvier 2027
 
-Les anciennes saisons sont en production depuis 2018-2019 : ne pas promettre plus loin. Si la 2.0.2 n'a jamais été publiée, ajouter ses lignes (ci-dessous) à la suite, sans répéter la dernière.
+Les anciennes saisons sont en production depuis 2018-2019 : ne pas promettre plus loin. La 2.0.2, approuvée par Apple mais jamais publiée, est remplacée par cette version (décision de JN) : ses nouveautés sont reprises ici.
 
 Français :
 
@@ -56,6 +56,12 @@ Français :
 • H2H : les adversaires de simple les plus fréquents d’abord, et une recherche pour tous les autres.
 • Face-à-face : tous les matchs de simple publiés entre deux joueurs, sur toutes ces saisons.
 • Actualiser une fiche, un face-à-face ou un tournoi ne bloque plus l’écran.
+• Partage ta fiche avec un code QR et un lien vers l’app.
+• Défie un rival : partage l’image de votre face-à-face.
+• Analyste : en simple filmé de haut, les coups sont mieux repérés, mieux nommés et attribués plus souvent au bon joueur.
+• Analyste : une vidéo filmée de trop bas donne un rapport réduit, et tu le sais avant d’utiliser une analyse.
+• L’accueil et les fiches se chargent avec moins de données.
+• Corrections et améliorations de la stabilité.
 ```
 
 Anglais :
@@ -66,6 +72,12 @@ Anglais :
 • H2H: most frequent singles opponents first, and a search for all the others.
 • Head-to-head: every published singles match between two players across all these seasons.
 • Refreshing a profile, a head-to-head or a tournament no longer freezes the screen.
+• Share your profile with a QR code and a link to the app.
+• Challenge a rival: share an image of your head-to-head.
+• Analyst: in singles filmed from above, shots are detected and named better, and matched to the right player more often.
+• Analyst: a video filmed from too low gives a shorter report, and you know before using an analysis.
+• The home screen and profiles load with less data.
+• Fixes and stability improvements.
 ```
 
 Chinois simplifié :
@@ -76,6 +88,12 @@ Chinois simplifié :
 • 交手：优先显示交手最多的单打对手，其他对手可通过搜索找到。
 • 交手记录：显示两位球员在这些赛季中所有已发布的单打比赛。
 • 刷新球员主页、交手记录或赛事时，屏幕不再卡住。
+• 分享你的球员主页，附带二维码和 App 链接。
+• 向对手发起挑战：分享你们的交手记录图片。
+• 分析师：从高处拍摄的单打视频中，击球的识别、命名和球员归属更准确。
+• 分析师：机位过低的视频会生成精简报告，并在使用分析次数之前提示你。
+• 首页和球员主页加载时使用更少的数据。
+• 修复问题并提升稳定性。
 ```
 
 ### Notes de la 2.0.2 · 30 décembre 2026

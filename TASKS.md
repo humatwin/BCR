@@ -4,7 +4,8 @@
 
 - [x] Numéro de version et notes en trois langues.
 - [ ] Tests et archive Release signée.
-- [ ] Vérifier l'état de la 2.0.2 dans App Store Connect : la laisser sortir d'abord, ou la remplacer.
+- [x] État de la 2.0.2 vérifié : approuvée, jamais publiée. JN a choisi de la remplacer.
+- [ ] Annuler la sortie de la 2.0.2 et passer la fiche en 2.0.3.
 - [ ] Envoi du build, puis soumission à la revue, avec l'accord de JN.
 
 ## Version 2.0.2 · 30 décembre 2026

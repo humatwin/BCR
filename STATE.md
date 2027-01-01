@@ -2,7 +2,7 @@
 
 ## Version 2.0.3 préparée · 1er janvier 2027
 
-Demande de JN : préparer une soumission avec toutes les mises à jour récentes. Version 2.0.3, build 20270101 : historique par saison, recherche H2H, blocages à l'actualisation corrigés (PR 104, 105 et 107). L'App Store montre encore la 2.0.1 ; la 2.0.2 a été soumise le 30 décembre. Rien n'est envoyé ni soumis sans l'accord de JN. Notes : [README](ios/README.md).
+Demande de JN : préparer une soumission avec toutes les mises à jour récentes. Version 2.0.3, build 20270101 : historique par saison, recherche H2H, blocages à l'actualisation corrigés (PR 104, 105 et 107). L'App Store montre encore la 2.0.1. Apple a approuvé la 2.0.2, mais JN a choisi de la sauter : la 2.0.3 la remplace et reprend ses nouveautés. Rien n'est envoyé ni soumis sans l'accord de JN. Notes : [README](ios/README.md).
 
 ## iPhone · Prêt pour l'historique complet · 2026-12-31
 
