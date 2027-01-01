@@ -124,9 +124,9 @@ Tâches ajoutées par 76 : `archive` (lecture, une page par seconde, seulement s
 
 ## Reste à faire
 
-État au 2026-12-31, 19 h 45 UTC. 67 à 81 sont en production et sur le staging ([journal](mise-en-production.md)). La production a les saisons depuis septembre 2018.
+État au 2027-01-01, 3 h UTC. 67 à 81 sont en production et sur le staging ([journal](mise-en-production.md)). La production a les saisons depuis septembre 2018.
 
-1. **Lecture des saisons.** Elle tourne seule dans la base (`bcr-staging-archive`, `bcr-staging-archive-saison`) et finit à 2009-2010. 480 905 matchs lus, 2017-2018 en cours. Une file `failed` ou `blocked` l'arrête : ne pas insister auprès du site. À la fin : retirer `-saison`, lire septembre à décembre 2026 pour tous les organisateurs, vérifier que chaque saison est complète et s'ouvre dans la fiche et les face-à-face, prévenir le fil de l'app iPhone.
+1. **Lecture des saisons.** Septembre 2009 à août 2026 : tout est lu sur le staging, file vide, aucun échec. Avant septembre 2018 : 265 058 matchs, 4 379 journées (2009-2010 : 13 992 ; 2010-2011 : 21 332 ; 2011-2012 : 23 377 ; 2012-2013 : 25 051 ; 2013-2014 : 28 773 ; 2014-2015 : 30 455 ; 2015-2016 : 32 286 ; 2016-2017 : 43 083 ; 2017-2018 : 46 709). `bcr-staging-archive-saison` désactivée. Du 1er septembre au 20 décembre 2026, tous organisateurs : 16 recherches demandées à 2 h 50 UTC ; la tâche hebdomadaire de production prend la suite au 21 décembre.
 2. Suites 71 à 73 sur le staging, dans une transaction annulée, quand la file est vide.
 3. **Production** : copier les saisons d'avant septembre 2018 une fois lues. Post Instagram sur la cote à corriger. Site admin de cette branche : 67 est maintenant en production.
 4. **Place.** Production 356 Mo au repos, staging 322 Mo. La page d'utilisation de Supabase applique 500 Mo par projet : séparer le staging ne change rien.
